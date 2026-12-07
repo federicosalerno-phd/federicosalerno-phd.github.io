@@ -22,11 +22,13 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/css/slant.css">
   <style>
-    /* My pets only: one block per pet, the photos two by two, one under 600 px. A card
-       here is the photo alone, a pane at r-lg with nothing to press, so it has no hover */
-    .grid.pets{grid-template-columns:repeat(2,minmax(0,1fr))}
+    /* My pets only: one block per pet. A card here is the photo alone, whole at 3:4, a pane
+       at r-lg with nothing to press, so it has no hover. Four to a row, the size of a card
+       of Research and tools; two under 600 px */
+    :root{--card-min:160px}
+    .pets .card img{aspect-ratio:3 / 4}
     @media (max-width:600px){
-      .grid.pets{grid-template-columns:minmax(0,1fr)}
+      .grid.pets{grid-template-columns:repeat(2,minmax(0,1fr))}
     }
   </style>
 </head>
