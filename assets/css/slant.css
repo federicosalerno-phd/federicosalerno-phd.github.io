@@ -1165,3 +1165,275 @@ model-viewer{
   .step .lead,
   .links a{transition:none}
 }
+
+/* ---- passata 3: a work page with a model ----
+   What the four later work pages share (biomedical-mould, -guide, -bench, -imtop), driven
+   by /assets/js/model-stage.js: the numbered callouts on the model and their legend, the
+   chips of its parts, the clip of a model that moves, a block after the stages and a
+   picture in a window. The measuring artifact carries the same rules inline, as it did
+   before this file had them. */
+
+:root{
+  /* a callout: the two arms of its elbow, horizontal reach and rise, the flat part of the
+     elbow, and the widest a card gets inside the model's box (model-viewer clips what
+     leaves it, so a long label wraps instead) */
+  --hs-lw:32px;
+  --hs-lh:20px;
+  --hs-arm:18px;
+  --hs-box-max:160px;
+  --clip-w:180px;                   /* the cursor of a clip, at most */
+}
+
+/* a pin on the far side of the piece fades by itself, from its data-normal */
+model-viewer.pins{--min-hotspot-opacity:0.2}
+
+/* ---------------------------------------------------------------- the parts, switched on
+   and off: a row of switches under the model. On is the accent ink on the control fill,
+   off is the same fill in text-3. .surf is the same switch inside the text of a stage. */
+.mv-parts{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:var(--sp-1);
+  padding:var(--sp-2) var(--sp-1) 0;
+}
+.parts-t{
+  margin-right:var(--sp-2);
+  font-size:var(--fs-xs);
+  font-weight:var(--w-strong);
+  letter-spacing:var(--ls-label);
+  line-height:var(--lh);
+  text-transform:uppercase;
+  color:var(--text-4);
+}
+.mv-part,
+.surf button{
+  display:inline-flex;
+  align-items:center;
+  height:var(--ct);
+  padding:0 var(--sp-3);
+  border-radius:var(--r);
+  background:var(--control);
+  color:var(--text-2);
+  font-size:var(--fs-sm);
+  font-weight:var(--w);
+  line-height:var(--lh);
+  transition:background-color var(--t),color var(--t),transform var(--t-grow) var(--ease-grow);
+}
+.mv-part[aria-pressed="true"]{color:var(--accent-text)}
+.mv-part[aria-pressed="false"]{color:var(--text-3)}
+.mv-part:hover,
+.mv-part:focus-visible,
+.surf button:hover,
+.surf button:focus-visible{background:var(--control-hover)}
+.mv-part[aria-pressed="false"]:hover,
+.surf button:hover,
+.surf button:focus-visible{color:var(--text-1)}
+.mv-part:active,
+.surf button:active{background:var(--control-active)}
+.surf{display:flex;flex-wrap:wrap;gap:var(--sp-1);margin-top:var(--sp-4)}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .mv-part:hover,
+  .surf button:hover{transform:scale(var(--grow))}
+}
+@media (prefers-reduced-motion:no-preference){
+  .mv-part:focus-visible,
+  .surf button:focus-visible{transform:scale(var(--grow))}
+}
+
+/* ---------------------------------------------------------------- the legend: the names,
+   keyed by the number of their pin */
+.stage > .legend{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:0 var(--sp-1);
+  padding:var(--sp-2) var(--sp-1) var(--sp-1);
+}
+.legend b{
+  flex:none;
+  min-width:var(--pin);
+  font-weight:var(--w-strong);
+  color:var(--text-4);
+  font-variant-numeric:tabular-nums;
+}
+.legend .legend-s{color:var(--text-3)}
+.legend button[aria-pressed="true"] b{color:var(--accent-text)}
+/* a part switched off keeps its row, in text-4, and the row stops answering */
+.legend li.is-off button,
+.legend li.is-off b,
+.legend li.is-off .legend-s{color:var(--text-4)}
+.legend li.is-off button{pointer-events:none}
+
+/* ---------------------------------------------------------------- the callouts. At rest
+   the model carries its numbered pins; a pin or its row opens one card at a time, tied to
+   its point by an elbow drawn by the script. The card is a small solid pane of the control
+   fill, the line a thin stroke in accent, the open pin a dot of accent. */
+.hs{
+  position:relative;
+  width:0;
+  height:0;
+  line-height:var(--lh);
+  pointer-events:none;
+  user-select:none;
+}
+.hs-pin{
+  position:absolute;
+  left:0;
+  bottom:0;
+  transform:translate(-50%,50%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:var(--pin);
+  height:var(--pin);
+  border-radius:var(--round);
+  background:var(--control);
+  color:var(--text-2);
+  font-size:var(--pin-fs);
+  font-weight:var(--w-strong);
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+  pointer-events:auto;
+  touch-action:manipulation;
+  transition:background-color var(--t),color var(--t);
+}
+.hs-pin:hover,
+.hs-pin:focus-visible{background:var(--control-hover);color:var(--text-1)}
+.hs.is-open .hs-pin{background:var(--accent);color:var(--on-accent)}
+.hs-pin:focus-visible{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
+.hs .hs-box,
+.hs .hs-line{display:none}
+.hs.is-open .hs-box,
+.hs.is-open .hs-line{display:block}
+/* one square of 600 user units centred on the anchor: an svg unit is a css pixel from the
+   dot, and the script writes the path with no scaling */
+.hs-line{
+  position:absolute;
+  left:-300px;
+  bottom:-300px;
+  width:600px;
+  height:600px;
+  overflow:visible;
+}
+.hs-line .hs-casing{display:none}
+.hs-line .hs-stroke{
+  fill:none;
+  stroke:var(--accent);
+  stroke-width:1;
+  stroke-linecap:butt;
+  stroke-linejoin:miter;
+  vector-effect:non-scaling-stroke;
+}
+.hs-box{
+  position:absolute;
+  bottom:var(--hs-lh);
+  transform:translate(var(--dx,0px),calc(50% + var(--dy,0px)));
+  width:max-content;
+  max-width:var(--hs-box-max);
+  padding:var(--sp-1) var(--sp-2);
+  border-radius:var(--r);
+  background:var(--control);
+  text-align:left;
+  pointer-events:auto;
+  cursor:grab;
+  touch-action:none;
+}
+.hs-box:active{cursor:grabbing}
+.hs-t,
+.hs-s{display:block;font-size:var(--fs-xs);line-height:var(--lh)}
+.hs-t{font-weight:var(--w-strong);color:var(--text-1)}
+.hs-s{color:var(--text-3)}
+.hs-r .hs-box{left:calc(var(--hs-lw) - 2px)}
+.hs-l .hs-box{right:calc(var(--hs-lw) - 2px)}
+
+/* ---------------------------------------------------------------- the clip of a model
+   that moves: play and a cursor at the thin end of the toolbar. The cursor is the rail of
+   the stages laid flat: the track in control-hover, filled in accent up to the dot. While a
+   part is away from its place the pins are not drawn and the legend waits in text-4. */
+.clip{
+  flex:1 1 auto;
+  min-width:0;
+  align-items:center;
+  justify-content:flex-end;
+  gap:var(--sp-2);
+}
+.clip-range{
+  flex:0 1 var(--clip-w);
+  min-width:0;
+  height:var(--ct);
+  margin:0;
+  padding:0;
+  background:none;
+  -webkit-appearance:none;
+  appearance:none;
+  cursor:pointer;
+  touch-action:pan-y;
+}
+.clip-range::-webkit-slider-runnable-track{
+  height:var(--rail-w);
+  border-radius:var(--pill);
+  background:linear-gradient(var(--accent),var(--accent)) 0 0 / calc(var(--p,1) * 100%) 100% no-repeat var(--control-hover);
+}
+.clip-range::-moz-range-track{
+  height:var(--rail-w);
+  border-radius:var(--pill);
+  background:linear-gradient(var(--accent),var(--accent)) 0 0 / calc(var(--p,1) * 100%) 100% no-repeat var(--control-hover);
+}
+.clip-range::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  appearance:none;
+  width:var(--rail-dot);
+  height:var(--rail-dot);
+  margin-top:calc((var(--rail-w) - var(--rail-dot)) / 2);
+  border:0;
+  border-radius:var(--round);
+  background:var(--accent);
+}
+.clip-range::-moz-range-thumb{
+  width:var(--rail-dot);
+  height:var(--rail-dot);
+  border:0;
+  border-radius:var(--round);
+  background:var(--accent);
+}
+.clip-range:hover::-webkit-slider-thumb{background:var(--accent-hover)}
+.clip-range:hover::-moz-range-thumb{background:var(--accent-hover)}
+/* the keyboard ring is drawn around the dot, the one part of the cursor that is a shape */
+.clip-range:focus-visible{box-shadow:none}
+.clip-range:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 var(--ring) var(--surface-2),0 0 0 calc(2 * var(--ring)) var(--accent-text)}
+.clip-range:focus-visible::-moz-range-thumb{box-shadow:0 0 0 var(--ring) var(--surface-2),0 0 0 calc(2 * var(--ring)) var(--accent-text)}
+model-viewer.is-apart .hs{display:none}
+.win.is-apart .legend button,
+.win.is-apart .legend b,
+.win.is-apart .legend .legend-s{color:var(--text-4)}
+
+/* ---------------------------------------------------------------- a block after the
+   stages: a heading, a paragraph, then a window or a card */
+.sub{margin-top:var(--block)}
+.sub h3{
+  font-size:var(--fs);
+  font-weight:var(--w-strong);
+  line-height:var(--lh);
+  color:var(--text-1);
+}
+.sub .lead{margin-top:var(--sp-2);max-width:var(--prose);color:var(--text-2)}
+.sub .win{margin-top:var(--sp-4)}
+.sub .obj{margin-top:var(--sp-4)}
+
+/* a picture in a window: it fills the stage edge to edge, its caption is the status bar */
+.win-stage > .shot{
+  display:block;
+  width:100%;
+  height:auto;
+}
+
+@media (max-width:600px){
+  :root{--pin:13px}
+  .hs{--hs-lw:22px;--hs-lh:15px;--hs-arm:12px}
+  .sub{margin-top:var(--slot-2)}
+}
+@media (prefers-reduced-motion:reduce){
+  .mv-part,
+  .surf button,
+  .hs-pin{transition:none}
+}

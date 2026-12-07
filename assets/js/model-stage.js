@@ -1,0 +1,1204 @@
+/* The model of a work page: /biomedical-mould.html, -guide, -bench, -imtop. One file for
+   the four of them because it is the same on each, like mesh-field.js and model-tone.js;
+   the two older work pages (artifact, platform) still carry their own copy inline.
+   Five blocks, each working on what it finds in the page and silent when it finds nothing:
+     1. the stage: click a render to orient, zoom, projection, turntable, the hand;
+     2. the parts: a chip per group of the model, .mv-part[data-group];
+     3. the callouts: numbered pins on the model, .hs, and their legend;
+     4. the clip: a model that carries an animation, model-viewer[data-clip];
+     5. the reading: the rail of the stages and the stage being read.
+   Markup of a window:
+     <div class="win"> .win-bar  .win-tools (filled here)
+       <div class="win-stage stage"><div class="mv-split"><model-viewer>..hotspots..</model-viewer>
+         <ul class="shots">..</ul></div> .mv-parts  ul.legend </div>
+       .win-status </div> */
+
+/* ---- 1. THE STAGE. Each render beside the model is a button that sends the model to the
+   angle it was rendered at, in the near parallel projection of a drawing (model-viewer has
+   no orthographic camera, so a 1deg field of view stands in for one). After 8 s, or on a
+   second click, the model goes back to the view it loads with. Without JavaScript the
+   renders simply stay in place and are not clickable. */
+(function () {
+  var ANGLES = ['0deg 90deg', '90deg 90deg', '45deg 54.7356deg'];
+  var LABELS = ['front view', 'side view', 'isometric view'];
+  var FOV_DEF = '30deg', FOV_FLAT = '1deg', RESUME = 8000;
+  /* Zoom, the same numbers as the projects page. The zoom and the pan of the element
+     are off (disable-zoom and disable-pan), so on its own a drag can only turn the
+     piece: the pan is hand() below, and the distance is changed by the two buttons
+     under the model, one step per click or continuously while one of them is held
+     down, and by Control+wheel through the same zoom(): they rewrite the third
+     component of camera-orbit, the radius in percent, and leave the two angles as
+     they are. The limits are relative to the radius written in the HTML. */
+  var ZOOM_STEP = 1.18;   /* one click moves the camera about 18 percent nearer or farther */
+  /* Near limit, calibrated by rendering and not by taste. model-viewer clamps the orbit
+     radius at a minimum of its own, measured at 0.422 of the radius written in the HTML
+     for eighteen of the twenty models (0.345 on the bearing, 0.518 on the artifact), and
+     that clamp is not protection: at it the lathe chuck shows its scroll plate through
+     the housing, and the gripper, the lamp, the tape holder, the bearing and the Rzeppa
+     are cut open too. Contact sheets at 0.55, 0.50, 0.42, 0.35, 0.30 and 0.26 from three
+     angles put the break between 0.50 and 0.42, so 0.50 is the floor: the chuck is whole
+     there from front, side and isometric, and so is the gripper, the worst of the others.
+     A model that can safely be approached more closely can still say so with a
+     data-zoom-near attribute of its own. The far limit has no such constraint. */
+  var ZOOM_NEAR = 1.0;    /* the camera never comes nearer than the framing of the HTML */
+  var ZOOM_FAR = 9.0;     /* farthest: nine times it, was three, then five */
+  /* Past the floor the camera stops moving and the lens takes over. A dolly cannot go
+     closer than the surface it is looking at, which is what opened the models up; a
+     narrower field of view at the same distance magnifies without ever moving the near
+     plane, so from the floor on a zoom step divides the field of view instead of the
+     radius. The radius stays written in percent, which model-viewer resolves against the
+     ideal distance of the field of view in force, that is against 1/sin(fov/2): the
+     percent is therefore scaled by sin(fov/2) so the distance in metres does not move at
+     all while the lens closes. */
+  var OPTIC_MAX = 20;     /* the lens alone, 30deg down to 1.5deg, twenty times nearer */
+  var FOV_FLOOR = 0.2;    /* degrees, never below this, whatever the base */
+  /* THE CAMERA NEVER MOVES IN. Not by taste: model-viewer fixes its near plane once, at
+     load, and never moves it again. It does not follow the radius and it does not follow
+     the field of view (measured: on the artifact viewer near stays 0.33818 m at 105% and
+     at 54%, at 30deg and at 3deg). It is also not the same number on two viewers of the
+     same model, 0.33818 on one and 0.67636 on the other, so no fraction of the radius
+     written in the HTML can be safe everywhere: 0.5 was just about right on a project card
+     and cut the board of the artifact open with a black wedge two clicks into the zoom.
+     Every dolly floor is therefore a guess about a number the element does not publish.
+     So the dolly only ever moves the camera AWAY, which cannot clip anything, and all the
+     zooming in is done by the lens: the near plane stays exactly where the framing written
+     in the HTML put it, which is the framing the page has always been read at, and no
+     geometry can be cut at any level of zoom, on any model, ever. */
+  /* Press and hold. A short press stays one single step; keeping the button down past
+     HOLD_DELAY starts a continuous glide, until the button is released or a limit is
+     reached. The glide is driven by the clock, not by a timer of fixed steps: a
+     setInterval of 1.04 every 90 ms was a ladder of eleven visible jumps a second, so
+     the same rate is now applied per second and sampled every animation frame. */
+  var HOLD_DELAY = 350;   /* how long the button stays down before it starts gliding */
+  var HOLD_TICK = 90;     /* the reference tick the rate below was measured on */
+  var HOLD_STEP = 1.04;   /* and the factor it used to apply, kept as documentation */
+  /* about 1.55, that is plus 54 percent of radius per second, exactly the old rhythm */
+  var HOLD_RATE = Math.pow(HOLD_STEP, 1000 / HOLD_TICK);
+  /* the camera damper: the value every viewer of this page carries in its markup, and
+     the one it is pinned to while a zoom button is held down or a drag is on, where the
+     frame loop or the hand already does the smoothing. It is 25 and no longer the 50 of
+     the element, and it has to be written here as well as in the markup: this is what
+     damper(false) puts back on release, and the element keeps whatever it was handed
+     for the rest of the visit. 50 ms of decay was three frames between the cursor and
+     the piece, 25 is still one or two, which is why a drag pins it to the minimum. */
+  var DECAY_DEF = '25', DECAY_GLIDE = '1';
+  /* THE GRIP OF A DRAG. The element turns the orbit by 2 * PI * s / height rad per pixel
+     of drag, s being orbit-sensitivity. At a radius of R percent the bounding sphere of
+     the piece is projected with a radius of height / (2 * R / 100) px, so for its surface
+     to keep pace with the hand one pixel must turn it by 2 * (R / 100) / height rad:
+     s = (R / 100) / PI, and once the lens has closed in by zoomAt the projected sphere is
+     zoomAt times bigger, so s is divided by that too. The markup carries the value at
+     home, 0.35 for 110 percent, and applyView rewrites it whenever the magnification
+     changes. GRIP is the one number to tune: 1 is exact surface tracking. */
+  var GRIP = 1;
+  /* the commands of a model are the toolbar of its window, drawn like every toolbar icon
+     of the site (My projects too): a 24-unit grid, stroked and never filled, stroke and
+     caps from .ct svg in /assets/css/slant.css */
+  var ICON_SPIN =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M20.8 12a8.8 8.8 0 1 1-3.2-6.8"/><path d="M21.2 2.6v5.2H16"/></svg>';
+  var ICON_PROJ =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M12 2.2 21.2 7v10L12 21.8 2.8 17V7z"/><path d="M12 12.4 21.2 7M12 12.4 2.8 7M12 12.4v9.4"/></svg>';
+  var ICON_RESET =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
+
+  /* the two zoom glyphs, on the same 12 unit grid as the icons above: a font's plus and
+     minus sit on a baseline and never on the centre of a disc, an SVG path does */
+  var ICON_PLUS =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M12 5v14M5 12h14"/></svg>';
+  var ICON_MINUS =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M5 12h14"/></svg>';
+
+  /* ---- THE HAND ON THE PIECE, the same on every viewer of the page ------------------
+     A drag must behave as in a CAD viewport: the point under the cursor stays under the
+     cursor for as long as the button is down, whether the piece is being turned or
+     carried, at any zoom, on the mouse, the pen or the fingers.
+     THE TURN is the orbit control of the element, left to do what it does with one
+     correction. The element follows the goal a drag writes through a critically damped
+     filter whose time constant is interpolation-decay, and at the 25 ms of the markup
+     the piece swims a frame or two behind the hand. While the primary button or one
+     finger is down, with no modifier asking for a pan, the decay is pinned to its
+     minimum and the camera is jumped to its goal on every move; the default is put back
+     on release, and on a move with no button held in case the release was lost, so a
+     click on a render or on a zoom button keeps its ease. How far one pixel turns the
+     piece is orbit-sensitivity, written by the block of each viewer from GRIP.
+     THE PAN is written here and never left to the element: disable-pan stays on, since
+     the element would pan through its damper and recentre on a tap, and neither is
+     wanted. It answers to every trigger a CAD hand expects, the middle button, the
+     right button, Shift+left and Control+left, and to two fingers on touch, carried by
+     the average of the two; one finger keeps turning, and touch-action pan-y keeps a
+     one finger vertical swipe with the page. The autoscroll the middle button normally
+     starts is refused three times over, on pointerdown, on the compatibility mousedown
+     that follows it and on auxclick, and the context menu of the right button is
+     refused on the viewer, because a page that starts scrolling, or a menu that opens,
+     under a drag is worse than no pan at all. Every listener is in the capture phase,
+     so a pan is taken before the orbit controls inside the element ever see it and the
+     piece does not turn while it is being carried.
+     THE MATHS. The camera sits at target + radius * v with
+         v     = (sin(phi) sin(theta), cos(phi), sin(phi) cos(theta))
+     so the two axes of the screen, in world space, are
+         right = (cos(theta), 0, -sin(theta))
+         up    = (-sin(theta) cos(phi), sin(phi), -cos(theta) cos(phi))
+     and one pixel is worth 2 * radius * tan(fov / 2) / height metres on the plane through
+     the target, which is what makes the point under the cursor stay under the cursor: the
+     further the camera, or the wider the lens, the more world a pixel covers. Dragging
+     right must carry the model right, so the target travels the other way, and clientY
+     grows downwards, so it does not need a sign of its own:
+         target = start - dx * mpp * right + dy * mpp * up
+     Everything is measured from where the drag started and never accumulated frame by
+     frame, so no rounding can drift and letting go and starting again is exact; and the
+     goal is reached inside the same frame, the damper never in the way.
+     THE LIMIT. The target is kept inside PAN_LIMIT of the bounding sphere of the model:
+     past that the piece leaves the frame and the visitor is adrift in an empty scene with
+     nothing to steer by, which no amount of dragging back is pleasant. The camera keeps
+     its distance from the target throughout, so a pan can never push it into the
+     geometry: it slides, it does not approach. Reset puts the target back. */
+  var PAN_LIMIT = 0.9;
+
+  function hand(viewer) {
+    var pan = null;      /* the pan in progress: one pointer, or the two fingers of a touch */
+    var grab = null;     /* the id of the pointer turning the piece, while it is down */
+    var fingers = {};    /* the touch pointers on the viewer, by id, with where they are */
+    var muted = {};      /* touch pointers whose moves are kept from the orbit controls */
+
+    function vec3(v) { return v ? [v.x, v.y, v.z] : null; }
+    function ask(name) {
+      if (typeof viewer[name] !== 'function') return null;
+      try { return viewer[name](); } catch (e) { return null; }
+    }
+    function jump() {
+      if (typeof viewer.jumpCameraToGoal === 'function') viewer.jumpCameraToGoal();
+    }
+    function damper(on) {
+      viewer.setAttribute('interpolation-decay', on ? DECAY_GLIDE : DECAY_DEF);
+    }
+    function wantsPan(event) {
+      return event.button === 1 || event.button === 2 ||
+             (event.button === 0 && (event.shiftKey || event.ctrlKey));
+    }
+
+    /* the basis of a pan, read from the camera as it stands when the drag starts */
+    function beginPan() {
+      var orbit = ask('getCameraOrbit');
+      var fov = ask('getFieldOfView');
+      var style = window.getComputedStyle(viewer);
+      var height = viewer.clientHeight - parseFloat(style.paddingTop || 0) -
+                   parseFloat(style.paddingBottom || 0);
+      if (!orbit || !(fov > 0) || !(height > 0)) return false;
+      var size = ask('getDimensions');
+      var st = Math.sin(orbit.theta), ct = Math.cos(orbit.theta);
+      var sp = Math.sin(orbit.phi), cp = Math.cos(orbit.phi);
+      pan = {
+        from: vec3(ask('getCameraTarget')) || [0, 0, 0],
+        centre: viewer.__frame ? viewer.__frame.centre : vec3(ask('getBoundingBoxCenter')),
+        reach: size ? PAN_LIMIT * (viewer.__frame ? viewer.__frame.k : 1) *
+                      Math.sqrt(size.x * size.x + size.y * size.y + size.z * size.z) / 2 : 0,
+        right: [ct, 0, -st],
+        up: [-st * cp, sp, -ct * cp],
+        mpp: 2 * orbit.radius * Math.tan(fov * Math.PI / 360) / height
+      };
+      return true;
+    }
+
+    /* the target for a drag of dx, dy pixels from where the pan began */
+    function movePan(dx, dy) {
+      var to = [0, 0, 0], i;
+      for (i = 0; i < 3; i++) {
+        to[i] = pan.from[i] + (dy * pan.up[i] - dx * pan.right[i]) * pan.mpp;
+      }
+      if (pan.centre && pan.reach > 0) {
+        var ox = to[0] - pan.centre[0], oy = to[1] - pan.centre[1], oz = to[2] - pan.centre[2];
+        var away = Math.sqrt(ox * ox + oy * oy + oz * oz);
+        if (away > pan.reach) {
+          var k = pan.reach / away;
+          to = [pan.centre[0] + ox * k, pan.centre[1] + oy * k, pan.centre[2] + oz * k];
+        }
+      }
+      viewer.setAttribute('camera-target', to[0].toFixed(4) + 'm ' +
+                          to[1].toFixed(4) + 'm ' + to[2].toFixed(4) + 'm');
+      jump();
+    }
+
+    function endPan(pointerId) {
+      pan = null;
+      if (pointerId !== undefined && viewer.releasePointerCapture) {
+        try { viewer.releasePointerCapture(pointerId); } catch (e) { /* gone */ }
+      }
+    }
+    function release() { grab = null; damper(false); }
+
+    viewer.addEventListener('pointerdown', function (event) {
+      var id = event.pointerId;
+      if (event.pointerType === 'touch') {
+        fingers[id] = { x: event.clientX, y: event.clientY };
+        var ids = Object.keys(fingers).map(Number);
+        if (ids.length === 1) { grab = id; damper(true); return; }
+        /* a second finger: from here the two carry the piece together and neither is
+           seen by the orbit controls again, the first because its moves are kept from
+           them below, this one because it never reaches them at all */
+        event.stopPropagation();
+        if (ids.length !== 2 || pan || !beginPan()) return;
+        if (grab !== null) release();
+        pan.ids = ids;
+        ids.forEach(function (k) { fingers[k].x0 = fingers[k].x; fingers[k].y0 = fingers[k].y; });
+        return;
+      }
+      if (wantsPan(event)) {
+        if (!beginPan()) return;
+        pan.id = id;
+        pan.x = event.clientX;
+        pan.y = event.clientY;
+        event.preventDefault();
+        event.stopPropagation();
+        /* the moves and the release come here whatever they cross, and a pointer the
+           browser does not know, one raised by a script, is simply not captured */
+        try { viewer.setPointerCapture(id); } catch (e) { /* not a live pointer */ }
+        return;
+      }
+      if (event.button === 0) { grab = id; damper(true); }
+    }, true);
+
+    viewer.addEventListener('pointermove', function (event) {
+      var id = event.pointerId;
+      if (fingers[id]) { fingers[id].x = event.clientX; fingers[id].y = event.clientY; }
+      if (pan && pan.ids) {
+        var a = fingers[pan.ids[0]], b = fingers[pan.ids[1]];
+        if (pan.ids.indexOf(id) >= 0 && a && b) {
+          movePan((a.x - a.x0 + b.x - b.x0) / 2, (a.y - a.y0 + b.y - b.y0) / 2);
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      if (muted[id]) { event.stopPropagation(); return; }
+      if (pan && id === pan.id) {
+        if (event.buttons === 0) { endPan(id); return; }   /* the release was lost */
+        event.preventDefault();
+        event.stopPropagation();
+        movePan(event.clientX - pan.x, event.clientY - pan.y);
+        return;
+      }
+      if (id === grab) {
+        if (event.buttons === 0) { release(); return; }
+        jump();
+      }
+    }, true);
+
+    ['pointerup', 'pointercancel'].forEach(function (type) {
+      viewer.addEventListener(type, function (event) {
+        var id = event.pointerId;
+        if (pan && pan.ids) {
+          if (pan.ids.indexOf(id) >= 0) {
+            /* one of the two has lifted: the pan ends, and the finger that stays is kept
+               from the orbit controls until it lifts too, or the piece would jump to it */
+            pan.ids.forEach(function (k) { if (k !== id) muted[k] = true; });
+            endPan();
+          }
+        } else if (pan && id === pan.id) {
+          endPan(id);
+        } else if (id === grab) {
+          release();
+        }
+        delete fingers[id];
+        delete muted[id];
+      }, true);
+    });
+    /* the autoscroll of the browser hangs on the compatibility mouse events of the middle
+       button, not on the pointer ones, so those are refused as well */
+    viewer.addEventListener('mousedown', function (event) {
+      if (event.button === 1) event.preventDefault();
+    }, true);
+    viewer.addEventListener('auxclick', function (event) {
+      if (event.button === 1) event.preventDefault();
+    }, true);
+    viewer.addEventListener('contextmenu', function (event) { event.preventDefault(); }, true);
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.stage'), function (stage) {
+    var viewer = stage.querySelector('model-viewer');
+    var shots = Array.prototype.slice.call(stage.querySelectorAll('.shots li'));
+    /* a stage without a column of renders still gets the controls: the sequence viewer
+       has no thumbnails and must answer to the same buttons as the one above it */
+    if (!viewer) return;
+    var home = viewer.getAttribute('camera-orbit') || '0deg 75deg 135%';
+    var radius = home.split(/\s+/)[2] || '135%';
+    var homePct = parseFloat(radius);
+    var pct = homePct;   /* radius currently asked for, in percent, zoom included */
+    var near = parseFloat(viewer.getAttribute('data-zoom-near')) || ZOOM_NEAR;
+    var far = parseFloat(viewer.getAttribute('data-zoom-far')) || ZOOM_FAR;
+    /* one single number drives the zoom now: how much bigger the model is than at home.
+       Under 1/near it is the camera that moves, over it the field of view. */
+    /* zDolly is 1: at the framing of the HTML the dolly has already done all it may do,
+       and everything nearer is the lens. near is kept for the far side and for a viewer
+       that one day wants to say something different with data-zoom-near. */
+    var floorPct = homePct, zoomAt = 1, zDolly = 1;
+    /* a model that plays a clip grows and shrinks as its parts travel: the block of the
+       clip, at the end of this file, hands in how many times bigger than at rest the
+       piece is, and the radius, the grip and the reach of a pan all follow it */
+    var frameK = 1;
+    var homeAngles = home.split(/\s+/).slice(0, 2).join(' ');
+    function framed(a) { return a + ' ' + (Math.round(homePct * frameK * 1000) / 1000) + '%'; }
+    var timer;
+    viewer.setAttribute('orbit-sensitivity', grip());
+    hand(viewer);
+
+    /* the element ignores a camera-orbit equal to the string it already holds, so the
+       same render clicked twice would do nothing: one write with a trailing space makes
+       the second write a real change, and both parse the same */
+    function setOrbit(orbit) {
+      viewer.setAttribute('camera-orbit', orbit + ' ');
+      viewer.setAttribute('camera-orbit', orbit);
+    }
+
+    function toDefault(hard) {
+      window.clearTimeout(timer);
+      /* Reset is the only thing that undoes the choice of the visitor: it puts the
+         turntable back to the DEFAULT of this viewer, which is now off, and not to on */
+      if (hard === true) spin = spinHome;
+      shots.forEach(function (s) { s.classList.remove('is-current'); });
+      zoomAt = 1;   /* the reset undoes the zoom as well as the projection */
+      /* and the pan: with no attribute the target goes back to auto, the centre of the
+         model, so Reset is a real reset however far a pan has carried it */
+      viewer.removeAttribute('camera-target');
+      projection(false, false, framed(homeAngles));
+      rotate(spin);
+      viewer.dispatchEvent(new CustomEvent('stage-reset'));
+    }
+
+    shots.forEach(function (shot, i) {
+      var image = shot.querySelector('img');
+      if (!image || !ANGLES[i]) return;
+      var orbit = ANGLES[i] + ' ' + radius;
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-label', 'Turn the model to the ' + LABELS[i]);
+      shot.insertBefore(button, image);
+      button.appendChild(image);
+
+      button.addEventListener('click', function () {
+        window.clearTimeout(timer);
+        if (shot.classList.contains('is-current')) { toDefault(); return; }
+        shots.forEach(function (s) { s.classList.remove('is-current'); });
+        shot.classList.add('is-current');
+        rotate(false);
+        /* auto-rotate turns the model on its turntable and never puts that rotation
+           back: without this reset the camera would sit at the right angle in front of
+           a model left at an arbitrary yaw */
+        if (typeof viewer.resetTurntableRotation === 'function') {
+          viewer.resetTurntableRotation(0);
+        }
+        /* a view sets the framing of the HTML again, so the zoom starts from there */
+        zoomAt = 1;
+        projection(true, true, framed(ANGLES[i]));
+        if (viewer.updateComplete && typeof viewer.jumpCameraToGoal === 'function') {
+          viewer.updateComplete.then(function () { viewer.jumpCameraToGoal(); });
+        }
+        timer = window.setTimeout(toDefault, RESUME);
+      });
+    });
+
+    /* Zoom buttons, beside the component toggles in the actions band. The angles are read from the
+       camera itself (getCameraOrbit gives radians, a unit camera-orbit accepts), so a
+       zoom never straightens a model the visitor has just dragged, and it never touches
+       the field of view either, so a view chosen from a render keeps its projection. */
+    function angles() {
+      if (typeof viewer.getCameraOrbit === 'function') {
+        try {
+          var o = viewer.getCameraOrbit();
+          return o.theta + 'rad ' + o.phi + 'rad';
+        } catch (e) { /* the element is not upgraded yet: fall back on the attribute */ }
+      }
+      var parts = (viewer.getAttribute('camera-orbit') || home).split(/\s+/);
+      return parts[0] + ' ' + parts[1];
+    }
+
+    /* returns false when the camera was already sitting on the near or the far limit,
+       which is what stops a press and hold instead of letting it tick for nothing */
+    function fovBase() { return flat ? parseFloat(FOV_FLAT) : parseFloat(FOV_DEF); }
+    function zCeiling() { return zDolly * Math.min(OPTIC_MAX, fovBase() / FOV_FLOOR); }
+
+    /* how far one pixel of drag turns the piece: GRIP at home, less as the lens closes in */
+    function grip() { return (GRIP * (homePct * frameK / 100) / Math.PI / zoomAt).toFixed(4); }
+
+    /* writes the camera for the current zoomAt: the radius while the dolly still has
+       room, the field of view once it has not */
+    function applyView(jump, orbit) {
+      var optic = zoomAt <= zDolly ? 1 : zoomAt / zDolly;
+      pct = optic > 1 ? floorPct : homePct / zoomAt;
+      var base = fovBase(), fov = base / optic;
+      viewer.setAttribute('field-of-view', (Math.round(fov * 1000) / 1000) + 'deg');
+      /* percent is resolved against 1/sin(fov/2), so this keeps the metres constant */
+      var shown = (optic > 1
+        ? pct * Math.sin(fov * Math.PI / 360) / Math.sin(base * Math.PI / 360)
+        : pct) * frameK;
+      var written = orbit || (angles() + ' ' + (Math.round(shown * 1000) / 1000) + '%');
+      /* the pins of this viewer follow the magnification: the power damps it and the two
+         limits keep a number readable when the camera is far and modest when it is close */
+      viewer.style.setProperty('--sd-k',
+        Math.min(3, Math.max(0.6, Math.pow(zoomAt, 0.6))).toFixed(3));
+      /* and so does the grip: the piece is zoomAt times bigger under the hand */
+      viewer.setAttribute('orbit-sensitivity', grip());
+      setOrbit(written);
+      if (jump && typeof viewer.jumpCameraToGoal === 'function') { viewer.jumpCameraToGoal(); return; }
+      /* a percent is resolved against the field of view in force when it is applied, and
+         the two are written in the same tick: outside a glide, where the next frame would
+         correct it anyway, the orbit is written once more when the element has taken the
+         new field of view in, so the distance in metres is exact */
+      if (optic > 1 && viewer.updateComplete) {
+        viewer.updateComplete.then(function () { setOrbit(written); });
+      }
+    }
+
+    /* returns false when the zoom was already sitting on one of its two limits,
+       which is what stops a press and hold instead of letting it tick for nothing */
+    function zoom(factor, jump) {
+      /* the visitor has taken the view over: the 8 s return to the default state is
+         dropped, the view stays until Reset is pressed */
+      window.clearTimeout(timer);
+      var next = Math.min(zCeiling(), Math.max(1 / far, zoomAt / factor));
+      var moved = Math.abs(next - zoomAt) > 1e-6;
+      zoomAt = next;
+      applyView(jump);
+      return moved;
+    }
+
+    /* ---- CONTROL AND THE WHEEL: ZOOM ---------------------------------------------------
+       The wheel alone still does nothing to the model, so the page keeps scrolling under
+       the pointer, which is the one thing a reader must never lose on a page this long:
+       Control is what hands the wheel to the model. The drag, turn and pan alike, is
+       hand() above, the same on every viewer of the page.
+
+       ZOOM goes through the same zoom() as the two buttons over the model, so it inherits
+       everything already calibrated there: the near and far limits, and the rule that the
+       camera never dollies in and only the lens closes, which is what keeps the fixed near
+       plane from cutting the piece open. The native zoom of the element stays disabled,
+       since it knows none of that. preventDefault is what stops the browser from zooming
+       the whole page instead, and it is also what makes a trackpad pinch land here: a
+       pinch arrives as a wheel event with ctrlKey already set by the browser, so the same
+       handler covers it for nothing. */
+    var WHEEL_UNIT = { 0: 1 / 100, 1: 1 / 3, 2: 1 };   /* pixels, lines, pages per notch */
+    viewer.addEventListener('wheel', function (event) {
+      if (!event.ctrlKey) return;   /* no Control: the page scrolls, the model ignores it */
+      event.preventDefault();
+      var unit = WHEEL_UNIT[event.deltaMode] || WHEEL_UNIT[0];
+      /* one notch of a wheel is one step of the buttons, and a trackpad, which sends many
+         small deltas instead of one notch, gets a proportionally smaller step each time.
+         Away from the reader is nearer, towards the reader is farther, and zoom() takes a
+         factor the current magnification is DIVIDED by, hence the sign. */
+      var steps = Math.max(-3, Math.min(3, event.deltaY * unit));
+      if (!steps) return;
+      /* the goal moves a step per notch but the camera is left to the damper of the
+         element, so a run of notches reads as one continuous glide and never as a
+         ladder of jumps: the wheel writes where to go, the element decides how */
+      zoom(Math.pow(ZOOM_STEP, steps), false);
+    }, { passive: false });
+
+    function control(label, content, action) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+      button.innerHTML = content;
+      if (action) button.addEventListener('click', action);
+      return button;
+    }
+
+    /* One of the two zoom buttons. Pointer events, not mouse events, so a finger and a
+       pen behave like the mouse. A tap or a click is one ZOOM_STEP; a press longer than
+       HOLD_DELAY becomes a glide at HOLD_RATE per second, recomputed every animation
+       frame from the real time elapsed, so the movement is continuous whatever the
+       frame rate instead of stepping once every HOLD_TICK. It ends on pointerup, on
+       pointerleave, on pointercancel or when the limit is reached. The click that
+       follows a long press is swallowed, otherwise the release would add one extra step
+       on top of the glide. Keyboard is untouched: Enter and Space raise a plain click,
+       so they still move one step. */
+    function zoomControl(label, content, dir) {
+      var single = dir > 0 ? ZOOM_STEP : 1 / ZOOM_STEP;
+      var power = dir > 0 ? 1 : -1;
+      var wait = null, frame = null, last = 0, repeated = false;
+
+      function stop() {
+        window.clearTimeout(wait);
+        if (frame) { window.cancelAnimationFrame(frame); damper(false); }
+        wait = frame = null;
+      }
+
+      function glide(now) {
+        var step = Math.min(0.1, (now - last) / 1000);   /* a dropped frame is capped */
+        last = now;
+        if (!zoom(Math.pow(HOLD_RATE, power * step), true)) { stop(); return; }
+        frame = window.requestAnimationFrame(glide);
+      }
+
+      /* The stutter of the old repetition was never the rate of the updates: the
+         element damps every camera-orbit it is given, so writing a new goal on each
+         frame made the camera chase a target it never reached, which reads as steps.
+         During a glide the damper is therefore taken out of the way, interpolation-decay
+         to its minimum, and the animation frame loop is the only thing smoothing the
+         move; the default is put back on release, so a single click keeps its ease. */
+      function damper(on) {
+        viewer.setAttribute('interpolation-decay', on ? DECAY_GLIDE : DECAY_DEF);
+      }
+
+      var button = control(label, content, null);
+      button.addEventListener('pointerdown', function (event) {
+        if (event.button && event.button !== 0) return;   /* left button and touch only */
+        stop();
+        repeated = false;
+        wait = window.setTimeout(function () {
+          repeated = true;
+          damper(true);
+          last = window.performance.now();
+          frame = window.requestAnimationFrame(glide);
+        }, HOLD_DELAY);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (type) {
+        button.addEventListener(type, stop);
+      });
+      button.addEventListener('click', function () {
+        if (repeated) { repeated = false; return; }
+        zoom(single);
+      });
+      return button;
+    }
+
+    /* the controls are the toolbar of the window the stage stands in, as in the model
+       window of the projects page; the viewer is still wrapped in a .mv-wrap, which
+       takes over its flex role in the stage. Without JavaScript the wrapper is never
+       built, the toolbar stays empty and is not drawn. */
+
+    /* Projection, always available on every model. Perspective is the 30deg field of
+       view the page loads with; the parallel one is the 1deg near orthographic already
+       used by the renders, which reads as a drawing. The radius stays in percent, so it
+       is resolved against the ideal distance of whichever field of view is in force and
+       the framing does not change with the projection: that is what removes the jump of
+       apparent size the two dampers used to produce. The choice is the visitor's and it
+       sticks: it survives a drag, auto-rotate and a zoom, and the timeout that a click
+       on a render leaves behind no longer touches it. Only Reset goes back to the
+       default projection. */
+    var flat = false, projBtn = null, spinBtn = null;
+    /* whether the model should be turning at all. It is the visitor's choice and it
+       survives everything except Reset: a click on a render stops the turntable to hold
+       the pose, and the return to the default view eight seconds later puts the rotation
+       back only if it was on when the visitor left it on. */
+    /* TWO DIFFERENT THINGS, AND THEY USED TO BE ONE VARIABLE. Whether this viewer is able
+       to turn at all is a property of the viewer and is read from rotation-per-second,
+       which stays on the element whether the turntable is running or not: it is what says
+       "this one knows how to turn" and it is what decides whether the button exists. The
+       sequence viewer, which drives its own camera, carries no such attribute and is still
+       offered no button. Whether it IS turning is the state below, and its default is now
+       off: the page opens on a still model and the button is there, unpressed, waiting. */
+    var canSpin = viewer.hasAttribute('rotation-per-second');
+    var spin = viewer.hasAttribute('auto-rotate');
+    /* the state Reset goes back to: the default of this viewer, and no longer a hard yes */
+    var spinHome = spin;
+
+    function rotate(on) {
+      spin = on;
+      if (on) { viewer.setAttribute('auto-rotate', ''); }
+      else { viewer.removeAttribute('auto-rotate'); }
+      if (spinBtn) {
+        spinBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        spinBtn.title = on ? 'The model is turning, stop it' : 'The model is still, make it turn';
+      }
+    }
+
+    function projection(on, jump, orbit) {
+      flat = on;
+      /* the parallel base is already narrow, so it leaves the lens less room: the zoom
+         is brought back inside whatever the new base allows before the view is written */
+      zoomAt = Math.min(zCeiling(), zoomAt);
+      applyView(false, orbit);
+      if (projBtn) {
+        projBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        projBtn.title = on ? 'Parallel projection, switch back to perspective'
+                           : 'Perspective, switch to parallel projection';
+      }
+      if (jump && viewer.updateComplete && typeof viewer.jumpCameraToGoal === 'function') {
+        viewer.updateComplete.then(function () { viewer.jumpCameraToGoal(); });
+      }
+    }
+    if (!isNaN(homePct)) {
+      var wrap = document.createElement('div');
+      wrap.className = 'mv-wrap';
+      viewer.parentNode.insertBefore(wrap, viewer);
+      wrap.appendChild(viewer);
+
+      var zoomBar = document.createElement('div');
+      zoomBar.className = 'mv-zoom';
+      zoomBar.appendChild(zoomControl('Zoom in', ICON_PLUS, -1));
+      zoomBar.appendChild(zoomControl('Zoom out', ICON_MINUS, 1));
+      /* the sequence viewer drives its own camera, so it is not offered a turntable; every
+         other viewer gets the button whether it is turning or not, and the label and the
+         pressed state are read from the state itself, so they cannot drift from the default */
+      if (canSpin) {
+        spinBtn = control(spin ? 'The model is turning, stop it'
+                               : 'The model is still, make it turn', ICON_SPIN,
+                          function () { rotate(!spin); });
+        spinBtn.setAttribute('aria-pressed', spin ? 'true' : 'false');
+        spinBtn.className = 'mv-spin';
+        zoomBar.appendChild(spinBtn);
+      }
+      projBtn = control('Perspective, switch to parallel projection', ICON_PROJ,
+                        function () { projection(!flat, true); });
+      projBtn.setAttribute('aria-pressed', 'false');
+      projBtn.className = 'mv-proj';
+      zoomBar.appendChild(projBtn);
+      zoomBar.appendChild(control('Back to the starting view', ICON_RESET,
+                                  function () { toDefault(true); }));
+      /* the commands are the toolbar of the window the stage stands in (a .ct-set of
+         .ct in its .win-tools); a stage outside a window keeps them over the model */
+      zoomBar.classList.add('ct-set');
+      Array.prototype.forEach.call(zoomBar.children, function (b) { b.classList.add('ct'); });
+      var win = stage.closest ? stage.closest('.win') : null;
+      var tools = win ? win.querySelector('.win-tools') : null;
+      (tools || wrap).appendChild(zoomBar);
+    }
+
+    /* what the block of the clip needs from this one: the frame factor, written with
+       the view, and a pose to hold (no turntable under a model that is being built) */
+    viewer.__stage = {
+      frame: function (k) {
+        if (Math.abs(k - frameK) < 1e-4) return;
+        frameK = k;
+        applyView(true);
+      },
+      hold: function () { window.clearTimeout(timer); if (spin) rotate(false); }
+    };
+  });
+})();
+
+/* ---- 2. THE PARTS of an assembly, each switched on and off on its own, through the public
+   scene graph API of model-viewer. A part is hidden by putting its materials in BLEND and
+   taking the alpha of their base colour factor to zero; the original alpha mode and factor
+   are kept and written back when the chip comes on again. The export gives every group its
+   own copy of the materials, named grp--<group>--<appearance>, so the prefix selects one
+   group and nothing else. A pin goes with its part; its legend row stays, dimmed.
+   model-tone.js has already toned the colours (capture phase), so what is remembered here
+   is the toned colour. */
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll('.win'), function (win) {
+    var viewer = win.querySelector('model-viewer');
+    var buttons = Array.prototype.slice.call(win.querySelectorAll('.mv-part'));
+    if (!viewer || !buttons.length) return;
+    var spots = Array.prototype.slice.call(viewer.querySelectorAll('.hs'));
+    var rows = Array.prototype.slice.call(win.querySelectorAll('.legend li'));
+    var saved = {};
+
+    function materials(group) {
+      var model = viewer.model;
+      if (!model || !model.materials) return [];
+      var p = 'grp--' + group + '--';
+      return model.materials.filter(function (m) {
+        return m.name && m.name.lastIndexOf(p, 0) === 0;
+      });
+    }
+
+    /* reading the pbr block of a material the scene never draws throws, the element loads
+       its materials lazily: a material that cannot be read is simply left alone */
+    function remember(m) {
+      if (!saved[m.name]) {
+        try {
+          saved[m.name] = {
+            mode: m.getAlphaMode ? m.getAlphaMode() : 'OPAQUE',
+            factor: m.pbrMetallicRoughness.baseColorFactor.slice()
+          };
+        } catch (e) { return null; }
+      }
+      return saved[m.name];
+    }
+
+    function apply(group, on) {
+      materials(group).forEach(function (m) {
+        var was = remember(m);
+        if (!was) return;
+        if (on) {
+          m.setAlphaMode(was.mode);
+          m.pbrMetallicRoughness.setBaseColorFactor(was.factor);
+        } else {
+          m.setAlphaMode('BLEND');
+          m.pbrMetallicRoughness.setBaseColorFactor(
+            [was.factor[0], was.factor[1], was.factor[2], 0]);
+        }
+      });
+      spots.forEach(function (el) {
+        if (el.getAttribute('data-group') === group) el.hidden = !on;
+      });
+      rows.forEach(function (li) {
+        if (li.getAttribute('data-group') === group) li.classList.toggle('is-off', !on);
+      });
+      if (!on && viewer.__hs) viewer.__hs.select(-1);
+      viewer.dispatchEvent(new CustomEvent('hs-refresh'));
+    }
+
+    buttons.forEach(function (button) {
+      var group = button.getAttribute('data-group');
+      button.title = 'Show or hide this part of the model';
+      button.addEventListener('click', function () {
+        var on = button.getAttribute('aria-pressed') !== 'true';
+        button.setAttribute('aria-pressed', on ? 'true' : 'false');
+        apply(group, on);
+      });
+    });
+
+    /* a chip that is off in the markup, or was switched off before the model arrived */
+    function sync() {
+      saved = {};
+      buttons.forEach(function (button) {
+        apply(button.getAttribute('data-group'),
+              button.getAttribute('aria-pressed') === 'true');
+      });
+    }
+    viewer.addEventListener('load', sync);
+    if (viewer.loaded) sync();
+  });
+})();
+
+/* ---- 3. THE CALLOUTS. The dot is the callout, always drawn and always on its point; its
+   card opens on demand, one at a time, from the pin or from its row in the legend, so the
+   model never carries a thicket of boxes and lines. A card is sent towards the side of the
+   viewer with more room and then clamped inside it, since model-viewer clips whatever
+   leaves its box. The elbow is drawn here: the SVG is a 600 unit square centred on the
+   anchor, one unit per CSS pixel, and the path runs from the rim of the pin to the edge of
+   the card wherever the card is, so a card can be dragged and its line follows. Without
+   JavaScript the legend still names every part.
+   A model that plays a clip has its pins only while it is whole (the viewer carries
+   .is-apart otherwise): a row of the legend clicked then puts the model together first. */
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll('.win'), function (win) {
+    var viewer = win.querySelector('model-viewer');
+    if (!viewer) return;
+    var spots = Array.prototype.slice.call(viewer.querySelectorAll('.hs'));
+    if (!spots.length) return;
+    var rows = Array.prototype.slice.call(win.querySelectorAll('.legend button'));
+    var waiting = false, arm = 18;
+
+    function measure() {
+      var value = window.getComputedStyle(spots[0]).getPropertyValue('--hs-arm');
+      arm = parseFloat(value) || 18;
+    }
+    function apart() { return viewer.classList.contains('is-apart'); }
+
+    function open(el, on) {
+      el.classList.toggle('is-open', on);
+      var pin = el.querySelector('.hs-pin');
+      if (pin) pin.setAttribute('aria-expanded', on ? 'true' : 'false');
+    }
+
+    /* one single active callout, whichever half asked for it: the pin on the model and
+       the row in the legend are two views of the same state */
+    function select(index) {
+      if (index >= 0 && apart() && viewer.__clip) viewer.__clip.assemble();
+      spots.forEach(function (el, i) { open(el, i === index && !el.hidden); });
+      rows.forEach(function (row, i) {
+        row.setAttribute('aria-pressed', i === index ? 'true' : 'false');
+      });
+      ask();
+    }
+    viewer.__hs = { select: select };
+
+    rows.forEach(function (row, i) {
+      ['pointerenter', 'focus'].forEach(function (type) {
+        row.addEventListener(type, function (event) {
+          /* a finger has no hover: its tap is the click below */
+          if (event.pointerType === 'touch' || apart()) return;
+          select(i);
+        });
+      });
+      row.addEventListener('click', function () {
+        select(row.getAttribute('aria-pressed') === 'true' && !apart() ? -1 : i);
+      });
+    });
+
+    function draw(el) {
+      var card = el.querySelector('.hs-box');
+      var paths = el.querySelectorAll('.hs-line path');
+      if (!card || !paths.length) return;
+      var point = el.getBoundingClientRect();
+      var box = card.getBoundingClientRect();
+      if (!box.width) return;
+      var ox = point.left - 300, oy = point.bottom - 300;
+      var right = (box.left + box.right) / 2 > point.left;
+      var ex = (right ? box.left : box.right) - ox;
+      var ey = box.top + box.height / 2 - oy;
+      var reach = Math.min(arm, Math.abs(ex - 300));
+      var kx = ex + (right ? -reach : reach);
+      /* the line starts on the rim of the pin, not under the number printed on it */
+      var pin = el.querySelector('.hs-pin');
+      var radius = (pin ? pin.getBoundingClientRect().width / 2 : 9.5) + 2;
+      var vx = kx - 300, vy = ey - 300;
+      var len = Math.sqrt(vx * vx + vy * vy) || 1;
+      var off = Math.min(len - 1, radius);
+      var sx = 300 + vx / len * off, sy = 300 + vy / len * off;
+      var d = 'M' + sx.toFixed(1) + ' ' + sy.toFixed(1) +
+              ' L' + kx.toFixed(1) + ' ' + ey.toFixed(1) + ' H' + ex.toFixed(1);
+      Array.prototype.forEach.call(paths, function (p) { p.setAttribute('d', d); });
+    }
+
+    /* a card the visitor has dragged is left where it was put */
+    function clamp(el, frame) {
+      var card = el.querySelector('.hs-box');
+      if (!card || el.dataset.moved) return;
+      var box = card.getBoundingClientRect();
+      if (!box.width) return;
+      var cx = parseFloat(card.style.getPropertyValue('--dx')) || 0;
+      var cy = parseFloat(card.style.getPropertyValue('--dy')) || 0;
+      var pad = 4, dx = 0, dy = 0;
+      if (box.left - cx < frame.left + pad) dx = frame.left + pad - (box.left - cx);
+      else if (box.right - cx > frame.right - pad) dx = frame.right - pad - (box.right - cx);
+      if (box.top - cy < frame.top + pad) dy = frame.top + pad - (box.top - cy);
+      else if (box.bottom - cy > frame.bottom - pad) dy = frame.bottom - pad - (box.bottom - cy);
+      card.style.setProperty('--dx', Math.round(dx) + 'px');
+      card.style.setProperty('--dy', Math.round(dy) + 'px');
+    }
+
+    function place() {
+      waiting = false;
+      var frame = viewer.getBoundingClientRect();
+      if (!frame.width) return;
+      var mid = frame.left + frame.width / 2;
+      spots.forEach(function (el) {
+        if (el.hidden || !el.classList.contains('is-open')) return;
+        if (!el.dataset.moved) {
+          var point = el.getBoundingClientRect();
+          var toLeft = point.left > mid;
+          el.classList.toggle('hs-l', toLeft);
+          el.classList.toggle('hs-r', !toLeft);
+        }
+        clamp(el, frame);
+        draw(el);
+      });
+    }
+
+    function ask() {
+      if (waiting) return;
+      waiting = true;
+      window.requestAnimationFrame(place);
+    }
+
+    /* the card is the only part of a callout that can be dragged; stopPropagation keeps
+       the drag away from camera-controls, which would turn the model under the finger */
+    spots.forEach(function (el) {
+      var card = el.querySelector('.hs-box');
+      var dot = el.querySelector('.hs-pin');
+      if (!card) return;
+      var dx = 0, dy = 0, fromX = 0, fromY = 0, id = null;
+
+      if (dot) {
+        dot.addEventListener('pointerdown', function (event) { event.stopPropagation(); });
+        dot.addEventListener('click', function (event) {
+          event.stopPropagation();
+          select(el.classList.contains('is-open') ? -1 : spots.indexOf(el));
+        });
+      }
+
+      card.addEventListener('pointerdown', function (event) {
+        if (event.button && event.button !== 0) return;
+        event.preventDefault();
+        event.stopPropagation();
+        id = event.pointerId;
+        dx = parseFloat(card.style.getPropertyValue('--dx')) || 0;
+        dy = parseFloat(card.style.getPropertyValue('--dy')) || 0;
+        fromX = event.clientX - dx;
+        fromY = event.clientY - dy;
+        try { card.setPointerCapture(id); } catch (e) { /* no capture, the drag still works */ }
+      });
+
+      card.addEventListener('pointermove', function (event) {
+        if (id === null || event.pointerId !== id) return;
+        event.preventDefault();
+        event.stopPropagation();
+        dx = event.clientX - fromX;
+        dy = event.clientY - fromY;
+        el.dataset.moved = '1';
+        card.style.setProperty('--dx', dx + 'px');
+        card.style.setProperty('--dy', dy + 'px');
+        ask();
+      });
+
+      ['pointerup', 'pointercancel'].forEach(function (type) {
+        card.addEventListener(type, function (event) {
+          if (id === null) return;
+          try { card.releasePointerCapture(id); } catch (e) { /* already released */ }
+          id = null;
+          event.stopPropagation();
+        });
+      });
+    });
+
+    /* a name in the text that lights its own pin: <button data-spot="3"> in a .surf list */
+    var feature = win.closest ? win.closest('.feature') : null;
+    if (feature) {
+      Array.prototype.forEach.call(feature.querySelectorAll('.surf button'), function (b) {
+        b.addEventListener('click', function () {
+          select(parseInt(b.getAttribute('data-spot'), 10) - 1);
+        });
+      });
+    }
+
+    viewer.addEventListener('camera-change', ask);
+    viewer.addEventListener('load', ask);
+    viewer.addEventListener('hs-refresh', ask);
+    window.addEventListener('resize', function () { measure(); ask(); });
+    measure();
+    ask();
+  });
+})();
+
+/* ---- 4. THE CLIP. A model exported with one animation (its assembly, a trial) carries
+   data-clip, the name of the clip, and the page holds, in the same window, a
+   <script type="application/json" class="clip-frames"> with rows of
+       [seconds, k, x, y, z]
+   k being how many times bigger than at rest the whole scene is at that moment and x, y, z
+   the centre of its box, in metres, glTF axes. The rest pose of the file is the LAST frame
+   of the clip: that is the pose model-viewer measures and frames, and the one the page
+   opens on.
+   The clip is never handed to the element to play: the time is written here, frame by
+   frame, so the same number drives the model, the cursor and the camera. The camera keeps
+   the whole scene in the frame while the parts travel: the radius is multiplied by k
+   (through the stage above) and the target follows the centre, plus whatever the hand has
+   added with a pan. The commands sit in the toolbar of the window: play and pause, and a
+   cursor from the first frame to the last. The pins belong to the finished model: while a
+   part is away from its place the viewer carries .is-apart and they are not drawn. */
+(function () {
+  var ICON_PLAY =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M8 5.2v13.6L19 12z"/></svg>';
+  var ICON_PAUSE =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M8.5 5.5v13M15.5 5.5v13"/></svg>';
+  var STEPS = 1000;   /* the cursor, in thousandths of the clip */
+
+  Array.prototype.forEach.call(document.querySelectorAll('model-viewer[data-clip]'), function (viewer) {
+    var win = viewer.closest ? viewer.closest('.win') : null;
+    var tools = win ? win.querySelector('.win-tools') : null;
+    if (!win || !tools) return;
+    var name = viewer.getAttribute('data-clip');
+    var speed = parseFloat(viewer.getAttribute('data-clip-speed')) || 1;
+    var what = viewer.getAttribute('data-clip-label') || 'animation';
+    var frames = [];
+    try {
+      frames = JSON.parse(win.querySelector('.clip-frames').textContent);
+    } catch (e) { frames = []; }
+
+    var dur = frames.length ? frames[frames.length - 1][0] : 0;
+    var t = dur, playing = false, last = 0, raf = 0, ready = false;
+    var shift = [0, 0, 0];     /* the centre the element measured, less the one of the file */
+    var offset = [0, 0, 0];    /* what a pan has added to the target */
+    var sent = null;           /* the target last written here: its string and its centre */
+
+    var set = document.createElement('div');
+    set.className = 'ct-set ct-end clip';
+    var play = document.createElement('button');
+    play.type = 'button';
+    play.className = 'ct clip-play';
+    var range = document.createElement('input');
+    range.type = 'range';
+    range.className = 'clip-range';
+    range.min = '0';
+    range.max = String(STEPS);
+    range.step = '1';
+    range.value = String(STEPS);
+    range.setAttribute('aria-label', 'Position in the ' + what);
+    set.appendChild(play);
+    set.appendChild(range);
+    tools.appendChild(set);
+
+    function label() {
+      var text = playing ? 'Pause the ' + what : 'Play the ' + what;
+      play.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+      play.setAttribute('aria-label', text);
+      play.title = text;
+    }
+
+    /* the frame of the scene at a time: linear between two rows */
+    function frameAt(time) {
+      if (!frames.length) return null;
+      var a = frames[0], b = frames[frames.length - 1], i;
+      if (time <= a[0]) b = a;
+      else if (time >= b[0]) a = b;
+      else {
+        for (i = 1; i < frames.length; i++) {
+          if (frames[i][0] >= time) { a = frames[i - 1]; b = frames[i]; break; }
+        }
+      }
+      var f = b[0] > a[0] ? (time - a[0]) / (b[0] - a[0]) : 0;
+      return {
+        k: a[1] + (b[1] - a[1]) * f,
+        centre: [a[2] + (b[2] - a[2]) * f + shift[0],
+                 a[3] + (b[3] - a[3]) * f + shift[1],
+                 a[4] + (b[4] - a[4]) * f + shift[2]]
+      };
+    }
+
+    function parse(target) {
+      var p = (target || '').split(/\s+/).map(parseFloat);
+      return p.length === 3 && !p.some(isNaN) ? p : null;
+    }
+
+    /* the camera: radius and target for the scene as it stands now */
+    function follow() {
+      var f = frameAt(t);
+      if (!f || !viewer.__stage) return;
+      var now = viewer.getAttribute('camera-target');
+      if (now === null) {
+        offset = [0, 0, 0];                       /* Reset, or nothing written yet */
+      } else if (sent && now !== sent.text) {     /* the hand has carried the target */
+        var p = parse(now);
+        if (p) offset = [p[0] - sent.centre[0], p[1] - sent.centre[1], p[2] - sent.centre[2]];
+      }
+      viewer.__frame = { centre: f.centre, k: f.k };
+      var whole = t >= dur - 1e-3;
+      var still = !offset[0] && !offset[1] && !offset[2];
+      if (whole && still) {
+        /* the finished model, untouched: exactly the page without a clip */
+        if (now !== null) viewer.removeAttribute('camera-target');
+        sent = null;
+      } else {
+        var text = (f.centre[0] + offset[0]).toFixed(4) + 'm ' +
+                   (f.centre[1] + offset[1]).toFixed(4) + 'm ' +
+                   (f.centre[2] + offset[2]).toFixed(4) + 'm';
+        if (text !== now) viewer.setAttribute('camera-target', text);
+        sent = { text: text, centre: f.centre };
+      }
+      viewer.__stage.frame(f.k);
+      if (typeof viewer.jumpCameraToGoal === 'function') viewer.jumpCameraToGoal();
+    }
+
+    function show() {
+      if (!ready) return;
+      /* the element loops its clip, so the very end would wrap to the first frame: the
+         last instant shown is a hair before it */
+      viewer.currentTime = Math.min(t, dur - 1e-3);
+      var whole = t >= dur - 1e-3;
+      if (!whole && !viewer.classList.contains('is-apart') && viewer.__hs) viewer.__hs.select(-1);
+      viewer.classList.toggle('is-apart', !whole);
+      win.classList.toggle('is-apart', !whole);
+      var p = dur > 0 ? t / dur : 1;
+      range.value = String(Math.round(p * STEPS));
+      range.style.setProperty('--p', p.toFixed(4));
+      follow();
+      if (!whole) viewer.dispatchEvent(new CustomEvent('hs-refresh'));
+    }
+
+    function tick(now) {
+      var step = Math.min(0.1, (now - last) / 1000);   /* a dropped frame is capped */
+      last = now;
+      t = Math.min(dur, t + step * speed);
+      show();
+      if (t >= dur) { stop(); return; }
+      raf = window.requestAnimationFrame(tick);
+    }
+
+    function stop() {
+      if (raf) window.cancelAnimationFrame(raf);
+      raf = 0;
+      playing = false;
+      label();
+    }
+
+    function start() {
+      if (!ready || playing) return;
+      if (t >= dur - 1e-3) t = 0;
+      if (viewer.__stage) viewer.__stage.hold();
+      playing = true;
+      label();
+      last = window.performance.now();
+      raf = window.requestAnimationFrame(tick);
+    }
+
+    play.addEventListener('click', function () { if (playing) stop(); else start(); });
+    range.addEventListener('input', function () {
+      stop();
+      if (viewer.__stage) viewer.__stage.hold();
+      t = dur * parseFloat(range.value) / STEPS;
+      show();
+    });
+    viewer.addEventListener('stage-reset', follow);
+    viewer.__clip = {
+      assemble: function () { stop(); t = dur; show(); }
+    };
+
+    /* the element builds the action of the clip when the model arrives, a moment before or
+       after its load event: wait for the duration to be there, then open on the last frame */
+    function arm(tries) {
+      viewer.animationName = name;
+      try { viewer.pause(); } catch (e) { /* not ready */ }
+      var d = viewer.duration;
+      if (!(d > 0)) {
+        if (tries > 0) window.requestAnimationFrame(function () { arm(tries - 1); });
+        return;
+      }
+      if (!frames.length) frames = [[0, 1, 0, 0, 0], [d, 1, 0, 0, 0]];
+      /* the rows are in the seconds of the file; the element may round its own end */
+      var scale = d / frames[frames.length - 1][0];
+      frames.forEach(function (row) { row[0] *= scale; });
+      dur = d;
+      var c = null;
+      try { c = viewer.getBoundingBoxCenter(); } catch (e) { c = null; }
+      var end = frames[frames.length - 1];
+      shift = c ? [c.x - end[2], c.y - end[3], c.z - end[4]] : [0, 0, 0];
+      ready = true;
+      t = dur;
+      show();
+    }
+    label();
+    viewer.addEventListener('load', function () { ready = false; arm(120); });
+    if (viewer.loaded) arm(120);
+  });
+})();
+
+/* ---- 5. THE READING. The rail of the stages fills as the block is scrolled, and the stage
+   nearest the middle of the screen is the one lit, in the list and in the line of names
+   above it. That line is a display, not a control: the same names are the headings a few
+   pixels below. Without JavaScript the rail is a plain line and every stage reads the same. */
+(function () {
+  /* one closure per featured block, so two on one page never share a state */
+  Array.prototype.forEach.call(document.querySelectorAll('.feature'), function (feature) {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var steps = Array.prototype.slice.call(feature.querySelectorAll('.step'));
+    var wrap = feature.querySelector('.steps-wrap');
+    if (!steps.length || !wrap) return;
+    var names = Array.prototype.slice.call(feature.querySelectorAll('.phases span[data-flow]'));
+    if (reduce) wrap.style.setProperty('--p', '1');
+    var waiting = false;
+
+    function update() {
+      waiting = false;
+      var mid = window.innerHeight / 2;
+      var first = steps[0].getBoundingClientRect();
+      var last = steps[steps.length - 1].getBoundingClientRect();
+      var span = last.bottom - first.top;
+      if (!reduce && span > 0) {
+        var p = Math.max(0, Math.min(1, (mid - first.top) / span));
+        wrap.style.setProperty('--p', p.toFixed(3));
+      }
+      var box = feature.getBoundingClientRect();
+      var onScreen = box.bottom > 0 && box.top < window.innerHeight;
+      var best = null, bestGap = Infinity;
+      steps.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        var gap = Math.abs((r.top + r.bottom) / 2 - mid);
+        if (gap < bestGap) { bestGap = gap; best = el; }
+      });
+      var key = onScreen && best ? best.getAttribute('data-flow') : null;
+      steps.forEach(function (el) { el.classList.toggle('is-active', onScreen && el === best); });
+      names.forEach(function (g) { g.classList.toggle('on', g.getAttribute('data-flow') === key); });
+    }
+
+    function ask() {
+      if (waiting) return;
+      waiting = true;
+      window.requestAnimationFrame(update);
+    }
+
+    window.addEventListener('scroll', ask, { passive: true });
+    window.addEventListener('resize', ask);
+    window.addEventListener('load', ask);
+    update();
+  });
+})();
