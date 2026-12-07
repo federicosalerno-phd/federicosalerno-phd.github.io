@@ -114,7 +114,8 @@
   --ctl-h:31px;                     /* a strip of --fs text: SlantUI .btn (SPEC 4.3), a card's name */
   --btn-sm-h:27px;                  /* a strip of --fs-sm text: SlantUI .btn-sm, a ghost button,
                                        a row of a legend */
-  --card-min:200px;                 /* the narrowest a card gets before the grid drops a column */
+  --card-min:124px;                 /* the narrowest a card gets before the grid drops a column:
+                                       five columns in the reading column, small tiles */
   --ring:2px;                       /* focus ring, inset, keyboard only */
 
   /* ---- metrics: time. A hover is a colour change, plus the one motion ---- */
@@ -446,16 +447,16 @@ h1{
   object-fit:cover;
   background:var(--surface-0);
 }
-/* the name: a strip as tall as a SlantUI button (SPEC 4.3), its padding and its type, one
+/* the name: a strip as tall as a small SlantUI button, --btn-sm-h at --fs-sm, one
    line whatever the name, so every card in a row is the same height; a long name ends in
    an ellipsis and is read whole in the title of the window it opens */
 .card-name{
   display:block;
-  height:var(--ctl-h);
-  padding:0 var(--sp-3);
+  height:var(--btn-sm-h);
+  padding:0 var(--sp-2);
   overflow:hidden;
-  font-size:var(--fs);
-  line-height:var(--ctl-h);
+  font-size:var(--fs-sm);
+  line-height:var(--btn-sm-h);
   white-space:nowrap;
   text-overflow:ellipsis;
 }
@@ -809,7 +810,7 @@ model-viewer{
   .list,
   .block,
   .back{margin-top:var(--slot-2)}
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   /* the photos leave the column for a row of small squares above the model */
   .mv-split{flex-direction:column}
   .shots{order:-1;flex-direction:row;width:auto}
