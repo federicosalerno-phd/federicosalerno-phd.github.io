@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="google-site-verification" content="MNWCgu7jJLDu3dV_eR-QcmXRab5yPNUmY1I76dgaRys" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta property="og:site_name" content="Federico Salerno" />
+  <link rel="canonical" href="https://federicosalerno.phd/biomedical-bench.html" />
+  <meta name="description" content="A bench that knocks the patient marker of a phantom head with a pendulum, and ImpactGuide, the app that runs each trial. Unpublished work in progress." />
+  <meta property="og:title" content="A pendulum that knocks the patient marker, Federico Salerno" />
+  <meta property="og:description" content="A bench that knocks the patient marker of a phantom head with a pendulum, and ImpactGuide, the app that runs each trial. Unpublished work in progress." />
+  <meta property="og:url" content="https://federicosalerno.phd/biomedical-bench.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://federicosalerno.phd/assets/biomedical/impact-bench/photos/shot-grid.png" />
+  <meta property="og:image:width" content="820" />
+  <meta property="og:image:height" content="820" />
+  <meta property="og:image:alt" content="The bench: a phantom head with its marker, the pendulum in front of it and the arm with phone and scanner" />
+  <meta name="twitter:card" content="summary" />
+  <title>A pendulum that knocks the patient marker, Federico Salerno</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://federicosalerno.phd/biomedical-bench.html",
+        "url": "https://federicosalerno.phd/biomedical-bench.html",
+        "name": "A pendulum that knocks the patient marker",
+        "description": "A bench that strikes the patient marker of a phantom head with a pendulum, then finds where the marker went with a 3D scanner and a phone on a turning arm. A desktop app, ImpactGuide, guides every trial step by step. Unpublished work in progress.",
+        "inLanguage": "en",
+        "image": "https://federicosalerno.phd/assets/biomedical/impact-bench/photos/shot-grid.png",
+        "isPartOf": {
+          "@type": "WebSite",
+          "@id": "https://federicosalerno.phd/#website",
+          "name": "Federico Salerno",
+          "url": "https://federicosalerno.phd/"
+        },
+        "author": { "@id": "https://federicosalerno.phd/#person" },
+        "copyrightHolder": { "@id": "https://federicosalerno.phd/#person" },
+        "copyrightYear": 2026,
+        "breadcrumb": { "@id": "https://federicosalerno.phd/biomedical-bench.html#breadcrumb" }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://federicosalerno.phd/#person",
+        "name": "Federico Salerno",
+        "url": "https://federicosalerno.phd/"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://federicosalerno.phd/biomedical-bench.html#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Federico Salerno", "item": "https://federicosalerno.phd/" },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Research and tools",
+            "item": "https://federicosalerno.phd/biomedical.html"
+          },
+          { "@type": "ListItem", "position": 3, "name": "Impact bench" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/css/slant.css">
+  <script type="module" src="https://unpkg.com/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+  <script src="/assets/js/model-tone.js" defer></script>
+  <script src="/assets/js/model-stage.js" defer></script>
+  <style>
+    /* Impact bench only: the screens of ImpactGuide as a picture in a window of the site, with
+       a row of switches that swaps the picture. Everything else is /assets/css/slant.css. */
+    .app-win .win-stage.stage{padding:var(--sp-1)}
+    .ui-shot{
+      display:block;
+      width:100%;
+      height:auto;
+      border-radius:var(--r-xs);
+    }
+  </style>
+</head>
+<body>
+<a class="skip" href="#works">Skip to the work</a>
+
+<header class="titlebar">
+  <div class="tbar-brand">
+    <a class="tbar-logo-btn" href="/" aria-label="Home"><img class="tbar-logo" src="/assets/icon.svg" alt="" width="22" height="22"></a>
+    <span class="tbar-name"><b>Federico Salerno</b><span class="tbar-page">Impact bench</span></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <header>
+    <h1>A pendulum that knocks the patient marker</h1>
+    <p class="lede">Work in progress, shown as designed: the bench is drawn in Blender and not built yet, and its app, ImpactGuide, is at an early stage.</p>
+  </header>
+
+  <ol class="works" id="works">
+
+    <!-- One work per page. The model is exported from the Blender scene of the bench with
+         drafts/research/tools/export_bench.py and glb_anim_finish.py: one clip, Trial, that
+         starts and ends on the rest pose. The clip is an illustration built on the rig of the
+         scene; the marker moves by the travel its link allows, not by a measured amount.
+         Unpublished work: no results on this page and no download of the model. -->
+
+    <li class="work feature" id="impact-bench">
+      <div class="feature-head">
+        <p class="kind">Test bench</p>
+        <h2>A pendulum that knocks the patient marker</h2>
+        <p class="dek">A bench that strikes the patient marker of a phantom head with a pendulum,
+          then finds where the marker went with a 3D scanner and a phone on a turning arm. A
+          desktop app, ImpactGuide, guides every trial step by step.</p>
+        <p class="meta">Unpublished work in progress. &#169; 2026 Federico Salerno, all rights reserved.</p>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-media">
+        <div class="win">
+        <div class="win-bar"><div class="win-head"><p class="win-name">Impact bench</p></div></div>
+        <div class="win-tools"></div>
+        <div class="win-stage stage">
+        <div class="mv-split">
+        <!-- disable-zoom and disable-pan: the wheel and a one finger swipe stay with the page,
+             zoom and pan belong to model-stage.js. -->
+        <model-viewer id="mv-bench" class="pins"
+          src="/assets/biomedical/impact-bench/model/bench.glb"
+          alt="3D model of the bench: a phantom head on a post at the centre of a white board, a pendulum on a column in front of it, and an arm that carries a phone and a 3D scanner, both on a ring track"
+          data-clip="Trial" data-clip-label="trial" data-clip-speed="1.5" animation-name="Trial"
+          camera-controls touch-action="pan-y" disable-zoom disable-pan
+          auto-rotate-delay="3000" rotation-per-second="17.6deg"
+          orbit-sensitivity="0.334" interpolation-decay="25"
+          camera-orbit="-38deg 66deg 105%" field-of-view="30deg"
+          min-field-of-view="0.2deg"
+          max-camera-orbit="Infinity 157.5deg 3600%"
+          interaction-prompt="none" shadow-intensity="1" shadow-softness="0.6" exposure="0.75" tone-mapping="neutral" environment-image="/assets/env/studio.hdr" loading="lazy">
+          <div class="mv-poster" slot="poster">3D preview, loading</div>
+          <div class="hs hs-r" slot="hotspot-1" data-group="head" data-position="-0.0253m 0.2795m -0.0883m" data-normal="-0.941m 0.339m 0.001m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="1, Silicone face">1</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Silicone face</b><span class="hs-s">Cast, on a printed skull and jaw</span></span>
+          </div>
+          <div class="hs hs-r" slot="hotspot-2" data-group="head" data-position="-0.0015m 0.2155m 0.0149m" data-normal="-0.000m 0.352m 0.936m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="2, Patient marker">2</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Patient marker</b><span class="hs-s">ChArUco board, three spheres, strike cap</span></span>
+          </div>
+          <div class="hs hs-r" slot="hotspot-3" data-group="head" data-position="0.0318m 0.1887m -0.0531m" data-normal="-0.727m -0.035m 0.685m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="3, Head star">3</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Head star</b><span class="hs-s">Four spheres, for the scanner only</span></span>
+          </div>
+          <div class="hs hs-r" slot="hotspot-4" data-group="pendulum" data-position="-0.0020m 0.3650m 0.0452m" data-normal="-0.634m 0.000m 0.773m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="4, Pendulum">4</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Pendulum</b><span class="hs-s">Steel arm, washers as the mass</span></span>
+          </div>
+          <div class="hs hs-r" slot="hotspot-5" data-group="pendulum" data-position="-0.0244m 0.5117m 0.0751m" data-normal="0.006m 0.491m 0.871m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="5, Protractor">5</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Protractor</b><span class="hs-s">Nine release holes, 10 to 50&#176;</span></span>
+          </div>
+          <div class="hs hs-r" slot="hotspot-6" data-group="arm" data-position="0.0652m 0.3701m 0.2762m" data-normal="-0.116m 0.275m 0.954m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="6, Phone">6</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Phone</b><span class="hs-s">Four stops on the turning arm</span></span>
+          </div>
+          <div class="hs hs-r" slot="hotspot-7" data-group="arm" data-position="0.1348m 0.1547m 0.3274m" data-normal="-0.786m -0.023m 0.618m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="7, Scanner">7</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Scanner</b><span class="hs-s">Two scans after each blow</span></span>
+          </div>
+          <div class="hs hs-r" slot="hotspot-8" data-group="base" data-position="-0.0238m 0.0108m 0.2558m" data-normal="-0.073m 0.660m 0.747m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="8, Ring track">8</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Ring track</b><span class="hs-s">Printed half ring for both carriages</span></span>
+          </div>
+        </model-viewer>
+        <ul class="shots">
+          <li data-orbit="-90deg 90deg" data-view="side view"><img src="/assets/biomedical/impact-bench/photos/shot-side.png" width="820" height="820" alt="The bench from the side: the face in profile and the pendulum at the marker" loading="lazy" /></li>
+          <li data-orbit="0deg 0deg" data-view="top view"><img src="/assets/biomedical/impact-bench/photos/shot-top.png" width="820" height="820" alt="The bench from above, with the ring track around the struck point" loading="lazy" /></li>
+          <li data-orbit="100deg 65deg" data-view="view of the sensor arm"><img src="/assets/biomedical/impact-bench/photos/shot-arm.png" width="820" height="820" alt="The bench from the sensor arm, with the phone above the scanner" loading="lazy" /></li>
+        </ul>
+        </div>
+        <script type="application/json" class="clip-frames">[[0.0,1.0,0.0068,0.3329,0.0903],[0.25,1.0,0.0068,0.3329,0.0903],[0.5,1.0,0.0068,0.3329,0.0903],[0.75,1.0,0.0068,0.3329,0.0903],[1.0,1.0,0.0068,0.3329,0.0903],[1.25,1.0,0.0068,0.3329,0.0903],[1.5,1.0,0.0068,0.3329,0.0903],[1.75,1.0,0.0068,0.3329,0.0903],[2.0,1.0,0.0068,0.3329,0.0903],[2.25,1.0,0.0068,0.3329,0.0903],[2.5,1.0,0.0068,0.3329,0.0903],[2.75,1.0,0.0068,0.3329,0.0903],[3.0,1.0,0.0068,0.3329,0.0903],[3.25,1.0,0.0068,0.3329,0.0903],[3.5,1.0,0.0068,0.3329,0.0903],[3.75,1.0,0.0068,0.3329,0.0903],[4.0,1.0,0.0068,0.3329,0.0903],[4.25,1.0,0.0068,0.3329,0.0903],[4.5,1.0,0.0068,0.3329,0.0903],[4.75,1.0,0.0068,0.3329,0.0903],[5.0,1.0,0.0068,0.3329,0.0903],[5.25,1.0,0.0068,0.3329,0.0903],[5.5,1.0,0.0068,0.3329,0.0903],[5.75,1.0,0.0068,0.3329,0.0903],[6.0,1.0,0.0068,0.3329,0.0903],[6.25,1.0,0.0068,0.3329,0.0903],[6.5,1.0,0.0068,0.3329,0.0903],[6.75,1.0,0.0068,0.3329,0.0903],[7.0,1.0,0.0068,0.3329,0.0903],[7.25,1.0,0.0068,0.3329,0.0903],[7.5,1.003,0.0068,0.3329,0.0935],[7.75,1.011,0.0068,0.3329,0.1026],[8.0,1.018,0.0068,0.3329,0.1108],[8.25,1.021,0.0068,0.3329,0.113],[8.5,1.017,0.0068,0.3329,0.1092],[8.75,1.012,0.0068,0.3329,0.1038],[9.0,1.01,0.0068,0.3329,0.1017],[9.25,1.01,0.0068,0.3329,0.1017],[9.5,1.01,0.0068,0.3329,0.1019],[9.75,1.017,0.0068,0.3329,0.1086],[10.0,1.02,0.0068,0.3329,0.1124],[10.25,1.02,0.0068,0.3329,0.1125],[10.5,1.02,0.0068,0.3329,0.1125],[10.75,1.021,0.0068,0.3329,0.1131],[11.0,1.018,0.0068,0.3329,0.1104],[11.25,1.017,0.0068,0.3329,0.1091],[11.5,1.017,0.0068,0.3329,0.1091],[11.75,1.016,0.0068,0.3329,0.1077],[12.0,1.006,0.0068,0.3329,0.0973],[12.25,1.0,0.0068,0.3329,0.0903],[12.5,1.0,0.0068,0.3329,0.0903],[12.75,1.0,0.0068,0.3329,0.0903],[13.0,1.0,0.0068,0.3329,0.0903],[13.25,1.0,0.0068,0.3329,0.0903],[13.5,1.0,0.0068,0.3329,0.0903],[13.75,1.0,0.0068,0.3329,0.0903],[14.0,1.0,0.0068,0.3329,0.0903],[14.25,1.0,0.0068,0.3329,0.0903],[14.5,1.0,0.0068,0.3329,0.0903],[14.75,1.0,0.0068,0.3329,0.0903],[15.0,1.0,0.0068,0.3329,0.0903],[15.25,1.0,0.0068,0.3329,0.0903],[15.375,1.0,0.0068,0.3329,0.0903]]</script>
+        <div class="mv-parts">
+          <span class="parts-t">Parts</span>
+          <button type="button" class="mv-part" data-group="head" aria-pressed="true">Phantom and marker</button>
+          <button type="button" class="mv-part" data-group="pendulum" aria-pressed="true">Pendulum</button>
+          <button type="button" class="mv-part" data-group="arm" aria-pressed="true">Sensor arm</button>
+          <button type="button" class="mv-part" data-group="base" aria-pressed="true">Base and lights</button>
+        </div>
+        <ul class="legend legend-2">
+          <li data-group="head"><button type="button" data-spot="1" aria-pressed="false"><b>1</b><span>Silicone face<span class="legend-s">, Cast, on a printed skull and jaw</span></span></button></li>
+          <li data-group="head"><button type="button" data-spot="2" aria-pressed="false"><b>2</b><span>Patient marker<span class="legend-s">, ChArUco board, three spheres, strike cap</span></span></button></li>
+          <li data-group="head"><button type="button" data-spot="3" aria-pressed="false"><b>3</b><span>Head star<span class="legend-s">, Four spheres, for the scanner only</span></span></button></li>
+          <li data-group="pendulum"><button type="button" data-spot="4" aria-pressed="false"><b>4</b><span>Pendulum<span class="legend-s">, Steel arm, washers as the mass</span></span></button></li>
+          <li data-group="pendulum"><button type="button" data-spot="5" aria-pressed="false"><b>5</b><span>Protractor<span class="legend-s">, Nine release holes, 10 to 50&#176;</span></span></button></li>
+          <li data-group="arm"><button type="button" data-spot="6" aria-pressed="false"><b>6</b><span>Phone<span class="legend-s">, Four stops on the turning arm</span></span></button></li>
+          <li data-group="arm"><button type="button" data-spot="7" aria-pressed="false"><b>7</b><span>Scanner<span class="legend-s">, Two scans after each blow</span></span></button></li>
+          <li data-group="base"><button type="button" data-spot="8" aria-pressed="false"><b>8</b><span>Ring track<span class="legend-s">, Printed half ring for both carriages</span></span></button></li>
+        </ul>
+        <noscript><div class="mv-poster">The 3D preview requires JavaScript</div></noscript>
+        </div>
+        <div class="win-status">
+          <p class="status-text">One trial, as drawn: the pendulum turns to its direction, is
+            lifted and let go, then the arm takes the phone through its four stops. The marker
+            moves by the travel its link allows, not by a measured amount.</p>
+        </div>
+        </div>
+        </div>
+
+        <div class="feature-text">
+
+          <p class="dek-q">In surgery guided by Augmented Reality, the overlay of the patient's
+            anatomy follows a marker fixed to the teeth. If someone knocks the marker, it can move,
+            and the overlay no longer sits on the patient. To study this, the knock has to be
+            repeatable and the real move of the marker has to be measured.</p>
+
+          <p class="phases" aria-hidden="true"><span data-flow="0"><b>01</b>Phantom</span> <i>&#183;</i> <span data-flow="1"><b>02</b>Pendulum</span> <i>&#183;</i> <span data-flow="2"><b>03</b>Sensors</span> <i>&#183;</i> <span data-flow="3"><b>04</b>Ground truth</span> <i>&#183;</i> <span data-flow="4"><b>05</b>App</span></p>
+
+          <div class="steps-wrap">
+          <ol class="steps">
+            <li class="step" data-flow="0"><p class="step-n">01</p>
+              <h3>Phantom and marker</h3>
+              <p class="lead">A printed skull and mandible carry a cast silicone face. A dental splint locks the mandible in occlusion, so head, jaw and face move as one body. The marker plate sits on a short link that plugs into the splint through one of two interfaces: A slides and stays where it was pushed, B springs back. A replaceable cap on top takes every blow, never the board.</p>
+              <div class="obj"><p class="obj-t">The marker</p><ul class="spec"><li><b>5 &#215; 5</b><span>ChArUco board, 9 mm squares</span></li><li><b>3</b><span>matte spheres of 15 mm on the plate</span></li><li><b>8 and 6 mm</b><span>travel of interface A and of interface B</span></li><li><b>1:10</b><span>taper that holds the link on the splint</span></li></ul></div>
+              <p class="obj-cap">A rigid surgical cap in two halves covers the back of the head and its screws. The head stands on a single aluminium post. The model shows interface A.</p>
+            </li>
+            <li class="step" data-flow="1"><p class="step-n">02</p>
+              <h3>Impact pendulum</h3>
+              <p class="lead">A steel arm swings on two ball bearings at the top of an aluminium column. A crank lifts it to the chosen hole of a protractor, then it is released from rest onto the cap. The column rides on a carriage that runs on a printed ring track around a pivot right under the struck point, so the point hit stays the same from every direction.</p>
+              <div class="obj"><p class="obj-t">The blow</p><ul class="spec"><li><b>9</b><span>release angles, 10 to 50&#176; in steps of 5&#176;</span></li><li><b>3</b><span>strike directions: 0, 45 and 70&#176;</span></li><li><b>237.9 g</b><span>swinging mass in the CAD model, six steel washers per side</span></li><li><b>302 mm</b><span>from the axle to the contact point</span></li></ul></div>
+              <p class="obj-cap">Above 50&#176; the mass would hit the column. Printed spacers of the same size take the place of the washers for a lighter pendulum.</p>
+            </li>
+            <li class="step" data-flow="2"><p class="step-n">03</p>
+              <h3>Scanner and phone on one arm</h3>
+              <p class="lead">A second carriage on the same ring carries a post with the scanner low and the phone high. An index plunger locks the arm at four stops for the photos. Scanner and phone never work at the same time, so the light the scanner projects never shows in the photos. The phone stays in its cradle and is driven from the computer over USB.</p>
+              <div class="obj"><p class="obj-t">The sensors</p><ul class="spec"><li><b>4</b><span>phone stops: 0, 15, 30 and 45&#176; from the normal of the marker plate</span></li><li><b>290 mm</b><span>about, from the phone lens to the struck point</span></li><li><b>4096 &#215; 3072</b><span>photos; video at 3840 &#215; 2160, 30 fps</span></li><li><b>200 &#215; 150 mm</b><span>field of view of the scanner</span></li></ul></div>
+              <p class="obj-cap">Phone: Poco X7 Pro, main camera in manual mode with fixed focus, exposure and white balance. Scanner: Shining 3D EinScan-SP V2. Two battery LED panels above the head light the photos.</p>
+            </li>
+            <li class="step" data-flow="3"><p class="step-n">04</p>
+              <h3>Ground truth</h3>
+              <p class="lead">After each blow the scanner takes two scans from the arm, with the lights off. Software finds the matte spheres on the marker and on a small star fixed to the mandible, and fits each sphere with a fixed radius. Comparing the two sets gives the real move of the marker relative to the head.</p>
+              <div class="obj"><p class="obj-t">The reference</p><ul class="spec"><li><b>7</b><span>spheres of 15 mm: 3 on the marker, 4 on the head star</span></li><li><b>2</b><span>scans per trial</span></li><li><b>0.05 mm</b><span>accuracy declared by the maker of the scanner</span></li><li><b>3 mm</b><span>cap displacement that calls for resetting interface A</span></li></ul></div>
+              <p class="obj-cap">The phone never sees the spheres of the head, so they cannot become a cue for the software under test.</p>
+            </li>
+            <li class="step" data-flow="4"><p class="step-n">05</p>
+              <h3>ImpactGuide runs each trial</h3>
+              <p class="lead">ImpactGuide is a desktop app in Python with a web interface. It shows the next trial of a seeded random sequence, highlights only what changes, and asks for one confirmation per step. It triggers photos and video on the phone and writes a log with an audit trail; raw files are never overwritten.</p>
+              <div class="obj"><p class="obj-t">The campaign</p><ul class="spec"><li><b>128</b><span>trials: 2 interfaces &#215; 9 angles &#215; 3 directions &#215; 2 repetitions, plus 20 with a surgical drape</span></li><li><b>5 min</b><span>about, for one trial</span></li><li><b>1920 &#215; 1440</b><span>live stream from the phone</span></li><li><b>6</b><span>languages of the interface</span></li></ul></div>
+              <p class="obj-cap">The app is at an early stage: today it guides the calibration of the phone and the trials. Watching the folder of the scanner, live AR and the analysis are the next pages.</p>
+            </li>
+          </ol>
+          </div>
+          <ul class="links">
+            <li><a href="https://github.com/federicosalerno-phd/ImpactGuide" target="_blank" rel="noopener">ImpactGuide, GitHub</a></li>
+            <li><a href="/biomedical-mould.html">Face mould</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <section class="sub" id="impactguide">
+        <h3>ImpactGuide</h3>
+        <p class="lead">Two screens of the app in its simulation mode: the home, with the four
+          parts of the work, and the calibration plate of the phone, a ChArUco board of 11 by 8
+          squares of 20 mm that takes the place of the head on the same post.</p>
+        <div class="win app-win">
+        <div class="win-bar"><div class="win-head"><p class="win-name">ImpactGuide</p></div></div>
+        <div class="win-stage stage">
+          <img class="ui-shot" id="ui-shot" src="/assets/biomedical/impact-bench/app/home.png" width="1280" height="688"
+            alt="ImpactGuide, home: Calibrate the phone, Live AR, Run the trials, Scans and results" loading="lazy" />
+          <div class="mv-parts" role="group" aria-label="Screen">
+            <span class="parts-t">Screen</span>
+            <button type="button" class="mv-part" data-shot="home" data-alt="ImpactGuide, home: Calibrate the phone, Live AR, Run the trials, Scans and results" aria-pressed="true">Home</button>
+            <button type="button" class="mv-part" data-shot="calibration" data-alt="ImpactGuide, calibration: the 3D printed ChArUco plate and the three caliper readings that check its size" aria-pressed="false">Calibration plate</button>
+          </div>
+        </div>
+        </div>
+      </section>
+    </li>
+
+  </ol>
+
+  <a class="back" href="/biomedical.html">Back to Research and tools</a>
+</main>
+
+<footer class="foot" id="foot">
+  <div class="foot-inner">
+    <ul class="contacts">
+      <li><a href="mailto:federico.salerno@polito.it">federico.salerno@polito.it</a></li>
+      <li><a href="https://scholar.google.com/citations?user=8L0Gc0IAAAAJ" target="_blank" rel="noopener">Scholar</a></li>
+      <li><a href="https://orcid.org/0000-0001-5282-9513" target="_blank" rel="noopener">ORCID</a></li>
+      <li><a href="https://www.linkedin.com/in/f-salerno" target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href="/federico_salerno_cv.pdf" target="_blank" rel="noopener">CV</a></li>
+    </ul>
+    <p class="copy">© 2026 Federico Salerno</p>
+  </div>
+</footer>
+
+<script src="/assets/js/mesh-field.js" defer></script>
+<script>
+  /* the screens of ImpactGuide: one switch on at a time, the picture follows it */
+  (function () {
+    var img = document.getElementById('ui-shot');
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.mv-part[data-shot]'));
+    if (!img || !buttons.length) return;
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        buttons.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        img.src = '/assets/biomedical/impact-bench/app/' + b.dataset.shot + '.png';
+        img.alt = b.dataset.alt;
+      });
+    });
+  })();
+</script>
+</body>
+</html>
