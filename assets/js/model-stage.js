@@ -371,11 +371,14 @@
 
     shots.forEach(function (shot, i) {
       var image = shot.querySelector('img');
-      if (!image || !ANGLES[i]) return;
-      var orbit = ANGLES[i] + ' ' + radius;
+      /* a flat model is better seen from above and from below than from the front and the
+         side: a render may name its own angles, data-orbit, and its own name, data-view */
+      var angle = shot.getAttribute('data-orbit') || ANGLES[i];
+      if (!image || !angle) return;
+      var orbit = angle + ' ' + radius;
       var button = document.createElement('button');
       button.type = 'button';
-      button.setAttribute('aria-label', 'Turn the model to the ' + LABELS[i]);
+      button.setAttribute('aria-label', 'Turn the model to the ' + (shot.getAttribute('data-view') || LABELS[i]));
       shot.insertBefore(button, image);
       button.appendChild(image);
 
@@ -393,7 +396,7 @@
         }
         /* a view sets the framing of the HTML again, so the zoom starts from there */
         zoomAt = 1;
-        projection(true, true, framed(ANGLES[i]));
+        projection(true, true, framed(angle));
         if (viewer.updateComplete && typeof viewer.jumpCameraToGoal === 'function') {
           viewer.updateComplete.then(function () { viewer.jumpCameraToGoal(); });
         }

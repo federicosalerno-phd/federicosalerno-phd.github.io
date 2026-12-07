@@ -1437,3 +1437,5 @@ model-viewer.is-apart .hs{display:none}
   .surf button,
   .hs-pin{transition:none}
 }
+/* a legend of few long rows: two columns instead of three */
+.stage > .legend.legend-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}

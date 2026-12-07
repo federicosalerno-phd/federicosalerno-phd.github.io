@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="google-site-verification" content="MNWCgu7jJLDu3dV_eR-QcmXRab5yPNUmY1I76dgaRys" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta property="og:site_name" content="Federico Salerno" />
+  <link rel="canonical" href="https://federicosalerno.phd/biomedical-imtop.html" />
+  <meta name="description" content="IMTOP turns one calibrated photograph of a diabetic foot ulcer into a printable patch and budgets the area error of each step. Computers 2026." />
+  <meta property="og:title" content="From one calibrated photograph to a printable wound patch, Federico Salerno" />
+  <meta property="og:description" content="IMTOP turns one calibrated photograph of a diabetic foot ulcer into a printable patch and budgets the area error of each step. Computers 2026." />
+  <meta property="og:url" content="https://federicosalerno.phd/biomedical-imtop.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://federicosalerno.phd/assets/biomedical/wound-patch/photos/shot-iso.png" />
+  <meta property="og:image:width" content="820" />
+  <meta property="og:image:height" content="820" />
+  <meta property="og:image:alt" content="Two flat wound patches side by side, seen from above" />
+  <meta name="twitter:card" content="summary" />
+  <title>From one calibrated photograph to a printable wound patch, Federico Salerno</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://federicosalerno.phd/biomedical-imtop.html",
+        "url": "https://federicosalerno.phd/biomedical-imtop.html",
+        "name": "From one calibrated photograph to a printable wound patch",
+        "description": "IMTOP turns a single RGB photograph of a diabetic foot ulcer, with a reference of known length in view, into a patient-specific patch ready to print, and measures how much area error each step adds, from segmentation to scale to printing.",
+        "inLanguage": "en",
+        "image": "https://federicosalerno.phd/assets/biomedical/wound-patch/photos/shot-iso.png",
+        "isPartOf": {
+          "@type": "WebSite",
+          "@id": "https://federicosalerno.phd/#website",
+          "name": "Federico Salerno",
+          "url": "https://federicosalerno.phd/"
+        },
+        "author": { "@id": "https://federicosalerno.phd/#person" },
+        "breadcrumb": { "@id": "https://federicosalerno.phd/biomedical-imtop.html#breadcrumb" },
+        "mainEntity": { "@id": "https://federicosalerno.phd/biomedical-imtop.html#paper" }
+      },
+      {
+        "@type": "ScholarlyArticle",
+        "@id": "https://federicosalerno.phd/biomedical-imtop.html#paper",
+        "author": [
+          { "@id": "https://federicosalerno.phd/#person" }
+        ],
+        "datePublished": "2026",
+        "isPartOf": { "@type": "Periodical", "name": "Computers" },
+        "sameAs": "https://doi.org/10.3390/computers15100710",
+        "mainEntityOfPage": { "@id": "https://federicosalerno.phd/biomedical-imtop.html" }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://federicosalerno.phd/#person",
+        "name": "Federico Salerno",
+        "url": "https://federicosalerno.phd/"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://federicosalerno.phd/biomedical-imtop.html#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Federico Salerno", "item": "https://federicosalerno.phd/" },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Research and tools",
+            "item": "https://federicosalerno.phd/biomedical.html"
+          },
+          { "@type": "ListItem", "position": 3, "name": "Wound patch" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/css/slant.css">
+  <script type="module" src="https://unpkg.com/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+  <script src="/assets/js/model-tone.js" defer></script>
+  <script src="/assets/js/model-stage.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#works">Skip to the work</a>
+
+<header class="titlebar">
+  <div class="tbar-brand">
+    <a class="tbar-logo-btn" href="/" aria-label="Home"><img class="tbar-logo" src="/assets/icon.svg" alt="" width="22" height="22"></a>
+    <span class="tbar-name"><b>Federico Salerno</b><span class="tbar-page">Wound patch</span></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <header>
+    <h1>From one calibrated photograph to a printable wound patch</h1>
+    <p class="lede">Published work: the image-to-print pipeline of Computers 2026, with the two patches its open-source app builds from one clinical photograph.</p>
+  </header>
+
+  <ol class="works" id="works">
+
+    <!-- One work per page. The model holds the two patches the IMTOP app itself builds for the
+         example of its README (case 015, 10 px/mm, 3 mm, chamfer 1.2 mm, no offset): the app
+         is driven by a script and its STL are packed with drafts/research/tools/stl_scene.py.
+         The renders name their own angles: a flat model is seen from above and from below. -->
+
+    <li class="work feature" id="wound-patch">
+      <div class="feature-head">
+        <p class="kind">Image-to-print pipeline</p>
+        <h2>From one calibrated photograph to a printable wound patch</h2>
+        <p class="dek">IMTOP turns a single RGB photograph of a diabetic foot ulcer, with a
+          reference of known length in view, into a patient-specific patch ready to print. The
+          paper then measures how much area error each step adds, from segmentation to scale to
+          printing.</p>
+        <p class="meta">Computers 2026</p>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-media">
+        <div class="win">
+        <div class="win-bar"><div class="win-head"><p class="win-name">Wound patch</p></div></div>
+        <div class="win-tools"></div>
+        <div class="win-stage stage">
+        <div class="mv-split">
+        <!-- disable-zoom and disable-pan: the wheel and a one finger swipe stay with the page,
+             zoom and pan belong to model-stage.js. min-camera-orbit lets the camera reach the
+             top view, which the default floor of 22.5 degrees would stop. -->
+        <model-viewer id="mv-patch" class="pins"
+          src="/assets/biomedical/wound-patch/model/patches.glb"
+          alt="3D model of two flat wound patches side by side: a green one built from the hand trace and a smaller red one built from the automatic outline"
+          camera-controls touch-action="pan-y" disable-zoom disable-pan
+          auto-rotate-delay="3000" rotation-per-second="17.6deg"
+          orbit-sensitivity="0.334" interpolation-decay="25"
+          camera-orbit="20deg 52deg 105%" field-of-view="30deg"
+          min-field-of-view="0.2deg"
+          min-camera-orbit="-Infinity 0deg auto"
+          max-camera-orbit="Infinity 157.5deg 3600%"
+          interaction-prompt="none" shadow-intensity="1" shadow-softness="0.6" exposure="0.75" tone-mapping="neutral" environment-image="/assets/env/studio.hdr" loading="lazy">
+          <div class="mv-poster" slot="poster">3D preview, loading</div>
+          <div class="hs hs-r" slot="hotspot-1" data-group="reference" data-position="-0.031m 0.003m -0.004m" data-normal="0m 1m 0m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="1, Reference patch">1</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Reference patch</b><span class="hs-s">From the operator&#8217;s trace</span></span>
+          </div>
+          <div class="hs hs-r" slot="hotspot-2" data-group="automatic" data-position="0.033m 0.003m -0.003m" data-normal="0m 1m 0m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="2, Automatic patch">2</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Automatic patch</b><span class="hs-s">From the SAM outline</span></span>
+          </div>
+          <div class="hs hs-r" slot="hotspot-3" data-group="reference" data-position="-0.02m 0.0022m 0.02m" data-normal="0.165m 0m 0.986m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="3, Wall">3</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Wall</b><span class="hs-s">3 mm thick</span></span>
+          </div>
+          <div class="hs hs-r" slot="hotspot-4" data-group="automatic" data-position="0.024m 0.0006m 0.0151m" data-normal="-0.747m 0m 0.664m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="4, Bottom rim">4</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Bottom rim</b><span class="hs-s">45&#176; chamfer, 1.2 mm</span></span>
+          </div>
+        </model-viewer>
+        <ul class="shots">
+          <li data-orbit="0deg 0deg" data-view="top view"><img src="/assets/biomedical/wound-patch/photos/shot-top.png" width="820" height="820" alt="The two patches seen from above" loading="lazy" /></li>
+          <li data-orbit="25deg 108deg" data-view="view from below"><img src="/assets/biomedical/wound-patch/photos/shot-under.png" width="820" height="820" alt="The two patches seen from below, with the chamfered rim" loading="lazy" /></li>
+          <li><img src="/assets/biomedical/wound-patch/photos/shot-iso.png" width="820" height="820" alt="Isometric view of the two patches" loading="lazy" /></li>
+        </ul>
+        </div>
+        <div class="mv-parts">
+          <span class="parts-t">Parts</span>
+          <button type="button" class="mv-part" data-group="reference" aria-pressed="true">Reference</button>
+          <button type="button" class="mv-part" data-group="automatic" aria-pressed="true">Automatic</button>
+        </div>
+        <ul class="legend legend-2">
+          <li data-group="reference"><button type="button" data-spot="1" aria-pressed="false"><b>1</b><span>Reference patch<span class="legend-s">, From the operator&#8217;s trace</span></span></button></li>
+          <li data-group="automatic"><button type="button" data-spot="2" aria-pressed="false"><b>2</b><span>Automatic patch<span class="legend-s">, From the SAM outline</span></span></button></li>
+          <li data-group="reference"><button type="button" data-spot="3" aria-pressed="false"><b>3</b><span>Wall<span class="legend-s">, 3 mm thick</span></span></button></li>
+          <li data-group="automatic"><button type="button" data-spot="4" aria-pressed="false"><b>4</b><span>Bottom rim<span class="legend-s">, 45&#176; chamfer, 1.2 mm</span></span></button></li>
+        </ul>
+        <noscript><div class="mv-poster">The 3D preview requires JavaScript</div></noscript>
+        </div>
+        <div class="win-status">
+          <p class="status-text">The two patches the app builds for one clinical photograph:
+            the larger from the hand trace, the smaller from the SAM outline.</p>
+          <a class="ghost" href="/assets/biomedical/wound-patch/model/patches.glb" download="imtop-patches.glb">Download model, 0.1 MB</a>
+        </div>
+        </div>
+        </div>
+
+        <div class="feature-text">
+
+          <p class="dek-q">A dressing for a diabetic foot ulcer works better when it follows the
+            shape of the wound, and pre-shaped dressings fit irregular wounds poorly. Existing
+            image-to-print pipelines need a depth camera, which is rarely at hand where the patient
+            is seen, and they report accuracy on the segmentation mask, not on the object that gets
+            printed. IMTOP uses one ordinary photograph and reports the error on the patch itself.</p>
+
+          <p class="phases" aria-hidden="true"><span data-flow="0"><b>01</b>Scale</span> <i>&#183;</i> <span data-flow="1"><b>02</b>Outline</span> <i>&#183;</i> <span data-flow="2"><b>03</b>Patch</span> <i>&#183;</i> <span data-flow="3"><b>04</b>Budget</span> <i>&#183;</i> <span data-flow="4"><b>05</b>Results</span></p>
+
+          <div class="steps-wrap">
+          <ol class="steps">
+            <li class="step" data-flow="0"><p class="step-n">01</p>
+              <h3>One photograph, one known length</h3>
+              <p class="lead">The input is one RGB photograph with an object of known length in view, such as a ruler segment or a caliper opening. The operator clicks the two ends of that reference. The pixel distance divided by the real length gives the scale in pixels per millimetre, and every later measure uses it. The method assumes that the wound and the reference lie in one plane, roughly parallel to the camera.</p>
+              <div class="obj"><p class="obj-t">What sets the scale</p><ul class="spec"><li><b>1</b><span>RGB photograph, no depth sensor</span></li><li><b>2</b><span>clicks on a reference of known length</span></li><li><b><i>s</i> = <i>L</i> / <i>d</i></b><span>pixels over millimetres, equation 1</span></li><li><b>1 plane</b><span>for wound and reference, facing the camera</span></li></ul></div>
+              <p class="obj-cap">No camera calibration is needed. Only superficial ulcers are in scope: deep or undermined wounds are not.</p>
+            </li>
+            <li class="step" data-flow="1"><p class="step-n">02</p>
+              <h3>The outline, by hand and by segmenter</h3>
+              <p class="lead">The operator traces the wound with control points, and a closed spline through them becomes the reference contour. One of three segmenters then refines it: SAM, GrabCut or watershed. All three start from the operator&#8217;s contour, so the workflow is semi-automatic by design. The app compares the two outlines by overlap, by boundary distance and by coverage. Coverage is split in two: wound left exposed, and patch lying on healthy skin.</p>
+              <div class="obj"><p class="obj-t">Two outlines</p><ul class="spec"><li><b>3</b><span>back-ends: SAM ViT-B, GrabCut, watershed</span></li><li><b>300</b><span>points on each resampled contour</span></li><li><b>Box + 1 point</b><span>the prompt SAM receives from the reference</span></li><li><b>2</b><span>coverage measures: wound exposed, skin covered</span></li></ul></div>
+              <p class="obj-cap">The point given to SAM sits at the maximum of the distance transform, so it is always inside the wound.</p>
+            </li>
+            <li class="step" data-flow="2"><p class="step-n">03</p>
+              <h3>From outline to solid</h3>
+              <p class="lead">The chosen contour becomes a solid through fixed steps. It is smoothed with a closed B-spline, converted to millimetres and moved outward by a margin, the perilesional offset. The outline is extruded to a set thickness with a flat top, and the bottom rim can be chamfered or filleted. The result is a closed mesh exported as STL. The patch is flat: the relief of the wound bed is not reconstructed.</p>
+              <div class="obj"><p class="obj-t">The patch</p><ul class="spec"><li><b>3 mm</b><span>default thickness, set by the user</span></li><li><b>45&#176;</b><span>chamfer on the bottom rim, or a circular fillet</span></li><li><b>Degree 5</b><span>closed periodic B-spline through the contour</span></li><li><b>STL</b><span>watertight mesh, ready for slicing</span></li></ul></div>
+              <p class="obj-cap">The two patches of the model come from the app itself, run on one photograph of the public data with no offset. The scale of that example, 10 px/mm, is assumed: those photographs carry no reference.</p>
+            </li>
+            <li class="step" data-flow="3"><p class="step-n">04</p>
+              <h3>An error budget for the printed area</h3>
+              <p class="lead">The paper asks how wrong the area of the printed patch can be, and which step is responsible. Three terms are multiplied: segmentation, scale and printing. Segmentation was measured on 149 public clinical photographs against one operator&#8217;s outline. Printing was measured on 18 PLA phantoms, six flat shapes printed three times each. The scale term was simulated, because the clinical photographs carry no reference.</p>
+              <div class="obj"><p class="obj-t">The experiments</p><ul class="spec"><li><b>149</b><span>public clinical ulcer images</span></li><li><b>18</b><span>PLA phantoms, 6 shapes &#215; 3 replicates</span></li><li><b>20,000</b><span>Monte Carlo draws per back-end</span></li><li><b>3 px on 117 px</b><span>assumed click noise on the reference</span></li></ul></div>
+              <p class="obj-cap">The phantoms were printed on a Creality K1C at 0.2 mm layers and measured with a digital caliper.</p>
+            </li>
+            <li class="step" data-flow="4"><p class="step-n">05</p>
+              <h3>What the budget says</h3>
+              <p class="lead">On the phantoms the chain was accurate: geometry rebuilt from the photograph was within 0.32% of the CAD area, and the printed parts within 0.69% of their STL. On the clinical images the median patch area error was 3.9% to 6.0%, depending on the segmenter. With the simulated scale term, the estimated median total error was 7.3% to 8.0%. With SAM, segmentation and scale weighed about the same; with GrabCut and watershed, segmentation took three quarters of the variance. Printing gave under 0.1%. An offset of 14% to 21% of the wound&#8217;s equivalent diameter covered the whole wound in about 94% of held-out cases.</p>
+              <div class="obj"><p class="obj-t">The numbers</p><ul class="spec"><li><b>0.32%</b><span>mean area error, photo to geometry, 18 phantoms</span></li><li><b>0.41 &#177; 0.11%</b><span>printing dimensional error against the STL</span></li><li><b>7.3% to 8.0%</b><span>median total area error, propagated estimate</span></li><li><b>14% to 21%</b><span>offset over equivalent diameter, about 94% of wounds covered</span></li></ul></div>
+              <p class="obj-cap">A proof of concept, in the paper&#8217;s own words: one operator drew every reference, the clinical images are uncalibrated, printing was tested on PLA and not on hydrogel, and no object went through the whole chain.</p>
+            </li>
+          </ol>
+          </div>
+          <ul class="links">
+            <li><a href="/assets/papers/computers2026-imtop.pdf" target="_blank" rel="noopener">Paper PDF</a></li>
+            <li><a href="https://doi.org/10.3390/computers15100710" target="_blank" rel="noopener">Article, DOI</a></li>
+            <li><a href="https://github.com/federicosalerno-phd/IMTOP" target="_blank" rel="noopener">Code, GitHub</a></li>
+            <li><a href="https://github.com/federicosalerno-phd/IMTOP/releases/latest/download/IMTOP-Setup.zip" target="_blank" rel="noopener">Installer, Windows</a></li>
+          </ul>
+        </div>
+      </div>
+    </li>
+
+  </ol>
+
+  <a class="back" href="/biomedical.html">Back to Research and tools</a>
+</main>
+
+<footer class="foot" id="foot">
+  <div class="foot-inner">
+    <ul class="contacts">
+      <li><a href="mailto:federico.salerno@polito.it">federico.salerno@polito.it</a></li>
+      <li><a href="https://scholar.google.com/citations?user=8L0Gc0IAAAAJ" target="_blank" rel="noopener">Scholar</a></li>
+      <li><a href="https://orcid.org/0000-0001-5282-9513" target="_blank" rel="noopener">ORCID</a></li>
+      <li><a href="https://www.linkedin.com/in/f-salerno" target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href="/federico_salerno_cv.pdf" target="_blank" rel="noopener">CV</a></li>
+    </ul>
+    <p class="copy">© 2026 Federico Salerno</p>
+  </div>
+</footer>
+
+<script src="/assets/js/mesh-field.js" defer></script>
+</body>
+</html>
