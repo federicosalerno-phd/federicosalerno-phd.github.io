@@ -244,6 +244,7 @@
     .desc{margin-top:var(--sp-2);max-width:var(--prose)}
 
     .doi{margin:var(--sp-1) 0 0 calc(-1 * var(--sp-3))}
+    .doi + .doi{margin-left:0}   /* the page of the work, then its DOI, on one row */
     .doi-num{
       font-size:var(--fs-sm);
       line-height:var(--lh);
@@ -454,12 +455,13 @@
     <h2 class="sec-lbl" id="publications-title">Publications</h2>
     <ol class="entries pubs">
 
-      <li>
+      <li id="pub-imtop">
         <p class="when">2026</p>
         <div class="what">
           <p class="pub-title">IMTOP, IMage-TO-Print Wound Dressings: From a Single Calibrated RGB Photograph to a Patient-Specific Patch</p>
           <p class="pub-authors"><strong>F. Salerno</strong>, L. Ulrich, J. Secco, G. Azzena, R. Laurano, S. Moos, E. Vezzetti</p>
           <p class="pub-where">Computers</p>
+          <a class="ghost doi" href="/biomedical-imtop.html">Project page</a>
           <a class="ghost doi" href="https://doi.org/10.3390/computers15100710" target="_blank" rel="noopener">DOI</a><span class="doi-num">10.3390/computers15100710</span>
         </div>
         <a class="paper" href="/assets/papers/computers2026-imtop.pdf" target="_blank" rel="noopener">
@@ -468,12 +470,13 @@
         </a>
       </li>
 
-      <li>
+      <li id="pub-platform">
         <p class="when">2026</p>
         <div class="what">
           <p class="pub-title">A low-cost benchmarking platform for tracking systems to enable augmented surgery tools in clinical practice</p>
           <p class="pub-authors"><strong>F. Salerno</strong>, A. Contenti, L. Ulrich, S. Moos, A. Fiandrotti, E. Vezzetti</p>
           <p class="pub-where">SN Computer Science</p>
+          <a class="ghost doi" href="/biomedical-platform.html">Project page</a>
           <a class="ghost doi" href="https://doi.org/10.1007/s42979-026-05071-9" target="_blank" rel="noopener">DOI</a><span class="doi-num">10.1007/s42979-026-05071-9</span>
         </div>
         <a class="paper" href="/assets/papers/sncs2026-benchmarking-platform.pdf" target="_blank" rel="noopener">
@@ -482,12 +485,13 @@
         </a>
       </li>
 
-      <li>
+      <li id="pub-guide">
         <p class="when">2026</p>
         <div class="what">
           <p class="pub-title">Advancing surgical cutting guide flexibility: A hybrid physical and Augmented Reality solution for cranio-maxillofacial surgery</p>
           <p class="pub-authors"><strong>F. Salerno</strong>, L. Ulrich, G. Marullo, S. Moos, E. Vezzetti</p>
           <p class="pub-where">Journal of Cranio-Maxillofacial Surgery</p>
+          <a class="ghost doi" href="/biomedical-guide.html">Project page</a>
           <a class="ghost doi" href="https://doi.org/10.1016/j.jcms.2026.104480" target="_blank" rel="noopener">DOI</a><span class="doi-num">10.1016/j.jcms.2026.104480</span>
         </div>
         <a class="paper" href="/assets/papers/jcms2026-hybrid-guide.pdf" target="_blank" rel="noopener">
@@ -496,12 +500,13 @@
         </a>
       </li>
 
-      <li>
+      <li id="pub-artifact">
         <p class="when">2026</p>
         <div class="what">
           <p class="pub-title">A metrological approach for Augmented Reality tooltip tracking assessment</p>
           <p class="pub-authors"><strong>F. Salerno</strong>, L. Ulrich, G. Maculotti, S. Moos, G. Genta, E. Vezzetti, M. Galetto</p>
           <p class="pub-where">Computers in Industry</p>
+          <a class="ghost doi" href="/biomedical-artifact.html">Project page</a>
           <a class="ghost doi" href="https://doi.org/10.1016/j.compind.2025.104430" target="_blank" rel="noopener">DOI</a><span class="doi-num">10.1016/j.compind.2025.104430</span>
         </div>
         <a class="paper" href="/assets/papers/compind2026-tooltip-tracking.pdf" target="_blank" rel="noopener">
