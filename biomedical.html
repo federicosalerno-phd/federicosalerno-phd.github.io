@@ -6,9 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta property="og:site_name" content="Federico Salerno" />
   <link rel="canonical" href="https://federicosalerno.phd/biomedical.html" />
-  <meta name="description" content="Instruments to measure how well Augmented Reality tracks a surgical tool: a metrological methodology, its measuring artifact and a benchmarking platform." />
-  <meta property="og:title" content="Biomedical research, Federico Salerno" />
-  <meta property="og:description" content="Instruments to measure how well Augmented Reality tracks a surgical tool: a metrological methodology, its measuring artifact and a benchmarking platform." />
+  <meta name="description" content="Research and tools of Federico Salerno: instruments for surgery with Augmented Reality and SlantUI, the interface library this site is drawn from." />
+  <meta property="og:title" content="Research and tools, Federico Salerno" />
+  <meta property="og:description" content="Research and tools of Federico Salerno: instruments for surgery with Augmented Reality and SlantUI, the interface library this site is drawn from." />
   <meta property="og:url" content="https://federicosalerno.phd/biomedical.html" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://federicosalerno.phd/assets/biomedical/tooltip-artifact/photos/shot-grid.png" />
@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="820" />
   <meta property="og:image:alt" content="The measuring artifact on its wooden board" />
   <meta name="twitter:card" content="summary" />
-  <title>Biomedical research, Federico Salerno</title>
+  <title>Research and tools, Federico Salerno</title>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -25,8 +25,8 @@
         "@type": "CollectionPage",
         "@id": "https://federicosalerno.phd/biomedical.html",
         "url": "https://federicosalerno.phd/biomedical.html",
-        "name": "Biomedical research",
-        "description": "Instruments built to measure how well Augmented Reality tracks a surgical tool: a metrological methodology with its measuring artifact, and a platform for benchmarking tracking systems against one another.",
+        "name": "Research and tools",
+        "description": "Instruments for surgery with Augmented Reality and SlantUI, the interface library this site is drawn from, one page each.",
         "inLanguage": "en",
         "isPartOf": {
           "@type": "WebSite",
@@ -53,6 +53,12 @@
             "@id": "https://federicosalerno.phd/biomedical-platform.html",
             "url": "https://federicosalerno.phd/biomedical-platform.html",
             "name": "A low cost platform for benchmarking tracking systems"
+          },
+          {
+            "@type": "WebPage",
+            "@id": "https://federicosalerno.phd/slantui.html",
+            "url": "https://federicosalerno.phd/slantui.html",
+            "name": "SlantUI"
           }
         ]
       },
@@ -61,7 +67,7 @@
         "@id": "https://federicosalerno.phd/biomedical.html#breadcrumb",
         "itemListElement": [
           { "@type": "ListItem", "position": 1, "name": "Federico Salerno", "item": "https://federicosalerno.phd/" },
-          { "@type": "ListItem", "position": 2, "name": "Biomedical tools" }
+          { "@type": "ListItem", "position": 2, "name": "Research and tools" }
         ]
       }
     ]
@@ -72,58 +78,87 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/css/slant.css">
   <style>
-    /* Biomedical research, the index of the section: one row per published work, as the
-       rows of the home, and under each row the line that says which paper it is, since a
-       work is not a destination like "My pets" and the journal is what tells two apart.
+    /* Research and tools, the index of the section (the address is still biomedical.html,
+       so old links keep working). One card per work, in groups by state: the render of the
+       model on top, a short name under it and, under the name, the line that tells two works
+       apart, the journal or the state. Four to a row, two under 600 px.
        Everything else is /assets/css/slant.css */
-    :root{--row-w:540px}               /* the two labels are sentences: one line each at 12.5 px */
-    .list{gap:var(--slot)}
-    .row-sub{
-      margin-top:var(--sp-2);
-      padding-left:var(--row-pad-l);
-      max-width:var(--prose);
-      font-size:var(--fs-sm);
-      line-height:var(--lh-prose);
-      color:var(--text-3);
+    :root{--card-min:160px}
+    .work-card .card-name{
+      height:auto;
+      padding:var(--sp-2) var(--sp-3) 0;
+      font-size:var(--fs);
+      line-height:var(--lh);
+      color:var(--text-1);
     }
-    .row-sub b{font-weight:var(--w-strong);color:var(--text-2)}
+    .card-meta{
+      display:block;
+      padding:var(--sp-1) var(--sp-3) var(--sp-2);
+      overflow:hidden;
+      font-size:var(--fs-xs);
+      line-height:var(--lh);
+      color:var(--text-3);
+      white-space:nowrap;
+      text-overflow:ellipsis;
+    }
+    @media (max-width:600px){
+      .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
   </style>
 </head>
 <body>
-<a class="skip" href="#works">Skip to the list of works</a>
+<a class="skip" href="#works">Skip to the works</a>
 
 <header class="titlebar">
   <div class="tbar-brand">
     <a class="tbar-logo-btn" href="/" aria-label="Home"><img class="tbar-logo" src="/assets/icon.svg" alt="" width="22" height="22"></a>
-    <span class="tbar-name"><b>Federico Salerno</b><span class="tbar-page">Biomedical research</span></span>
+    <span class="tbar-name"><b>Federico Salerno</b><span class="tbar-page">Research and tools</span></span>
   </div>
 </header>
 
 <main class="wrap">
   <header>
-    <h1>Biomedical research</h1>
-    <p class="lede">Instruments built to measure how well Augmented Reality tracks a surgical tool:
-      a metrological methodology with its measuring artifact, and a platform for benchmarking
-      tracking systems against one another. One page each.</p>
+    <h1>Research and tools</h1>
+    <p class="lede">Instruments for surgery with Augmented Reality, and the interface library this site
+      is drawn from. Each work opens on a page of its own, with what was built and how it works.</p>
   </header>
 
-  <!-- One row per published work, each one opening its own page. A new work needs a row
-       here and a page of its own, copied from either of the two: they share one template,
-       one :root and one set of scripts. Nothing on this page is a placeholder. -->
-  <nav aria-label="Works">
-    <ul class="list" id="works">
-      <li>
-        <a class="row" href="/biomedical-artifact.html">A measuring artifact for point picking accuracy</a>
-        <p class="row-sub">A metrological methodology to measure how accurately an
-          Augmented Reality system tracks the tip of a surgical tool. <b>Computers in Industry 2026</b></p>
-      </li>
-      <li>
-        <a class="row" href="/biomedical-platform.html">A low cost platform for benchmarking tracking systems</a>
-        <p class="row-sub">A custom built platform that compares one optical tracking
-          method with another on accuracy, repeatability and reliability. <b>SN Computer Science 2026</b></p>
-      </li>
-    </ul>
-  </nav>
+  <!-- One card per work, in its group. A new work needs a card here and a page of its own;
+       its picture is the shot-grid.png of its model, 820 px square on the stage colour. -->
+  <div class="block" id="works">
+    <section class="group" aria-labelledby="grp-published">
+      <h2 class="sec-lbl" id="grp-published">Published</h2>
+      <ul class="grid">
+        <li>
+          <a class="card work-card" href="/biomedical-artifact.html">
+            <img src="/assets/biomedical/tooltip-artifact/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
+            <span class="card-name">Measuring artifact</span>
+            <span class="card-meta">Computers in Industry, 2026</span>
+          </a>
+        </li>
+        <li>
+          <a class="card work-card" href="/biomedical-platform.html">
+            <img src="/assets/biomedical/benchmarking-platform/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
+            <span class="card-name">Tracking benchmark</span>
+            <span class="card-meta">SN Computer Science, 2026</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="group" aria-labelledby="grp-tools">
+      <h2 class="sec-lbl" id="grp-tools">Tools</h2>
+      <ul class="grid">
+        <li>
+          <a class="card work-card" href="/slantui.html">
+            <img src="/assets/tools/slantui/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
+            <span class="card-name">SlantUI</span>
+            <span class="card-meta">Python UI library</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </div>
 
   <a class="back" href="/">Back to home</a>
 </main>

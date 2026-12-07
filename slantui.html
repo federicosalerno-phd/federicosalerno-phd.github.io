@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="google-site-verification" content="MNWCgu7jJLDu3dV_eR-QcmXRab5yPNUmY1I76dgaRys" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta property="og:site_name" content="Federico Salerno" />
+  <link rel="canonical" href="https://federicosalerno.phd/slantui.html" />
+  <meta name="description" content="SlantUI, a Python library for desktop windows: an oblique title band, a frameless Qt shell and widgets drawn from one set of colour tokens." />
+  <meta property="og:title" content="SlantUI, Federico Salerno" />
+  <meta property="og:description" content="SlantUI, a Python library for desktop windows: an oblique title band, a frameless Qt shell and widgets drawn from one set of colour tokens." />
+  <meta property="og:url" content="https://federicosalerno.phd/slantui.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://federicosalerno.phd/assets/tools/slantui/shot-grid.png" />
+  <meta property="og:image:width" content="820" />
+  <meta property="og:image:height" content="820" />
+  <meta property="og:image:alt" content="Two SlantUI windows, one in the Slate Light palette behind one in Teal Dark" />
+  <meta name="twitter:card" content="summary" />
+  <title>SlantUI, Federico Salerno</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://federicosalerno.phd/slantui.html",
+        "url": "https://federicosalerno.phd/slantui.html",
+        "name": "SlantUI",
+        "description": "A Python library that gives a desktop app its whole window: an oblique title band, a frameless Qt shell with an HTML page inside, and widgets drawn from one set of colour tokens.",
+        "inLanguage": "en",
+        "image": "https://federicosalerno.phd/assets/tools/slantui/shot-grid.png",
+        "isPartOf": {
+          "@type": "WebSite",
+          "@id": "https://federicosalerno.phd/#website",
+          "name": "Federico Salerno",
+          "url": "https://federicosalerno.phd/"
+        },
+        "author": { "@id": "https://federicosalerno.phd/#person" },
+        "breadcrumb": { "@id": "https://federicosalerno.phd/slantui.html#breadcrumb" },
+        "mainEntity": { "@id": "https://federicosalerno.phd/slantui.html#code" }
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://federicosalerno.phd/slantui.html#code",
+        "name": "SlantUI",
+        "codeRepository": "https://github.com/federicosalerno-phd/SlantUI",
+        "programmingLanguage": "Python",
+        "author": { "@id": "https://federicosalerno.phd/#person" },
+        "mainEntityOfPage": { "@id": "https://federicosalerno.phd/slantui.html" }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://federicosalerno.phd/#person",
+        "name": "Federico Salerno",
+        "url": "https://federicosalerno.phd/"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://federicosalerno.phd/slantui.html#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Federico Salerno", "item": "https://federicosalerno.phd/" },
+          { "@type": "ListItem", "position": 2, "name": "Research and tools", "item": "https://federicosalerno.phd/biomedical.html" },
+          { "@type": "ListItem", "position": 3, "name": "SlantUI" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/css/slant.css">
+  <style>
+    /* SlantUI only: the tour window of the library as a picture in a window of the site,
+       and a row of switches under it, one per palette, that swaps the picture. The window,
+       the head, the card, the pairs and the links are /assets/css/slant.css. */
+    .win-stage.stage{padding:var(--sp-1)}
+    .ui-shot{
+      display:block;
+      width:100%;
+      height:auto;
+      border-radius:var(--r-xs);
+    }
+
+    /* the palettes: the switches of the work pages, one on at a time */
+    .mv-parts{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:var(--sp-1);
+      padding:var(--sp-2) var(--sp-1);
+    }
+    .parts-t{
+      margin-right:var(--sp-2);
+      font-size:var(--fs-xs);
+      font-weight:var(--w-strong);
+      letter-spacing:var(--ls-label);
+      line-height:var(--lh);
+      text-transform:uppercase;
+      color:var(--text-4);
+    }
+    .mv-part{
+      display:inline-flex;
+      align-items:center;
+      height:var(--ct);
+      padding:0 var(--sp-3);
+      border-radius:var(--r);
+      background:var(--control);
+      color:var(--text-3);
+      font-size:var(--fs-sm);
+      font-weight:var(--w);
+      line-height:var(--lh);
+      transition:background-color var(--t),color var(--t),transform var(--t-grow) var(--ease-grow);
+    }
+    .mv-part[aria-pressed="true"]{color:var(--accent-text)}
+    .mv-part:hover,
+    .mv-part:focus-visible{background:var(--control-hover);color:var(--text-1)}
+    .mv-part[aria-pressed="true"]:hover{color:var(--accent-text)}
+    .mv-part:active{background:var(--control-active)}
+    @media (hover:hover) and (prefers-reduced-motion:no-preference){
+      .mv-part:hover{transform:scale(var(--grow))}
+    }
+    @media (prefers-reduced-motion:no-preference){
+      .mv-part:focus-visible{transform:scale(var(--grow))}
+    }
+    @media (prefers-reduced-motion:reduce){
+      .mv-part{transition:none}
+    }
+
+    /* the one line that installs it, on the card's fill */
+    .install{
+      display:block;
+      margin-top:var(--sp-3);
+      padding:var(--sp-2) var(--sp-3);
+      overflow-x:auto;
+      border-radius:var(--r);
+      background:var(--control);
+      font-family:ui-monospace,Consolas,monospace;
+      font-size:var(--fs-sm);
+      line-height:var(--lh);
+      color:var(--text-1);
+      white-space:nowrap;
+      scrollbar-width:none;
+    }
+    .install::-webkit-scrollbar{display:none}
+  </style>
+</head>
+<body>
+<a class="skip" href="#works">Skip to the library</a>
+
+<header class="titlebar">
+  <div class="tbar-brand">
+    <a class="tbar-logo-btn" href="/" aria-label="Home"><img class="tbar-logo" src="/assets/icon.svg" alt="" width="22" height="22"></a>
+    <span class="tbar-name"><b>Federico Salerno</b><span class="tbar-page">Research and tools</span></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <header>
+    <h1>SlantUI</h1>
+    <p class="lede">The interface library this site is drawn from: the whole window of a desktop app, from the slanted title band to the last button, in one Python package.</p>
+  </header>
+
+  <ol class="works" id="works">
+    <!-- The pictures are the tour window of the library, step 2 of 4, one per palette,
+         from docs/img/tour in the repository, scaled to 1600 px and quantized. To add a
+         palette: a 1600 x 1032 PNG in assets/tools/slantui and one more switch below. -->
+    <li class="work feature" id="slantui">
+      <div class="feature-head">
+        <p class="kind">UI library</p>
+        <h2>A window look as a library</h2>
+        <p class="dek">A Python library that gives a desktop app its whole window: an oblique title band,
+          a frameless Qt shell with an HTML page inside, and a set of widgets drawn from one set of
+          colour tokens.</p>
+        <p class="meta">Python package on PyPI, MIT licence</p>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-media">
+          <div class="win">
+            <div class="win-bar"><div class="win-head"><p class="win-name">SlantUI Tour</p></div></div>
+            <div class="win-stage stage">
+              <img class="ui-shot" id="ui-shot" src="/assets/tools/slantui/teal-dark.png" width="1600" height="1032"
+                alt="The SlantUI tour window in the Teal Dark palette: the slanted title band, the rail of steps, a toolbar, the stage with the band cut as a shape, and the side panel with sliders, switches and buttons" />
+              <div class="mv-parts" role="group" aria-label="Palette">
+                <span class="parts-t">Palette</span>
+                <button type="button" class="mv-part" data-pal="teal-dark" aria-pressed="true">Teal Dark</button>
+                <button type="button" class="mv-part" data-pal="gold-dark" aria-pressed="false">Gold Dark</button>
+                <button type="button" class="mv-part" data-pal="gold-light" aria-pressed="false">Gold Light</button>
+                <button type="button" class="mv-part" data-pal="blue-dark" aria-pressed="false">Blue Dark</button>
+                <button type="button" class="mv-part" data-pal="green-dark" aria-pressed="false">Green Dark</button>
+                <button type="button" class="mv-part" data-pal="purple-dark" aria-pressed="false">Purple Dark</button>
+                <button type="button" class="mv-part" data-pal="slate-light" aria-pressed="false">Slate Light</button>
+                <button type="button" class="mv-part" data-pal="high-contrast" aria-pressed="false">High Contrast</button>
+              </div>
+            </div>
+            <div class="win-status">
+              <p class="status-text" id="ui-status" aria-live="polite">The tour window of the library in the Teal Dark palette, one of eight.</p>
+              <a class="ghost" href="https://github.com/federicosalerno-phd/SlantUI" target="_blank" rel="noopener">Open on GitHub</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="feature-text">
+          <p class="dek-q">No stylesheet in the library names a colour. Every fill and every ink is a role,
+            and a palette gives each role its value, so one switch repaints the whole window and the
+            light palettes need no second set of rules. The same tokens export to other toolkits.</p>
+
+          <div class="obj">
+            <p class="obj-t">In numbers</p>
+            <ul class="spec">
+              <li><b>31</b><span>colour roles</span></li>
+              <li><b>8</b><span>palettes, dark and light</span></li>
+              <li><b>5</b><span>colours build a new palette</span></li>
+              <li><b>3</b><span>targets: Qt, WPF, Unity</span></li>
+            </ul>
+          </div>
+
+          <div class="obj">
+            <dl class="pair">
+              <dt>The window</dt>
+              <dd>A frameless Qt window with an HTML page inside. On Windows it still animates, snaps to the
+                screen edges and casts a shadow.</dd>
+              <dt>The title band</dt>
+              <dd>44 px deep under the name, then a 38 px slope down to a 28 px strip on the right. The slope
+                starts where the name ends, whatever the name.</dd>
+              <dt>The widgets</dt>
+              <dd>A rail of steps, a toolbar, a side panel, buttons, text and number fields, dropdowns,
+                sliders, chips, metric rows, cards, callouts, a toast, a drop zone, progress bars,
+                collapsible sections, a start page and a splash screen.</dd>
+              <dt>The contrast</dt>
+              <dd>A contrast audit runs with the tests of the library and fails on any pair of colours
+                under the floor.</dd>
+              <dt>The licence</dt>
+              <dd>MIT. The credit line, Layout by Federico Salerno, stays on screen.</dd>
+            </dl>
+            <code class="install">pip install "slantui[shell]"</code>
+          </div>
+          <p class="obj-cap">Python 3.10 or later; the shell extra brings PyQt6 with QtWebEngine. Windows first, still in alpha.</p>
+
+          <ul class="links">
+            <li><a href="https://github.com/federicosalerno-phd/SlantUI" target="_blank" rel="noopener">Repository, GitHub</a></li>
+            <li><a href="https://pypi.org/project/slantui/" target="_blank" rel="noopener">Package, PyPI</a></li>
+          </ul>
+        </div>
+      </div>
+    </li>
+  </ol>
+
+  <a class="back" href="/biomedical.html">Back to Research and tools</a>
+</main>
+
+<footer class="foot" id="foot">
+  <div class="foot-inner">
+    <ul class="contacts">
+      <li><a href="mailto:federico.salerno@polito.it">federico.salerno@polito.it</a></li>
+      <li><a href="https://scholar.google.com/citations?user=8L0Gc0IAAAAJ" target="_blank" rel="noopener">Scholar</a></li>
+      <li><a href="https://orcid.org/0000-0001-5282-9513" target="_blank" rel="noopener">ORCID</a></li>
+      <li><a href="https://www.linkedin.com/in/f-salerno" target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href="/federico_salerno_cv.pdf" target="_blank" rel="noopener">CV</a></li>
+    </ul>
+    <p class="copy">© 2026 Federico Salerno</p>
+  </div>
+</footer>
+
+<script>
+  /* the palettes: one switch on at a time, the picture and the status line follow it.
+     The other seven pictures load on the first hover or focus of the row, not before. */
+  (function () {
+    var img = document.getElementById('ui-shot');
+    var status = document.getElementById('ui-status');
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.mv-part[data-pal]'));
+    if (!img || !buttons.length) return;
+    var base = '/assets/tools/slantui/';
+    var warmed = false;
+    function warm() {
+      if (warmed) return;
+      warmed = true;
+      buttons.forEach(function (b) { new Image().src = base + b.dataset.pal + '.png'; });
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('pointerenter', warm);
+      b.addEventListener('focus', warm);
+      b.addEventListener('click', function () {
+        buttons.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        var name = b.textContent.trim();
+        img.src = base + b.dataset.pal + '.png';
+        img.alt = img.alt.replace(/in the .+? palette/, 'in the ' + name + ' palette');
+        status.textContent = 'The tour window of the library in the ' + name + ' palette, one of eight.';
+      });
+    });
+  })();
+</script>
+<script src="/assets/js/mesh-field.js" defer></script>
+</body>
+</html>
