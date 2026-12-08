@@ -21,6 +21,16 @@
   <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/css/slant.css">
+  <style>
+    /* 3D assets only: four cards to a row, two under 600 px, so the group under the name
+       reads whole; the group line sits under the name strip, in text-3.
+       .card-meta and .card-kind are /assets/css/slant.css */
+    :root{--card-min:160px}
+    .card-name + .card-kind{padding:0 var(--sp-2) var(--sp-2);color:var(--text-3)}
+    @media (max-width:600px){
+      .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+  </style>
   <script type="module" src="https://unpkg.com/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
   <script src="/assets/js/model-tone.js" defer></script>
 </head>
@@ -37,16 +47,16 @@
 <main class="wrap">
   <header>
     <h1>3D assets</h1>
-    <p class="lede">These are personal projects I design in my spare time, for the pleasure of making something
-      that works. I model them in CAD with SolidWorks and most of them end up printed in 3D. Click any of
-      them below to open its photos and a model you can rotate.</p>
+    <p class="lede">Personal projects, modelled in CAD with SolidWorks and mostly printed in 3D. Open a
+      card for its photos and a model you can rotate.</p>
     <noscript><p class="note">The detail of a project opens in a panel that needs JavaScript. Without it
       this page shows the previews only.</p></noscript>
   </header>
 
-  <!-- Nineteen cards under three group labels. A card is a button with the shot-grid
-       render, taken at the 30deg field of view of the page so it reads as a photograph with
-       depth, and the name. The <template> beside it holds the model, its three views
+  <!-- Nineteen cards in one grid, group by group; the group is the second line of each
+       card (.card-kind), so no row ends half empty under a heading. A card is a button with
+       the shot-grid render, taken at the 30deg field of view of the page so it reads as a
+       photograph with depth, and the name. The <template> beside it holds the model, its three views
        (front, side, isometric: renders at a 1deg near parallel projection, a drawing on
        purpose), the description and the download link; it is cloned into the window the
        first time the card is opened, then kept. A template is inert, so none of the
@@ -94,13 +104,12 @@
        entirely at the first drag, so the model stays where it was left; the turntable
        button over the model, and Reset, are what hand the rotation back. -->
   <div class="block" id="works">
-    <section class="group" aria-labelledby="group-1">
-      <h2 class="sec-lbl" id="group-1">Mechanisms and machine parts</h2>
-      <ul class="grid">
+    <ul class="grid">
         <li id="work-04">
           <button class="card" type="button" aria-haspopup="dialog">
             <img src="/assets/creations/lathe-chuck/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
             <span class="card-name"><span>Self centering lathe chuck</span></span>
+            <span class="card-meta card-kind">Mechanisms and machine parts</span>
           </button>
           <template>
             <div class="mv-split">
@@ -131,6 +140,7 @@
           <button class="card" type="button" aria-haspopup="dialog">
             <img src="/assets/creations/bearing/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
             <span class="card-name"><span>Radial ball bearing</span></span>
+            <span class="card-meta card-kind">Mechanisms and machine parts</span>
           </button>
           <template>
             <div class="mv-split">
@@ -161,6 +171,7 @@
           <button class="card" type="button" aria-haspopup="dialog">
             <img src="/assets/creations/gripper/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
             <span class="card-name"><span>Robotic gripper</span></span>
+            <span class="card-meta card-kind">Mechanisms and machine parts</span>
           </button>
           <template>
             <div class="mv-split">
@@ -191,6 +202,7 @@
           <button class="card" type="button" aria-haspopup="dialog">
             <img src="/assets/creations/wheel-rim/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
             <span class="card-name"><span>14 inch wheel rim</span></span>
+            <span class="card-meta card-kind">Mechanisms and machine parts</span>
           </button>
           <template>
             <div class="mv-split">
@@ -221,6 +233,7 @@
           <button class="card" type="button" aria-haspopup="dialog">
             <img src="/assets/creations/fixed-gear-bike/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
             <span class="card-name"><span>Fixed gear bike</span></span>
+            <span class="card-meta card-kind">Mechanisms and machine parts</span>
           </button>
           <template>
             <div class="mv-split">
@@ -251,6 +264,7 @@
           <button class="card" type="button" aria-haspopup="dialog">
             <img src="/assets/creations/periflex-coupling/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
             <span class="card-name"><span>Periflex coupling</span></span>
+            <span class="card-meta card-kind">Mechanisms and machine parts</span>
           </button>
           <template>
             <div class="mv-split">
@@ -281,6 +295,7 @@
           <button class="card" type="button" aria-haspopup="dialog">
             <img src="/assets/creations/rzeppa-joint/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
             <span class="card-name"><span>Rzeppa joint</span></span>
+            <span class="card-meta card-kind">Mechanisms and machine parts</span>
           </button>
           <template>
             <div class="mv-split">
@@ -307,15 +322,11 @@
             </div>
           </template>
         </li>
-      </ul>
-    </section>
-    <section class="group" aria-labelledby="group-2">
-      <h2 class="sec-lbl" id="group-2">Tools and household objects</h2>
-      <ul class="grid">
         <li id="work-02">
           <button class="card" type="button" aria-haspopup="dialog">
             <img src="/assets/creations/cutter/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
             <span class="card-name"><span>Blade cutter</span></span>
+            <span class="card-meta card-kind">Tools and household objects</span>
           </button>
           <template>
             <div class="mv-split">
@@ -346,6 +357,7 @@
           <button class="card" type="button" aria-haspopup="dialog">
             <img src="/assets/creations/file/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
             <span class="card-name"><span>Sanding file</span></span>
+            <span class="card-meta card-kind">Tools and household objects</span>
           </button>
           <template>
             <div class="mv-split">
@@ -376,6 +388,7 @@
           <button class="card" type="button" aria-haspopup="dialog">
             <img src="/assets/creations/tape-holder/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
             <span class="card-name"><span>Tape holder</span></span>
+            <span class="card-meta card-kind">Tools and household objects</span>
           </button>
           <template>
             <div class="mv-split">
@@ -406,6 +419,7 @@
           <button class="card" type="button" aria-haspopup="dialog">
             <img src="/assets/creations/bed-frame/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
             <span class="card-name"><span>Bed frame</span></span>
+            <span class="card-meta card-kind">Tools and household objects</span>
           </button>
           <template>
             <div class="mv-split">
@@ -436,6 +450,7 @@
           <button class="card" type="button" aria-haspopup="dialog">
             <img src="/assets/creations/incense-holder/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
             <span class="card-name"><span>Incense holder</span></span>
+            <span class="card-meta card-kind">Tools and household objects</span>
           </button>
           <template>
             <div class="mv-split">
@@ -466,6 +481,7 @@
           <button class="card" type="button" aria-haspopup="dialog">
             <img src="/assets/creations/table-lamp/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
             <span class="card-name"><span>Table lamp</span></span>
+            <span class="card-meta card-kind">Tools and household objects</span>
           </button>
           <template>
             <div class="mv-split">
@@ -496,6 +512,7 @@
           <button class="card" type="button" aria-haspopup="dialog">
             <img src="/assets/creations/wheelie-bin/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
             <span class="card-name"><span>Wheelie bin</span></span>
+            <span class="card-meta card-kind">Tools and household objects</span>
           </button>
           <template>
             <div class="mv-split">
@@ -522,15 +539,11 @@
             </div>
           </template>
         </li>
-      </ul>
-    </section>
-    <section class="group" aria-labelledby="group-3">
-      <h2 class="sec-lbl" id="group-3">Replicas and models</h2>
-      <ul class="grid">
         <li id="work-11">
           <button class="card" type="button" aria-haspopup="dialog">
             <img src="/assets/creations/luger-9mm/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
             <span class="card-name"><span>Luger 9mm replica</span></span>
+            <span class="card-meta card-kind">Replicas and models</span>
           </button>
           <template>
             <div class="mv-split">
@@ -561,6 +574,7 @@
           <button class="card" type="button" aria-haspopup="dialog">
             <img src="/assets/creations/md80/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
             <span class="card-name"><span>MD80 model</span></span>
+            <span class="card-meta card-kind">Replicas and models</span>
           </button>
           <template>
             <div class="mv-split">
@@ -591,6 +605,7 @@
           <button class="card" type="button" aria-haspopup="dialog">
             <img src="/assets/creations/colt/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
             <span class="card-name"><span>Colt replica</span></span>
+            <span class="card-meta card-kind">Replicas and models</span>
           </button>
           <template>
             <div class="mv-split">
@@ -621,6 +636,7 @@
           <button class="card" type="button" aria-haspopup="dialog">
             <img src="/assets/creations/pug-statue/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
             <span class="card-name"><span>Pug statue</span></span>
+            <span class="card-meta card-kind">Replicas and models</span>
           </button>
           <template>
             <div class="mv-split">
@@ -651,6 +667,7 @@
           <button class="card" type="button" aria-haspopup="dialog">
             <img src="/assets/creations/mole-antonelliana/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
             <span class="card-name"><span>Mole Antonelliana model</span></span>
+            <span class="card-meta card-kind">Replicas and models</span>
           </button>
           <template>
             <div class="mv-split">
@@ -677,12 +694,13 @@
             </div>
           </template>
         </li>
-      </ul>
-    </section>
+    </ul>
   </div>
 
   <!-- To add another project, copy the block above, give it the next id (work-20,
-       work-21, ...), put it under the group label it belongs to, point the card image
+       work-21, ...), write its group in the card-kind line (Mechanisms and machine parts,
+       Tools and household objects, Replicas and models) and keep the cards of a group
+       together, point the card image
        (shot-grid.png) and the template to its own folder under assets/creations/ and keep
        the three photos in the order front, side, isometric:
        the script sends the nth photo to the nth angle. Then run, from the repository
