@@ -6,15 +6,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta property="og:site_name" content="Federico Salerno" />
   <link rel="canonical" href="https://federicosalerno.phd/biomedical.html" />
-  <meta name="description" content="Research and tools of Federico Salerno: instruments for surgery with Augmented Reality and SlantUI, the interface library this site is drawn from." />
+  <meta name="description" content="Research and tools of Federico Salerno: computer vision, artificial intelligence and Augmented Reality for surgery, and the SlantUI interface library." />
   <meta property="og:title" content="Research and tools, Federico Salerno" />
-  <meta property="og:description" content="Research and tools of Federico Salerno: instruments for surgery with Augmented Reality and SlantUI, the interface library this site is drawn from." />
+  <meta property="og:description" content="Research and tools of Federico Salerno: computer vision, artificial intelligence and Augmented Reality for surgery, and the SlantUI interface library." />
   <meta property="og:url" content="https://federicosalerno.phd/biomedical.html" />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://federicosalerno.phd/assets/biomedical/tooltip-artifact/photos/shot-grid.png" />
+  <meta property="og:image" content="https://federicosalerno.phd/assets/biomedical/wound-patch/photos/shot-grid.png" />
   <meta property="og:image:width" content="820" />
   <meta property="og:image:height" content="820" />
-  <meta property="og:image:alt" content="The measuring artifact on its wooden board" />
+  <meta property="og:image:alt" content="The two wound patches built by IMTOP from one photograph" />
   <meta name="twitter:card" content="summary" />
   <title>Research and tools, Federico Salerno</title>
   <script type="application/ld+json">
@@ -26,7 +26,7 @@
         "@id": "https://federicosalerno.phd/biomedical.html",
         "url": "https://federicosalerno.phd/biomedical.html",
         "name": "Research and tools",
-        "description": "Instruments for surgery with Augmented Reality and SlantUI, the interface library this site is drawn from, one page each.",
+        "description": "Computer vision, artificial intelligence and Augmented Reality for surgery, and SlantUI, the interface library this site is drawn from, one page each.",
         "inLanguage": "en",
         "isPartOf": {
           "@type": "WebSite",
@@ -44,9 +44,9 @@
         "hasPart": [
           {
             "@type": "WebPage",
-            "@id": "https://federicosalerno.phd/biomedical-artifact.html",
-            "url": "https://federicosalerno.phd/biomedical-artifact.html",
-            "name": "A measuring artifact for point picking accuracy"
+            "@id": "https://federicosalerno.phd/biomedical-imtop.html",
+            "url": "https://federicosalerno.phd/biomedical-imtop.html",
+            "name": "From one calibrated photograph to a printable wound patch"
           },
           {
             "@type": "WebPage",
@@ -56,27 +56,27 @@
           },
           {
             "@type": "WebPage",
-            "@id": "https://federicosalerno.phd/biomedical-imtop.html",
-            "url": "https://federicosalerno.phd/biomedical-imtop.html",
-            "name": "From one calibrated photograph to a printable wound patch"
-          },
-          {
-            "@type": "WebPage",
             "@id": "https://federicosalerno.phd/biomedical-guide.html",
             "url": "https://federicosalerno.phd/biomedical-guide.html",
             "name": "An adjustable cutting guide with Augmented Reality feedback"
           },
           {
             "@type": "WebPage",
-            "@id": "https://federicosalerno.phd/biomedical-mould.html",
-            "url": "https://federicosalerno.phd/biomedical-mould.html",
-            "name": "A mould for the silicone face of a phantom head"
+            "@id": "https://federicosalerno.phd/biomedical-artifact.html",
+            "url": "https://federicosalerno.phd/biomedical-artifact.html",
+            "name": "A measuring artifact for point picking accuracy"
           },
           {
             "@type": "WebPage",
             "@id": "https://federicosalerno.phd/biomedical-bench.html",
             "url": "https://federicosalerno.phd/biomedical-bench.html",
             "name": "A pendulum that knocks the patient marker"
+          },
+          {
+            "@type": "WebPage",
+            "@id": "https://federicosalerno.phd/biomedical-mould.html",
+            "url": "https://federicosalerno.phd/biomedical-mould.html",
+            "name": "A mould for the silicone face of a phantom head"
           },
           {
             "@type": "WebPage",
@@ -104,8 +104,8 @@
   <style>
     /* Research and tools, the index of the section (the address is still biomedical.html,
        so old links keep working). One card per work, in groups by state: the render of the
-       model on top, a short name under it and, under the name, the line that tells two works
-       apart, the journal or the state. Four to a row, two under 600 px.
+       model on top, a short name under it and, under the name, two lines: the field of the work
+       and the line that tells two works apart, the journal or the state. Newest first in each group. Four to a row, two under 600 px.
        Everything else is /assets/css/slant.css */
     :root{--card-min:160px}
     .work-card .card-name{
@@ -125,6 +125,8 @@
       white-space:nowrap;
       text-overflow:ellipsis;
     }
+    .card-kind{padding-bottom:0;color:var(--text-2)}
+    .card-kind + .card-meta{padding-top:0}
     @media (max-width:600px){
       .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     }
@@ -143,8 +145,9 @@
 <main class="wrap">
   <header>
     <h1>Research and tools</h1>
-    <p class="lede">Instruments for surgery with Augmented Reality, and the interface library this site
-      is drawn from. Each work opens on a page of its own, with what was built and how it works.</p>
+    <p class="lede">Computer vision, artificial intelligence and Augmented Reality for surgery, and the
+      interface library this site is drawn from. Each work opens on a page of its own, with what was
+      built and how it works. Newest first.</p>
   </header>
 
   <!-- One card per work, in its group. A new work needs a card here and a page of its own;
@@ -154,31 +157,35 @@
       <h2 class="sec-lbl" id="grp-published">Published</h2>
       <ul class="grid">
         <li>
-          <a class="card work-card" href="/biomedical-artifact.html">
-            <img src="/assets/biomedical/tooltip-artifact/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
-            <span class="card-name">Measuring artifact</span>
-            <span class="card-meta">Computers in Industry, 2026</span>
+          <a class="card work-card" href="/biomedical-imtop.html">
+            <img src="/assets/biomedical/wound-patch/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
+            <span class="card-name">Wound patch</span>
+            <span class="card-meta card-kind">AI segmentation, 3D printing</span>
+            <span class="card-meta">Computers, 2026</span>
           </a>
         </li>
         <li>
           <a class="card work-card" href="/biomedical-platform.html">
             <img src="/assets/biomedical/benchmarking-platform/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
             <span class="card-name">Benchmarking platform</span>
+            <span class="card-meta card-kind">Optical tracking</span>
             <span class="card-meta">SN Computer Science, 2026</span>
-          </a>
-        </li>
-        <li>
-          <a class="card work-card" href="/biomedical-imtop.html">
-            <img src="/assets/biomedical/wound-patch/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
-            <span class="card-name">Wound patch</span>
-            <span class="card-meta">Computers, 2026</span>
           </a>
         </li>
         <li>
           <a class="card work-card" href="/biomedical-guide.html">
             <img src="/assets/biomedical/cutting-guide/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
             <span class="card-name">Cutting guide</span>
+            <span class="card-meta card-kind">Augmented Reality</span>
             <span class="card-meta">JCMS, 2026</span>
+          </a>
+        </li>
+        <li>
+          <a class="card work-card" href="/biomedical-artifact.html">
+            <img src="/assets/biomedical/tooltip-artifact/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
+            <span class="card-name">Measuring artifact</span>
+            <span class="card-meta card-kind">AR tracking metrology</span>
+            <span class="card-meta">Computers in Industry, 2026</span>
           </a>
         </li>
       </ul>
@@ -188,17 +195,19 @@
       <h2 class="sec-lbl" id="grp-progress">In progress</h2>
       <ul class="grid">
         <li>
-          <a class="card work-card" href="/biomedical-mould.html">
-            <img src="/assets/biomedical/face-mould/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
-            <span class="card-name">Face mould</span>
-            <span class="card-meta">Silicone casting</span>
-          </a>
-        </li>
-        <li>
           <a class="card work-card" href="/biomedical-bench.html">
             <img src="/assets/biomedical/impact-bench/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
             <span class="card-name">Impact bench</span>
+            <span class="card-meta card-kind">Computer vision, AR registration</span>
             <span class="card-meta">Pendulum and ImpactGuide</span>
+          </a>
+        </li>
+        <li>
+          <a class="card work-card" href="/biomedical-mould.html">
+            <img src="/assets/biomedical/face-mould/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
+            <span class="card-name">Face mould</span>
+            <span class="card-meta card-kind">Phantom making</span>
+            <span class="card-meta">Silicone casting</span>
           </a>
         </li>
       </ul>
@@ -211,6 +220,7 @@
           <a class="card work-card" href="/slantui.html">
             <img src="/assets/tools/slantui/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
             <span class="card-name">SlantUI</span>
+            <span class="card-meta card-kind">Software</span>
             <span class="card-meta">Python UI library</span>
           </a>
         </li>
