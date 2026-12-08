@@ -383,11 +383,9 @@
         <noscript><div class="mv-poster">The 3D preview requires JavaScript</div></noscript>
         </div>
         <div class="win-status">
-          <p class="status-text">The platform of the paper: a modular aluminium frame carrying the
-            robotic arm and the camera, with passive fiducial markers on both supports. Seven
-            interchangeable pointers, one per marker type, mount on the last link of the arm
-            beside the tool support, and the three calibration spheres are the ones the
-            metrological qualification is measured in.</p>
+          <p class="status-text">The platform of the paper: an aluminium frame carrying the robotic
+            arm and the camera. Seven interchangeable pointers, one per marker type, mount on the
+            last link of the arm.</p>
           <a class="ghost" href="/assets/biomedical/benchmarking-platform/download/benchmarking-platform.glb" download>Download model, 11.2 MB</a>
         </div>
         </div>
@@ -395,11 +393,9 @@
 
         <div class="feature-text">
 
-          <p class="dek-q rv">Tracking error in augmented surgery is usually measured in a
-            relative and not in an absolute manner: the points collected with the instrument are
-            aligned to their theoretical pattern by a transformation that minimises the alignment
-            error, which nullifies or compensates any absolute error. A unique and repeatable
-            procedure for comparing one tracking method with another was missing.</p>
+          <p class="dek-q rv">Tracking error in augmented surgery is usually measured after aligning
+            the collected points to their theoretical pattern, which hides any absolute error. A
+            repeatable procedure for comparing one tracking method with another was missing.</p>
 
           <p class="phases rv" aria-hidden="true"><span data-flow="0"><b>01</b>Mechanics and electronics</span> <i>&#183;</i> <span data-flow="1"><b>02</b>Evaluation metrics</span> <i>&#183;</i> <span data-flow="2"><b>03</b>Adopted measures</span> <i>&#183;</i> <span data-flow="3"><b>04</b>Ground truth</span> <i>&#183;</i> <span data-flow="4"><b>05</b>Metrological qualification</span></p>
 
@@ -407,32 +403,32 @@
           <ol class="steps">
             <li class="step rv" data-flow="0" style="--i:0"><p class="step-n">01</p>
               <h3>Mechanics and electronics</h3>
-              <p class="lead">A modular aluminium frame carries a robotic arm and a camera, and both the tool support and the camera support integrate passive fiducial markers that define their reference frames. The arm moves the tool through non planar and non frontal poses, in which distance and orientation from the camera change together, while keeping the repeatability a ground truth needs.</p>
+              <p class="lead">A modular aluminium frame carries a robotic arm and a camera, both supports with passive fiducial markers. The arm moves the tool through non planar, non frontal poses with the repeatability a ground truth needs.</p>
               <div class="obj"><p class="obj-t">The arm that holds the tool</p><ul class="spec"><li><b>3</b><span>degrees of freedom</span></li><li><b>1</b><span>prismatic axis</span></li><li><b>2</b><span>revolute joints</span></li></ul>
               </div>
               <p class="obj-cap">The arm is actuated by standard stepper and servo motors, driven by a microcontroller based module interfaced with a PC command module; component specifications, CAD models and control electronics are in the Supplementary Material.</p>
             </li>
             <li class="step rv" data-flow="1" style="--i:1"><p class="step-n">02</p>
               <h3>Evaluation metrics</h3>
-              <p class="lead">Six metrics, so that any method is benchmarked in the same terms. Three are the classical ones of marker based tooltip tracking, introduced by Maurer in 1997; three were added here to cover stability while the tool stands still, the orientation of the instrument and the whole trajectory it travels.</p>
+              <p class="lead">Six metrics, the same for every method: three classical ones of marker based tooltip tracking, introduced by Maurer in 1997, and three added here for stability, orientation and trajectory.</p>
               <div class="obj"><p class="obj-t">What each metric measures</p><dl class="pair"><dt>FLE</dt><dd>fiducial localization error, the localization error of the individual fiducials.</dd><dt>FRE</dt><dd>fiducial registration error, the residual alignment error left after pose estimation.</dd><dt>TRE</dt><dd>target registration error, the localization error of independent target points such as the tooltip.</dd><dt>TJM</dt><dd>target jitter magnitude, tracking stability measured as the oscillation of the tooltip in stationary conditions.</dd><dt>TOE</dt><dd>target orientation error, the discrepancy in the orientation of the tracked instrument.</dd><dt>THD</dt><dd>trajectories Hausdorff distance, tracked tooltip trajectory against the ground truth one, a measure of both precision and completeness.</dd></dl></div>
               <p class="obj-cap">The mathematical formulations, derivations and schematizations of the six metrics are reported in the Supplementary Material of the paper.</p>
             </li>
             <li class="step rv" data-flow="2" style="--i:2"><p class="step-n">03</p>
               <h3>Adopted measures</h3>
-              <p class="lead">Two campaigns, the camera fixed in the same position for both. Static, with the arm holding the tool in five configurations chosen to give diverse views of the tool and its markers over a significant portion of the workspace. Dynamic, with the tip following a predetermined trajectory while a video of the tool is recorded.</p>
+              <p class="lead">Two campaigns with the camera in the same position. Static: the arm holds the tool in five configurations across the workspace. Dynamic: the tip follows a predetermined trajectory while a video is recorded.</p>
               <div class="obj"><p class="obj-t">The size of one campaign</p><ul class="spec"><li><b>5</b><span>static configurations</span></li><li><b>300</b><span>frames captured in each of them</span></li><li><b>1</b><span>tangential speed profile, the same for every method</span></li></ul></div>
-              <p class="obj-cap">Figure 3. In every frame FLE and FRE are computed when the method allows it, TRE and TOE always; the duration of the dynamic test is constant, so the number of sampled points depends on the method and each one gets a pair of THD values. Three marker based methods were run through the procedure as case studies: RGB mono with Vuforia, RGB and depth with ICP, IR mono with perspective n point.</p>
+              <p class="obj-cap">Figure 3. Case studies: RGB mono with Vuforia, RGB and depth with ICP, IR mono with perspective n point. TRE and TOE are computed in every frame.</p>
             </li>
             <li class="step rv" data-flow="3" style="--i:3"><p class="step-n">04</p>
               <h3>Ground truth</h3>
-              <p class="lead">Every metric except FRE and TJM needs one. The platform carries five reference frames, the scanner, the world, the tool, the camera and the lens, and what the metrics ask for is the pose of the tool in the lens frame. It is obtained by relating the triplets of spherical markers on the tool and on the camera through the world frame, which splits it in two.</p>
-              <div class="obj"><p class="obj-t">The pose of the tool in the lens frame</p><div class="eq"><math display="block"><mrow><msubsup><mi>T</mi><mi>T</mi><mi>L</mi></msubsup><mo>=</mo><msubsup><mi>T</mi><mi>W</mi><mi>L</mi></msubsup><mo>&#8901;</mo><msubsup><mi>T</mi><mi>T</mi><mi>W</mi></msubsup></mrow></math><span class="num">(1)</span></div><p class="key">A transformation is written with the frame it goes to above and the frame it comes from below: <b>T</b> the tool, <b>W</b> the world, <b>L</b> the lens. The first factor is computed once, the world frame being rigidly fixed to the support structure; the second is obtained for each configuration from the scans of the tool and world pair. For the trajectory metric the ground truth is instead the programmed tool path, aligned to the tracked one with ICP.</p></div>
-              <p class="obj-cap">The chain takes the tip position and the lens position from the CAD models and neglects the deviation between the programmed and the executed trajectory. Its residual error sources are listed one by one in the paper: printing tolerance, scanner accuracy, Gaussian fitting of the sphere centres, ICP residual and the positioning error of the stepper driven axes.</p>
+              <p class="lead">Every metric except FRE and TJM needs one: the pose of the tool in the lens frame, found by relating the triplets of spherical markers on tool and camera through the world frame.</p>
+              <div class="obj"><p class="obj-t">The pose of the tool in the lens frame</p><div class="eq"><math display="block"><mrow><msubsup><mi>T</mi><mi>T</mi><mi>L</mi></msubsup><mo>=</mo><msubsup><mi>T</mi><mi>W</mi><mi>L</mi></msubsup><mo>&#8901;</mo><msubsup><mi>T</mi><mi>T</mi><mi>W</mi></msubsup></mrow></math><span class="num">(1)</span></div><p class="key">Above, the frame a transformation goes to; below, the frame it comes from: <b>T</b> the tool, <b>W</b> the world, <b>L</b> the lens. The first factor is computed once, the second per configuration from the scans. For trajectories the ground truth is the programmed path, aligned with ICP.</p></div>
+              <p class="obj-cap">Tip and lens positions come from the CAD models. Residual error sources: printing tolerance, scanner accuracy, sphere fitting, ICP residual, axis positioning.</p>
             </li>
             <li class="step rv" data-flow="4" style="--i:4"><p class="step-n">05</p>
               <h3>Metrological qualification</h3>
-              <p class="lead">The ground truth is itself measured. All five configurations were replicated in front of an industrial optical coordinate measuring system, and every spherical feature was acquired by it and by the operational scanner alike. Three Grade 5 ceramic spheres of 30 mm define the local frame the two acquisitions are compared in, so no global alignment can bias the comparison, and the operational acquisition was repeated ten times per configuration.</p>
+              <p class="lead">The ground truth is itself measured: every sphere is acquired by an industrial optical coordinate measuring system and by the operational scanner, the latter ten times per configuration. Three Grade 5 ceramic spheres of 30 mm set the common frame.</p>
               <div class="obj"><p class="obj-t">Repeatability, uncertainty, and the bound they set</p><!-- Three equations that are read together are set as one grid and not as three separate
                    blocks, so their equal signs fall on the same vertical, which is the align environment
                    of the paper they come from: left member right aligned, the sign centred, right member
@@ -441,8 +437,8 @@
                 <div class="eq-r"><math display="block" class="lhs"><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>&#916;</mi><mi>q</mi><mo stretchy="false">)</mo></mrow></math><math display="block" class="rel"><mo>=</mo></math><math display="block" class="rhs"><mrow><msqrt><mrow><mfrac><mn>1</mn><mrow><mi>N</mi><mo>&#8722;</mo><mn>1</mn></mrow></mfrac><munderover><mo>&#8721;</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msup><mrow><mo stretchy="false">(</mo><mi>&#916;</mi><msub><mi>q</mi><mi>m</mi></msub><mo>&#8722;</mo><mover><mrow><mi>&#916;</mi><mi>q</mi></mrow><mo>&#175;</mo></mover><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow></math><span class="num">(3)</span></div>
                 <div class="eq-r"><math display="block" class="lhs"><mrow><msub><mi>u</mi><mrow><mi>&#916;</mi><mi>q</mi></mrow></msub></mrow></math><math display="block" class="rel"><mo>=</mo></math><math display="block" class="rhs"><mrow><msqrt><mrow><msup><mrow><mo stretchy="false">(</mo><msubsup><mi>u</mi><mrow><mi>&#916;</mi><mi>q</mi></mrow><mi>op</mi></msubsup><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><msubsup><mi>u</mi><mrow><mi>&#916;</mi><mi>q</mi></mrow><mi>met</mi></msubsup><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow></math><span class="num">(4)</span></div>
                 <div class="eq-r"><math display="block" class="lhs"><mrow><msub><mi>U</mi><mrow><mn>3</mn><mi>D</mi></mrow></msub></mrow></math><math display="block" class="rel"><mo>=</mo></math><math display="block" class="rhs"><mrow><mi>k</mi><mo>&#8901;</mo><msqrt><mrow><msubsup><mi>u</mi><mrow><mi>&#916;</mi><mi>x</mi></mrow><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>u</mi><mrow><mi>&#916;</mi><mi>y</mi></mrow><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>u</mi><mrow><mi>&#916;</mi><mi>z</mi></mrow><mn>2</mn></msubsup></mrow></msqrt></mrow></math><span class="num">(6)</span></div>
-              </div><p class="key"><b>&#916;q</b> is the discrepancy along one axis between the sphere centre measured by the metrology grade system and the one measured by the operational scanner, for a given sphere, configuration and repetition; <b>N</b> is the number of samples aggregated over the three. <b>s</b> is the repeatability, <b>u</b> the combined standard uncertainty, which adds to it the contribution of the metrology grade system as a type B component, and <b>U</b> the expanded uncertainty at a 95 percent coverage level through the coverage factor <b>k</b>, about 2. The bias, the mean of the same discrepancies, was estimated and deliberately not corrected.</p></div>
-              <p class="obj-cap">Table 1. Repeatability between 0.195 and 0.240 mm per axis, expanded uncertainties between 0.391 and 0.480 mm, and an aggregated three dimensional expanded uncertainty of 0.766 mm: a difference in tracking performance below about 0.7 to 0.8 mm has to be read in the light of that bound. What the platform returns for a tracking method is therefore accuracy, repeatability and a stated uncertainty, which in the perspective drawn by the paper makes it a quantitative pre-selection tool, used before a system is integrated and validated in a clinical workflow.</p>
+              </div><p class="key"><b>&#916;q</b> is the per-axis discrepancy between the sphere centres of the metrology grade system and of the operational scanner, over <b>N</b> samples. <b>s</b> is the repeatability, <b>u</b> the combined standard uncertainty, <b>U</b> the expanded uncertainty at 95 percent, <b>k</b> about 2. The bias was estimated and left uncorrected.</p></div>
+              <p class="obj-cap">Table 1. Repeatability between 0.195 and 0.240 mm per axis, expanded uncertainties between 0.391 and 0.480 mm, 0.766 mm in three dimensions: a difference in tracking performance below about 0.7 to 0.8 mm has to be read against that bound.</p>
             </li>
           </ol>
           </div>

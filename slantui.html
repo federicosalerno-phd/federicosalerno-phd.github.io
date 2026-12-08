@@ -71,27 +71,33 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/css/slant.css">
   <style>
-    /* SlantUI only: the tour window of the library as a picture in a window of the site,
-       and a row of switches under it, one per palette, that swaps the picture. The window,
-       the head, the card, the pairs and the links are /assets/css/slant.css. */
-    .win-stage.stage{padding:var(--sp-1)}
+    /* SlantUI only: the tour window of the library as a plain picture (it carries its own
+       title band, so no window of the site around it), a row of switches under it, one per
+       palette, that swaps the picture, and the line that names the palette shown. The head,
+       the card, the pairs and the links are /assets/css/slant.css. */
     .ui-shot{
       display:block;
       width:100%;
       height:auto;
-      border-radius:var(--r-xs);
+      border-radius:var(--r-lg);
+      background:var(--surface-0);
+    }
+    .ui-cap{
+      font-size:var(--fs-sm);
+      line-height:var(--lh);
+      color:var(--text-3);
     }
 
     /* the palettes: the switches of the work pages, one on at a time */
     .mv-parts{
-      display:flex;
-      flex-wrap:wrap;
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(var(--chip-w),1fr));
       align-items:center;
       gap:var(--sp-1);
-      padding:var(--sp-2) var(--sp-1);
+      padding:var(--sp-2) 0;
     }
     .parts-t{
-      margin-right:var(--sp-2);
+      grid-column:1 / -1;
       font-size:var(--fs-xs);
       font-weight:var(--w-strong);
       letter-spacing:var(--ls-label);
@@ -100,16 +106,20 @@
       color:var(--text-4);
     }
     .mv-part{
-      display:inline-flex;
-      align-items:center;
+      display:block;
+      width:100%;
       height:var(--ct);
-      padding:0 var(--sp-3);
-      border-radius:var(--r);
+      padding:0 var(--sp-2);
+      border-radius:calc(var(--ct) / 2);
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      text-align:center;
       background:var(--control);
       color:var(--text-3);
       font-size:var(--fs-sm);
       font-weight:var(--w);
-      line-height:var(--lh);
+      line-height:var(--ct);
       transition:background-color var(--t),color var(--t),transform var(--t-grow) var(--ease-grow);
     }
     .mv-part[aria-pressed="true"]{color:var(--accent-text)}
@@ -158,7 +168,7 @@
 <main class="wrap">
   <header>
     <h1>SlantUI</h1>
-    <p class="lede">The interface library this site is drawn from: the whole window of a desktop app, from the slanted title band to the last button, in one Python package.</p>
+    <p class="lede">The interface library this site is drawn from.</p>
   </header>
 
   <ol class="works" id="works">
@@ -177,34 +187,26 @@
 
       <div class="feature-grid">
         <div class="feature-media">
-          <div class="win">
-            <div class="win-bar"><div class="win-head"><p class="win-name">SlantUI Tour</p></div></div>
-            <div class="win-stage stage">
-              <img class="ui-shot" id="ui-shot" src="/assets/tools/slantui/teal-dark.png" width="1600" height="1032"
-                alt="The SlantUI tour window in the Teal Dark palette: the slanted title band, the rail of steps, a toolbar, the stage with the band cut as a shape, and the side panel with sliders, switches and buttons" />
-              <div class="mv-parts" role="group" aria-label="Palette">
-                <span class="parts-t">Palette</span>
-                <button type="button" class="mv-part" data-pal="teal-dark" aria-pressed="true">Teal Dark</button>
-                <button type="button" class="mv-part" data-pal="gold-dark" aria-pressed="false">Gold Dark</button>
-                <button type="button" class="mv-part" data-pal="gold-light" aria-pressed="false">Gold Light</button>
-                <button type="button" class="mv-part" data-pal="blue-dark" aria-pressed="false">Blue Dark</button>
-                <button type="button" class="mv-part" data-pal="green-dark" aria-pressed="false">Green Dark</button>
-                <button type="button" class="mv-part" data-pal="purple-dark" aria-pressed="false">Purple Dark</button>
-                <button type="button" class="mv-part" data-pal="slate-light" aria-pressed="false">Slate Light</button>
-                <button type="button" class="mv-part" data-pal="high-contrast" aria-pressed="false">High Contrast</button>
-              </div>
-            </div>
-            <div class="win-status">
-              <p class="status-text" id="ui-status" aria-live="polite">The tour window of the library in the Teal Dark palette, one of eight.</p>
-              <a class="ghost" href="https://github.com/federicosalerno-phd/SlantUI" target="_blank" rel="noopener">Open on GitHub</a>
-            </div>
+          <img class="ui-shot" id="ui-shot" src="/assets/tools/slantui/teal-dark.png" width="1600" height="1032"
+            alt="The SlantUI tour window in the Teal Dark palette: the slanted title band, the rail of steps, a toolbar, the stage with the band cut as a shape, and the side panel with sliders, switches and buttons" />
+          <div class="mv-parts" role="group" aria-label="Palette">
+            <span class="parts-t">Palette</span>
+            <button type="button" class="mv-part" data-pal="teal-dark" aria-pressed="true">Teal Dark</button>
+            <button type="button" class="mv-part" data-pal="gold-dark" aria-pressed="false">Gold Dark</button>
+            <button type="button" class="mv-part" data-pal="gold-light" aria-pressed="false">Gold Light</button>
+            <button type="button" class="mv-part" data-pal="blue-dark" aria-pressed="false">Blue Dark</button>
+            <button type="button" class="mv-part" data-pal="green-dark" aria-pressed="false">Green Dark</button>
+            <button type="button" class="mv-part" data-pal="purple-dark" aria-pressed="false">Purple Dark</button>
+            <button type="button" class="mv-part" data-pal="slate-light" aria-pressed="false">Slate Light</button>
+            <button type="button" class="mv-part" data-pal="high-contrast" aria-pressed="false">High Contrast</button>
           </div>
+          <p class="ui-cap" id="ui-status" aria-live="polite">The tour window of the library in the Teal Dark palette, one of eight.</p>
         </div>
 
         <div class="feature-text">
-          <p class="dek-q">No stylesheet in the library names a colour. Every fill and every ink is a role,
-            and a palette gives each role its value, so one switch repaints the whole window and the
-            light palettes need no second set of rules. The same tokens export to other toolkits.</p>
+          <p class="dek-q">Every fill and every ink is a colour role, and a palette gives each role
+            its value, so one switch repaints the whole window. The same tokens export to other
+            toolkits.</p>
 
           <div class="obj">
             <p class="obj-t">In numbers</p>
@@ -218,25 +220,20 @@
 
           <div class="obj">
             <dl class="pair">
-              <dt>The window</dt>
-              <dd>A frameless Qt window with an HTML page inside. On Windows it still animates, snaps to the
-                screen edges and casts a shadow.</dd>
               <dt>The title band</dt>
-              <dd>44 px deep under the name, then a 38 px slope down to a 28 px strip on the right. The slope
-                starts where the name ends, whatever the name.</dd>
+              <dd>44 px under the name, a 38 px slope, a 28 px strip on the right. The slope starts
+                where the name ends.</dd>
               <dt>The widgets</dt>
-              <dd>A rail of steps, a toolbar, a side panel, buttons, text and number fields, dropdowns,
-                sliders, chips, metric rows, cards, callouts, a toast, a drop zone, progress bars,
-                collapsible sections, a start page and a splash screen.</dd>
+              <dd>Rail of steps, toolbar, side panel, buttons, fields, dropdowns, sliders, chips, cards,
+                progress bars, a start page and a splash screen.</dd>
               <dt>The contrast</dt>
-              <dd>A contrast audit runs with the tests of the library and fails on any pair of colours
-                under the floor.</dd>
+              <dd>An audit runs with the tests and fails on any pair of colours under the floor.</dd>
               <dt>The licence</dt>
               <dd>MIT. The credit line, Layout by Federico Salerno, stays on screen.</dd>
             </dl>
             <code class="install">pip install "slantui[shell]"</code>
           </div>
-          <p class="obj-cap">Python 3.10 or later; the shell extra brings PyQt6 with QtWebEngine. Windows first, still in alpha.</p>
+          <p class="obj-cap">Python 3.10 or later. Windows first, still in alpha.</p>
 
           <ul class="links">
             <li><a href="https://github.com/federicosalerno-phd/SlantUI" target="_blank" rel="noopener">Repository, GitHub</a></li>

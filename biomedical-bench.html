@@ -26,7 +26,7 @@
         "@id": "https://federicosalerno.phd/biomedical-bench.html",
         "url": "https://federicosalerno.phd/biomedical-bench.html",
         "name": "A pendulum that knocks the patient marker",
-        "description": "A bench that strikes the patient marker of a phantom head with a pendulum, then finds where the marker went with a 3D scanner and a phone on a turning arm. A desktop app, ImpactGuide, guides every trial step by step. Unpublished work in progress.",
+        "description": "A pendulum strikes the patient marker of a phantom head; a 3D scanner and a phone on a turning arm then find where the marker went. ImpactGuide, a desktop app, guides each trial. Unpublished work in progress.",
         "inLanguage": "en",
         "image": "https://federicosalerno.phd/assets/biomedical/impact-bench/photos/shot-grid.png",
         "isPartOf": {
@@ -71,14 +71,39 @@
   <script src="/assets/js/model-tone.js" defer></script>
   <script src="/assets/js/model-stage.js" defer></script>
   <style>
-    /* Impact bench only: the screens of ImpactGuide as a picture in a window of the site, with
-       a row of switches that swaps the picture. Everything else is /assets/css/slant.css. */
-    .app-win .win-stage.stage{padding:var(--sp-1)}
+    /* Impact bench only. ImpactGuide: how the app reaches the phone and the scanner, drawn
+       with the site's tokens, then its screens as plain pictures (each already carries the
+       app's own title bar, so no window of the site around them), with a row of switches
+       above that swaps the picture. Everything else is /assets/css/slant.css. */
+    .link-fig{margin-top:var(--sp-4)}
+    /* no viewBox: the drawing is laid out in px and %, so its text keeps the size of the
+       page's text at every width and only the gaps stretch */
+    .link-fig svg{display:block;width:100%;max-width:var(--prose);overflow:visible}
+    .lf-node{fill:var(--control);rx:var(--r-lg)}
+    .lf-t{font-size:var(--fs);font-weight:var(--w-strong);fill:var(--text-1)}
+    .lf-s{font-size:var(--fs-sm);fill:var(--text-3)}
+    .lf-l{font-size:var(--fs-sm);fill:var(--text-2)}
+    .lf-ln{stroke:var(--accent);fill:none}
+    .lf-ah{fill:var(--accent)}
+    .lf-ln.lf-plan{stroke:var(--text-4)}
+    .lf-l.lf-plan,
+    .lf-ah.lf-plan{fill:var(--text-4)}
+    .link-fig figcaption{
+      margin-top:var(--sp-2);
+      font-size:var(--fs-sm);
+      line-height:var(--lh);
+      color:var(--text-3);
+    }
+    .app-switch{padding:var(--slot) 0 0}
     .ui-shot{
       display:block;
       width:100%;
       height:auto;
-      border-radius:var(--r-xs);
+      margin-top:var(--sp-2);
+      box-sizing:border-box;
+      padding:var(--sp-2);
+      border-radius:var(--r-lg);
+      background:var(--surface-3);   /* a plate under the screenshot: its dark is the page's dark */
     }
   </style>
 </head>
@@ -95,7 +120,7 @@
 <main class="wrap">
   <header>
     <h1>A pendulum that knocks the patient marker</h1>
-    <p class="lede">Work in progress, shown as designed: the bench is drawn in Blender and not built yet, and its app, ImpactGuide, is at an early stage.</p>
+    <p class="lede">Work in progress, shown as designed: the bench is drawn in Blender and not built yet.</p>
   </header>
 
   <ol class="works" id="works">
@@ -110,9 +135,9 @@
       <div class="feature-head">
         <p class="kind">Test bench</p>
         <h2>A pendulum that knocks the patient marker</h2>
-        <p class="dek">A bench that strikes the patient marker of a phantom head with a pendulum,
-          then finds where the marker went with a 3D scanner and a phone on a turning arm. A
-          desktop app, ImpactGuide, guides every trial step by step.</p>
+        <p class="dek">A pendulum strikes the patient marker of a phantom head; a 3D scanner and a
+          phone on a turning arm then find where the marker went. ImpactGuide, a desktop app,
+          guides each trial.</p>
         <p class="meta">Unpublished work in progress. &#169; 2026 Federico Salerno, all rights reserved.</p>
       </div>
 
@@ -187,7 +212,7 @@
         <script type="application/json" class="clip-frames">[[0.0,1.0,0.0068,0.3329,0.0903],[0.25,1.0,0.0068,0.3329,0.0903],[0.5,1.0,0.0068,0.3329,0.0903],[0.75,1.0,0.0068,0.3329,0.0903],[1.0,1.0,0.0068,0.3329,0.0903],[1.25,1.0,0.0068,0.3329,0.0903],[1.5,1.0,0.0068,0.3329,0.0903],[1.75,1.0,0.0068,0.3329,0.0903],[2.0,1.0,0.0068,0.3329,0.0903],[2.25,1.0,0.0068,0.3329,0.0903],[2.5,1.0,0.0068,0.3329,0.0903],[2.75,1.0,0.0068,0.3329,0.0903],[3.0,1.0,0.0068,0.3329,0.0903],[3.25,1.0,0.0068,0.3329,0.0903],[3.5,1.0,0.0068,0.3329,0.0903],[3.75,1.0,0.0068,0.3329,0.0903],[4.0,1.0,0.0068,0.3329,0.0903],[4.25,1.0,0.0068,0.3329,0.0903],[4.5,1.0,0.0068,0.3329,0.0903],[4.75,1.0,0.0068,0.3329,0.0903],[5.0,1.0,0.0068,0.3329,0.0903],[5.25,1.0,0.0068,0.3329,0.0903],[5.5,1.0,0.0068,0.3329,0.0903],[5.75,1.0,0.0068,0.3329,0.0903],[6.0,1.0,0.0068,0.3329,0.0903],[6.25,1.0,0.0068,0.3329,0.0903],[6.5,1.0,0.0068,0.3329,0.0903],[6.75,1.0,0.0068,0.3329,0.0903],[7.0,1.0,0.0068,0.3329,0.0903],[7.25,1.0,0.0068,0.3329,0.0903],[7.5,1.003,0.0068,0.3329,0.0935],[7.75,1.011,0.0068,0.3329,0.1026],[8.0,1.018,0.0068,0.3329,0.1108],[8.25,1.021,0.0068,0.3329,0.113],[8.5,1.017,0.0068,0.3329,0.1092],[8.75,1.012,0.0068,0.3329,0.1038],[9.0,1.01,0.0068,0.3329,0.1017],[9.25,1.01,0.0068,0.3329,0.1017],[9.5,1.01,0.0068,0.3329,0.1019],[9.75,1.017,0.0068,0.3329,0.1086],[10.0,1.02,0.0068,0.3329,0.1124],[10.25,1.02,0.0068,0.3329,0.1125],[10.5,1.02,0.0068,0.3329,0.1125],[10.75,1.021,0.0068,0.3329,0.1131],[11.0,1.018,0.0068,0.3329,0.1104],[11.25,1.017,0.0068,0.3329,0.1091],[11.5,1.017,0.0068,0.3329,0.1091],[11.75,1.016,0.0068,0.3329,0.1077],[12.0,1.006,0.0068,0.3329,0.0973],[12.25,1.0,0.0068,0.3329,0.0903],[12.5,1.0,0.0068,0.3329,0.0903],[12.75,1.0,0.0068,0.3329,0.0903],[13.0,1.0,0.0068,0.3329,0.0903],[13.25,1.0,0.0068,0.3329,0.0903],[13.5,1.0,0.0068,0.3329,0.0903],[13.75,1.0,0.0068,0.3329,0.0903],[14.0,1.0,0.0068,0.3329,0.0903],[14.25,1.0,0.0068,0.3329,0.0903],[14.5,1.0,0.0068,0.3329,0.0903],[14.75,1.0,0.0068,0.3329,0.0903],[15.0,1.0,0.0068,0.3329,0.0903],[15.25,1.0,0.0068,0.3329,0.0903],[15.375,1.0,0.0068,0.3329,0.0903]]</script>
         <div class="mv-parts">
           <span class="parts-t">Parts</span>
-          <button type="button" class="mv-part" data-group="head" aria-pressed="true">Phantom and marker</button>
+          <button type="button" class="mv-part" data-group="head" aria-pressed="true">Phantom, marker</button>
           <button type="button" class="mv-part" data-group="pendulum" aria-pressed="true">Pendulum</button>
           <button type="button" class="mv-part" data-group="arm" aria-pressed="true">Sensor arm</button>
           <button type="button" class="mv-part" data-group="base" aria-pressed="true">Base and lights</button>
@@ -205,53 +230,52 @@
         <noscript><div class="mv-poster">The 3D preview requires JavaScript</div></noscript>
         </div>
         <div class="win-status">
-          <p class="status-text">One trial, as drawn: the pendulum turns to its direction, is
-            lifted and let go, then the arm takes the phone through its four stops. The marker
-            moves by the travel its link allows, not by a measured amount.</p>
+          <p class="status-text">One trial, as drawn: the pendulum turns, is lifted and let go,
+            then the arm takes the phone through its four stops. The marker's move is
+            illustrative, the travel its link allows.</p>
         </div>
         </div>
         </div>
 
         <div class="feature-text">
 
-          <p class="dek-q">In surgery guided by Augmented Reality, the overlay of the patient's
-            anatomy follows a marker fixed to the teeth. If someone knocks the marker, it can move,
-            and the overlay no longer sits on the patient. To study this, the knock has to be
-            repeatable and the real move of the marker has to be measured.</p>
+          <p class="dek-q">In surgery guided by Augmented Reality, the overlay follows a marker
+            fixed to the teeth, and a knock can move it. The bench is designed to repeat the knock
+            and measure the real move of the marker.</p>
 
           <p class="phases" aria-hidden="true"><span data-flow="0"><b>01</b>Phantom</span> <i>&#183;</i> <span data-flow="1"><b>02</b>Pendulum</span> <i>&#183;</i> <span data-flow="2"><b>03</b>Sensors</span> <i>&#183;</i> <span data-flow="3"><b>04</b>Ground truth</span> <i>&#183;</i> <span data-flow="4"><b>05</b>App</span></p>
 
-          <div class="steps-wrap">
+          <div class="steps-wrap steps-cards">
           <ol class="steps">
             <li class="step" data-flow="0"><p class="step-n">01</p>
               <h3>Phantom and marker</h3>
-              <p class="lead">A printed skull and mandible carry a cast silicone face. A dental splint locks the mandible in occlusion, so head, jaw and face move as one body. The marker plate sits on a short link that plugs into the splint through one of two interfaces: A slides and stays where it was pushed, B springs back. A replaceable cap on top takes every blow, never the board.</p>
-              <div class="obj"><p class="obj-t">The marker</p><ul class="spec"><li><b>5 &#215; 5</b><span>ChArUco board, 9 mm squares</span></li><li><b>3</b><span>matte spheres of 15 mm on the plate</span></li><li><b>8 and 6 mm</b><span>travel of interface A and of interface B</span></li><li><b>1:10</b><span>taper that holds the link on the splint</span></li></ul></div>
-              <p class="obj-cap">A rigid surgical cap in two halves covers the back of the head and its screws. The head stands on a single aluminium post. The model shows interface A.</p>
+              <p class="lead">A dental splint locks the jaw in occlusion and holds the marker plate on a short link, through one of two interfaces.</p>
+              <ul class="spec"><li><b>5 &#215; 5</b><span>ChArUco board, 9 mm squares</span></li><li><b>3</b><span>matte spheres of 15 mm on the plate</span></li><li><b>8 and 6 mm</b><span>travel of interface A and of interface B</span></li><li><b>1:10</b><span>taper that holds the link on the splint</span></li></ul>
+              <ul class="step-facts"><li>Interface A slides and stays; B springs back.</li><li>A replaceable cap takes every blow.</li><li>The model shows interface A.</li></ul>
             </li>
             <li class="step" data-flow="1"><p class="step-n">02</p>
               <h3>Impact pendulum</h3>
-              <p class="lead">A steel arm swings on two ball bearings at the top of an aluminium column. A crank lifts it to the chosen hole of a protractor, then it is released from rest onto the cap. The column rides on a carriage that runs on a printed ring track around a pivot right under the struck point, so the point hit stays the same from every direction.</p>
-              <div class="obj"><p class="obj-t">The blow</p><ul class="spec"><li><b>9</b><span>release angles, 10 to 50&#176; in steps of 5&#176;</span></li><li><b>3</b><span>strike directions: 0, 45 and 70&#176;</span></li><li><b>237.9 g</b><span>swinging mass in the CAD model, six steel washers per side</span></li><li><b>302 mm</b><span>from the axle to the contact point</span></li></ul></div>
-              <p class="obj-cap">Above 50&#176; the mass would hit the column. Printed spacers of the same size take the place of the washers for a lighter pendulum.</p>
+              <p class="lead">A steel arm on two ball bearings is lifted to a hole of the protractor and released from rest onto the cap.</p>
+              <ul class="spec"><li><b>9</b><span>release angles, 10 to 50&#176; in steps of 5&#176;</span></li><li><b>3</b><span>strike directions: 0, 45 and 70&#176;</span></li><li><b>237.9 g</b><span>swinging mass in the CAD model, six steel washers per side</span></li><li><b>302 mm</b><span>from the axle to the contact point</span></li></ul>
+              <ul class="step-facts"><li>The ring track keeps the struck point the same from every direction.</li><li>Above 50&#176; the mass would hit the column.</li></ul>
             </li>
             <li class="step" data-flow="2"><p class="step-n">03</p>
               <h3>Scanner and phone on one arm</h3>
-              <p class="lead">A second carriage on the same ring carries a post with the scanner low and the phone high. An index plunger locks the arm at four stops for the photos. Scanner and phone never work at the same time, so the light the scanner projects never shows in the photos. The phone stays in its cradle and is driven from the computer over USB.</p>
-              <div class="obj"><p class="obj-t">The sensors</p><ul class="spec"><li><b>4</b><span>phone stops: 0, 15, 30 and 45&#176; from the normal of the marker plate</span></li><li><b>290 mm</b><span>about, from the phone lens to the struck point</span></li><li><b>4096 &#215; 3072</b><span>photos; video at 3840 &#215; 2160, 30 fps</span></li><li><b>200 &#215; 150 mm</b><span>field of view of the scanner</span></li></ul></div>
-              <p class="obj-cap">Phone: Poco X7 Pro, main camera in manual mode with fixed focus, exposure and white balance. Scanner: Shining 3D EinScan-SP V2. Two battery LED panels above the head light the photos.</p>
+              <p class="lead">A second carriage on the ring carries the scanner low and the phone high; an index plunger locks it at four stops.</p>
+              <ul class="spec"><li><b>4</b><span>phone stops: 0, 15, 30 and 45&#176; from the normal of the marker plate</span></li><li><b>290 mm</b><span>about, from the phone lens to the struck point</span></li><li><b>4096 &#215; 3072</b><span>photos; video at 3840 &#215; 2160, 30 fps</span></li><li><b>200 &#215; 150 mm</b><span>field of view of the scanner</span></li></ul>
+              <ul class="step-facts"><li>Scanner and phone never work at the same time.</li><li>Phone: Poco X7 Pro. Scanner: Shining 3D EinScan-SP V2.</li></ul>
             </li>
             <li class="step" data-flow="3"><p class="step-n">04</p>
               <h3>Ground truth</h3>
-              <p class="lead">After each blow the scanner takes two scans from the arm, with the lights off. Software finds the matte spheres on the marker and on a small star fixed to the mandible, and fits each sphere with a fixed radius. Comparing the two sets gives the real move of the marker relative to the head.</p>
-              <div class="obj"><p class="obj-t">The reference</p><ul class="spec"><li><b>7</b><span>spheres of 15 mm: 3 on the marker, 4 on the head star</span></li><li><b>2</b><span>scans per trial</span></li><li><b>0.05 mm</b><span>accuracy declared by the maker of the scanner</span></li><li><b>3 mm</b><span>cap displacement that calls for resetting interface A</span></li></ul></div>
-              <p class="obj-cap">The phone never sees the spheres of the head, so they cannot become a cue for the software under test.</p>
+              <p class="lead">After each blow, two scans locate the spheres on the marker and on the head star; comparing them gives the real move of the marker relative to the head.</p>
+              <ul class="spec"><li><b>7</b><span>spheres of 15 mm: 3 on the marker, 4 on the head star</span></li><li><b>2</b><span>scans per trial</span></li><li><b>0.05 mm</b><span>accuracy declared by the maker of the scanner</span></li><li><b>3 mm</b><span>cap displacement that calls for resetting interface A</span></li></ul>
+              <ul class="step-facts"><li>Scans are taken with the lights off.</li><li>The phone never sees the head spheres, so they give no cue.</li></ul>
             </li>
             <li class="step" data-flow="4"><p class="step-n">05</p>
               <h3>ImpactGuide runs each trial</h3>
-              <p class="lead">ImpactGuide is a desktop app in Python with a web interface. It shows the next trial of a seeded random sequence, highlights only what changes, and asks for one confirmation per step. It triggers photos and video on the phone and writes a log with an audit trail; raw files are never overwritten.</p>
-              <div class="obj"><p class="obj-t">The campaign</p><ul class="spec"><li><b>128</b><span>trials: 2 interfaces &#215; 9 angles &#215; 3 directions &#215; 2 repetitions, plus 20 with a surgical drape</span></li><li><b>5 min</b><span>about, for one trial</span></li><li><b>1920 &#215; 1440</b><span>live stream from the phone</span></li><li><b>6</b><span>languages of the interface</span></li></ul></div>
-              <p class="obj-cap">The app is at an early stage: today it guides the calibration of the phone and the trials. Watching the folder of the scanner, live AR and the analysis are the next pages.</p>
+              <p class="lead">A desktop app in Python with a web interface shows the next trial of a seeded random sequence and asks for one confirmation per step.</p>
+              <ul class="spec"><li><b>128</b><span>trials: 2 interfaces &#215; 9 angles &#215; 3 directions &#215; 2 repetitions, plus 20 with a surgical drape</span></li><li><b>5 min</b><span>about, for one trial</span></li><li><b>1920 &#215; 1440</b><span>live stream from the phone</span></li><li><b>6</b><span>languages of the interface</span></li></ul>
+              <ul class="step-facts"><li>Raw files are never overwritten.</li><li>Early stage: live AR, scans and analysis are planned.</li></ul>
             </li>
           </ol>
           </div>
@@ -264,21 +288,45 @@
 
       <section class="sub" id="impactguide">
         <h3>ImpactGuide</h3>
-        <p class="lead">Two screens of the app in its simulation mode: the home, with the four
-          parts of the work, and the calibration plate of the phone, a ChArUco board of 11 by 8
-          squares of 20 mm that takes the place of the head on the same post.</p>
-        <div class="win app-win">
-        <div class="win-bar"><div class="win-head"><p class="win-name">ImpactGuide</p></div></div>
-        <div class="win-stage stage">
-          <img class="ui-shot" id="ui-shot" src="/assets/biomedical/impact-bench/app/home.png" width="1280" height="688"
-            alt="ImpactGuide, home: Calibrate the phone, Live AR, Run the trials, Scans and results" loading="lazy" />
-          <div class="mv-parts" role="group" aria-label="Screen">
-            <span class="parts-t">Screen</span>
-            <button type="button" class="mv-part" data-shot="home" data-alt="ImpactGuide, home: Calibrate the phone, Live AR, Run the trials, Scans and results" aria-pressed="true">Home</button>
-            <button type="button" class="mv-part" data-shot="calibration" data-alt="ImpactGuide, calibration: the 3D printed ChArUco plate and the three caliper readings that check its size" aria-pressed="false">Calibration plate</button>
-          </div>
+        <p class="lead">How the app reaches the phone and the scanner, and two of its screens in
+          simulation mode.</p>
+        <!-- What the drawing states comes from stages 3 and 5 of
+             drafts/research/brief_marker_impact.md and from nowhere else. Accent: what the app
+             does today; dashed in text-4: planned. -->
+        <figure class="link-fig">
+          <svg width="100%" height="284" role="img" aria-label="ImpactGuide runs on the PC and drives the phone on the turning arm over USB: it triggers photos and video, and the phone sends back a 1920 by 1440 live stream. Watching the export folder of the 3D scanner is planned. Scanner and phone sit on the same arm and never work at the same time.">
+            <defs>
+              <marker id="lf-ah" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="lf-ah" d="M0 0L8 4L0 8z"/></marker>
+              <marker id="lf-ah-plan" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="lf-ah lf-plan" d="M0 0L8 4L0 8z"/></marker>
+            </defs>
+            <rect class="lf-node" x="0" y="0" width="100%" height="52" rx="7"/>
+            <text class="lf-t" x="16" y="22">Phone</text>
+            <text class="lf-s" x="16" y="40">On the turning arm, driven over USB</text>
+            <line class="lf-ln" x1="32" y1="112" x2="32" y2="58" stroke-width="1.5" marker-end="url(#lf-ah)"/>
+            <text class="lf-l" x="44" y="81">Triggers photos</text>
+            <text class="lf-l" x="44" y="96">and video</text>
+            <line class="lf-ln" x1="55%" y1="56" x2="55%" y2="110" stroke-width="1.5" marker-end="url(#lf-ah)"/>
+            <text class="lf-l" x="58%" y="81">1920 &#215; 1440</text>
+            <text class="lf-l" x="58%" y="96">live stream</text>
+            <rect class="lf-node" x="0" y="116" width="100%" height="52" rx="7"/>
+            <text class="lf-t" x="16" y="138">PC running ImpactGuide</text>
+            <text class="lf-s" x="16" y="156">Writes a log with an audit trail</text>
+            <line class="lf-ln lf-plan" x1="32" y1="228" x2="32" y2="174" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#lf-ah-plan)"/>
+            <text class="lf-l" x="44" y="197">Export folder, watched</text>
+            <text class="lf-l lf-plan" x="44" y="212">planned</text>
+            <rect class="lf-node" x="0" y="232" width="100%" height="52" rx="7"/>
+            <text class="lf-t" x="16" y="254">3D scanner</text>
+            <text class="lf-s" x="16" y="272">Same arm; never works at the same time as the phone</text>
+          </svg>
+          <figcaption>Solid: what the app does today. Dashed: planned.</figcaption>
+        </figure>
+        <div class="mv-parts app-switch" role="group" aria-label="Screen">
+          <span class="parts-t">Screen</span>
+          <button type="button" class="mv-part" data-shot="home" data-alt="ImpactGuide, home: Calibrate the phone, Live AR, Run the trials, Scans and results" aria-pressed="true">Home</button>
+          <button type="button" class="mv-part" data-shot="calibration" data-alt="ImpactGuide, calibration: the 3D printed ChArUco plate and the three caliper readings that check its size" aria-pressed="false">Calibration plate</button>
         </div>
-        </div>
+        <img class="ui-shot" id="ui-shot" src="/assets/biomedical/impact-bench/app/home.png" width="1280" height="688"
+          alt="ImpactGuide, home: Calibrate the phone, Live AR, Run the trials, Scans and results" loading="lazy" />
       </section>
     </li>
 

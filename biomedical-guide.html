@@ -26,7 +26,7 @@
         "@id": "https://federicosalerno.phd/biomedical-guide.html",
         "url": "https://federicosalerno.phd/biomedical-guide.html",
         "name": "An adjustable cutting guide with Augmented Reality feedback",
-        "description": "A physical cutting guide that sits on any part of the mandible and lets the surgeon shift and tilt its blade slot with three screws. A HoloLens 2 tracks the slot and shows how far it still is from the planned cut.",
+        "description": "A cutting guide that sits on any part of the mandible; three screws shift and tilt its blade slot. A HoloLens 2 tracks the slot and shows how far it still is from the planned cut.",
         "inLanguage": "en",
         "image": "https://federicosalerno.phd/assets/biomedical/cutting-guide/photos/shot-grid.png",
         "isPartOf": {
@@ -109,9 +109,9 @@
       <div class="feature-head">
         <p class="kind">Hybrid surgical guide</p>
         <h2>An adjustable cutting guide with Augmented Reality feedback</h2>
-        <p class="dek">A physical cutting guide that sits on any part of the mandible and lets the
-          surgeon shift and tilt its blade slot with three screws. A HoloLens 2 tracks the slot and
-          shows how far it still is from the planned cut.</p>
+        <p class="dek">A cutting guide that sits on any part of the mandible; three screws shift and
+          tilt its blade slot. A HoloLens 2 tracks the slot and shows how far it still is from the
+          planned cut.</p>
         <p class="meta">Journal of Cranio-Maxillofacial Surgery 2026</p>
       </div>
 
@@ -194,45 +194,42 @@
 
         <div class="feature-text">
 
-          <p class="dek-q">Patient-specific cutting guides are precise, but each one needs its own
-            CAD model and print, fits one bone surface only, and is thrown away after use. Augmented
-            Reality alone adapts to any plan but gives the blade no physical support, so the cut
-            depends on how well the surgeon follows a hologram. This guide keeps the physical slot
-            and moves the fitting into the operating room, with AR feedback to set it.</p>
+          <p class="dek-q">Each patient-specific cutting guide needs its own CAD model and print and
+            fits one bone surface only; Augmented Reality alone gives the blade no physical support.
+            This guide keeps the physical slot and is set in the operating room with AR feedback.</p>
 
           <p class="phases" aria-hidden="true"><span data-flow="0"><b>01</b>Design</span> <i>&#183;</i> <span data-flow="1"><b>02</b>Registration</span> <i>&#183;</i> <span data-flow="2"><b>03</b>Guidance</span> <i>&#183;</i> <span data-flow="3"><b>04</b>Experiment</span> <i>&#183;</i> <span data-flow="4"><b>05</b>Results</span></p>
 
-          <div class="steps-wrap">
+          <div class="steps-wrap steps-cards">
           <ol class="steps">
             <li class="step" data-flow="0"><p class="step-n">01</p>
               <h3>A slot that can move</h3>
-              <p class="lead">Ten published mandibular guides were compared. All of them sit on the bone, are fixed by a screw, and carry a slot for the blade. The new guide keeps these three features and adds a fourth: the slot can move. Three conical pins let it rest on any mandibular surface without an anatomical fit, and a single screw fixes it once the right position is found.</p>
-              <div class="obj"><p class="obj-t">The guide</p><ul class="spec"><li><b>10</b><span>published guides analysed</span></li><li><b>3</b><span>conical pins on the anchoring support</span></li><li><b>3</b><span>adjusting screws that move the blade plane</span></li><li><b>1</b><span>fixation screw into the bone</span></li></ul></div>
-              <p class="obj-cap">The blade plane rides on spherical joints, so the screws can shift or tilt it. A 30 mm ArUco marker is fixed to it as one rigid body. The parts were drawn in SolidWorks and printed in PLA on a Prusa MK3S.</p>
+              <p class="lead">The guide keeps what ten published mandibular guides share, a seat on the bone, a fixing screw and a blade slot, and lets the slot move.</p>
+              <ul class="spec"><li><b>10</b><span>published guides analysed</span></li><li><b>3</b><span>conical pins on the anchoring support</span></li><li><b>3</b><span>adjusting screws that move the blade plane</span></li><li><b>1</b><span>fixation screw into the bone</span></li></ul>
+              <ul class="step-facts"><li>No anatomical fit is needed.</li><li>Drawn in SolidWorks, printed in PLA on a Prusa MK3S.</li></ul>
             </li>
             <li class="step" data-flow="1"><p class="step-n">02</p>
               <h3>Holograms on the patient</h3>
-              <p class="lead">The holograms must first sit on the patient. On a 3D printed face and mandible, the operator touches 14 cephalometric landmarks with a tracked pointer. The HoloLens 2 finds the pointer through its marker with its own cameras, so no external tracker is needed. A rigid transformation aligns the touched points to the virtual ones, and the root mean square deviation reports the fit.</p>
-              <div class="obj"><p class="obj-t">Registration</p><ul class="spec"><li><b>14</b><span>cephalometric landmarks</span></li><li><b>1</b><span>registration per feedback mode, reused for all targets</span></li><li><b>HoloLens 2</b><span>inside-out tracking, no external cameras</span></li><li><b>RMSD</b><span>fit of the registration, equation 2</span></li></ul></div>
-              <p class="obj-cap">On the mockup each landmark is a small divot, so the pointer finds the same point every time.</p>
+              <p class="lead">The operator touches 14 cephalometric landmarks with a tracked pointer, and a rigid transformation aligns them to the virtual ones.</p>
+              <ul class="spec"><li><b>14</b><span>cephalometric landmarks</span></li><li><b>1</b><span>registration per feedback mode, reused for all targets</span></li><li><b>HoloLens 2</b><span>inside-out tracking, no external cameras</span></li><li><b>RMSD</b><span>fit of the registration, equation 2</span></li></ul>
             </li>
             <li class="step" data-flow="2"><p class="step-n">03</p>
               <h3>Setting the screws with feedback</h3>
-              <p class="lead">After registration the app overlays the face, the mandible and the planned cutting planes. The marker on the blade plane is tracked in real time. Two feedback modes help the operator set the screws, and a third condition without AR is the baseline.</p>
-              <div class="obj"><p class="obj-t">Three conditions</p><ul class="spec"><li><b>F0</b><span>the target plane on a standard monitor, no AR</span></li><li><b>F1</b><span>the target plane as a hologram over the mockup</span></li><li><b>F2</b><span>F1 plus spheres on target and blade plane, red to green</span></li><li><b>mm</b><span>distances between sphere centres, shown in F2</span></li></ul></div>
-              <p class="obj-cap">The app was built in Unity with MRTK 3 and the OpenCV plugin; the anatomical models were prepared in Blender.</p>
+              <p class="lead">The app overlays face, mandible and planned cutting planes, and tracks the marker on the blade plane in real time.</p>
+              <ul class="spec"><li><b>F0</b><span>the target plane on a standard monitor, no AR</span></li><li><b>F1</b><span>the target plane as a hologram over the mockup</span></li><li><b>F2</b><span>F1 plus spheres on target and blade plane, red to green</span></li><li><b>mm</b><span>distances between sphere centres, shown in F2</span></li></ul>
+              <ul class="step-facts"><li>Built in Unity with MRTK 3 and the OpenCV plugin.</li><li>Anatomical models prepared in Blender.</li></ul>
             </li>
             <li class="step" data-flow="3"><p class="step-n">04</p>
               <h3>Four operators, three targets</h3>
-              <p class="lead">Two cranio-maxillofacial surgeons and two residents in maxillofacial surgery, all from the Molinette University Hospital in Turin, set the guide to three target planes under the three feedback modes. Every combination was repeated five times, with the order of the targets randomized. The error is read on the device itself: how far each screw protrudes compared with the CAD value, and the distance and angle between the reached plane and the target.</p>
-              <div class="obj"><p class="obj-t">The experiment</p><ul class="spec"><li><b>4</b><span>operators, 2 experts and 2 residents</span></li><li><b>3 &#215; 3</b><span>feedback modes by target planes</span></li><li><b>5</b><span>repetitions of each combination</span></li><li><b><i>E</i><sub>1</sub> to <i>E</i><sub>3</sub>, <i>d</i>, <i>&#945;</i></b><span>screw errors, plane distance, plane angle</span></li></ul></div>
-              <p class="obj-cap">One registration was made for each feedback mode and kept for all its targets.</p>
+              <p class="lead">Two cranio-maxillofacial surgeons and two residents, Molinette University Hospital, Turin, set the guide to three target planes under each feedback mode.</p>
+              <ul class="spec"><li><b>4</b><span>operators, 2 experts and 2 residents</span></li><li><b>3 &#215; 3</b><span>feedback modes by target planes</span></li><li><b>5</b><span>repetitions of each combination</span></li><li><b><i>E</i><sub>1</sub> to <i>E</i><sub>3</sub>, <i>d</i>, <i>&#945;</i></b><span>screw errors, plane distance, plane angle</span></li></ul>
+              <ul class="step-facts"><li>Target order randomized.</li><li>Errors are read on the device itself.</li></ul>
             </li>
             <li class="step" data-flow="4"><p class="step-n">05</p>
               <h3>Closer to the planned plane</h3>
-              <p class="lead">With AR feedback the guide ended closer to the planned plane. The mean distance fell from 2.15 mm without AR to 1.48 mm with F1 and 1.27 mm with F2, and the mean angle from 7.71&#176; to 4.16&#176; and 4.46&#176;. F1 and F2 did not differ significantly on either measure. Experts made smaller errors than residents, and the richer feedback made up part of that gap. The distance errors are in the range the literature reports for patient-specific guides.</p>
-              <div class="obj"><p class="obj-t">The numbers</p><ul class="spec"><li><b>1.27 &#177; 0.71 mm</b><span>plane distance with F2</span></li><li><b>4.46 &#177; 3.27&#176;</b><span>plane angle with F2</span></li><li><b>2.15 &#177; 1.01 mm</b><span>plane distance without AR</span></li><li><b><i>p</i> &lt; 0.0001</b><span>effect of feedback on distance and angle</span></li></ul></div>
-              <p class="obj-cap">The study measured how well the guide was aligned, not the cut itself. The mockup was rigid printed plastic with no soft tissue.</p>
+              <p class="lead">With AR feedback the guide ended closer to the planned plane; F1 and F2 did not differ significantly on either measure.</p>
+              <ul class="spec"><li><b>1.27 &#177; 0.71 mm</b><span>plane distance with F2</span></li><li><b>4.46 &#177; 3.27&#176;</b><span>plane angle with F2</span></li><li><b>2.15 &#177; 1.01 mm</b><span>plane distance without AR</span></li><li><b><i>p</i> &lt; 0.0001</b><span>effect of feedback on distance and angle</span></li></ul>
+              <ul class="step-facts"><li>Means with F1: 1.48 mm and 4.16&#176;; angle without AR, 7.71&#176;.</li><li>Experts made smaller errors than residents.</li><li>The study measured alignment only, on a rigid mockup.</li></ul>
             </li>
           </ol>
           </div>
@@ -245,9 +242,8 @@
 
       <section class="sub" id="mockup">
         <h3>On the mockup</h3>
-        <p class="lead">The tests were run on a 3D printed face and mandible screwed to a wooden
-          base. The face carries a divot on each landmark for the registration; the mandible sits
-          inside it, and the guide rests on its body with the marker toward the operator.</p>
+        <p class="lead">The 3D printed face and mandible of the tests, screwed to a wooden base,
+          with the guide on the mandible and its marker toward the operator.</p>
         <div class="win">
         <div class="win-bar"><div class="win-head"><p class="win-name">Test mockup</p></div></div>
         <div class="win-tools"></div>

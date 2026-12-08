@@ -112,6 +112,7 @@
   --row-pad-l:32px;
   --dot:8px;                        /* the flat mark on the left cap */
   --ctl-h:31px;                     /* a strip of --fs text: SlantUI .btn (SPEC 4.3), a card's name */
+  --chip-w:112px;                   /* a part chip, a theme chip: the least width of a slot; a row shares its width equally */
   --btn-sm-h:27px;                  /* a strip of --fs-sm text: SlantUI .btn-sm, a ghost button,
                                        a row of a legend */
   --card-min:124px;                 /* the narrowest a card gets before the grid drops a column:
@@ -1191,14 +1192,14 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
    and off: a row of switches under the model. On is the accent ink on the control fill,
    off is the same fill in text-3. .surf is the same switch inside the text of a stage. */
 .mv-parts{
-  display:flex;
-  flex-wrap:wrap;
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(var(--chip-w),1fr));
   align-items:center;
   gap:var(--sp-1);
   padding:var(--sp-2) var(--sp-1) 0;
 }
 .parts-t{
-  margin-right:var(--sp-2);
+  grid-column:1 / -1;
   font-size:var(--fs-xs);
   font-weight:var(--w-strong);
   letter-spacing:var(--ls-label);
@@ -1206,18 +1207,23 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   text-transform:uppercase;
   color:var(--text-4);
 }
+/* the chips are slots, all the same: one width (--chip-w), ends rounded by half the height */
 .mv-part,
 .surf button{
-  display:inline-flex;
-  align-items:center;
+  display:block;
+  width:100%;
   height:var(--ct);
-  padding:0 var(--sp-3);
-  border-radius:var(--r);
+  padding:0 var(--sp-2);
+  border-radius:calc(var(--ct) / 2);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  text-align:center;
   background:var(--control);
   color:var(--text-2);
   font-size:var(--fs-sm);
   font-weight:var(--w);
-  line-height:var(--lh);
+  line-height:var(--ct);
   transition:background-color var(--t),color var(--t),transform var(--t-grow) var(--ease-grow);
 }
 .mv-part[aria-pressed="true"]{color:var(--accent-text)}
@@ -1231,7 +1237,7 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 .surf button:focus-visible{color:var(--text-1)}
 .mv-part:active,
 .surf button:active{background:var(--control-active)}
-.surf{display:flex;flex-wrap:wrap;gap:var(--sp-1);margin-top:var(--sp-4)}
+.surf{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--chip-w),1fr));gap:var(--sp-1);margin-top:var(--sp-4)}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
   .mv-part:hover,
   .surf button:hover{transform:scale(var(--grow))}
@@ -1439,3 +1445,85 @@ model-viewer.is-apart .hs{display:none}
 }
 /* a legend of few long rows: two columns instead of three */
 .stage > .legend.legend-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+
+/* ---- passata 4: the stages as cards ----
+   The four work pages with a model (mould, guide, bench, imtop) mark their .steps-wrap with
+   .steps-cards: each stage is a card of the surface-3 fill, number and title on one line,
+   one sentence (.lead), the figures as tiles (.spec, straight inside the card, no .obj
+   around it) and at most three short facts (.step-facts). One column, two from 900 px; an
+   odd last card takes the whole row. The rail is not drawn: the line of names above still
+   lights the stage being read, and so does its number. model-stage.js reads only .step,
+   .steps-wrap and data-flow, so nothing in it changes. */
+
+:root{
+  --fs-fig:16px;                    /* the figure on a tile of a stage card, read before its label */
+}
+.steps-wrap.steps-cards{margin-top:var(--slot)}
+.steps-cards::before,
+.steps-cards::after,
+.steps-cards .step::before{display:none}
+.steps-cards .steps{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:var(--sp-4);
+}
+.steps-cards .step{
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  align-content:start;
+  align-items:baseline;
+  column-gap:var(--sp-2);
+  min-width:0;
+  padding:var(--sp-4);
+  border-radius:var(--r-lg);
+  background:var(--surface-3);
+}
+.steps-cards .step > :not(.step-n):not(h3){grid-column:1 / -1}
+.steps-cards .step h3{margin-top:0}
+.steps-cards .step .lead{max-width:none;color:var(--text-2)}
+.steps-cards .spec{
+  margin-top:var(--sp-4);
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--sp-4) var(--sp-3);
+}
+.steps-cards .spec b{font-size:var(--fs-fig)}
+.step-facts{margin-top:var(--sp-4)}
+.step-facts li{
+  position:relative;
+  padding-left:var(--sp-3);
+  font-size:var(--fs-sm);
+  line-height:var(--lh);
+  color:var(--text-3);
+}
+.step-facts li + li{margin-top:var(--sp-1)}
+.step-facts li::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:calc((var(--fs-sm) * var(--lh) - var(--sp-1)) / 2);
+  width:var(--sp-1);
+  height:var(--sp-1);
+  border-radius:var(--round);
+  background:var(--text-4);
+}
+@media (min-width:900px){
+  .steps-cards .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps-cards .step:last-child:nth-child(odd){grid-column:1 / -1}
+  .steps-cards .step:last-child:nth-child(odd) .spec{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+/* ---- a card's second and third line (Research and tools, 3D assets): the field or the
+   group of the work, then the line that tells two works apart. One line each, ellipsis. */
+.card-meta{
+  display:block;
+  padding:var(--sp-1) var(--sp-3) var(--sp-2);
+  overflow:hidden;
+  font-size:var(--fs-xs);
+  line-height:var(--lh);
+  color:var(--text-3);
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+.card-kind{padding-bottom:0;color:var(--text-2)}
+.card-kind + .card-meta{padding-top:0}
+.card-kind:last-child{padding-bottom:var(--sp-2)}

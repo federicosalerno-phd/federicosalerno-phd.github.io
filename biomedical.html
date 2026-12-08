@@ -106,7 +106,8 @@
        so old links keep working). One card per work, in groups by state: the render of the
        model on top, a short name under it and, under the name, two lines: the field of the work
        and the line that tells two works apart, the journal or the state. Newest first in each group. Four to a row, two under 600 px.
-       Everything else is /assets/css/slant.css */
+       .card-meta and .card-kind are shared with 3D assets, in /assets/css/slant.css with
+       everything else */
     :root{--card-min:160px}
     .work-card .card-name{
       height:auto;
@@ -115,18 +116,6 @@
       line-height:var(--lh);
       color:var(--text-1);
     }
-    .card-meta{
-      display:block;
-      padding:var(--sp-1) var(--sp-3) var(--sp-2);
-      overflow:hidden;
-      font-size:var(--fs-xs);
-      line-height:var(--lh);
-      color:var(--text-3);
-      white-space:nowrap;
-      text-overflow:ellipsis;
-    }
-    .card-kind{padding-bottom:0;color:var(--text-2)}
-    .card-kind + .card-meta{padding-top:0}
     @media (max-width:600px){
       .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     }

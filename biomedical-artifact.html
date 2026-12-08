@@ -108,14 +108,14 @@
     /* ---- the four components, switched on and off: a row of switches under the model.
        On is the accent ink on the control fill, off is the same fill in text-3 ---- */
     .mv-parts{
-      display:flex;
-      flex-wrap:wrap;
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(var(--chip-w),1fr));
       align-items:center;
       gap:var(--sp-1);
       padding:var(--sp-2) var(--sp-1) 0;
     }
     .parts-t{
-      margin-right:var(--sp-2);
+      grid-column:1 / -1;
       font-size:var(--fs-xs);
       font-weight:var(--w-strong);
       letter-spacing:var(--ls-label);
@@ -125,16 +125,20 @@
     }
     .mv-part,
     .surf button{
-      display:inline-flex;
-      align-items:center;
+      display:block;
+      width:100%;
       height:var(--ct);
-      padding:0 var(--sp-3);
-      border-radius:var(--r);
+      padding:0 var(--sp-2);
+      border-radius:calc(var(--ct) / 2);
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      text-align:center;
       background:var(--control);
       color:var(--text-2);
       font-size:var(--fs-sm);
       font-weight:var(--w);
-      line-height:var(--lh);
+      line-height:var(--ct);
       transition:background-color var(--t),color var(--t),transform var(--t-grow) var(--ease-grow);
     }
     .mv-part[aria-pressed="true"]{color:var(--accent-text)}
@@ -263,7 +267,7 @@
     .hs-l .hs-box{right:calc(var(--hs-lw) - 2px)}
 
     /* ---- the four surfaces of stage 01, each lighting its own pin ---- */
-    .surf{display:flex;flex-wrap:wrap;gap:var(--sp-1);margin-top:var(--sp-4)}
+    .surf{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--chip-w),1fr));gap:var(--sp-1);margin-top:var(--sp-4)}
 
     /* ---- the two blocks after the stages ---- */
     .sub{margin-top:var(--block)}
@@ -626,9 +630,8 @@
         <div class="feature-text">
 
           <p class="dek-q rv">A tracking error propagates to every point picked with the tool, and
-            aligning the collected points to their theoretical pattern hides the absolute part of it.
-            No repeatable procedure existed to compare one tracking method with another; this is that
-            procedure, in the four stages of the paper.</p>
+            aligning the points to their theoretical pattern hides its absolute part. This is a
+            repeatable procedure to compare tracking methods, in the four stages of the paper.</p>
 
           <p class="phases rv" aria-hidden="true"><span data-flow="0"><b>01</b>Initialization</span> <i>&#183;</i> <span data-flow="1"><b>02</b>Qualification</span> <i>&#183;</i> <span data-flow="2"><b>03</b>Experiment</span> <i>&#183;</i> <span data-flow="3"><b>04</b>Evaluation</span></p>
 
@@ -642,19 +645,19 @@
             </li>
             <li class="step rv" data-flow="1" style="--i:1"><p class="step-n">02</p>
               <h3>Qualification</h3>
-              <p class="lead">Both ends of the comparison are measured before anything else. The cameras are calibrated, then the artifact is scanned as built, since a printed part deviates from its CAD: the real divot centres are found on a coordinate measuring system. The tool gives up its tooltip offset the same way, by measurement or by pivoting calibration.</p>
+              <p class="lead">Both ends of the comparison are measured first: the real divot centres of the printed artifact on a coordinate measuring system, and the tooltip offset by measurement or by pivoting calibration.</p>
               <div class="obj"><p class="obj-t">The two things that are qualified</p><dl class="pair"><dt>The artifact</dt><dd>36 divot centres measured on a coordinate measuring system, each divot fitted as a Gaussian sphere, expressed in the frame Q of that instrument.</dd><dt>The tool</dt><dd>the tooltip offset, the position of the tip in the marker frame M, from the measured geometry of the tool or from pivoting calibration.</dd></dl></div>
               <p class="obj-cap">Section 3.2. In this work the coordinate measuring system was an optical ATOS ScanBox 4105 with GOM Inspect Pro, each divot fitted as a Gaussian sphere.</p>
             </li>
             <li class="step rv" data-flow="2" style="--i:2"><p class="step-n">03</p>
               <h3>Experiment</h3>
-              <p class="lead">One designed experiment, not one run. Four factors are crossed, surface geometry, artifact rotation, tool to device distance and operator, for 48 treatments, with the nine points of each geometry nested inside. In every treatment the tip is rested in the 36 divots in turn and the system reports where it thinks the tip is.</p>
-              <div class="obj"><p class="obj-t">What is actually measured</p><div class="eq"><math display="block"><mrow><msub><mi>e</mi><mi>x</mi></msub><mo>=</mo><msubsup><mi>p</mi><mi>x</mi><mi>L</mi></msubsup><mo>&#8722;</mo><msubsup><mi>q</mi><mi>x</mi><mi>L</mi></msubsup></mrow></math><span class="num">(8)</span></div><p class="key"><b>p</b> is the tracked point, reported in the device frame; <b>q</b> the qualified one, measured in the frame of the instrument. Both are carried into the local frame <b>L</b> of the artifact first, which is the block below. Once they share a frame the measurement is a subtraction: three signed errors, one per axis, written here for x and identical for y and z. These are the response variables of the design; the paper also uses their Euclidean distance.</p></div>
+              <p class="lead">Four factors are crossed, surface geometry, artifact rotation, tool to device distance and operator, for 48 treatments. In each, the tip rests in the 36 divots in turn and the system reports its position.</p>
+              <div class="obj"><p class="obj-t">What is actually measured</p><div class="eq"><math display="block"><mrow><msub><mi>e</mi><mi>x</mi></msub><mo>=</mo><msubsup><mi>p</mi><mi>x</mi><mi>L</mi></msubsup><mo>&#8722;</mo><msubsup><mi>q</mi><mi>x</mi><mi>L</mi></msubsup></mrow></math><span class="num">(8)</span></div><p class="key"><b>p</b> is the tracked point, <b>q</b> the qualified one, both first carried into the local frame <b>L</b> of the artifact. The error is then a subtraction per axis, written for x and identical for y and z; the paper also uses their Euclidean distance.</p></div>
               <p class="obj-cap">Equations 6 to 9, factors and levels from Fig. 8a. Rotation has two levels, 0 and 180 degrees, marked on the artifact itself.</p>
             </li>
             <li class="step rv" data-flow="3" style="--i:3"><p class="step-n">04</p>
               <h3>Evaluation</h3>
-              <p class="lead">A generalized linear model says which factors matter, terms selected stepwise at 15 percent. Then the characteristics: accuracy is the mean error, precision is its reproducibility, and the uncertainty adds to them the calibration of the artifact and the resolution of the device. What comes out is an expanded uncertainty at 95 percent, which is what makes two tracking systems comparable.</p>
+              <p class="lead">A generalized linear model, terms selected stepwise at 15 percent, says which factors matter. Accuracy, precision and an expanded uncertainty at 95 percent then make two tracking systems comparable.</p>
               <div class="obj"><p class="obj-t">Accuracy, precision, and the uncertainty around them</p><!-- Three equations that are read together are set as one table and not as three separate
                    blocks, so their equal signs fall on the same vertical, which is the align environment
                    of the paper they come from: left member right aligned, the sign centred, right member
@@ -664,7 +667,7 @@
                 <div class="eq-r"><math display="block" class="lhs"><mrow><mi>Acc</mi><mo stretchy="false">(</mo><msubsup><mi>p</mi><mi>x</mi><mi>L</mi></msubsup><mo stretchy="false">)</mo></mrow></math><math display="block" class="rel"><mo>=</mo></math><math display="block" class="rhs"><mrow><msub><mover><mi>e</mi><mo>&#175;</mo></mover><mi>x</mi></msub><mo>=</mo><mfrac><mrow><munderover><mo>&#8721;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>e</mi><mrow><mi>x</mi><mi>i</mi></mrow></msub></mrow><mi>n</mi></mfrac></mrow></math><span class="num">(10)</span></div>
                 <div class="eq-r"><math display="block" class="lhs"><mrow><mi>Repr</mi><mo stretchy="false">(</mo><msubsup><mi>p</mi><mi>x</mi><mi>L</mi></msubsup><mo stretchy="false">)</mo></mrow></math><math display="block" class="rel"><mo>=</mo></math><math display="block" class="rhs"><mrow><mi>s</mi><mo stretchy="false">(</mo><msub><mi>e</mi><mi>x</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msqrt><mfrac><mrow><munderover><mo>&#8721;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="false">(</mo><msub><mi>e</mi><mrow><mi>x</mi><mi>i</mi></mrow></msub><mo>&#8722;</mo><msub><mover><mi>e</mi><mo>&#175;</mo></mover><mi>x</mi></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow><mrow><mi>n</mi><mo>&#8722;</mo><mn>1</mn></mrow></mfrac></msqrt></mrow></math><span class="num">(11)</span></div>
                 <div class="eq-r"><math display="block" class="lhs"><mrow><mi>U</mi><mo stretchy="false">(</mo><msup><mi>p</mi><mi>L</mi></msup><mo stretchy="false">)</mo></mrow></math><math display="block" class="rel"><mo>=</mo></math><math display="block" class="rhs"><mrow><msub><mi>t</mi><mrow><mn>1</mn><mo>&#8722;</mo><mfrac><mrow><mn>1</mn><mo>&#8722;</mo><mi>P</mi></mrow><mn>2</mn></mfrac><mo>,</mo><mi>&#957;</mi></mrow></msub><mo>&#8901;</mo><msub><mi>u</mi><mrow><msup><mi>p</mi><mi>L</mi></msup></mrow></msub></mrow></math><span class="num">(14)</span></div>
-              </div><p class="key">Accuracy is the mean error and reproducibility its standard deviation, written for x and holding for the other axes: <b>n</b> repetitions, <b>&#275;</b> the mean error, <b>s</b> its standard deviation. The combined standard uncertainty <b>u</b> adds those two to the calibration of the artifact and to the resolution of the device, in quadrature, following the PUMA model; the last line expands it to a 95 percent confidence level through the Student <b>t</b> quantile at <b>&#957;</b> degrees of freedom.</p></div>
+              </div><p class="key">Written for x, the same for the other axes: <b>n</b> repetitions, <b>&#275;</b> the mean error, <b>s</b> its standard deviation. The combined standard uncertainty <b>u</b> adds the calibration of the artifact and the resolution of the device in quadrature; the last line expands it to 95 percent with the Student <b>t</b> quantile at <b>&#957;</b> degrees of freedom.</p></div>
               <p class="obj-cap">Equations 10, 11 and 14 of the paper. The variance budget behind <i>u</i>, equations 12 and 13, is in the PDF.</p>
             </li>
           </ol>
@@ -679,10 +682,8 @@
 
       <section class="sub rv" id="picking">
         <h3>How the points are taken</h3>
-        <p class="lead">First the three reference points of the auxiliary system, L1, L2 and L3, which
-          build the local frame every later point is referred to. Then the 36 divots, one after the other,
-          surface by surface, the same sequence in every treatment. Each dot is a real feature of the
-          model, found in the mesh itself; the camera follows the surface being picked.</p>
+        <p class="lead">First the three reference points L1, L2 and L3, which build the local frame.
+          Then the 36 divots, surface by surface, in the same sequence in every treatment.</p>
         <div class="win">
         <div class="win-bar"><div class="win-head"><p class="win-name">Point picking sequence</p></div></div>
         <div class="win-tools"></div>
@@ -765,21 +766,16 @@
           <p class="status-text seq-read"><span class="seq-n">L1</span><span class="seq-s">L1, the origin</span></p>
         </div>
         </div>
-        <p class="obj-cap">The three reference points come first because the published processing script
-          builds the frame from the first three points of every file. The ranges 1 to 9, 10 to 18, 19 to 27
-          and 28 to 36 are the point picking sequence of Fig. 8b; the order inside one surface is read row
-          by row, which the figure does not spell out. L1, L2 and L3 are the three slots of the auxiliary
-          system, taken at their real coordinates in the mesh: only three of the four corners of the base
-          carry one, and the naming is the one of Fig. 8b, so x and y run along the two edges that join
-          them and z comes out of the base.</p>
+        <p class="obj-cap">The ranges 1 to 9, 10 to 18, 19 to 27 and 28 to 36 are the point picking
+          sequence of Fig. 8b, read row by row inside each surface. L1, L2 and L3 are the three slots of
+          the auxiliary system, named as in Fig. 8b.</p>
       </section>
 
       <section class="sub rv" id="alignment">
         <h3>Aligning the captured points</h3>
-        <p class="lead">The two clouds never start in the same place. Three reference points in the
-          auxiliary slot build the local frame: L1 is the origin, L2 gives the first axis, L3 fixes the
-          plane. Tracked and qualified points are both carried into it, and only then is what is left
-          between a point and its twin a measurement.</p>
+        <p class="lead">Three reference points build the local frame: L1 is the origin, L2 gives the
+          first axis, L3 fixes the plane. Tracked and qualified points are both carried into it before
+          they are compared.</p>
         <figure class="align win">
           <div class="win-bar"><div class="win-head"><p class="win-name">Qualified and acquired clouds</p></div></div>
           <!-- the controls of the drawing are the toolbar of the window, never over it -->
@@ -814,10 +810,9 @@
             </g>
           </svg>
           </div>
-          <figcaption class="win-status"><span class="status-text">The pattern is the real one: the 36 divot centres of this model,
-            carried into the local frame with the procedure of the script published in the Mendeley
-            dataset linked above. What is schematic is the pose the captured cloud starts from, a real
-            misalignment being far too small to see at this scale.</span></figcaption>
+          <figcaption class="win-status"><span class="status-text">The 36 divot centres of this model, in the local frame of the
+            script published with the dataset. The starting pose of the captured cloud is schematic: a
+            real misalignment is too small to see at this scale.</span></figcaption>
         </figure>
         <div class="obj">
           <p class="obj-t">The transformation that carries a point into the local frame</p>
