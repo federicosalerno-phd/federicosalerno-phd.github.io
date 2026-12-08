@@ -843,13 +843,17 @@ model-viewer{
    other page has. A model on a work page is not opened: it stands in the column as a window,
    the same pieces in the same order as the model window of My projects (title bar at
    k = .75, toolbar, stage, status bar), the photos beside it and the lists of the model
-   under it. Around it the paper: a head, the stages on a rail, the cards under a stage,
+   under it. Around it the paper: a head, the stages on a rail, the object under a stage,
    the equations, the links to the paper. Fills only; what moves is the colour of a control
    and the one motion. Rules of one page only stay in that page. */
 
 :root{
-  --surface-3:#16161B;              /* a card in the flow: the object under a stage */
-  --pin:15px;                       /* a numbered marker on a model or in a drawn figure */
+  --surface-3:#16161B;              /* a plate in the flow: under a screenshot (bench) */
+  --fs-fig:18px;                    /* a figure of a spec sheet, read before its caption: the
+                                       widest, 152 × 111 × 208 mm, still holds one line of a
+                                       4-column row at 720 px */
+  --lh-fig:1.25;
+  --pin:15px;                      /* a numbered marker on a model or in a drawn figure */
   --pin-fs:9px;                     /* its digit: a glyph inside the marker, not a size of text */
   --rail-x:var(--sp-4);             /* the rail of the stages hangs this far left of the column */
   --rail-w:3px;
@@ -1002,13 +1006,10 @@ model-viewer{
 }
 .step.is-active .lead{color:var(--text-2)}
 
-/* the object of a stage: a card of the surface-3 fill, its caption under it */
-.obj{
-  margin-top:var(--sp-4);
-  padding:var(--sp-4);
-  border-radius:var(--r-lg);
-  background:var(--surface-3);
-}
+/* the object of a stage: open on the page, no fill and no border, a title over what it
+   holds and its caption under it; two in a row are set apart by space alone */
+.obj{margin-top:var(--sp-4)}
+.obj + .obj{margin-top:var(--slot)}
 .obj-t{
   margin-bottom:var(--sp-3);
   font-size:var(--fs-sm);
@@ -1023,18 +1024,21 @@ model-viewer{
   line-height:var(--lh-prose);
   color:var(--text-3);
 }
+/* figures as a spec sheet: the figure large in text-1, its caption under it in text-3, two
+   to a row, four from 800 px, nothing between them but space. Proportional digits: a
+   figure stands alone, it is not a column to align */
 .spec{
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(var(--block),1fr));
+  grid-template-columns:repeat(2,minmax(0,1fr));
   gap:var(--sp-4);
 }
 .spec b{
   display:block;
-  font-size:var(--fs-lg);
+  font-size:var(--fs-fig);
   font-weight:var(--w-strong);
-  line-height:var(--lh);
+  line-height:var(--lh-fig);
   color:var(--text-1);
-  font-variant-numeric:tabular-nums;
+  text-wrap:balance;
 }
 .spec span{
   display:block;
@@ -1146,8 +1150,12 @@ model-viewer{
 .links a:focus-visible{background:var(--control-hover);color:var(--text-1)}
 .links a:active{background:var(--control-active)}
 
+@media (min-width:800px){
+  .spec{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
 @media (max-width:600px){
-  :root{--rail-x:var(--sp-3)}
+  :root{--rail-x:var(--sp-3);--fs-fig:17px}
   .works{margin-top:var(--slot-2)}
   .feature-grid{gap:var(--slot)}
   .step{padding-bottom:var(--slot)}
@@ -1446,47 +1454,38 @@ model-viewer.is-apart .hs{display:none}
 /* a legend of few long rows: two columns instead of three */
 .stage > .legend.legend-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 
-/* ---- passata 4: the stages as cards ----
+/* ---- passata 5: the stages as an open sheet ----
    The four work pages with a model (mould, guide, bench, imtop) mark their .steps-wrap with
-   .steps-cards: each stage is a card of the surface-3 fill, number and title on one line,
-   one sentence (.lead), the figures as tiles (.spec, straight inside the card, no .obj
-   around it) and at most three short facts (.step-facts). One column, two from 900 px; an
-   odd last card takes the whole row. The rail is not drawn: the line of names above still
-   lights the stage being read, and so does its number. model-stage.js reads only .step,
-   .steps-wrap and data-flow, so nothing in it changes. */
+   .steps-open: no fill, no border and no rail; one column as wide as the text column, read
+   top to bottom. A stage is its number in the accent with its name (.step-n), the title,
+   one plain sentence (.lead), the figures as a spec sheet (.spec) and at most three short
+   facts (.step-facts). Space alone sets the stages apart; the one being read gets a thin
+   accent bar beside its number and title, the bar of the citation card (mesh-field.js).
+   model-stage.js reads only .step, .steps-wrap, .is-active and data-flow, so nothing in it
+   changes. */
 
-:root{
-  --fs-fig:16px;                    /* the figure on a tile of a stage card, read before its label */
+.steps-wrap.steps-open{margin-top:var(--slot)}
+.steps-open::before,
+.steps-open::after{display:none}
+.steps-open .step::before{
+  top:0;
+  left:calc(-1 * var(--rail-x));
+  width:var(--ring);
+  height:calc(var(--fs-xs) * var(--lh) + var(--sp-1) + var(--fs) * var(--lh));
+  border-radius:var(--ring);
+  background:transparent;
 }
-.steps-wrap.steps-cards{margin-top:var(--slot)}
-.steps-cards::before,
-.steps-cards::after,
-.steps-cards .step::before{display:none}
-.steps-cards .steps{
-  display:grid;
-  grid-template-columns:minmax(0,1fr);
-  gap:var(--sp-4);
+.steps-open .step.is-active::before{background:var(--accent)}
+.steps-open .step-n{
+  font-size:var(--fs-xs);
+  font-weight:var(--w-strong);
+  letter-spacing:var(--ls-label);
+  text-transform:uppercase;
+  color:var(--accent-text);
 }
-.steps-cards .step{
-  display:grid;
-  grid-template-columns:auto minmax(0,1fr);
-  align-content:start;
-  align-items:baseline;
-  column-gap:var(--sp-2);
-  min-width:0;
-  padding:var(--sp-4);
-  border-radius:var(--r-lg);
-  background:var(--surface-3);
-}
-.steps-cards .step > :not(.step-n):not(h3){grid-column:1 / -1}
-.steps-cards .step h3{margin-top:0}
-.steps-cards .step .lead{max-width:none;color:var(--text-2)}
-.steps-cards .spec{
-  margin-top:var(--sp-4);
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:var(--sp-4) var(--sp-3);
-}
-.steps-cards .spec b{font-size:var(--fs-fig)}
+.steps-open .step-n span{margin-left:var(--sp-1);color:var(--text-3)}
+.steps-open .step .lead{color:var(--text-2)}
+.steps-open .spec{margin-top:var(--sp-4)}
 .step-facts{margin-top:var(--sp-4)}
 .step-facts li{
   position:relative;
@@ -1505,11 +1504,6 @@ model-viewer.is-apart .hs{display:none}
   height:var(--sp-1);
   border-radius:var(--round);
   background:var(--text-4);
-}
-@media (min-width:900px){
-  .steps-cards .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .steps-cards .step:last-child:nth-child(odd){grid-column:1 / -1}
-  .steps-cards .step:last-child:nth-child(odd) .spec{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 
 /* ---- a card's second and third line (Research and tools, 3D assets): the field or the

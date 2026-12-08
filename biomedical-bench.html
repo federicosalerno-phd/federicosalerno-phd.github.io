@@ -245,35 +245,35 @@
 
           <p class="phases" aria-hidden="true"><span data-flow="0"><b>01</b>Phantom</span> <i>&#183;</i> <span data-flow="1"><b>02</b>Pendulum</span> <i>&#183;</i> <span data-flow="2"><b>03</b>Sensors</span> <i>&#183;</i> <span data-flow="3"><b>04</b>Ground truth</span> <i>&#183;</i> <span data-flow="4"><b>05</b>App</span></p>
 
-          <div class="steps-wrap steps-cards">
+          <div class="steps-wrap steps-open">
           <ol class="steps">
-            <li class="step" data-flow="0"><p class="step-n">01</p>
-              <h3>Phantom and marker</h3>
-              <p class="lead">A dental splint locks the jaw in occlusion and holds the marker plate on a short link, through one of two interfaces.</p>
+            <li class="step" data-flow="0"><p class="step-n">01 <span>Phantom</span></p>
+              <h3>A marker fixed to the teeth</h3>
+              <p class="lead">A dental splint keeps the jaw of the phantom head closed and holds the marker plate on a short link, through one of two interfaces.</p>
               <ul class="spec"><li><b>5 &#215; 5</b><span>ChArUco board, 9 mm squares</span></li><li><b>3</b><span>matte spheres of 15 mm on the plate</span></li><li><b>8 and 6 mm</b><span>travel of interface A and of interface B</span></li><li><b>1:10</b><span>taper that holds the link on the splint</span></li></ul>
               <ul class="step-facts"><li>Interface A slides and stays; B springs back.</li><li>A replaceable cap takes every blow.</li><li>The model shows interface A.</li></ul>
             </li>
-            <li class="step" data-flow="1"><p class="step-n">02</p>
-              <h3>Impact pendulum</h3>
-              <p class="lead">A steel arm on two ball bearings is lifted to a hole of the protractor and released from rest onto the cap.</p>
+            <li class="step" data-flow="1"><p class="step-n">02 <span>Pendulum</span></p>
+              <h3>A knock that can be repeated</h3>
+              <p class="lead">A steel arm on two ball bearings is lifted to a hole of the protractor and let go onto the cap, so every blow starts from a known angle.</p>
               <ul class="spec"><li><b>9</b><span>release angles, 10 to 50&#176; in steps of 5&#176;</span></li><li><b>3</b><span>strike directions: 0, 45 and 70&#176;</span></li><li><b>237.9 g</b><span>swinging mass in the CAD model, six steel washers per side</span></li><li><b>302 mm</b><span>from the axle to the contact point</span></li></ul>
               <ul class="step-facts"><li>The ring track keeps the struck point the same from every direction.</li><li>Above 50&#176; the mass would hit the column.</li></ul>
             </li>
-            <li class="step" data-flow="2"><p class="step-n">03</p>
+            <li class="step" data-flow="2"><p class="step-n">03 <span>Sensors</span></p>
               <h3>Scanner and phone on one arm</h3>
-              <p class="lead">A second carriage on the ring carries the scanner low and the phone high; an index plunger locks it at four stops.</p>
+              <p class="lead">A second carriage on the ring track carries the 3D scanner below and the phone above, and a spring-loaded pin locks it at four stops.</p>
               <ul class="spec"><li><b>4</b><span>phone stops: 0, 15, 30 and 45&#176; from the normal of the marker plate</span></li><li><b>290 mm</b><span>about, from the phone lens to the struck point</span></li><li><b>4096 &#215; 3072</b><span>photos; video at 3840 &#215; 2160, 30 fps</span></li><li><b>200 &#215; 150 mm</b><span>field of view of the scanner</span></li></ul>
               <ul class="step-facts"><li>Scanner and phone never work at the same time.</li><li>Phone: Poco X7 Pro. Scanner: Shining 3D EinScan-SP V2.</li></ul>
             </li>
-            <li class="step" data-flow="3"><p class="step-n">04</p>
-              <h3>Ground truth</h3>
-              <p class="lead">After each blow, two scans locate the spheres on the marker and on the head star; comparing them gives the real move of the marker relative to the head.</p>
+            <li class="step" data-flow="3"><p class="step-n">04 <span>Ground truth</span></p>
+              <h3>How far the marker really moved</h3>
+              <p class="lead">After each blow, two scans locate the spheres on the marker and on the head; comparing the two gives the real move of the marker relative to the head.</p>
               <ul class="spec"><li><b>7</b><span>spheres of 15 mm: 3 on the marker, 4 on the head star</span></li><li><b>2</b><span>scans per trial</span></li><li><b>0.05 mm</b><span>accuracy declared by the maker of the scanner</span></li><li><b>3 mm</b><span>cap displacement that calls for resetting interface A</span></li></ul>
               <ul class="step-facts"><li>Scans are taken with the lights off.</li><li>The phone never sees the head spheres, so they give no cue.</li></ul>
             </li>
-            <li class="step" data-flow="4"><p class="step-n">05</p>
+            <li class="step" data-flow="4"><p class="step-n">05 <span>App</span></p>
               <h3>ImpactGuide runs each trial</h3>
-              <p class="lead">A desktop app in Python with a web interface shows the next trial of a seeded random sequence and asks for one confirmation per step.</p>
+              <p class="lead">A desktop app in Python, with a web interface, shows the next trial of a random but repeatable sequence and asks the operator to confirm each step.</p>
               <ul class="spec"><li><b>128</b><span>trials: 2 interfaces &#215; 9 angles &#215; 3 directions &#215; 2 repetitions, plus 20 with a surgical drape</span></li><li><b>5 min</b><span>about, for one trial</span></li><li><b>1920 &#215; 1440</b><span>live stream from the phone</span></li><li><b>6</b><span>languages of the interface</span></li></ul>
               <ul class="step-facts"><li>Raw files are never overwritten.</li><li>Early stage: live AR, scans and analysis are planned.</li></ul>
             </li>

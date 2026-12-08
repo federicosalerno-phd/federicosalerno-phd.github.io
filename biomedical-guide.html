@@ -200,34 +200,34 @@
 
           <p class="phases" aria-hidden="true"><span data-flow="0"><b>01</b>Design</span> <i>&#183;</i> <span data-flow="1"><b>02</b>Registration</span> <i>&#183;</i> <span data-flow="2"><b>03</b>Guidance</span> <i>&#183;</i> <span data-flow="3"><b>04</b>Experiment</span> <i>&#183;</i> <span data-flow="4"><b>05</b>Results</span></p>
 
-          <div class="steps-wrap steps-cards">
+          <div class="steps-wrap steps-open">
           <ol class="steps">
-            <li class="step" data-flow="0"><p class="step-n">01</p>
+            <li class="step" data-flow="0"><p class="step-n">01 <span>Design</span></p>
               <h3>A slot that can move</h3>
-              <p class="lead">The guide keeps what ten published mandibular guides share, a seat on the bone, a fixing screw and a blade slot, and lets the slot move.</p>
+              <p class="lead">The guide keeps what ten published guides for the jaw share, a seat on the bone, a fixing screw and a slot for the saw blade, but lets the slot move.</p>
               <ul class="spec"><li><b>10</b><span>published guides analysed</span></li><li><b>3</b><span>conical pins on the anchoring support</span></li><li><b>3</b><span>adjusting screws that move the blade plane</span></li><li><b>1</b><span>fixation screw into the bone</span></li></ul>
               <ul class="step-facts"><li>No anatomical fit is needed.</li><li>Drawn in SolidWorks, printed in PLA on a Prusa MK3S.</li></ul>
             </li>
-            <li class="step" data-flow="1"><p class="step-n">02</p>
+            <li class="step" data-flow="1"><p class="step-n">02 <span>Registration</span></p>
               <h3>Holograms on the patient</h3>
-              <p class="lead">The operator touches 14 cephalometric landmarks with a tracked pointer, and a rigid transformation aligns them to the virtual ones.</p>
+              <p class="lead">The operator touches 14 landmarks on the head with a tracked pointer; matching them to the same points of the 3D model puts the holograms in place.</p>
               <ul class="spec"><li><b>14</b><span>cephalometric landmarks</span></li><li><b>1</b><span>registration per feedback mode, reused for all targets</span></li><li><b>HoloLens 2</b><span>inside-out tracking, no external cameras</span></li><li><b>RMSD</b><span>fit of the registration, equation 2</span></li></ul>
             </li>
-            <li class="step" data-flow="2"><p class="step-n">03</p>
+            <li class="step" data-flow="2"><p class="step-n">03 <span>Guidance</span></p>
               <h3>Setting the screws with feedback</h3>
-              <p class="lead">The app overlays face, mandible and planned cutting planes, and tracks the marker on the blade plane in real time.</p>
+              <p class="lead">The app shows the face, the jaw and the planned cutting planes, and follows the marker on the blade plane in real time while the screws are turned.</p>
               <ul class="spec"><li><b>F0</b><span>the target plane on a standard monitor, no AR</span></li><li><b>F1</b><span>the target plane as a hologram over the mockup</span></li><li><b>F2</b><span>F1 plus spheres on target and blade plane, red to green</span></li><li><b>mm</b><span>distances between sphere centres, shown in F2</span></li></ul>
               <ul class="step-facts"><li>Built in Unity with MRTK 3 and the OpenCV plugin.</li><li>Anatomical models prepared in Blender.</li></ul>
             </li>
-            <li class="step" data-flow="3"><p class="step-n">04</p>
+            <li class="step" data-flow="3"><p class="step-n">04 <span>Experiment</span></p>
               <h3>Four operators, three targets</h3>
-              <p class="lead">Two cranio-maxillofacial surgeons and two residents, Molinette University Hospital, Turin, set the guide to three target planes under each feedback mode.</p>
+              <p class="lead">Two cranio-maxillofacial surgeons and two residents at Molinette University Hospital, Turin, set the guide to three target planes with each type of feedback.</p>
               <ul class="spec"><li><b>4</b><span>operators, 2 experts and 2 residents</span></li><li><b>3 &#215; 3</b><span>feedback modes by target planes</span></li><li><b>5</b><span>repetitions of each combination</span></li><li><b><i>E</i><sub>1</sub> to <i>E</i><sub>3</sub>, <i>d</i>, <i>&#945;</i></b><span>screw errors, plane distance, plane angle</span></li></ul>
               <ul class="step-facts"><li>Target order randomized.</li><li>Errors are read on the device itself.</li></ul>
             </li>
-            <li class="step" data-flow="4"><p class="step-n">05</p>
+            <li class="step" data-flow="4"><p class="step-n">05 <span>Results</span></p>
               <h3>Closer to the planned plane</h3>
-              <p class="lead">With AR feedback the guide ended closer to the planned plane; F1 and F2 did not differ significantly on either measure.</p>
+              <p class="lead">With AR feedback the guide ended closer to the planned plane than without it; the two AR modes, F1 and F2, did not differ significantly in distance or angle.</p>
               <ul class="spec"><li><b>1.27 &#177; 0.71 mm</b><span>plane distance with F2</span></li><li><b>4.46 &#177; 3.27&#176;</b><span>plane angle with F2</span></li><li><b>2.15 &#177; 1.01 mm</b><span>plane distance without AR</span></li><li><b><i>p</i> &lt; 0.0001</b><span>effect of feedback on distance and angle</span></li></ul>
               <ul class="step-facts"><li>Means with F1: 1.48 mm and 4.16&#176;; angle without AR, 7.71&#176;.</li><li>Experts made smaller errors than residents.</li><li>The study measured alignment only, on a rigid mockup.</li></ul>
             </li>
