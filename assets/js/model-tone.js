@@ -106,7 +106,8 @@
   /* metalness and roughness from the appearance; null leaves the material alone */
   function finish(name) {
     var n = appearance(name);
-    if (/^triad/.test(n)) return null;
+    /* "as built": a scene made for the site sets its own finish (glass, gel, rubber) */
+    if (/^triad/.test(n) || /as built/.test(n)) return null;
     if (n === '' || /steel|chrom|alumin|brass|zinc|mirror|iron|metal|copper|bronze/.test(n)) {
       return { metal: 1, rough: /mirror|chrom|polished/.test(n) ? 0.2 : /matte/.test(n) ? 0.48 : 0.34 };
     }
@@ -134,8 +135,11 @@
         var pbr = m.pbrMetallicRoughness;
         var f = pbr.baseColorFactor;
         var fin = finish(m.name);
-        var next = tone(f);
-        if (!next && fin) {
+        /* a material called "painted" already has the colour it is meant to have (a scene
+           built for the site, a mesh with vertex colours): only its finish is read */
+        var painted = /painted/.test(appearance(m.name));
+        var next = painted ? null : tone(f);
+        if (!next && fin && !painted) {
           /* a grey metal is lifted to reflect like steel; a white or a light grey that is
              not a metal comes down, or its lit faces burn out on the black stage */
           var g = Math.max(f[0], f[1], f[2]);

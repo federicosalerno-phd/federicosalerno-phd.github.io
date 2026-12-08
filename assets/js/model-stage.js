@@ -340,6 +340,9 @@
        clip, at the end of this file, hands in how many times bigger than at rest the
        piece is, and the radius, the grip and the reach of a pan all follow it */
     var frameK = 1;
+    /* and a clip may ask for a close-up as well (a row with k under 1): that is the lens
+       again, never the dolly, multiplied into whatever zoom the visitor has chosen */
+    var lensK = 1;
     var homeAngles = home.split(/\s+/).slice(0, 2).join(' ');
     function framed(a) { return a + ' ' + (Math.round(homePct * frameK * 1000) / 1000) + '%'; }
     var timer;
@@ -425,14 +428,16 @@
     function zCeiling() { return zDolly * Math.min(OPTIC_MAX, fovBase() / FOV_FLOOR); }
 
     /* how far one pixel of drag turns the piece: GRIP at home, less as the lens closes in */
-    function grip() { return (GRIP * (homePct * frameK / 100) / Math.PI / zoomAt).toFixed(4); }
+    function grip() { return (GRIP * (homePct * frameK / 100) / Math.PI / (zoomAt * lensK)).toFixed(4); }
 
     /* writes the camera for the current zoomAt: the radius while the dolly still has
        room, the field of view once it has not */
     function applyView(jump, orbit) {
-      var optic = zoomAt <= zDolly ? 1 : zoomAt / zDolly;
-      pct = optic > 1 ? floorPct : homePct / zoomAt;
-      var base = fovBase(), fov = base / optic;
+      var z = zoomAt * lensK;
+      var base = fovBase();
+      var optic = z <= zDolly ? 1 : Math.min(z / zDolly, base / FOV_FLOOR);
+      pct = optic > 1 ? floorPct : homePct / z;
+      var fov = base / optic;
       viewer.setAttribute('field-of-view', (Math.round(fov * 1000) / 1000) + 'deg');
       /* percent is resolved against 1/sin(fov/2), so this keeps the metres constant */
       var shown = (optic > 1
@@ -666,9 +671,19 @@
        the view, and a pose to hold (no turntable under a model that is being built) */
     viewer.__stage = {
       frame: function (k) {
-        if (Math.abs(k - frameK) < 1e-4) return;
-        frameK = k;
+        var out = Math.max(1, k), close = 1 / Math.min(1, Math.max(0.02, k));
+        if (Math.abs(out - frameK) < 1e-4 && Math.abs(close - lensK) < 1e-4) return;
+        var lens = Math.abs(close - lensK) > 1e-4;
+        frameK = out;
+        lensK = close;
         applyView(true);
+        /* a percent is resolved against the field of view in force: when the lens has moved
+           the orbit is written again once the element has taken the new one in, or a cursor
+           dragged from a close-up to the whole scene would leave the camera at the wrong
+           distance */
+        if (lens && viewer.updateComplete) {
+          viewer.updateComplete.then(function () { applyView(true); });
+        }
       },
       hold: function () { window.clearTimeout(timer); if (spin) rotate(false); }
     };
@@ -955,9 +970,11 @@
 /* ---- 4. THE CLIP. A model exported with one animation (its assembly, a trial) carries
    data-clip, the name of the clip, and the page holds, in the same window, a
    <script type="application/json" class="clip-frames"> with rows of
-       [seconds, k, x, y, z]
+       [seconds, k, x, y, z]  or  [seconds, k, x, y, z, a]
    k being how many times bigger than at rest the whole scene is at that moment and x, y, z
-   the centre of its box, in metres, glTF axes. The rest pose of the file is the LAST frame
+   the centre of its box, in metres, glTF axes. A clip can also direct a close-up: k under 1
+   closes the lens (the stage above does it, the camera never moves in) and a, from 0 to 1,
+   says how much of x, y, z is a point of the scene to aim at instead of the centre of the box. The rest pose of the file is the LAST frame
    of the clip: that is the pose model-viewer measures and frames, and the one the page
    opens on.
    The clip is never handed to the element to play: the time is written here, frame by
@@ -966,7 +983,11 @@
    (through the stage above) and the target follows the centre, plus whatever the hand has
    added with a pan. The commands sit in the toolbar of the window: play and pause, and a
    cursor from the first frame to the last. The pins belong to the finished model: while a
-   part is away from its place the viewer carries .is-apart and they are not drawn. */
+   part is away from its place the viewer carries .is-apart and they are not drawn.
+   A clip made of stages can name them: a <script type="application/json"
+   class="clip-phases"> with rows of [seconds, name] beside the frames. While the clip is
+   away from its end the name of the stage it is at stands before the play button, with
+   its number, and the cursor reads it out as its value. */
 (function () {
   var ICON_PLAY =
     '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
@@ -987,6 +1008,10 @@
     try {
       frames = JSON.parse(win.querySelector('.clip-frames').textContent);
     } catch (e) { frames = []; }
+    var phases = [];
+    try {
+      phases = JSON.parse(win.querySelector('.clip-phases').textContent);
+    } catch (e) { phases = []; }
 
     var dur = frames.length ? frames[frames.length - 1][0] : 0;
     var t = dur, playing = false, last = 0, raf = 0, ready = false;
@@ -1007,9 +1032,34 @@
     range.step = '1';
     range.value = String(STEPS);
     range.setAttribute('aria-label', 'Position in the ' + what);
+    var phase = null, phaseAt = -2;
+    if (phases.length) {
+      phase = document.createElement('span');
+      phase.className = 'clip-phase';
+      phase.setAttribute('aria-hidden', 'true');   /* the cursor says it, as its value */
+      set.appendChild(phase);
+    }
     set.appendChild(play);
     set.appendChild(range);
     tools.appendChild(set);
+
+    /* the stage the clip is at: none once it has reached its end */
+    function stage(whole) {
+      if (!phase) return;
+      var i = -1, n;
+      if (!whole) {
+        for (n = 0; n < phases.length; n++) { if (phases[n][0] <= t + 1e-6) i = n; }
+      }
+      if (i === phaseAt) return;
+      phaseAt = i;
+      phase.textContent = '';
+      if (i < 0) { range.removeAttribute('aria-valuetext'); return; }
+      var b = document.createElement('b');
+      b.textContent = (i < 9 ? '0' : '') + (i + 1);
+      phase.appendChild(b);
+      phase.appendChild(document.createTextNode(phases[i][1]));
+      range.setAttribute('aria-valuetext', (i + 1) + ' of ' + phases.length + ', ' + phases[i][1]);
+    }
 
     function label() {
       var text = playing ? 'Pause the ' + what : 'Play the ' + what;
@@ -1030,11 +1080,14 @@
         }
       }
       var f = b[0] > a[0] ? (time - a[0]) / (b[0] - a[0]) : 0;
+      /* the centre of the box is corrected by what the element measured; a point of the
+         scene, which a close-up aims at, is where the file says it is */
+      var box = 1 - ((a[5] || 0) + ((b[5] || 0) - (a[5] || 0)) * f);
       return {
         k: a[1] + (b[1] - a[1]) * f,
-        centre: [a[2] + (b[2] - a[2]) * f + shift[0],
-                 a[3] + (b[3] - a[3]) * f + shift[1],
-                 a[4] + (b[4] - a[4]) * f + shift[2]]
+        centre: [a[2] + (b[2] - a[2]) * f + shift[0] * box,
+                 a[3] + (b[3] - a[3]) * f + shift[1] * box,
+                 a[4] + (b[4] - a[4]) * f + shift[2] * box]
       };
     }
 
@@ -1084,6 +1137,7 @@
       var p = dur > 0 ? t / dur : 1;
       range.value = String(Math.round(p * STEPS));
       range.style.setProperty('--p', p.toFixed(4));
+      stage(whole);
       follow();
       if (!whole) viewer.dispatchEvent(new CustomEvent('hs-refresh'));
     }
@@ -1140,6 +1194,7 @@
       /* the rows are in the seconds of the file; the element may round its own end */
       var scale = d / frames[frames.length - 1][0];
       frames.forEach(function (row) { row[0] *= scale; });
+      phases.forEach(function (row) { row[0] *= scale; });
       dur = d;
       var c = null;
       try { c = viewer.getBoundingBoxCenter(); } catch (e) { c = null; }

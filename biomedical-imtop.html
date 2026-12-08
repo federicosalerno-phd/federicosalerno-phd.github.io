@@ -6,15 +6,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta property="og:site_name" content="Federico Salerno" />
   <link rel="canonical" href="https://federicosalerno.phd/biomedical-imtop.html" />
-  <meta name="description" content="IMTOP turns one calibrated photograph of a diabetic foot ulcer into a printable patch and budgets the area error of each step. Computers 2026." />
+  <meta name="description" content="IMTOP turns one photograph of a diabetic foot ulcer into a printable patch: AI segmentation of the wound and an area error budget. Computers 2026." />
   <meta property="og:title" content="From one calibrated photograph to a printable wound patch, Federico Salerno" />
-  <meta property="og:description" content="IMTOP turns one calibrated photograph of a diabetic foot ulcer into a printable patch and budgets the area error of each step. Computers 2026." />
+  <meta property="og:description" content="IMTOP turns one photograph of a diabetic foot ulcer into a printable patch: AI segmentation of the wound and an area error budget. Computers 2026." />
   <meta property="og:url" content="https://federicosalerno.phd/biomedical-imtop.html" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://federicosalerno.phd/assets/biomedical/wound-patch/photos/shot-iso.png" />
   <meta property="og:image:width" content="820" />
   <meta property="og:image:height" content="820" />
-  <meta property="og:image:alt" content="Two flat wound patches side by side, seen from above" />
+  <meta property="og:image:alt" content="A foot model with a hydrogel patch on the ulcer of its sole, the neural network that outlined it, a hand unit and a bench bioprinter" />
   <meta name="twitter:card" content="summary" />
   <title>From one calibrated photograph to a printable wound patch, Federico Salerno</title>
   <script type="application/ld+json">
@@ -26,7 +26,7 @@
         "@id": "https://federicosalerno.phd/biomedical-imtop.html",
         "url": "https://federicosalerno.phd/biomedical-imtop.html",
         "name": "From one calibrated photograph to a printable wound patch",
-        "description": "IMTOP turns a single RGB photograph of a diabetic foot ulcer, with a reference of known length in view, into a patient-specific patch ready to print, and measures how much area error each step adds, from segmentation to scale to printing.",
+        "description": "IMTOP turns a single RGB photograph of a diabetic foot ulcer, with a reference of known length in view, into a patient-specific patch ready to print. An AI segmenter (SAM) refines the outline of the wound, and the paper measures how much area error each step adds, from segmentation to scale to printing.",
         "inLanguage": "en",
         "image": "https://federicosalerno.phd/assets/biomedical/wound-patch/photos/shot-iso.png",
         "isPartOf": {
@@ -94,24 +94,32 @@
 <main class="wrap">
   <header>
     <h1>From one calibrated photograph to a printable wound patch</h1>
-    <p class="lede">Published work: the image-to-print pipeline of Computers 2026, with the two patches its open-source app builds from one clinical photograph.</p>
+    <p class="lede">Published work, Computers 2026: an AI segmenter outlines the wound in one photograph and the open-source app turns the outline into a printable patch. The 3D scene plays the pipeline on a foot model and adds a concept, a hand unit and a hydrogel print.</p>
   </header>
 
   <ol class="works" id="works">
 
-    <!-- One work per page. The model holds the two patches the IMTOP app itself builds for the
-         example of its README (case 015, 10 px/mm, 3 mm, chamfer 1.2 mm, no offset): the app
-         is driven by a script and its STL are packed with drafts/research/tools/stl_scene.py.
-         The renders name their own angles: a flat model is seen from above and from below. -->
+    <!-- One work per page. The model is an illustration built for the page by
+         drafts/research/tools/build_imtop_scene.py: a generic foot (MakeHuman base mesh, CC0) on a
+         cushion, with an ulcer drawn on the outline the IMTOP app found in the example of its
+         README (case 015, 10 px/mm), a paper scale, a hand unit held by a glass hand, the overlays
+         of the AI segmentation and a black box with the neural network drawn in it (photograph in,
+         outline out: it stays at rest, so the AI is in sight), a bench bioprinter (shell with a display, column, arm, a syringe
+         cartridge fed by air, a plate with a Petri dish) and the patch the app exported for that
+         outline (3 mm, no margin), bent to the sole. One clip, Build: acquisition, AI outline,
+         3D model, hydrogel print in three layers of rows, fit; its camera closes on the wound
+         and on the dish (rows with k under 1). The hand unit and the hydrogel print are a
+         concept, and the page says so: the paper uses one photograph and PLA phantoms.
+         This block is written by drafts/research/tools/make_imtop_stage.py. -->
 
     <li class="work feature" id="wound-patch">
       <div class="feature-head">
-        <p class="kind">Image-to-print pipeline</p>
+        <p class="kind">AI segmentation, image to print</p>
         <h2>From one calibrated photograph to a printable wound patch</h2>
-        <p class="dek">IMTOP turns a single RGB photograph of a diabetic foot ulcer, with a
-          reference of known length in view, into a patient-specific patch ready to print. The
-          paper then measures how much area error each step adds, from segmentation to scale to
-          printing.</p>
+        <p class="dek">IMTOP turns one RGB photograph of a diabetic foot ulcer, with a reference of
+          known length in view, into a patient-specific patch ready to print. An AI segmenter
+          (SAM) refines the outline of the wound, and the paper measures the area error each
+          step adds.</p>
         <p class="meta">Computers 2026</p>
       </div>
 
@@ -126,106 +134,145 @@
              zoom and pan belong to model-stage.js. min-camera-orbit lets the camera reach the
              top view, which the default floor of 22.5 degrees would stop. -->
         <model-viewer id="mv-patch" class="pins"
-          src="/assets/biomedical/wound-patch/model/patches.glb"
-          alt="3D model of two flat wound patches side by side: a green one built from the hand trace and a smaller red one built from the automatic outline"
+          src="/assets/biomedical/wound-patch/model/foot.glb"
+          alt="3D illustration of the pipeline: a foot on a cushion seen from the sole, an ulcer on the ball with a hydrogel patch inside it and the AI outline around it, a panel with the neural network that found the outline, a 30 mm paper scale, a hand unit held by a glass hand and a bench bioprinter with a Petri dish"
+          data-clip="Build" data-clip-label="pipeline" animation-name="Build"
           camera-controls touch-action="pan-y" disable-zoom disable-pan
           auto-rotate-delay="3000" rotation-per-second="17.6deg"
           orbit-sensitivity="0.334" interpolation-decay="25"
-          camera-orbit="20deg 52deg 105%" field-of-view="30deg"
+          camera-orbit="38deg 72deg 86%" field-of-view="30deg"
           min-field-of-view="0.2deg"
           min-camera-orbit="-Infinity 0deg auto"
           max-camera-orbit="Infinity 157.5deg 3600%"
           interaction-prompt="none" shadow-intensity="1" shadow-softness="0.6" exposure="0.75" tone-mapping="neutral" environment-image="/assets/env/studio.hdr" loading="lazy">
           <div class="mv-poster" slot="poster">3D preview, loading</div>
-          <div class="hs hs-r" slot="hotspot-1" data-group="reference" data-position="-0.031m 0.003m -0.004m" data-normal="0m 1m 0m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="1, Reference patch">1</button>
+          <div class="hs hs-r" slot="hotspot-1" data-group="foot" data-position="0.0369m 0.2341m -0.002m" data-normal="0.0337m -0.1046m 0.9939m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="1, Plantar ulcer">1</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Reference patch</b><span class="hs-s">From the operator&#8217;s trace</span></span>
+            <span class="hs-box"><b class="hs-t">Plantar ulcer</b><span class="hs-s">Drawn on the outline of the example</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-2" data-group="automatic" data-position="0.033m 0.003m -0.003m" data-normal="0m 1m 0m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="2, Automatic patch">2</button>
+          <div class="hs hs-r" slot="hotspot-2" data-group="scale" data-position="0.0247m 0.2084m -0.0052m" data-normal="0.0337m -0.1046m 0.9939m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="2, Reference">2</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Automatic patch</b><span class="hs-s">From the SAM outline</span></span>
+            <span class="hs-box"><b class="hs-t">Reference</b><span class="hs-s">30 mm of known length set the scale</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-3" data-group="reference" data-position="-0.02m 0.0022m 0.02m" data-normal="0.165m 0m 0.986m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="3, Wall">3</button>
+          <div class="hs hs-l" slot="hotspot-3" data-group="scanner" data-position="-0.0935m 0.1834m 0.1474m" data-normal="-0.1657m 0.9276m 0.3348m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="3, Hand unit">3</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Wall</b><span class="hs-s">3 mm thick</span></span>
+            <span class="hs-box"><b class="hs-t">Hand unit</b><span class="hs-s">Concept: printed shell, rubber grip</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-4" data-group="automatic" data-position="0.024m 0.0006m 0.0151m" data-normal="-0.747m 0m 0.664m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="4, Bottom rim">4</button>
+          <div class="hs hs-l" slot="hotspot-4" data-group="scanner" data-position="-0.1022m 0.1099m 0.1522m" data-normal="0.5748m 0.09m -0.8133m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="4, Trigger">4</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Bottom rim</b><span class="hs-s">45&#176; chamfer, 1.2 mm</span></span>
+            <span class="hs-box"><b class="hs-t">Trigger</b><span class="hs-s">One press starts the acquisition</span></span>
+          </div>
+          <div class="hs hs-l" slot="hotspot-5" data-group="scanner" data-position="-0.071m 0.1741m 0.1142m" data-normal="0.5504m 0.3687m -0.7491m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="5, Camera">5</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Camera</b><span class="hs-s">Lens and light ring facing the wound</span></span>
+          </div>
+          <div class="hs hs-l" slot="hotspot-6" data-group="ai" data-position="-0.0815m 0.2978m 0.0205m" data-normal="0.0337m -0.1046m 0.9939m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="6, Neural network">6</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Neural network</b><span class="hs-s">SAM segments the wound in the photograph</span></span>
+          </div>
+          <div class="hs hs-l" slot="hotspot-7" data-group="ai" data-position="-0.0045m 0.2352m -0.0012m" data-normal="0.0337m -0.1046m 0.9939m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="7, AI outline">7</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">AI outline</b><span class="hs-s">The wound edge that comes out of it</span></span>
+          </div>
+          <div class="hs hs-r" slot="hotspot-8" data-group="patch" data-position="0.0187m 0.2425m -0.0017m" data-normal="0.0337m -0.1046m 0.9939m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="8, Hydrogel patch">8</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Hydrogel patch</b><span class="hs-s">3 mm thick, inside the wound edge</span></span>
+          </div>
+          <div class="hs hs-r" slot="hotspot-9" data-group="printer" data-position="0.167m 0.1155m 0.1036m" data-normal="0m 0m 1m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="9, Print head">9</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Print head</b><span class="hs-s">Concept: a hydrogel cartridge driven by air</span></span>
+          </div>
+          <div class="hs hs-r" slot="hotspot-10" data-group="printer" data-position="0.205m 0.052m 0.1403m" data-normal="0m 0m 1m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="10, Dish">10</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Dish</b><span class="hs-s">The patch is printed here in three layers, then set by light</span></span>
           </div>
         </model-viewer>
         <ul class="shots">
-          <li data-orbit="0deg 0deg" data-view="top view"><img src="/assets/biomedical/wound-patch/photos/shot-top.png" width="820" height="820" alt="The two patches seen from above" loading="lazy" /></li>
-          <li data-orbit="25deg 108deg" data-view="view from below"><img src="/assets/biomedical/wound-patch/photos/shot-under.png" width="820" height="820" alt="The two patches seen from below, with the chamfered rim" loading="lazy" /></li>
-          <li><img src="/assets/biomedical/wound-patch/photos/shot-iso.png" width="820" height="820" alt="Isometric view of the two patches" loading="lazy" /></li>
+          <li data-orbit="10deg 84deg" data-view="view of the sole"><img src="/assets/biomedical/wound-patch/photos/shot-sole.png" width="820" height="820" alt="The sole of the foot with the patch on the ulcer, the paper scale and the neural network diagram beside it" loading="lazy" /></li>
+          <li data-orbit="-90deg 88deg" data-view="side view"><img src="/assets/biomedical/wound-patch/photos/shot-side.png" width="820" height="820" alt="The scene from the side: the leg on its cushion, the hand unit and the bioprinter" loading="lazy" /></li>
+          <li><img src="/assets/biomedical/wound-patch/photos/shot-iso.png" width="820" height="820" alt="Isometric view of the foot, the hand unit and the bench bioprinter" loading="lazy" /></li>
         </ul>
         </div>
+        <script type="application/json" class="clip-frames">[[0.0,1.0,0.0104,0.1473,-0.0004,0.0],[0.167,1.0,0.013,0.1486,0.0015,0.0],[0.333,1.0,0.0202,0.1522,0.0063,0.0],[0.5,1.0,0.0314,0.1577,0.0129,0.0],[0.667,1.0,0.046,0.1582,0.0198,0.0],[0.833,1.0,0.0628,0.1582,0.026,0.0],[1.0,1.0,0.0804,0.1582,0.0307,0.0],[1.167,1.0,0.0969,0.1582,0.0337,0.0],[1.333,1.0,0.1105,0.1582,0.0352,0.0],[1.5,1.0,0.1134,0.1582,0.0374,0.0],[1.667,1.0,0.1134,0.1582,0.0382,0.0],[1.833,1.0,0.1134,0.1582,0.0382,0.0],[2.0,1.0,0.1134,0.1582,0.0382,0.0],[2.167,1.0,0.1134,0.1582,0.0382,0.0],[2.333,1.0,0.1134,0.1582,0.0382,0.0],[2.5,1.0,0.1134,0.1582,0.0382,0.0],[2.667,1.0,0.1134,0.1582,0.0382,0.0],[2.833,1.0,0.1134,0.1582,0.0382,0.0],[3.0,1.0,0.1134,0.1582,0.0382,0.0],[3.167,1.0,0.1134,0.1582,0.0382,0.0],[3.333,1.0,0.1134,0.1582,0.0382,0.0],[3.5,1.0,0.1134,0.1582,0.0382,0.0],[3.667,1.0,0.1134,0.1582,0.0382,0.0],[3.833,1.0,0.1134,0.1582,0.0382,0.0],[4.0,1.0,0.1134,0.1582,0.0382,0.0],[4.167,1.0,0.1134,0.1582,0.0382,0.0],[4.333,1.0,0.1134,0.1582,0.0382,0.0],[4.5,0.9169,0.1036,0.1656,0.0355,0.074],[4.667,0.6746,0.0688,0.1915,0.0258,0.336],[4.833,0.4595,0.0253,0.2239,0.0138,0.664],[5.0,0.3381,-0.0094,0.2499,0.0041,0.926],[5.167,0.31,-0.0193,0.2572,0.0014,1.0],[5.333,0.31,-0.0193,0.2572,0.0014,1.0],[5.5,0.31,-0.0193,0.2572,0.0014,1.0],[5.667,0.31,-0.0193,0.2572,0.0014,1.0],[5.833,0.31,-0.0193,0.2572,0.0014,1.0],[6.0,0.31,-0.0193,0.2572,0.0014,1.0],[6.167,0.31,-0.0193,0.2572,0.0014,1.0],[6.333,0.31,-0.0193,0.2572,0.0014,1.0],[6.5,0.31,-0.0193,0.2572,0.0014,1.0],[6.667,0.31,-0.0193,0.2572,0.0014,1.0],[6.833,0.31,-0.0193,0.2572,0.0014,1.0],[7.0,0.31,-0.0193,0.2572,0.0014,1.0],[7.167,0.31,-0.0193,0.2572,0.0014,1.0],[7.333,0.31,-0.0193,0.2572,0.0014,1.0],[7.5,0.31,-0.0193,0.2572,0.0014,1.0],[7.667,0.31,-0.0193,0.2572,0.0014,1.0],[7.833,0.31,-0.0193,0.2572,0.0014,1.0],[8.0,0.31,-0.0193,0.2572,0.0014,1.0],[8.167,0.31,-0.0193,0.2572,0.0014,1.0],[8.333,0.31,-0.0193,0.2572,0.0014,1.0],[8.5,0.3381,-0.0141,0.2502,0.0029,0.926],[8.667,0.4595,-0.0001,0.2255,0.0063,0.664],[8.833,0.6746,0.0114,0.1928,0.0074,0.336],[9.0,0.9169,0.0158,0.1636,0.005,0.074],[9.167,1.0,0.0131,0.1533,0.0015,0.0],[9.333,1.0,0.0105,0.152,-0.0003,0.0],[9.5,0.9295,0.0222,0.1462,0.0052,0.061],[9.667,0.7123,0.0652,0.1256,0.0254,0.282],[9.833,0.5006,0.1223,0.0982,0.0521,0.575],[10.0,0.3621,0.1746,0.0731,0.0767,0.844],[10.167,0.3026,0.2036,0.0592,0.0903,0.993],[10.333,0.3,0.205,0.0585,0.091,1.0],[10.5,0.3,0.205,0.0585,0.091,1.0],[10.667,0.3,0.205,0.0585,0.091,1.0],[10.833,0.3,0.205,0.0585,0.091,1.0],[11.0,0.3,0.205,0.0585,0.091,1.0],[11.167,0.3,0.205,0.0585,0.091,1.0],[11.333,0.3,0.205,0.0585,0.091,1.0],[11.5,0.3,0.205,0.0585,0.091,1.0],[11.667,0.3,0.205,0.0585,0.091,1.0],[11.833,0.3,0.205,0.0585,0.091,1.0],[12.0,0.3,0.205,0.0585,0.091,1.0],[12.167,0.3,0.205,0.0585,0.091,1.0],[12.333,0.3,0.205,0.0585,0.091,1.0],[12.5,0.3,0.205,0.0585,0.091,1.0],[12.667,0.3,0.205,0.0585,0.091,1.0],[12.833,0.3,0.205,0.0585,0.091,1.0],[13.0,0.3,0.205,0.0585,0.091,1.0],[13.167,0.3,0.205,0.0585,0.091,1.0],[13.333,0.3,0.205,0.0585,0.091,1.0],[13.5,0.3,0.205,0.0585,0.091,1.0],[13.667,0.3,0.205,0.0585,0.091,1.0],[13.833,0.3,0.205,0.0585,0.091,1.0],[14.0,0.3,0.205,0.0585,0.091,1.0],[14.167,0.3,0.205,0.0585,0.091,1.0],[14.333,0.3,0.205,0.0585,0.091,1.0],[14.5,0.3,0.205,0.0585,0.091,1.0],[14.667,0.3,0.205,0.0585,0.091,1.0],[14.833,0.3,0.205,0.0585,0.091,1.0],[15.0,0.3,0.205,0.0585,0.091,1.0],[15.167,0.3,0.205,0.0585,0.091,1.0],[15.333,0.3,0.205,0.0585,0.091,1.0],[15.5,0.3,0.205,0.0585,0.091,1.0],[15.667,0.3,0.205,0.0585,0.091,1.0],[15.833,0.3,0.205,0.0585,0.091,1.0],[16.0,0.3,0.205,0.0585,0.091,1.0],[16.167,0.3,0.205,0.0585,0.091,1.0],[16.333,0.3,0.205,0.0585,0.091,1.0],[16.5,0.3,0.205,0.0585,0.091,1.0],[16.667,0.3,0.205,0.0585,0.091,1.0],[16.833,0.3,0.205,0.0585,0.091,1.0],[17.0,0.3,0.205,0.0585,0.091,1.0],[17.167,0.3,0.205,0.0585,0.091,1.0],[17.333,0.3,0.205,0.0585,0.091,1.0],[17.5,0.3,0.205,0.0585,0.091,1.0],[17.667,0.3,0.205,0.0585,0.091,1.0],[17.833,0.3,0.205,0.0585,0.091,1.0],[18.0,0.3,0.205,0.0585,0.091,1.0],[18.167,0.3353,0.187,0.0671,0.0826,0.908],[18.333,0.4895,0.1259,0.0965,0.0538,0.593],[18.5,0.7564,0.0555,0.1303,0.0208,0.232],[18.667,0.9752,0.0126,0.1516,0.0006,0.02],[18.833,0.7812,0.0112,0.1681,-0.0007,0.189],[19.0,0.5196,0.0126,0.1947,-0.0011,0.5],[19.167,0.3456,0.0139,0.2213,-0.0016,0.811],[19.333,0.2732,0.0147,0.2367,-0.0018,0.991],[19.5,0.27,0.0147,0.2374,-0.0019,1.0],[19.667,0.27,0.0147,0.2374,-0.0019,1.0],[19.833,0.27,0.0147,0.2374,-0.0019,1.0],[20.0,0.3223,0.0141,0.2259,-0.0017,0.865],[20.167,0.5603,0.0123,0.1898,-0.001,0.442],[20.333,0.92,0.0107,0.1574,-0.0005,0.064],[20.458,1.0,0.0104,0.1519,-0.0004,0.0]]</script>
+        <script type="application/json" class="clip-phases">[[0,"Acquisition"],[5.04,"AI outline"],[7.29,"3D model"],[10.88,"Hydrogel print"],[17.88,"Fit"]]</script>
         <div class="mv-parts">
           <span class="parts-t">Parts</span>
-          <button type="button" class="mv-part" data-group="reference" aria-pressed="true">Reference</button>
-          <button type="button" class="mv-part" data-group="automatic" aria-pressed="true">Automatic</button>
+          <button type="button" class="mv-part" data-group="foot" aria-pressed="true">Foot</button>
+          <button type="button" class="mv-part" data-group="scale" aria-pressed="true">Reference</button>
+          <button type="button" class="mv-part" data-group="scanner" aria-pressed="true">Hand unit</button>
+          <button type="button" class="mv-part" data-group="ai" aria-pressed="true">AI</button>
+          <button type="button" class="mv-part" data-group="patch" aria-pressed="true">Patch</button>
+          <button type="button" class="mv-part" data-group="printer" aria-pressed="true">Printer</button>
         </div>
         <ul class="legend legend-2">
-          <li data-group="reference"><button type="button" data-spot="1" aria-pressed="false"><b>1</b><span>Reference patch<span class="legend-s">, From the operator&#8217;s trace</span></span></button></li>
-          <li data-group="automatic"><button type="button" data-spot="2" aria-pressed="false"><b>2</b><span>Automatic patch<span class="legend-s">, From the SAM outline</span></span></button></li>
-          <li data-group="reference"><button type="button" data-spot="3" aria-pressed="false"><b>3</b><span>Wall<span class="legend-s">, 3 mm thick</span></span></button></li>
-          <li data-group="automatic"><button type="button" data-spot="4" aria-pressed="false"><b>4</b><span>Bottom rim<span class="legend-s">, 45&#176; chamfer, 1.2 mm</span></span></button></li>
+          <li data-group="foot"><button type="button" data-spot="1" aria-pressed="false"><b>1</b><span>Plantar ulcer<span class="legend-s">, Drawn on the outline of the example</span></span></button></li>
+          <li data-group="scale"><button type="button" data-spot="2" aria-pressed="false"><b>2</b><span>Reference<span class="legend-s">, 30 mm of known length set the scale</span></span></button></li>
+          <li data-group="scanner"><button type="button" data-spot="3" aria-pressed="false"><b>3</b><span>Hand unit<span class="legend-s">, Concept: printed shell, rubber grip</span></span></button></li>
+          <li data-group="scanner"><button type="button" data-spot="4" aria-pressed="false"><b>4</b><span>Trigger<span class="legend-s">, One press starts the acquisition</span></span></button></li>
+          <li data-group="scanner"><button type="button" data-spot="5" aria-pressed="false"><b>5</b><span>Camera<span class="legend-s">, Lens and light ring facing the wound</span></span></button></li>
+          <li data-group="ai"><button type="button" data-spot="6" aria-pressed="false"><b>6</b><span>Neural network<span class="legend-s">, SAM segments the wound in the photograph</span></span></button></li>
+          <li data-group="ai"><button type="button" data-spot="7" aria-pressed="false"><b>7</b><span>AI outline<span class="legend-s">, The wound edge that comes out of it</span></span></button></li>
+          <li data-group="patch"><button type="button" data-spot="8" aria-pressed="false"><b>8</b><span>Hydrogel patch<span class="legend-s">, 3 mm thick, inside the wound edge</span></span></button></li>
+          <li data-group="printer"><button type="button" data-spot="9" aria-pressed="false"><b>9</b><span>Print head<span class="legend-s">, Concept: a hydrogel cartridge driven by air</span></span></button></li>
+          <li data-group="printer"><button type="button" data-spot="10" aria-pressed="false"><b>10</b><span>Dish<span class="legend-s">, The patch is printed here in three layers, then set by light</span></span></button></li>
         </ul>
         <noscript><div class="mv-poster">The 3D preview requires JavaScript</div></noscript>
         </div>
         <div class="win-status">
-          <p class="status-text">The two patches the app builds for one clinical photograph:
-            the larger from the hand trace, the smaller from the SAM outline.</p>
-          <a class="ghost" href="/assets/biomedical/wound-patch/model/patches.glb" download="imtop-patches.glb">Download model, 0.1 MB</a>
+          <p class="status-text">An illustration on a generic foot model. The outline and the patch are the ones the app built from the photograph of the example; the network is drawn as a diagram. The hand unit and the hydrogel print are a concept: the paper uses one photograph and PLA phantoms.</p>
         </div>
         </div>
         </div>
 
         <div class="feature-text">
 
-          <p class="dek-q">A dressing for a diabetic foot ulcer works better when it follows the
-            shape of the wound, and pre-shaped dressings fit irregular wounds poorly. Existing
-            image-to-print pipelines need a depth camera, which is rarely at hand where the patient
-            is seen, and they report accuracy on the segmentation mask, not on the object that gets
-            printed. IMTOP uses one ordinary photograph and reports the error on the patch itself.</p>
+          <p class="dek-q">Existing image-to-print pipelines for wound dressings need a depth
+            camera and report accuracy on the segmentation mask. IMTOP uses one ordinary photograph
+            and reports the error on the patch itself.</p>
 
-          <p class="phases" aria-hidden="true"><span data-flow="0"><b>01</b>Scale</span> <i>&#183;</i> <span data-flow="1"><b>02</b>Outline</span> <i>&#183;</i> <span data-flow="2"><b>03</b>Patch</span> <i>&#183;</i> <span data-flow="3"><b>04</b>Budget</span> <i>&#183;</i> <span data-flow="4"><b>05</b>Results</span></p>
+          <p class="phases" aria-hidden="true"><span data-flow="0"><b>01</b>Scale</span> <i>&#183;</i> <span data-flow="1"><b>02</b>AI outline</span> <i>&#183;</i> <span data-flow="2"><b>03</b>Patch</span> <i>&#183;</i> <span data-flow="3"><b>04</b>Budget</span> <i>&#183;</i> <span data-flow="4"><b>05</b>Results</span></p>
 
-          <div class="steps-wrap">
+          <div class="steps-wrap steps-open">
           <ol class="steps">
-            <li class="step" data-flow="0"><p class="step-n">01</p>
+            <li class="step" data-flow="0"><p class="step-n">01 <span>Scale</span></p>
               <h3>One photograph, one known length</h3>
-              <p class="lead">The input is one RGB photograph with an object of known length in view, such as a ruler segment or a caliper opening. The operator clicks the two ends of that reference. The pixel distance divided by the real length gives the scale in pixels per millimetre, and every later measure uses it. The method assumes that the wound and the reference lie in one plane, roughly parallel to the camera.</p>
-              <div class="obj"><p class="obj-t">What sets the scale</p><ul class="spec"><li><b>1</b><span>RGB photograph, no depth sensor</span></li><li><b>2</b><span>clicks on a reference of known length</span></li><li><b><i>s</i> = <i>L</i> / <i>d</i></b><span>pixels over millimetres, equation 1</span></li><li><b>1 plane</b><span>for wound and reference, facing the camera</span></li></ul></div>
-              <p class="obj-cap">No camera calibration is needed. Only superficial ulcers are in scope: deep or undermined wounds are not.</p>
+              <p class="lead">In the photograph the operator clicks the two ends of something of known length, such as a ruler, so the app knows how many pixels make one millimetre.</p>
+              <ul class="spec"><li><b>1</b><span>RGB photograph, no depth sensor</span></li><li><b>2</b><span>clicks on a reference of known length</span></li><li><b><i>s</i> = <i>L</i> / <i>d</i></b><span>pixels over millimetres, equation 1</span></li><li><b>1 plane</b><span>for wound and reference, facing the camera</span></li></ul>
+              <ul class="step-facts"><li>Reference: a ruler segment or a caliper opening.</li><li>No camera calibration is needed.</li><li>Superficial ulcers only.</li></ul>
             </li>
-            <li class="step" data-flow="1"><p class="step-n">02</p>
-              <h3>The outline, by hand and by segmenter</h3>
-              <p class="lead">The operator traces the wound with control points, and a closed spline through them becomes the reference contour. One of three segmenters then refines it: SAM, GrabCut or watershed. All three start from the operator&#8217;s contour, so the workflow is semi-automatic by design. The app compares the two outlines by overlap, by boundary distance and by coverage. Coverage is split in two: wound left exposed, and patch lying on healthy skin.</p>
-              <div class="obj"><p class="obj-t">Two outlines</p><ul class="spec"><li><b>3</b><span>back-ends: SAM ViT-B, GrabCut, watershed</span></li><li><b>300</b><span>points on each resampled contour</span></li><li><b>Box + 1 point</b><span>the prompt SAM receives from the reference</span></li><li><b>2</b><span>coverage measures: wound exposed, skin covered</span></li></ul></div>
-              <p class="obj-cap">The point given to SAM sits at the maximum of the distance transform, so it is always inside the wound.</p>
+            <li class="step" data-flow="1"><p class="step-n">02 <span>AI outline</span></p>
+              <h3>The outline, by hand and by AI</h3>
+              <p class="lead">The operator traces the edge of the wound point by point, then an AI model (SAM, the Segment Anything Model) or a classical image method (GrabCut, watershed) refines that outline.</p>
+              <ul class="spec"><li><b>3</b><span>back-ends: SAM ViT-B, GrabCut, watershed</span></li><li><b>300</b><span>points on each resampled contour</span></li><li><b>Box + 1 point</b><span>the prompt SAM receives from the reference</span></li><li><b>2</b><span>coverage measures: wound exposed, skin covered</span></li></ul>
+              <ul class="step-facts"><li>Outlines compared by overlap, boundary distance and coverage.</li><li>The SAM point is always inside the wound.</li></ul>
             </li>
-            <li class="step" data-flow="2"><p class="step-n">03</p>
+            <li class="step" data-flow="2"><p class="step-n">03 <span>Patch</span></p>
               <h3>From outline to solid</h3>
-              <p class="lead">The chosen contour becomes a solid through fixed steps. It is smoothed with a closed B-spline, converted to millimetres and moved outward by a margin, the perilesional offset. The outline is extruded to a set thickness with a flat top, and the bottom rim can be chamfered or filleted. The result is a closed mesh exported as STL. The patch is flat: the relief of the wound bed is not reconstructed.</p>
-              <div class="obj"><p class="obj-t">The patch</p><ul class="spec"><li><b>3 mm</b><span>default thickness, set by the user</span></li><li><b>45&#176;</b><span>chamfer on the bottom rim, or a circular fillet</span></li><li><b>Degree 5</b><span>closed periodic B-spline through the contour</span></li><li><b>STL</b><span>watertight mesh, ready for slicing</span></li></ul></div>
-              <p class="obj-cap">The two patches of the model come from the app itself, run on one photograph of the public data with no offset. The scale of that example, 10 px/mm, is assumed: those photographs carry no reference.</p>
+              <p class="lead">The outline is smoothed, scaled to millimetres, widened by a margin and given a thickness, which makes a closed 3D shape saved as an STL file for printing.</p>
+              <ul class="spec"><li><b>3 mm</b><span>default thickness, set by the user</span></li><li><b>45&#176;</b><span>chamfer on the bottom rim, or a circular fillet</span></li><li><b>Degree 5</b><span>closed periodic B-spline through the contour</span></li><li><b>STL</b><span>watertight mesh, ready for slicing</span></li></ul>
+              <ul class="step-facts"><li>Flat top: the relief of the wound bed is not rebuilt.</li><li>On the model: 10 px/mm assumed, no margin, bent to the sole.</li></ul>
             </li>
-            <li class="step" data-flow="3"><p class="step-n">04</p>
+            <li class="step" data-flow="3"><p class="step-n">04 <span>Budget</span></p>
               <h3>An error budget for the printed area</h3>
-              <p class="lead">The paper asks how wrong the area of the printed patch can be, and which step is responsible. Three terms are multiplied: segmentation, scale and printing. Segmentation was measured on 149 public clinical photographs against one operator&#8217;s outline. Printing was measured on 18 PLA phantoms, six flat shapes printed three times each. The scale term was simulated, because the clinical photographs carry no reference.</p>
-              <div class="obj"><p class="obj-t">The experiments</p><ul class="spec"><li><b>149</b><span>public clinical ulcer images</span></li><li><b>18</b><span>PLA phantoms, 6 shapes &#215; 3 replicates</span></li><li><b>20,000</b><span>Monte Carlo draws per back-end</span></li><li><b>3 px on 117 px</b><span>assumed click noise on the reference</span></li></ul></div>
-              <p class="obj-cap">The phantoms were printed on a Creality K1C at 0.2 mm layers and measured with a digital caliper.</p>
+              <p class="lead">Three sources of error combine in the printed area: the outline and the print were measured, the scale was simulated.</p>
+              <ul class="spec"><li><b>149</b><span>public clinical ulcer images</span></li><li><b>18</b><span>PLA phantoms, 6 shapes &#215; 3 replicates</span></li><li><b>20,000</b><span>Monte Carlo draws per back-end</span></li><li><b>3 px on 117 px</b><span>assumed click noise on the reference</span></li></ul>
+              <ul class="step-facts"><li>Segmentation against one operator&#8217;s outline.</li><li>Clinical photographs carry no reference.</li><li>Phantoms: Creality K1C, 0.2 mm layers, caliper.</li></ul>
             </li>
-            <li class="step" data-flow="4"><p class="step-n">05</p>
+            <li class="step" data-flow="4"><p class="step-n">05 <span>Results</span></p>
               <h3>What the budget says</h3>
-              <p class="lead">On the phantoms the chain was accurate: geometry rebuilt from the photograph was within 0.32% of the CAD area, and the printed parts within 0.69% of their STL. On the clinical images the median patch area error was 3.9% to 6.0%, depending on the segmenter. With the simulated scale term, the estimated median total error was 7.3% to 8.0%. With SAM, segmentation and scale weighed about the same; with GrabCut and watershed, segmentation took three quarters of the variance. Printing gave under 0.1%. An offset of 14% to 21% of the wound&#8217;s equivalent diameter covered the whole wound in about 94% of held-out cases.</p>
-              <div class="obj"><p class="obj-t">The numbers</p><ul class="spec"><li><b>0.32%</b><span>mean area error, photo to geometry, 18 phantoms</span></li><li><b>0.41 &#177; 0.11%</b><span>printing dimensional error against the STL</span></li><li><b>7.3% to 8.0%</b><span>median total area error, propagated estimate</span></li><li><b>14% to 21%</b><span>offset over equivalent diameter, about 94% of wounds covered</span></li></ul></div>
-              <p class="obj-cap">A proof of concept, in the paper&#8217;s own words: one operator drew every reference, the clinical images are uncalibrated, printing was tested on PLA and not on hydrogel, and no object went through the whole chain.</p>
+              <p class="lead">On the printed test shapes (phantoms) the whole chain was accurate; on clinical photographs the median error in patch area was 3.9% to 6.0%, depending on the outline method.</p>
+              <ul class="spec"><li><b>0.32%</b><span>mean area error, photo to geometry, 18 phantoms</span></li><li><b>0.41 &#177; 0.11%</b><span>printing dimensional error against the STL</span></li><li><b>7.3% to 8.0%</b><span>median total area error, propagated estimate</span></li><li><b>14% to 21%</b><span>offset over equivalent diameter, about 94% of wounds covered</span></li></ul>
+              <ul class="step-facts"><li>Printed parts within 0.69% of their STL.</li><li>With SAM, segmentation and scale weighed about the same.</li><li>A proof of concept: one operator, uncalibrated images, PLA only.</li></ul>
             </li>
           </ol>
           </div>
