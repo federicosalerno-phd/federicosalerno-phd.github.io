@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="google-site-verification" content="MNWCgu7jJLDu3dV_eR-QcmXRab5yPNUmY1I76dgaRys" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta property="og:site_name" content="Federico Salerno" />
+  <link rel="canonical" href="https://federicosalerno.phd/biomedical-impactguide.html" />
+  <meta name="description" content="ImpactGuide, a desktop app for Augmented Reality from a phone: two neural networks notice a knocked marker and put the overlay back. Work in progress." />
+  <meta property="og:title" content="ImpactGuide, an app that notices a knocked marker, Federico Salerno" />
+  <meta property="og:description" content="ImpactGuide, a desktop app for Augmented Reality from a phone: two neural networks notice a knocked marker and put the overlay back. Work in progress." />
+  <meta property="og:url" content="https://federicosalerno.phd/biomedical-impactguide.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://federicosalerno.phd/assets/biomedical/impactguide/photos/shot-phone.png" />
+  <meta property="og:image:width" content="820" />
+  <meta property="og:image:height" content="820" />
+  <meta property="og:image:alt" content="A glass hand holds a phone toward a phantom head; the screen shows the live AR and a panel shows the two neural networks of the app" />
+  <meta name="twitter:card" content="summary" />
+  <title>ImpactGuide, an app that notices a knocked marker, Federico Salerno</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://federicosalerno.phd/biomedical-impactguide.html",
+        "url": "https://federicosalerno.phd/biomedical-impactguide.html",
+        "name": "ImpactGuide, an app that notices a knocked marker",
+        "description": "ImpactGuide, a desktop app for Augmented Reality from a phone: two neural networks notice a knocked marker and put the overlay back. Work in progress.",
+        "inLanguage": "en",
+        "image": "https://federicosalerno.phd/assets/biomedical/impactguide/photos/shot-phone.png",
+        "isPartOf": {
+          "@type": "WebSite",
+          "@id": "https://federicosalerno.phd/#website",
+          "name": "Federico Salerno",
+          "url": "https://federicosalerno.phd/"
+        },
+        "author": { "@id": "https://federicosalerno.phd/#person" },
+        "copyrightHolder": { "@id": "https://federicosalerno.phd/#person" },
+        "copyrightYear": 2026,
+        "breadcrumb": { "@id": "https://federicosalerno.phd/biomedical-impactguide.html#breadcrumb" }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://federicosalerno.phd/#person",
+        "name": "Federico Salerno",
+        "url": "https://federicosalerno.phd/"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://federicosalerno.phd/biomedical-impactguide.html#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Federico Salerno", "item": "https://federicosalerno.phd/" },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Research and tools",
+            "item": "https://federicosalerno.phd/biomedical.html"
+          },
+          { "@type": "ListItem", "position": 3, "name": "ImpactGuide" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/css/slant.css">
+  <script type="module" src="https://unpkg.com/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+  <script src="/assets/js/model-tone.js" defer></script>
+  <script src="/assets/js/model-stage.js" defer></script>
+  <style>
+    /* ImpactGuide only: how the app reaches the phone and the scanner, drawn
+       with the site's tokens, then its screens as plain pictures (each already carries the
+       app's own title bar, so no window of the site around them), with a row of switches
+       above that swaps the picture. Everything else is /assets/css/slant.css. */
+    .link-fig{margin-top:var(--sp-4)}
+    /* no viewBox: the drawing is laid out in px and %, so its text keeps the size of the
+       page's text at every width and only the gaps stretch */
+    .link-fig svg{display:block;width:100%;max-width:var(--prose);overflow:visible}
+    .lf-node{fill:var(--control);rx:var(--r-lg)}
+    .lf-t{font-size:var(--fs);font-weight:var(--w-strong);fill:var(--text-1)}
+    .lf-s{font-size:var(--fs-sm);fill:var(--text-3)}
+    .lf-l{font-size:var(--fs-sm);fill:var(--text-2)}
+    .lf-ln{stroke:var(--accent);fill:none}
+    .lf-ah{fill:var(--accent)}
+    .lf-ln.lf-plan{stroke:var(--text-4)}
+    .lf-l.lf-plan,
+    .lf-ah.lf-plan{fill:var(--text-4)}
+    .link-fig figcaption{
+      margin-top:var(--sp-2);
+      font-size:var(--fs-sm);
+      line-height:var(--lh);
+      color:var(--text-3);
+    }
+    .app-switch{padding:var(--slot) 0 0}
+    .ui-shot{
+      display:block;
+      width:100%;
+      height:auto;
+      margin-top:var(--sp-2);
+      box-sizing:border-box;
+      padding:var(--sp-2);
+      border-radius:var(--r-lg);
+      background:var(--surface-3);   /* a plate under the screenshot: its dark is the page's dark */
+    }
+  </style>
+</head>
+<body>
+<a class="skip" href="#works">Skip to the work</a>
+
+<header class="titlebar">
+  <div class="tbar-brand">
+    <a class="tbar-logo-btn" href="/" aria-label="Home"><img class="tbar-logo" src="/assets/icon.svg" alt="" width="22" height="22"></a>
+    <span class="tbar-name"><b>Federico Salerno</b><span class="tbar-page">ImpactGuide</span></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <header>
+    <h1>ImpactGuide, an app that notices a knocked marker</h1>
+    <p class="lede">Work in progress, shown as its code implements it: live Augmented Reality from a phone, checked and corrected by two neural networks.</p>
+  </header>
+
+  <ol class="works" id="works">
+
+    <!-- One work per page: the app, apart from the bench it serves (biomedical-bench.html).
+         The model is an illustration, see the comment of its window. Unpublished work: method
+         only, no result on this page and no download of the model. -->
+
+    <li class="work feature" id="impactguide">
+      <div class="feature-head">
+        <p class="kind">AI registration check, Augmented Reality</p>
+        <h2>Two neural networks watch the overlay</h2>
+        <p class="dek">ImpactGuide runs on a PC. A phone sends its camera and gets the picture back,
+          with the virtual face laid on the real one. When a knock moves the marker, SAM 2.1 notices
+          it and a second network puts the face back.</p>
+        <p class="meta">Unpublished work in progress. &#169; 2026 Federico Salerno, all rights reserved.</p>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-media">
+        <!-- impactguide-live:begin. An illustration built for the page by
+             drafts/research/tools/build_impactguide_scene.py from the GLB of the impact bench: the
+             phantom head, its marker and the phone, here held by a glass hand (MakeHuman base
+             mesh, CC0). The screen of the phone is a strip of pictures taken from its own lens
+             and drawn over as the app draws them, with the app's own words; the gold mesh is
+             the virtual face where the pose of the board puts it; the panel is the PC, with the
+             same live picture and the AI in sight (SAM 2.1 tiny, the outline check, the
+             refinement network). Hand and panel float, so no shadow on a floor. One clip, Recovery: marker, overlay, knock, AI check, views,
+             correction. Method only, no result. Written by make_impactguide_stage.py. -->
+        <div class="win">
+        <div class="win-bar"><div class="win-head"><p class="win-name">ImpactGuide, live AR</p></div></div>
+        <div class="win-tools"></div>
+        <div class="win-stage stage">
+        <div class="mv-split">
+        <model-viewer id="mv-live" class="pins"
+          src="/assets/biomedical/impactguide/model/live.glb"
+          alt="3D illustration of ImpactGuide at work: a glass hand holds a phone toward a phantom head with a marker in front of its mouth; the screen of the phone shows the live AR, a gold mesh marks the virtual face on the real one, and a panel shows the AI of the app: SAM 2.1, the outline check and the refinement network"
+          data-clip="Recovery" data-clip-label="recovery" data-clip-speed="1" animation-name="Recovery"
+          camera-controls touch-action="pan-y" disable-zoom disable-pan
+          auto-rotate-delay="3000" rotation-per-second="17.6deg"
+          orbit-sensitivity="0.334" interpolation-decay="25"
+          camera-orbit="80deg 62deg 96%" field-of-view="30deg"
+          min-field-of-view="0.2deg"
+          max-camera-orbit="Infinity 157.5deg 3600%"
+          interaction-prompt="none" shadow-intensity="0" exposure="0.75" tone-mapping="neutral" environment-image="/assets/env/studio.hdr" loading="lazy">
+          <div class="mv-poster" slot="poster">3D preview, loading</div>
+          <div class="hs hs-l" slot="hotspot-1" data-group="phone" data-position="0.2288m 0.3178m 0.1628m" data-normal="0.8209m 0.2295m 0.523m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="1, Phone screen">1</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Phone screen</b><span class="hs-s">Live AR, sent back by the PC</span></span>
+          </div>
+          <div class="hs hs-l" slot="hotspot-2" data-group="hand" data-position="0.1735m 0.3624m 0.2998m" data-normal="0.8808m 0.4472m 0.1553m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="2, Hand">2</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Hand</b><span class="hs-s">Drawn: on the bench the phone rides the arm</span></span>
+          </div>
+          <div class="hs hs-r" slot="hotspot-3" data-group="marker" data-position="0.0018m 0.2162m 0.0155m" data-normal="0.1269m 0.4102m 0.9031m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="3, ChArUco board">3</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">ChArUco board</b><span class="hs-s">Its corners give the pose of the marker</span></span>
+          </div>
+          <div class="hs hs-r" slot="hotspot-4" data-group="marker" data-position="0.0107m 0.2622m -0.0044m" data-normal="0.2031m 0.9757m -0.0822m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="4, Strike cap">4</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Strike cap</b><span class="hs-s">A knock turns the marker on its ball joint</span></span>
+          </div>
+          <div class="hs hs-r" slot="hotspot-5" data-group="ar" data-position="0.0731m 0.285m -0.1284m" data-normal="0.8808m 0.4472m 0.1553m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="5, Virtual face">5</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Virtual face</b><span class="hs-s">Drawn where the board says the face is</span></span>
+          </div>
+          <div class="hs hs-l" slot="hotspot-6" data-group="ai" data-position="0.2063m 0.3192m 0.1117m" data-normal="0m 1m 0m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="6, Kept views">6</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Kept views</b><span class="hs-s">Frames at least 5&#176; apart</span></span>
+          </div>
+          <div class="hs hs-l" slot="hotspot-7" data-group="ai" data-position="0.0552m 0.4828m 0.2715m" data-normal="0.9633m 0.2079m 0.1699m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="7, ImpactGuide on the PC">7</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">ImpactGuide on the PC</b><span class="hs-s">The picture it sends to the phone</span></span>
+          </div>
+          <div class="hs hs-r" slot="hotspot-8" data-group="ai" data-position="0.0681m 0.514m 0.1601m" data-normal="0.9633m 0.2079m 0.1699m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="8, SAM 2.1 tiny">8</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">SAM 2.1 tiny</b><span class="hs-s">A network that finds the face in the frame</span></span>
+          </div>
+          <div class="hs hs-r" slot="hotspot-9" data-group="ai" data-position="0.0794m 0.514m 0.0961m" data-normal="0.9633m 0.2079m 0.1699m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="9, Outline check">9</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Outline check</b><span class="hs-s">Face found against face drawn</span></span>
+          </div>
+          <div class="hs hs-l" slot="hotspot-10" data-group="ai" data-position="0.0822m 0.4524m 0.1557m" data-normal="0.9633m 0.2079m 0.1699m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="10, Refinement network">10</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Refinement network</b><span class="hs-s">ResNet-18 encoder, four rounds</span></span>
+          </div>
+          <div class="hs hs-r" slot="hotspot-11" data-group="ai" data-position="0.098m 0.4434m 0.0771m" data-normal="0.9633m 0.2079m 0.1699m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="11, Safety check">11</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Safety check</b><span class="hs-s">Applied only under a calibrated limit</span></span>
+          </div>
+        </model-viewer>
+        <ul class="shots">
+          <li data-orbit="48deg 74deg" data-view="view from behind the phone"><img src="/assets/biomedical/impactguide/photos/shot-phone.png" width="820" height="820" alt="The scene from behind the phone: its screen with the live AR, the phantom head beyond it" loading="lazy" /></li>
+          <li data-orbit="0deg 0deg" data-view="top view"><img src="/assets/biomedical/impactguide/photos/shot-top.png" width="820" height="820" alt="The scene from above: the phone, the marker in front of the mouth and the head" loading="lazy" /></li>
+          <li data-orbit="112deg 50deg" data-view="view from above the head"><img src="/assets/biomedical/impactguide/photos/shot-side.png" width="820" height="820" alt="The scene from above and behind the head: the gold mesh on the face, the marker, the phone in the hand and the panel of the PC" loading="lazy" /></li>
+        </ul>
+        </div>
+        <script type="application/json" class="clip-frames">[[0.0,1.0006,0.0478,0.345,0.0841,0.0],[0.167,1.0007,0.0479,0.345,0.0841,0.0],[0.333,0.9893,0.0489,0.3449,0.086,0.011],[0.5,0.7895,0.0658,0.343,0.1225,0.232],[0.667,0.5456,0.0933,0.3396,0.1824,0.593],[0.833,0.3956,0.1172,0.3363,0.2346,0.908],[1.0,0.36,0.124,0.335,0.25,1.0],[1.167,0.36,0.1236,0.3349,0.2502,1.0],[1.333,0.36,0.1231,0.335,0.2505,1.0],[1.5,0.36,0.1226,0.3354,0.2507,1.0],[1.667,0.36,0.1222,0.3359,0.2509,1.0],[1.833,0.36,0.1219,0.3365,0.2511,1.0],[2.0,0.36,0.1217,0.3369,0.2511,1.0],[2.167,0.36,0.1217,0.3371,0.2511,1.0],[2.333,0.36,0.122,0.337,0.251,1.0],[2.5,0.36,0.1223,0.3366,0.2508,1.0],[2.667,0.36,0.1228,0.3361,0.2506,1.0],[2.833,0.4124,0.1107,0.333,0.2202,0.916],[3.0,0.5747,0.0777,0.3229,0.1385,0.759],[3.167,0.6557,0.0581,0.3093,0.0852,0.822],[3.333,0.6233,0.0558,0.2997,0.0741,0.989],[3.5,0.62,0.0559,0.2994,0.0739,1.0],[3.667,0.62,0.0559,0.2996,0.074,1.0],[3.833,0.62,0.0557,0.2999,0.074,1.0],[4.0,0.62,0.0555,0.3001,0.0741,1.0],[4.167,0.62,0.0553,0.3002,0.0742,1.0],[4.333,0.62,0.0551,0.3002,0.0743,1.0],[4.5,0.62,0.0549,0.3,0.0744,1.0],[4.667,0.62,0.0548,0.2998,0.0745,1.0],[4.833,0.62,0.0548,0.2995,0.0745,1.0],[5.0,0.62,0.0548,0.2993,0.0745,1.0],[5.167,0.62,0.0549,0.2992,0.0744,1.0],[5.333,0.62,0.0551,0.2992,0.0744,1.0],[5.5,0.62,0.0553,0.2993,0.0743,1.0],[5.667,0.62,0.0555,0.2995,0.0741,1.0],[5.833,0.62,0.0557,0.2998,0.074,1.0],[6.0,0.62,0.0559,0.3,0.074,1.0],[6.167,0.62,0.0559,0.3002,0.0739,1.0],[6.333,0.62,0.0559,0.3002,0.0739,1.0],[6.5,0.62,0.0558,0.3001,0.074,1.0],[6.667,0.62,0.0557,0.2999,0.0741,1.0],[6.833,0.6233,0.0554,0.3001,0.0743,0.989],[7.0,0.6927,0.0535,0.31,0.0765,0.768],[7.167,0.8133,0.0495,0.3248,0.0782,0.418],[7.333,0.7144,0.0299,0.3048,0.0444,0.434],[7.5,0.5002,0.0074,0.2606,-0.0037,0.844],[7.667,0.44,0.0,0.245,-0.02,1.0],[7.833,0.44,0.0,0.245,-0.02,1.0],[8.0,0.44,0.0,0.245,-0.02,1.0],[8.167,0.44,0.0,0.245,-0.02,1.0],[8.333,0.44,0.0,0.245,-0.02,1.0],[8.5,0.4403,0.0007,0.2477,-0.0175,1.0],[8.667,0.4931,0.0208,0.3131,0.0447,0.88],[8.833,0.5636,0.0508,0.4139,0.1399,0.746],[9.0,0.5032,0.0634,0.4737,0.1936,0.91],[9.167,0.47,0.065,0.487,0.205,1.0],[9.333,0.47,0.065,0.487,0.205,1.0],[9.5,0.47,0.065,0.487,0.205,1.0],[9.667,0.47,0.065,0.487,0.205,1.0],[9.833,0.47,0.065,0.487,0.205,1.0],[10.0,0.47,0.065,0.487,0.205,1.0],[10.167,0.47,0.065,0.487,0.205,1.0],[10.333,0.47,0.065,0.487,0.205,1.0],[10.5,0.47,0.065,0.487,0.205,1.0],[10.667,0.47,0.065,0.487,0.205,1.0],[10.833,0.474,0.0648,0.4854,0.2036,0.989],[11.0,0.56,0.0609,0.4541,0.177,0.768],[11.167,0.7357,0.0547,0.4028,0.1333,0.407],[11.333,0.9331,0.0494,0.3581,0.0952,0.092],[11.5,1.0006,0.0482,0.345,0.084,0.0],[11.667,1.001,0.0487,0.345,0.084,0.0],[11.833,1.0013,0.0493,0.345,0.0839,0.0],[12.0,1.0018,0.0501,0.345,0.0838,0.0],[12.167,1.0022,0.0509,0.345,0.0837,0.0],[12.333,1.0026,0.0519,0.345,0.0836,0.0],[12.5,1.003,0.0529,0.345,0.0833,0.0],[12.667,1.0034,0.054,0.345,0.0831,0.0],[12.833,1.0037,0.0552,0.345,0.0827,0.0],[13.0,1.0039,0.0565,0.345,0.0823,0.0],[13.167,1.004,0.0579,0.345,0.0817,0.0],[13.333,1.0041,0.0594,0.345,0.0811,0.0],[13.5,1.004,0.061,0.345,0.0803,0.0],[13.667,1.0037,0.0626,0.345,0.0795,0.0],[13.833,1.0033,0.0642,0.345,0.0785,0.0],[14.0,1.0028,0.0658,0.345,0.0775,0.0],[14.167,1.0023,0.0675,0.345,0.0763,0.0],[14.333,1.0015,0.0692,0.345,0.0752,0.0],[14.5,1.0017,0.0718,0.345,0.074,0.0],[14.667,1.0017,0.0742,0.345,0.0728,0.0],[14.833,1.0016,0.0764,0.345,0.0717,0.0],[15.0,1.0015,0.0782,0.345,0.0706,0.0],[15.167,1.0013,0.0799,0.345,0.0697,0.0],[15.333,1.0011,0.0812,0.345,0.0688,0.0],[15.5,1.0009,0.0824,0.345,0.0681,0.0],[15.667,1.0007,0.0834,0.345,0.0674,0.0],[15.833,1.0006,0.0843,0.345,0.0669,0.0],[16.0,1.0005,0.0849,0.345,0.0665,0.0],[16.167,0.9805,0.0878,0.3448,0.0686,0.02],[16.333,0.6811,0.1313,0.342,0.1116,0.376],[16.5,0.4223,0.1884,0.3383,0.1679,0.844],[16.667,0.36,0.2078,0.3369,0.1864,1.0],[16.833,0.36,0.2081,0.3365,0.1859,1.0],[17.0,0.36,0.2084,0.3359,0.1856,1.0],[17.167,0.36,0.2087,0.3354,0.1853,1.0],[17.333,0.36,0.2088,0.335,0.1852,1.0],[17.5,0.4265,0.1782,0.3504,0.17,0.858],[17.667,0.5856,0.105,0.4005,0.1489,0.63],[17.833,0.5574,0.0705,0.454,0.1732,0.773],[18.0,0.474,0.0652,0.4854,0.2034,0.989],[18.167,0.47,0.065,0.487,0.205,1.0],[18.333,0.47,0.065,0.487,0.205,1.0],[18.5,0.47,0.065,0.487,0.205,1.0],[18.667,0.47,0.065,0.487,0.205,1.0],[18.833,0.47,0.065,0.487,0.205,1.0],[19.0,0.47,0.065,0.487,0.205,1.0],[19.167,0.47,0.065,0.487,0.205,1.0],[19.333,0.47,0.065,0.487,0.205,1.0],[19.5,0.47,0.065,0.487,0.205,1.0],[19.667,0.47,0.065,0.487,0.205,1.0],[19.833,0.47,0.065,0.487,0.205,1.0],[20.0,0.47,0.065,0.487,0.205,1.0],[20.167,0.47,0.065,0.487,0.205,1.0],[20.333,0.47,0.065,0.487,0.205,1.0],[20.5,0.47,0.065,0.487,0.205,1.0],[20.667,0.47,0.065,0.487,0.205,1.0],[20.833,0.47,0.065,0.487,0.205,1.0],[21.0,0.47,0.065,0.487,0.205,1.0],[21.167,0.47,0.065,0.487,0.205,1.0],[21.333,0.47,0.065,0.487,0.205,1.0],[21.5,0.47,0.065,0.487,0.205,1.0],[21.667,0.47,0.065,0.487,0.205,1.0],[21.833,0.47,0.065,0.487,0.205,1.0],[22.0,0.47,0.065,0.487,0.205,1.0],[22.167,0.47,0.065,0.487,0.205,1.0],[22.333,0.47,0.065,0.487,0.205,1.0],[22.5,0.5137,0.0694,0.4579,0.1786,0.916],[22.667,0.6312,0.0819,0.3768,0.1062,0.759],[22.833,0.6651,0.0911,0.3181,0.0571,0.822],[23.0,0.6233,0.0939,0.3004,0.0451,0.989],[23.167,0.62,0.0939,0.2996,0.0449,1.0],[23.333,0.62,0.0938,0.2994,0.045,1.0],[23.5,0.62,0.0937,0.2992,0.0451,1.0],[23.667,0.62,0.0936,0.2992,0.0453,1.0],[23.833,0.62,0.0934,0.2993,0.0455,1.0],[24.0,0.62,0.0932,0.2995,0.0456,1.0],[24.167,0.62,0.0931,0.2997,0.0457,1.0],[24.333,0.62,0.0931,0.3,0.0458,1.0],[24.5,0.62,0.0931,0.3001,0.0458,1.0],[24.667,0.648,0.0925,0.3043,0.0476,0.908],[24.833,0.7532,0.0902,0.3184,0.0539,0.593],[25.0,0.8952,0.0877,0.3346,0.0611,0.232],[25.167,0.9948,0.0863,0.3445,0.0654,0.011],[25.333,1.0001,0.0864,0.345,0.0655,0.0],[25.458,1.0,0.0865,0.345,0.0654,0.0]]</script>
+        <script type="application/json" class="clip-phases">[[0,"Marker"],[3.25,"Overlay"],[7.29,"Knock"],[8.88,"AI check"],[10.62,"Views"],[17.71,"Correction"]]</script>
+        <div class="mv-parts">
+          <span class="parts-t">Parts</span>
+          <button type="button" class="mv-part" data-group="head" aria-pressed="true">Phantom</button>
+          <button type="button" class="mv-part" data-group="marker" aria-pressed="true">Marker</button>
+          <button type="button" class="mv-part" data-group="phone" aria-pressed="true">Phone</button>
+          <button type="button" class="mv-part" data-group="hand" aria-pressed="true">Hand</button>
+          <button type="button" class="mv-part" data-group="ar" aria-pressed="true">Virtual face</button>
+          <button type="button" class="mv-part" data-group="ai" aria-pressed="true">AI on the PC</button>
+        </div>
+        <ul class="legend legend-2">
+          <li data-group="phone"><button type="button" data-spot="1" aria-pressed="false"><b>1</b><span>Phone screen<span class="legend-s">, Live AR, sent back by the PC</span></span></button></li>
+          <li data-group="hand"><button type="button" data-spot="2" aria-pressed="false"><b>2</b><span>Hand<span class="legend-s">, Drawn: on the bench the phone rides the arm</span></span></button></li>
+          <li data-group="marker"><button type="button" data-spot="3" aria-pressed="false"><b>3</b><span>ChArUco board<span class="legend-s">, Its corners give the pose of the marker</span></span></button></li>
+          <li data-group="marker"><button type="button" data-spot="4" aria-pressed="false"><b>4</b><span>Strike cap<span class="legend-s">, A knock turns the marker on its ball joint</span></span></button></li>
+          <li data-group="ar"><button type="button" data-spot="5" aria-pressed="false"><b>5</b><span>Virtual face<span class="legend-s">, Drawn where the board says the face is</span></span></button></li>
+          <li data-group="ai"><button type="button" data-spot="6" aria-pressed="false"><b>6</b><span>Kept views<span class="legend-s">, Frames at least 5&#176; apart</span></span></button></li>
+          <li data-group="ai"><button type="button" data-spot="7" aria-pressed="false"><b>7</b><span>ImpactGuide on the PC<span class="legend-s">, The picture it sends to the phone</span></span></button></li>
+          <li data-group="ai"><button type="button" data-spot="8" aria-pressed="false"><b>8</b><span>SAM 2.1 tiny<span class="legend-s">, A network that finds the face in the frame</span></span></button></li>
+          <li data-group="ai"><button type="button" data-spot="9" aria-pressed="false"><b>9</b><span>Outline check<span class="legend-s">, Face found against face drawn</span></span></button></li>
+          <li data-group="ai"><button type="button" data-spot="10" aria-pressed="false"><b>10</b><span>Refinement network<span class="legend-s">, ResNet-18 encoder, four rounds</span></span></button></li>
+          <li data-group="ai"><button type="button" data-spot="11" aria-pressed="false"><b>11</b><span>Safety check<span class="legend-s">, Applied only under a calibrated limit</span></span></button></li>
+        </ul>
+        <noscript><div class="mv-poster">The 3D preview requires JavaScript</div></noscript>
+        </div>
+        <div class="win-status">
+          <p class="status-text">One recovery, as drawn: the board is found, the virtual face is laid on the real one, a knock moves the marker, the AI check notices, the phone moves round for more views and the network brings the face back. An illustration: the hand is drawn and the size of the knock is not a measure.</p>
+        </div>
+        </div>
+        <!-- impactguide-live:end -->
+        </div>
+
+        <div class="feature-text">
+
+          <p class="dek-q">In surgery guided by Augmented Reality the overlay follows a marker fixed
+            to the teeth. If a knock moves the marker, the overlay moves with it, away from the
+            patient. ImpactGuide reads the picture itself to find out, and to put the overlay back.</p>
+
+          <p class="phases" aria-hidden="true"><span data-flow="0"><b>01</b>Marker</span> <i>&#183;</i> <span data-flow="1"><b>02</b>Overlay</span> <i>&#183;</i> <span data-flow="2"><b>03</b>Knock</span> <i>&#183;</i> <span data-flow="3"><b>04</b>AI check</span> <i>&#183;</i> <span data-flow="4"><b>05</b>Views</span> <i>&#183;</i> <span data-flow="5"><b>06</b>Correction</span></p>
+
+          <div class="steps-wrap steps-open">
+          <ol class="steps">
+            <li class="step" data-flow="0"><p class="step-n">01 <span>Marker</span></p>
+              <h3>The board gives the pose</h3>
+              <p class="lead">The camera finds the corners of the ChArUco board. From them the app works out where the marker is and how it is turned.</p>
+              <ul class="spec"><li><b>5 &#215; 5</b><span>ChArUco board, 9 mm squares</span></li><li><b>1920 &#215; 1440</b><span>live stream from the phone</span></li></ul>
+              <ul class="step-facts"><li>The app runs on the PC and drives the phone over USB.</li><li>The picture goes back to the screen of the phone.</li></ul>
+            </li>
+            <li class="step" data-flow="1"><p class="step-n">02 <span>Overlay</span></p>
+              <h3>The virtual face on the real one</h3>
+              <p class="lead">The virtual face is drawn where the marker says the real one is. On the screen the two coincide.</p>
+              <ul class="spec"><li><b>4,000</b><span>triangles of the face drawn live</span></li><li><b>6,000</b><span>triangles of the mandible</span></li></ul>
+              <ul class="step-facts"><li>The face is drawn in gold.</li></ul>
+            </li>
+            <li class="step" data-flow="2"><p class="step-n">03 <span>Knock</span></p>
+              <h3>A knock moves the marker</h3>
+              <p class="lead">A knock turns the marker on its ball joint. The virtual face follows the marker and leaves the real one.</p>
+              <ul class="step-facts"><li>On the bench the knock comes from the <a href="/biomedical-bench.html">pendulum</a>.</li><li>In the clip the size of the knock is not a measure.</li></ul>
+            </li>
+            <li class="step" data-flow="3"><p class="step-n">04 <span>AI check</span></p>
+              <h3>A network looks for the real face</h3>
+              <p class="lead">SAM 2.1, a segmentation network, finds the real face in the frame. Its outline is compared with the outline of the virtual face: too far apart, and the app says Moved.</p>
+              <ul class="spec"><li><b>SAM 2.1</b><span>tiny model, segmentation</span></li><li><b>2</b><span>outlines compared: face found, face drawn</span></li></ul>
+              <ul class="step-facts"><li>The words on the screen are those of the app.</li></ul>
+            </li>
+            <li class="step" data-flow="4"><p class="step-n">05 <span>Views</span></p>
+              <h3>More views of the face</h3>
+              <p class="lead">The app asks to move the phone and keeps frames taken from different sides.</p>
+              <ul class="spec"><li><b>5&#176;</b><span>at least, between kept frames</span></li><li><b>1 to 4</b><span>views in one pass of the network</span></li></ul>
+              <ul class="step-facts"><li>In the clip the hand moves the phone; on the bench the arm does.</li></ul>
+            </li>
+            <li class="step" data-flow="5"><p class="step-n">06 <span>Correction</span></p>
+              <h3>A second network puts the face back</h3>
+              <p class="lead">A second network looks at all the kept views and proposes where the face should go, several rounds in a row.</p>
+              <ul class="spec"><li><b>ResNet-18</b><span>encoder of the refinement network</span></li><li><b>4</b><span>rounds in a row</span></li></ul>
+              <ul class="step-facts"><li>The correction is applied only if the predicted error is under a calibrated limit.</li><li>Otherwise the app keeps the old registration and says so.</li></ul>
+            </li>
+          </ol>
+          </div>
+          <p class="obj-cap">An illustration built for this page on the phantom of the bench. The
+            hand is drawn: on the bench the phone rides the turning arm. This is the method as the
+            code of the app implements it; no result is given.</p>
+          <ul class="links">
+            <li><a href="https://github.com/federicosalerno-phd/ImpactGuide" target="_blank" rel="noopener">ImpactGuide, GitHub</a></li>
+            <li><a href="/biomedical-bench.html">Impact bench</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <section class="sub" id="trials">
+        <h3>The same app runs the trials of the bench</h3>
+        <p class="lead">On the <a href="/biomedical-bench.html">impact bench</a> ImpactGuide shows
+          the next trial and asks the operator to confirm each step. Here is how it reaches the
+          phone and the scanner, with two of its screens in simulation mode.</p>
+        <!-- What the drawing states comes from stages 3 and 5 of
+             drafts/research/brief_marker_impact.md and from nowhere else. Accent: what the app
+             does today; dashed in text-4: planned. -->
+        <figure class="link-fig">
+          <svg width="100%" height="284" role="img" aria-label="ImpactGuide runs on the PC and drives the phone on the turning arm over USB: it triggers photos and video, and the phone sends back a 1920 by 1440 live stream. Watching the export folder of the 3D scanner is planned. Scanner and phone sit on the same arm and never work at the same time.">
+            <defs>
+              <marker id="lf-ah" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="lf-ah" d="M0 0L8 4L0 8z"/></marker>
+              <marker id="lf-ah-plan" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="lf-ah lf-plan" d="M0 0L8 4L0 8z"/></marker>
+            </defs>
+            <rect class="lf-node" x="0" y="0" width="100%" height="52" rx="7"/>
+            <text class="lf-t" x="16" y="22">Phone</text>
+            <text class="lf-s" x="16" y="40">On the turning arm, driven over USB</text>
+            <line class="lf-ln" x1="32" y1="112" x2="32" y2="58" stroke-width="1.5" marker-end="url(#lf-ah)"/>
+            <text class="lf-l" x="44" y="81">Triggers photos</text>
+            <text class="lf-l" x="44" y="96">and video</text>
+            <line class="lf-ln" x1="55%" y1="56" x2="55%" y2="110" stroke-width="1.5" marker-end="url(#lf-ah)"/>
+            <text class="lf-l" x="58%" y="81">1920 &#215; 1440</text>
+            <text class="lf-l" x="58%" y="96">live stream</text>
+            <rect class="lf-node" x="0" y="116" width="100%" height="52" rx="7"/>
+            <text class="lf-t" x="16" y="138">PC running ImpactGuide</text>
+            <text class="lf-s" x="16" y="156">Writes a log with an audit trail</text>
+            <line class="lf-ln lf-plan" x1="32" y1="228" x2="32" y2="174" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#lf-ah-plan)"/>
+            <text class="lf-l" x="44" y="197">Export folder, watched</text>
+            <text class="lf-l lf-plan" x="44" y="212">planned</text>
+            <rect class="lf-node" x="0" y="232" width="100%" height="52" rx="7"/>
+            <text class="lf-t" x="16" y="254">3D scanner</text>
+            <text class="lf-s" x="16" y="272">Same arm; never works at the same time as the phone</text>
+          </svg>
+          <figcaption>Solid: what the app does today. Dashed: planned.</figcaption>
+        </figure>
+        <div class="mv-parts app-switch" role="group" aria-label="Screen">
+          <span class="parts-t">Screen</span>
+          <button type="button" class="mv-part" data-shot="home" data-alt="ImpactGuide, home: Calibrate the phone, Live AR, Run the trials, Scans and results" aria-pressed="true">Home</button>
+          <button type="button" class="mv-part" data-shot="calibration" data-alt="ImpactGuide, calibration: the 3D printed ChArUco plate and the three caliper readings that check its size" aria-pressed="false">Calibration plate</button>
+        </div>
+        <img class="ui-shot" id="ui-shot" src="/assets/biomedical/impactguide/app/home.png" width="1280" height="688"
+          alt="ImpactGuide, home: Calibrate the phone, Live AR, Run the trials, Scans and results" loading="lazy" />
+      </section>
+    </li>
+
+  </ol>
+
+  <a class="back" href="/biomedical.html">Back to Research and tools</a>
+</main>
+
+<footer class="foot" id="foot">
+  <div class="foot-inner">
+    <ul class="contacts">
+      <li><a href="mailto:federico.salerno@polito.it">federico.salerno@polito.it</a></li>
+      <li><a href="https://scholar.google.com/citations?user=8L0Gc0IAAAAJ" target="_blank" rel="noopener">Scholar</a></li>
+      <li><a href="https://orcid.org/0000-0001-5282-9513" target="_blank" rel="noopener">ORCID</a></li>
+      <li><a href="https://www.linkedin.com/in/f-salerno" target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://github.com/federicosalerno-phd" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="/federico_salerno_cv.pdf" target="_blank" rel="noopener">CV</a></li>
+    </ul>
+    <p class="copy">© 2026 Federico Salerno</p>
+  </div>
+</footer>
+
+<script src="/assets/js/mesh-field.js" defer></script>
+<script>
+  /* the screens of ImpactGuide: one switch on at a time, the picture follows it */
+  (function () {
+    var img = document.getElementById('ui-shot');
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.mv-part[data-shot]'));
+    if (!img || !buttons.length) return;
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        buttons.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        img.src = '/assets/biomedical/impactguide/app/' + b.dataset.shot + '.png';
+        img.alt = b.dataset.alt;
+      });
+    });
+  })();
+</script>
+</body>
+</html>
