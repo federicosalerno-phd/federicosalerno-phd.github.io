@@ -77,273 +77,12 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/css/slant.css">
   <style>
-    /* The measuring artifact only: the callouts on the model, its parts and its numbered
-       legend, the surfaces of stage 01, the picking sequence and the alignment figure.
-       The window, the stages, the cards, the equations and the links are
-       /assets/css/slant.css (its section "passata 2: biomedical"). */
+    /* This page only: the CAD colours of the three axes and the alignment figure. Everything else is slant.css. */
     :root{
-      /* a callout: the two arms of its elbow, horizontal reach and rise, the flat part of
-         the elbow, and the widest a card gets inside the model's box (model-viewer clips
-         what leaves it, so a long label wraps instead) */
-      --hs-lw:32px;
-      --hs-lh:20px;
-      --hs-arm:18px;
-      --hs-box-max:160px;
-      /* the CAD convention of the triad, on the model and in the figure: x red, y green,
-         z blue. Content, not a role: the three names are the axes, not a state. Toned
-         like the model (--tone-chroma and --tone-lmax in slant.css, model-tone.js), as are the shades of the
-         figure below */
       --axis-x:#cc6159;
       --axis-y:#4ea25c;
       --axis-z:#6087c4;
-      /* the axis names on the model from 900 px up: a glyph of the drawing, like the digit
-         of a pin (--pin-fs), sized to the same names in the drawn figure at 1280 px, not a
-         size of text */
-      --axl-fs:22px;
     }
-
-    /* a pin on the far side of the piece fades by itself, from its data-normal */
-    #mv-artifact{--min-hotspot-opacity:0.2}
-
-    /* ---- the four components, switched on and off: a row of switches under the model.
-       On is the accent ink on the control fill, off is the same fill in text-3 ---- */
-    .mv-parts{
-      display:grid;
-      grid-template-columns:repeat(auto-fill,minmax(var(--chip-w),1fr));
-      align-items:center;
-      gap:var(--sp-1);
-      padding:var(--sp-2) var(--sp-1) 0;
-    }
-    .parts-t{
-      grid-column:1 / -1;
-      font-size:var(--fs-xs);
-      font-weight:var(--w-strong);
-      letter-spacing:var(--ls-label);
-      line-height:var(--lh);
-      text-transform:uppercase;
-      color:var(--text-4);
-    }
-    .mv-part,
-    .surf button{
-      display:block;
-      width:100%;
-      height:var(--ct);
-      padding:0 var(--sp-2);
-      border-radius:calc(var(--ct) / 2);
-      overflow:hidden;
-      text-overflow:ellipsis;
-      white-space:nowrap;
-      text-align:center;
-      background:var(--control);
-      color:var(--text-2);
-      font-size:var(--fs-sm);
-      font-weight:var(--w);
-      line-height:var(--ct);
-      transition:background-color var(--t),color var(--t),transform var(--t-grow) var(--ease-grow);
-    }
-    .mv-part[aria-pressed="true"]{color:var(--accent-text)}
-    .mv-part[aria-pressed="false"]{color:var(--text-3)}
-    .mv-part:hover,
-    .mv-part:focus-visible,
-    .surf button:hover,
-    .surf button:focus-visible{background:var(--control-hover)}
-    .mv-part[aria-pressed="false"]:hover,
-    .surf button:hover,
-    .surf button:focus-visible{color:var(--text-1)}
-    .mv-part:active,
-    .surf button:active{background:var(--control-active)}
-    /* the one motion of slant.css, on this page's own pressable rectangles */
-    @media (hover:hover) and (prefers-reduced-motion:no-preference){
-      .mv-part:hover,
-      .surf button:hover{transform:scale(var(--grow))}
-    }
-    @media (prefers-reduced-motion:no-preference){
-      .mv-part:focus-visible,
-      .surf button:focus-visible{transform:scale(var(--grow))}
-    }
-
-    /* ---- the legend: the seven names, keyed by the number of their pin ---- */
-    .stage > .legend{
-      display:grid;
-      grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-      gap:0 var(--sp-1);
-      padding:var(--sp-2) var(--sp-1) var(--sp-1);
-    }
-    .legend b{
-      flex:none;
-      min-width:var(--pin);
-      font-weight:var(--w-strong);
-      color:var(--text-4);
-      font-variant-numeric:tabular-nums;
-    }
-    .legend .legend-s{color:var(--text-3)}
-    .legend button[aria-pressed="true"] b{color:var(--accent-text)}
-    /* a component switched off keeps its row, in text-4, and the row stops answering */
-    .legend li.is-off button,
-    .legend li.is-off b,
-    .legend li.is-off .legend-s{color:var(--text-4)}
-    .legend li.is-off button{pointer-events:none}
-
-    /* ---- the callouts. At rest the model carries seven numbered pins; a pin or its row
-       opens one card at a time, tied to its point by an elbow drawn by the script. The
-       card is a small solid pane of the control fill, the line a thin stroke in accent,
-       the open pin a dot of accent: one object in one colour ---- */
-    .hs{
-      position:relative;
-      width:0;
-      height:0;
-      line-height:var(--lh);
-      pointer-events:none;
-      user-select:none;
-    }
-    .hs-pin{
-      position:absolute;
-      left:0;
-      bottom:0;
-      transform:translate(-50%,50%);
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      width:var(--pin);
-      height:var(--pin);
-      border-radius:var(--round);
-      background:var(--control);
-      color:var(--text-2);
-      font-size:var(--pin-fs);
-      font-weight:var(--w-strong);
-      line-height:1;
-      font-variant-numeric:tabular-nums;
-      pointer-events:auto;
-      touch-action:manipulation;
-      transition:background-color var(--t),color var(--t);
-    }
-    .hs-pin:hover,
-    .hs-pin:focus-visible{background:var(--control-hover);color:var(--text-1)}
-    .hs.is-open .hs-pin{background:var(--accent);color:var(--on-accent)}
-    .hs-pin:focus-visible{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
-    .hs .hs-box,
-    .hs .hs-line{display:none}
-    .hs.is-open .hs-box,
-    .hs.is-open .hs-line{display:block}
-    /* one square of 600 user units centred on the anchor: an svg unit is a css pixel
-       from the dot, and the script writes the path with no scaling */
-    .hs-line{
-      position:absolute;
-      left:-300px;
-      bottom:-300px;
-      width:600px;
-      height:600px;
-      overflow:visible;
-    }
-    .hs-line .hs-casing{display:none}
-    .hs-line .hs-stroke{
-      fill:none;
-      stroke:var(--accent);
-      stroke-width:1;
-      stroke-linecap:butt;
-      stroke-linejoin:miter;
-      vector-effect:non-scaling-stroke;
-    }
-    .hs-box{
-      position:absolute;
-      bottom:var(--hs-lh);
-      transform:translate(var(--dx,0px),calc(50% + var(--dy,0px)));
-      width:max-content;
-      max-width:var(--hs-box-max);
-      padding:var(--sp-1) var(--sp-2);
-      border-radius:var(--r);
-      background:var(--control);
-      text-align:left;
-      pointer-events:auto;
-      cursor:grab;
-      touch-action:none;
-    }
-    .hs-box:active{cursor:grabbing}
-    .hs-t,
-    .hs-s{display:block;font-size:var(--fs-xs);line-height:var(--lh)}
-    .hs-t{font-weight:var(--w-strong);color:var(--text-1)}
-    .hs-s{color:var(--text-3)}
-    .hs-r .hs-box{left:calc(var(--hs-lw) - 2px)}
-    .hs-l .hs-box{right:calc(var(--hs-lw) - 2px)}
-
-    /* ---- the four surfaces of stage 01, each lighting its own pin ---- */
-    .surf{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--chip-w),1fr));gap:var(--sp-1);margin-top:var(--sp-4)}
-
-    /* ---- the two blocks after the stages ---- */
-    .sub{margin-top:var(--block)}
-    .sub h3{
-      font-size:var(--fs);
-      font-weight:var(--w-strong);
-      line-height:var(--lh);
-      color:var(--text-1);
-    }
-    .sub .lead{margin-top:var(--sp-2);max-width:var(--prose);color:var(--text-2)}
-    .sub .win{margin-top:var(--sp-4)}
-    .sub .obj{margin-top:var(--sp-4)}
-
-    /* ---- the picking sequence: one marker per real divot, numbered as the paper does.
-       Idle, done and current, the only solid one; the three slots of the frame are the
-       same marker with a name. A pin does not grow with the model: --sd-k, written by the
-       zoom, keeps it about the same size relative to the piece ---- */
-    .sd{position:relative;width:0;height:0;pointer-events:none;user-select:none}
-    .sd b{
-      position:absolute;
-      left:0;
-      top:0;
-      transform:translate(-50%,-50%) scale(var(--sd-k,1));
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      width:var(--pin);
-      height:var(--pin);
-      border-radius:var(--round);
-      background:var(--control);
-      color:var(--text-3);
-      font-size:var(--pin-fs);
-      font-weight:var(--w-strong);
-      line-height:1;
-      font-variant-numeric:tabular-nums;
-    }
-    .sd-ref b{
-      width:auto;
-      min-width:var(--pin);
-      padding:0 var(--sp-1);
-      border-radius:var(--pill);
-      color:var(--text-1);
-    }
-    .sd.done b{background:var(--control-hover);color:var(--text-1)}
-    .sd.now b{
-      transform:translate(-50%,-50%) scale(calc(1.35 * var(--sd-k,1)));
-      background:var(--accent);
-      color:var(--on-accent);
-    }
-    .sd.dim b{opacity:0.35}
-    /* the name of an axis is the bare word in the colour of that axis */
-    .sd-axl b{
-      width:auto;
-      height:auto;
-      min-width:0;
-      padding:0;
-      border-radius:0;
-      background:none;
-      font-size:var(--fs);
-      font-style:italic;
-      font-weight:var(--w-strong);
-      line-height:1;
-    }
-    .sd-axl sub{font-size:0.68em;font-style:normal}
-    .sd-axl-x b{color:var(--axis-x)}
-    .sd-axl-y b{color:var(--axis-y)}
-    .sd-axl-z b{color:var(--axis-z)}
-    /* what is being picked, in the status bar of the window */
-    .seq-read{display:flex;align-items:baseline;gap:var(--sp-3)}
-    .seq-read .seq-n{
-      min-width:2.2ch;
-      font-weight:var(--w-strong);
-      color:var(--text-1);
-      font-variant-numeric:tabular-nums;
-    }
-
     /* ---- the alignment figure: flat shapes on the stage's own fill ---- */
     .al-box{position:relative}
     .al-box > svg{
@@ -461,6 +200,7 @@
   </style>
   <script type="module" src="https://unpkg.com/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
   <script src="/assets/js/model-tone.js" defer></script>
+  <script src="/assets/js/model-stage.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#works">Skip to the work</a>
@@ -475,25 +215,25 @@
 <main class="wrap">
   <header>
     <h1>A measuring artifact for point picking accuracy</h1>
-    <p class="lede">One published work, entirely real: the metrological methodology of Computers in Industry 2026 and the 3D printed artifact the tooltip is positioned on during the point picking measurements.</p>
+    <p class="lede">Published work: the metrological methodology of Computers in Industry 2026, played on the 3D printed artifact the tooltip is positioned on.</p>
   </header>
 
   <ol class="works" id="works">
 
-    <!-- One work per page now. This page carries the measuring artifact of the
-         metrological methodology (Computers in Industry 2026) and nothing else: the
-         benchmarking platform is a different paper and lives in
-         biomedical-platform.html, the two are never mixed. The index of the section
-         is biomedical.html, which is where a new work gets its row.
-         To rebuild the model of this page, from the repository root:
-             python drafts/tools/model_finish.py tooltip-artifact
-             python drafts/tools/model_reduce.py tooltip-artifact
-             python drafts/tools/model_tone.py   tooltip-artifact
-             python drafts/tools/pack_downloads.py --page=biomedical-artifact.html tooltip-artifact
-             python drafts/tools/render_shots.py  --page=biomedical-artifact.html tooltip-artifact -->
+    <!-- One work per page. This file is written whole by drafts/research/tools/make_artifact_page.py from the scene
+         that drafts/research/tools/build_artifact_scene.py exports: do not edit it by hand, edit the generator.
+         The scene is an illustration on the CAD of the study: the artifact on its board (the model this page
+         had until 2026-12-08), the tracked tool (ArUco_tool_unione_corpi, with the marker of Fig. 9a), the HoloLens 2
+         (the same mesh as the scene of the gesture commands), and what is drawn for the page: a dot on every
+         acquired point, the local frame, the frame on the marker, the rays from the visor to the marker.
+         No hand is drawn. One clip, Picking, whose last frame is the rest pose: L1, L2, L3 and the local
+         frame, then the 36 divots in the sequence of Fig. 8b (on the two spherical surfaces the centre first, then
+         the ring of five, then the ring of three); its camera closes on the surface being measured (rows with k
+         under 1). The second system of the paper, the stereo pair of RealSense cameras, is not drawn.
+         The alignment figure below is the one the page always had, with its own script at the end. -->
 
     <li class="work feature" id="tool-02">
-      <div class="feature-head rv">
+      <div class="feature-head">
         <p class="kind">Metrological methodology</p>
         <h2>A measuring artifact for point picking accuracy</h2>
         <p class="dek">A metrological methodology to measure how accurately an Augmented Reality
@@ -503,176 +243,174 @@
       </div>
 
       <div class="feature-grid">
-        <div class="feature-media rv">
+        <div class="feature-media">
         <div class="win">
-        <div class="win-bar"><div class="win-head"><p class="win-name">Measuring artifact</p></div></div>
+        <div class="win-bar"><div class="win-head"><p class="win-name">Point picking</p></div></div>
         <div class="win-tools"></div>
         <div class="win-stage stage">
         <div class="mv-split">
-        <!-- The element itself only turns: disable-zoom and disable-pan are both on, so the
-             bare wheel and a one finger swipe stay with the page, which always scrolls under
-             the pointer. Zoom and pan belong to the script at the end of the page: the two
-             zoom buttons and Control+wheel rewrite the third component of camera-orbit, the
-             radius in percent, between once and nine times the percent written here, and
-             the pan answers to the middle or right button, Shift or Control with the left
-             one, and two fingers. orbit-sensitivity is the grip at home, (R/100)/PI for
-             R = 110, see GRIP in the script, which rewrites it as the lens closes in.
-             THE CEILING OF max-camera-orbit IS THE NEAR PLANE. Read from the minified
-             element: far = 2 * max(farRadius, the radius ceiling) and near = far / 1000, so
-             the ceiling alone decides how close geometry may come before it is cut, and it is
-             fixed once at load. The old 20000 and 40000 percent, left from the days when a
-             1deg field of view really parked the camera thirty times farther away, put near at
-             0.338 and at 0.676 m on the two viewers of this same model, against a surface that
-             comes to 0.637 m from the camera at home: that is what cut a black wedge out of the
-             near corner of the board on a plain rotation, with no zoom at all.
-             The ceiling cannot simply be made small, because it is also the parking distance
-             of the parallel projection: a click on a render narrows the field of view to 1deg
-             and a percent is resolved against 1/sin(fov/2), so the camera really has to be
-             able to stand about thirty times farther away, 26.2 m measured. 1500 percent was
-             tried and refused on that evidence, it clamped the parked camera at 12.7 m and
-             cropped the piece. 3600 percent, 30.4 m, is the first round value that clears the
-             parking distance with margin and still puts near at 61 mm, ten times inside the
-             612 mm of clearance the surface has at home. Zooming out never reaches it: it goes
-             back to the 30deg base first, at most nine times the radius written here, 8 m.
-             Every data-position below is the real centroid of that part in the glTF, in
-             metres, computed on the mesh itself and not estimated by eye. -->
-        <model-viewer id="mv-artifact"
-          src="/assets/biomedical/tooltip-artifact/model/artifact.gltf"
-          alt="3D model of the measuring artifact on its wooden board: a square plate carrying hemispherical divots on a flat, a tilted, a convex and a concave surface, with the marker adapter beside it"
+        <!-- disable-zoom and disable-pan: the wheel and a one finger swipe stay with the page,
+             zoom and pan belong to model-stage.js. min-camera-orbit lets the camera reach the
+             top view, which the default floor of 22.5 degrees would stop. -->
+        <model-viewer id="mv-picking" class="pins"
+          src="/assets/biomedical/tooltip-artifact/model/picking.glb"
+          alt="3D illustration of the point picking: the measuring artifact on its wooden board, with hemispherical divots on a flat, a tilted, a convex and a concave surface, a tracked tool with an ArUco marker that rests its spherical tip in each divot, a HoloLens 2 facing the marker, the local frame on the first reference point and a dot on every acquired point"
+          data-clip="Picking" data-clip-label="point picking" animation-name="Picking"
           camera-controls touch-action="pan-y" disable-zoom disable-pan
           auto-rotate-delay="3000" rotation-per-second="17.6deg"
-          orbit-sensitivity="0.35" interpolation-decay="25"
-          camera-orbit="45deg 60deg 110%" field-of-view="30deg"
+          orbit-sensitivity="0.334" interpolation-decay="25"
+          camera-orbit="-40deg 62deg 80%" field-of-view="30deg"
           min-field-of-view="0.2deg"
+          min-camera-orbit="-Infinity 0deg auto"
           max-camera-orbit="Infinity 157.5deg 3600%"
           interaction-prompt="none" shadow-intensity="1" shadow-softness="0.6" exposure="0.75" tone-mapping="neutral" environment-image="/assets/env/studio.hdr" loading="lazy">
           <div class="mv-poster" slot="poster">3D preview, loading</div>
-          <!-- The four surfaces sit at the centroid of their own coloured patch in the
-               mesh, the three components at a visible point of their own part; the elbow
-               path of every .hs-line is written by the script, the d below is only what a
-               reader of the source sees before it runs. data-group ties a label to the
-               toggle that shows and hides that component. -->
-          <div class="hs hs-r" slot="hotspot-1" style="--hs-lh:22px" data-group="artifact" data-position="0.0495m 0.039m 0.0496m" data-normal="0m 1m 0m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="1, Planar horizontal divots">1</button>
+          <div class="hs hs-r" slot="hotspot-1" data-group="artifact" data-position="0.0675m 0.0395m 0.0325m" data-normal="0m 1m -0m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="1, Horizontal plane">1</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Planar horizontal divots</b><span class="hs-s">2.5 mm radius</span></span>
+            <span class="hs-box"><b class="hs-t">Horizontal plane</b><span class="hs-s">Points 1 to 9</span></span>
           </div>
-          <div class="hs hs-l" slot="hotspot-2" style="--hs-lh:112px" data-group="artifact" data-position="-0.0513m 0.0896m -0.0502m" data-normal="0.229m 0.688m 0.688m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="2, Tilted plane divots">2</button>
+          <div class="hs hs-l" slot="hotspot-2" data-group="artifact" data-position="-0.0651m 0.1111m -0.0654m" data-normal="0.2296m 0.6888m 0.6876m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="2, Tilted plane">2</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Tilted plane divots</b><span class="hs-s">2.5 mm radius</span></span>
+            <span class="hs-box"><b class="hs-t">Tilted plane</b><span class="hs-s">Points 10 to 18</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-3" style="--hs-lh:22px" data-group="artifact" data-position="0.0501m 0.0536m -0.05m" data-normal="0m 1m 0m">
+          <div class="hs hs-r" slot="hotspot-3" data-group="artifact" data-position="0.0652m 0.0677m -0.0579m" data-normal="0.2832m 0.9477m -0.1472m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="3, Convex surface">3</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Convex surface</b><span class="hs-s">2.5 mm radius</span></span>
+            <span class="hs-box"><b class="hs-t">Convex surface</b><span class="hs-s">Points 19 to 27</span></span>
           </div>
-          <div class="hs hs-l" slot="hotspot-4" style="--hs-lh:67px" data-group="artifact" data-position="-0.05m 0.0453m 0.0499m" data-normal="0m 1m 0m">
+          <div class="hs hs-l" slot="hotspot-4" data-group="artifact" data-position="-0.0332m 0.0364m 0.0497m" data-normal="0m 1m -0m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="4, Concave surface">4</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Concave surface</b><span class="hs-s">2.5 mm radius</span></span>
+            <span class="hs-box"><b class="hs-t">Concave surface</b><span class="hs-s">Points 28 to 36</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-5" style="--hs-lh:22px" data-group="board" data-position="0.125m 0.027m 0m" data-normal="0m 1m 0m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="5, Wooden board">5</button>
+          <div class="hs hs-l" slot="hotspot-5" data-group="ar" data-position="-0.099m 0.038m 0.099m" data-normal="0m 1m 0m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="5, Reference points">5</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Wooden board</b><span class="hs-s">The support plane</span></span>
+            <span class="hs-box"><b class="hs-t">Reference points</b><span class="hs-s">L1, L2 and L3, taken first</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-6" style="--hs-lh:67px" data-group="screws" data-position="0.093m 0.0325m 0.093m" data-normal="0m 1m 0m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="6, Wood screws">6</button>
+          <div class="hs hs-r" slot="hotspot-6" data-group="ar" data-position="0.099m 0.098m 0.099m" data-normal="0m 1m -0m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="6, Local frame">6</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Wood screws</b><span class="hs-s">Five, into the board</span></span>
+            <span class="hs-box"><b class="hs-t">Local frame</b><span class="hs-s">Origin in L1, x towards L2</span></span>
           </div>
-          <div class="hs hs-l" slot="hotspot-7" style="--hs-lh:112px" data-group="adapter" data-position="-0.093m 0.086m -0.052m" data-normal="-1m 0m 0m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="7, Marker adapter">7</button>
+          <div class="hs hs-r" slot="hotspot-7" data-group="ar" data-position="-0.0202m 0.0544m -0.0207m" data-normal="0m 1m 0m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="7, Acquired points">7</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Marker adapter</b><span class="hs-s">Sets the marker to preset rotations</span></span>
+            <span class="hs-box"><b class="hs-t">Acquired points</b><span class="hs-s">One per divot, 36 in all</span></span>
+          </div>
+          <div class="hs hs-l" slot="hotspot-8" data-group="tool" data-position="-0.246m 0.0066m -0.006m" data-normal="0m 1m 0m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="8, ArUco marker">8</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">ArUco marker</b><span class="hs-s">Its pose gives the position of the tip</span></span>
+          </div>
+          <div class="hs hs-l" slot="hotspot-9" data-group="tool" data-position="-0.218m 0.0079m 0.172m" data-normal="0m 1m 0m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="9, Tooltip">9</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Tooltip</b><span class="hs-s">A sphere of 2.5 mm radius, as the divots</span></span>
+          </div>
+          <div class="hs hs-l" slot="hotspot-10" data-group="headset" data-position="-0.2932m 0.3366m 0.0647m" data-normal="0m 1m 0m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="10, HoloLens 2">10</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">HoloLens 2</b><span class="hs-s">Tracks the marker with its own camera</span></span>
+          </div>
+          <div class="hs hs-r" slot="hotspot-11" data-group="board" data-position="0.138m 0.0274m 0.113m" data-normal="0m 1m -0m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="11, Wooden board">11</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Wooden board</b><span class="hs-s">Fixed with five wood screws</span></span>
+          </div>
+          <div class="hs hs-l" slot="hotspot-12" data-group="adapter" data-position="-0.0975m 0.077m -0.052m" data-normal="-1m 0m 0m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="12, Adapter">12</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Adapter</b><span class="hs-s">Houses an auxiliary reference system</span></span>
           </div>
         </model-viewer>
         <ul class="shots">
-          <li><img src="/assets/biomedical/tooltip-artifact/photos/shot-front.png" width="820" height="820" alt="Front view of the artifact" loading="lazy" /></li>
-          <li><img src="/assets/biomedical/tooltip-artifact/photos/shot-side.png" width="820" height="820" alt="Side view of the artifact" loading="lazy" /></li>
-          <li><img src="/assets/biomedical/tooltip-artifact/photos/shot-iso.png" width="820" height="820" alt="Isometric view of the artifact" loading="lazy" /></li>
+          <li data-orbit="-40deg 46deg" data-view="view from above"><img src="/assets/biomedical/tooltip-artifact/photos/shot-scene-high.png" width="820" height="820" alt="The scene from above: the artifact on its board with a dot on every divot, the tracked tool on the table and the HoloLens 2 over it" loading="lazy" /></li>
+          <li data-orbit="0deg 0deg" data-view="top view"><img src="/assets/biomedical/tooltip-artifact/photos/shot-scene-top.png" width="820" height="820" alt="The scene from the top: the four surfaces of the artifact with their nine points each and the three reference points at the corners" loading="lazy" /></li>
+          <li data-orbit="-100deg 68deg" data-view="view from behind the headset"><img src="/assets/biomedical/tooltip-artifact/photos/shot-scene-visor.png" width="820" height="820" alt="The scene from behind the HoloLens 2, with the artifact past the visor" loading="lazy" /></li>
         </ul>
         </div>
-        <!-- Four chips, one per component of the assembly. They were an Explode button
-             until the definitive model arrived: if a real clip named "Explode" is ever
-             baked into the glTF, this row is where it goes back. The zoom controls do not
-             live here, they are the toolbar of the window, as on the projects page. -->
+        <script type="application/json" class="clip-frames">[[0.0,1.0,-0.1852,0.2942,0.0248,0.0],[0.125,1.0,-0.1855,0.294,0.0248,0.0],[0.25,0.986,-0.1814,0.2893,0.0241,0.025],[0.375,0.9489,-0.1694,0.2766,0.0225,0.092],[0.5,0.897,-0.1512,0.2578,0.02,0.193],[0.625,0.8381,-0.1288,0.2347,0.0169,0.316],[0.75,0.7783,-0.1036,0.2093,0.0135,0.453],[0.875,0.7226,-0.0776,0.1834,0.0101,0.593],[1.0,0.6743,-0.0525,0.159,0.0068,0.727],[1.125,0.6353,-0.0302,0.1378,0.0039,0.844],[1.25,0.6072,-0.0128,0.1215,0.0016,0.934],[1.375,0.5912,-0.0022,0.112,0.0003,0.989],[1.5,0.588,0.0,0.11,-0.0,1.0],[1.625,0.588,0.0,0.11,-0.0,1.0],[1.75,0.588,0.0,0.11,-0.0,1.0],[1.875,0.588,0.0,0.11,-0.0,1.0],[2.0,0.588,0.0,0.11,-0.0,1.0],[2.125,0.588,0.0,0.11,-0.0,1.0],[2.25,0.588,0.0,0.11,-0.0,1.0],[2.375,0.588,0.0,0.11,-0.0,1.0],[2.5,0.588,0.0,0.11,-0.0,1.0],[2.625,0.588,0.0,0.11,-0.0,1.0],[2.75,0.588,0.0,0.11,-0.0,1.0],[2.875,0.588,0.0,0.11,-0.0,1.0],[3.0,0.588,0.0,0.11,-0.0,1.0],[3.125,0.588,0.0,0.11,-0.0,1.0],[3.25,0.588,0.0,0.11,-0.0,1.0],[3.375,0.588,0.0,0.11,-0.0,1.0],[3.5,0.588,0.0,0.11,-0.0,1.0],[3.625,0.588,0.0,0.11,-0.0,1.0],[3.75,0.588,0.0,0.11,-0.0,1.0],[3.875,0.588,0.0,0.11,-0.0,1.0],[4.0,0.588,0.0,0.11,-0.0,1.0],[4.125,0.588,0.0,0.11,-0.0,1.0],[4.25,0.588,0.0,0.11,-0.0,1.0],[4.375,0.588,0.0,0.11,-0.0,1.0],[4.5,0.588,0.0,0.11,-0.0,1.0],[4.625,0.588,0.0,0.11,-0.0,1.0],[4.75,0.588,0.0,0.11,-0.0,1.0],[4.875,0.588,0.0,0.11,-0.0,1.0],[5.0,0.588,0.0,0.11,-0.0,1.0],[5.125,0.588,0.0,0.11,-0.0,1.0],[5.25,0.588,0.0,0.11,-0.0,1.0],[5.375,0.588,0.0,0.11,-0.0,1.0],[5.5,0.5976,-0.01,0.1218,0.0043,0.931],[5.625,0.6083,-0.0256,0.1433,0.0148,0.808],[5.75,0.5917,-0.0252,0.154,0.0276,0.75],[5.875,0.545,-0.0015,0.1452,0.0391,0.808],[6.0,0.4947,0.0325,0.1252,0.047,0.931],[6.125,0.4726,0.05,0.114,0.05,1.0],[6.25,0.4726,0.05,0.114,0.05,1.0],[6.375,0.4726,0.05,0.114,0.05,1.0],[6.5,0.4726,0.05,0.114,0.05,1.0],[6.625,0.4726,0.05,0.114,0.05,1.0],[6.75,0.4726,0.05,0.114,0.05,1.0],[6.875,0.4726,0.05,0.114,0.05,1.0],[7.0,0.4726,0.05,0.114,0.05,1.0],[7.125,0.4726,0.05,0.114,0.05,1.0],[7.25,0.4726,0.05,0.114,0.05,1.0],[7.375,0.4726,0.05,0.114,0.05,1.0],[7.5,0.4726,0.05,0.114,0.05,1.0],[7.625,0.4726,0.05,0.114,0.05,1.0],[7.75,0.4726,0.05,0.114,0.05,1.0],[7.875,0.4726,0.05,0.114,0.05,1.0],[8.0,0.4726,0.05,0.114,0.05,1.0],[8.125,0.4726,0.05,0.114,0.05,1.0],[8.25,0.4726,0.05,0.114,0.05,1.0],[8.375,0.4726,0.05,0.114,0.05,1.0],[8.5,0.4726,0.05,0.114,0.05,1.0],[8.625,0.4726,0.05,0.114,0.05,1.0],[8.75,0.4726,0.05,0.114,0.05,1.0],[8.875,0.4726,0.05,0.114,0.05,1.0],[9.0,0.4726,0.05,0.114,0.05,1.0],[9.125,0.4726,0.05,0.114,0.05,1.0],[9.25,0.4726,0.05,0.114,0.05,1.0],[9.375,0.4726,0.05,0.114,0.05,1.0],[9.5,0.4726,0.05,0.114,0.05,1.0],[9.625,0.4726,0.05,0.114,0.05,1.0],[9.75,0.4726,0.05,0.114,0.05,1.0],[9.875,0.4726,0.05,0.114,0.05,1.0],[10.0,0.4726,0.05,0.114,0.05,1.0],[10.125,0.4726,0.05,0.114,0.05,1.0],[10.25,0.4726,0.05,0.114,0.05,1.0],[10.375,0.4726,0.05,0.114,0.05,1.0],[10.5,0.4726,0.05,0.114,0.05,1.0],[10.625,0.4726,0.05,0.114,0.05,1.0],[10.75,0.4726,0.05,0.114,0.05,1.0],[10.875,0.4726,0.05,0.114,0.05,1.0],[11.0,0.4754,0.0469,0.1159,0.0487,0.991],[11.125,0.508,0.0096,0.1383,0.0329,0.89],[11.25,0.5486,-0.0399,0.1673,0.0074,0.777],[11.375,0.5563,-0.0698,0.1833,-0.0179,0.757],[11.5,0.5228,-0.07,0.1807,-0.0374,0.847],[11.625,0.4829,-0.0552,0.1694,-0.0485,0.967],[11.75,0.4726,-0.0502,0.1658,-0.0507,1.0],[11.875,0.4726,-0.0502,0.1658,-0.0507,1.0],[12.0,0.4726,-0.0502,0.1658,-0.0507,1.0],[12.125,0.4726,-0.0502,0.1658,-0.0507,1.0],[12.25,0.4726,-0.0502,0.1658,-0.0507,1.0],[12.375,0.4726,-0.0502,0.1658,-0.0507,1.0],[12.5,0.4726,-0.0502,0.1658,-0.0507,1.0],[12.625,0.4726,-0.0502,0.1658,-0.0507,1.0],[12.75,0.4726,-0.0502,0.1658,-0.0507,1.0],[12.875,0.4726,-0.0502,0.1658,-0.0507,1.0],[13.0,0.4726,-0.0502,0.1658,-0.0507,1.0],[13.125,0.4726,-0.0502,0.1658,-0.0507,1.0],[13.25,0.4726,-0.0502,0.1658,-0.0507,1.0],[13.375,0.4726,-0.0502,0.1658,-0.0507,1.0],[13.5,0.4726,-0.0502,0.1658,-0.0507,1.0],[13.625,0.4726,-0.0502,0.1658,-0.0507,1.0],[13.75,0.4726,-0.0502,0.1658,-0.0507,1.0],[13.875,0.4726,-0.0502,0.1658,-0.0507,1.0],[14.0,0.4726,-0.0502,0.1658,-0.0507,1.0],[14.125,0.4726,-0.0502,0.1658,-0.0507,1.0],[14.25,0.4726,-0.0502,0.1658,-0.0507,1.0],[14.375,0.4726,-0.0502,0.1658,-0.0507,1.0],[14.5,0.4726,-0.0502,0.1658,-0.0507,1.0],[14.625,0.4726,-0.0502,0.1658,-0.0507,1.0],[14.75,0.4726,-0.0502,0.1658,-0.0507,1.0],[14.875,0.4726,-0.0502,0.1658,-0.0507,1.0],[15.0,0.4726,-0.0502,0.1658,-0.0507,1.0],[15.125,0.4726,-0.0502,0.1658,-0.0507,1.0],[15.25,0.4726,-0.0502,0.1658,-0.0507,1.0],[15.375,0.4726,-0.0502,0.1658,-0.0507,1.0],[15.5,0.4726,-0.0502,0.1658,-0.0507,1.0],[15.625,0.4726,-0.0502,0.1658,-0.0507,1.0],[15.75,0.4726,-0.0502,0.1658,-0.0507,1.0],[15.875,0.4726,-0.0502,0.1658,-0.0507,1.0],[16.0,0.4726,-0.0502,0.1658,-0.0507,1.0],[16.125,0.4726,-0.0502,0.1658,-0.0507,1.0],[16.25,0.4726,-0.0502,0.1658,-0.0507,1.0],[16.375,0.4726,-0.0502,0.1658,-0.0507,1.0],[16.5,0.4726,-0.0502,0.1658,-0.0507,1.0],[16.625,0.4829,-0.0518,0.1684,-0.0486,0.967],[16.75,0.5228,-0.0547,0.1768,-0.0406,0.847],[16.875,0.5563,-0.0457,0.1794,-0.0343,0.757],[17.0,0.5486,-0.018,0.1693,-0.0352,0.777],[17.125,0.508,0.0204,0.1501,-0.0426,0.89],[17.25,0.4754,0.0477,0.1351,-0.0494,0.991],[17.375,0.4726,0.05,0.1338,-0.05,1.0],[17.5,0.4726,0.05,0.1338,-0.05,1.0],[17.625,0.4726,0.05,0.1338,-0.05,1.0],[17.75,0.4726,0.05,0.1338,-0.05,1.0],[17.875,0.4726,0.05,0.1338,-0.05,1.0],[18.0,0.4726,0.05,0.1338,-0.05,1.0],[18.125,0.4726,0.05,0.1338,-0.05,1.0],[18.25,0.4726,0.05,0.1338,-0.05,1.0],[18.375,0.4726,0.05,0.1338,-0.05,1.0],[18.5,0.4726,0.05,0.1338,-0.05,1.0],[18.625,0.4726,0.05,0.1338,-0.05,1.0],[18.75,0.4726,0.05,0.1338,-0.05,1.0],[18.875,0.4726,0.05,0.1338,-0.05,1.0],[19.0,0.4726,0.05,0.1338,-0.05,1.0],[19.125,0.4726,0.05,0.1338,-0.05,1.0],[19.25,0.4726,0.05,0.1338,-0.05,1.0],[19.375,0.4726,0.05,0.1338,-0.05,1.0],[19.5,0.4726,0.05,0.1338,-0.05,1.0],[19.625,0.4726,0.05,0.1338,-0.05,1.0],[19.75,0.4726,0.05,0.1338,-0.05,1.0],[19.875,0.4726,0.05,0.1338,-0.05,1.0],[20.0,0.4726,0.05,0.1338,-0.05,1.0],[20.125,0.4726,0.05,0.1338,-0.05,1.0],[20.25,0.4726,0.05,0.1338,-0.05,1.0],[20.375,0.4726,0.05,0.1338,-0.05,1.0],[20.5,0.4726,0.05,0.1338,-0.05,1.0],[20.625,0.4726,0.05,0.1338,-0.05,1.0],[20.75,0.4726,0.05,0.1338,-0.05,1.0],[20.875,0.4726,0.05,0.1338,-0.05,1.0],[21.0,0.4726,0.05,0.1338,-0.05,1.0],[21.125,0.4726,0.05,0.1338,-0.05,1.0],[21.25,0.4726,0.05,0.1338,-0.05,1.0],[21.375,0.4726,0.05,0.1338,-0.05,1.0],[21.5,0.4726,0.05,0.1338,-0.05,1.0],[21.625,0.4726,0.05,0.1338,-0.05,1.0],[21.75,0.4726,0.05,0.1338,-0.05,1.0],[21.875,0.4726,0.05,0.1338,-0.05,1.0],[22.0,0.4726,0.05,0.1338,-0.05,1.0],[22.125,0.4726,0.05,0.1338,-0.05,1.0],[22.25,0.4941,0.0252,0.143,-0.0382,0.931],[22.375,0.5369,-0.0244,0.1592,-0.0119,0.808],[22.5,0.559,-0.063,0.1658,0.0156,0.75],[22.625,0.5369,-0.0723,0.1556,0.0359,0.808],[22.75,0.4941,-0.0598,0.1364,0.0467,0.931],[22.875,0.4726,-0.05,0.1259,0.05,1.0],[23.0,0.4726,-0.05,0.1259,0.05,1.0],[23.125,0.4726,-0.05,0.1259,0.05,1.0],[23.25,0.4726,-0.05,0.1259,0.05,1.0],[23.375,0.4726,-0.05,0.1259,0.05,1.0],[23.5,0.4726,-0.05,0.1259,0.05,1.0],[23.625,0.4726,-0.05,0.1259,0.05,1.0],[23.75,0.4726,-0.05,0.1259,0.05,1.0],[23.875,0.4726,-0.05,0.1259,0.05,1.0],[24.0,0.4726,-0.05,0.1259,0.05,1.0],[24.125,0.4726,-0.05,0.1259,0.05,1.0],[24.25,0.4726,-0.05,0.1259,0.05,1.0],[24.375,0.4726,-0.05,0.1259,0.05,1.0],[24.5,0.4726,-0.05,0.1259,0.05,1.0],[24.625,0.4726,-0.05,0.1259,0.05,1.0],[24.75,0.4726,-0.05,0.1259,0.05,1.0],[24.875,0.4726,-0.05,0.1259,0.05,1.0],[25.0,0.4726,-0.05,0.1259,0.05,1.0],[25.125,0.4726,-0.05,0.1259,0.05,1.0],[25.25,0.4726,-0.05,0.1259,0.05,1.0],[25.375,0.4726,-0.05,0.1259,0.05,1.0],[25.5,0.4726,-0.05,0.1259,0.05,1.0],[25.625,0.4726,-0.05,0.1259,0.05,1.0],[25.75,0.4726,-0.05,0.1259,0.05,1.0],[25.875,0.4726,-0.05,0.1259,0.05,1.0],[26.0,0.4726,-0.05,0.1259,0.05,1.0],[26.125,0.4726,-0.05,0.1259,0.05,1.0],[26.25,0.4726,-0.05,0.1259,0.05,1.0],[26.375,0.4726,-0.05,0.1259,0.05,1.0],[26.5,0.4726,-0.05,0.1259,0.05,1.0],[26.625,0.4726,-0.05,0.1259,0.05,1.0],[26.75,0.4726,-0.05,0.1259,0.05,1.0],[26.875,0.4726,-0.05,0.1259,0.05,1.0],[27.0,0.4726,-0.05,0.1259,0.05,1.0],[27.125,0.4726,-0.05,0.1259,0.05,1.0],[27.25,0.4726,-0.05,0.1259,0.05,1.0],[27.375,0.4726,-0.05,0.1259,0.05,1.0],[27.5,0.4754,-0.0513,0.1273,0.0497,0.991],[27.625,0.5134,-0.0689,0.1455,0.0453,0.874],[27.75,0.5942,-0.1003,0.1783,0.0377,0.664],[27.875,0.7142,-0.1371,0.2171,0.0289,0.417],[28.0,0.8556,-0.1707,0.2538,0.0208,0.189],[28.125,0.9717,-0.1928,0.2795,0.0153,0.034],[28.25,1.0,-0.1967,0.2863,0.014,0.0],[28.375,1.001,-0.1954,0.2878,0.018,0.0],[28.5,1.0026,-0.194,0.2891,0.0217,0.0],[28.625,1.0033,-0.1925,0.2903,0.0242,0.0],[28.75,1.0028,-0.191,0.2913,0.0248,0.0],[28.875,1.002,-0.1896,0.2921,0.0248,0.0],[29.0,1.0012,-0.1884,0.2928,0.0248,0.0],[29.125,1.0004,-0.1875,0.2932,0.0248,0.0],[29.208,1.0,-0.1869,0.2935,0.0248,0.0]]</script>
+        <script type="application/json" class="clip-phases">[[0,"Reference"],[5.71,"Horizontal plane"],[11.29,"Tilted plane"],[16.88,"Convex"],[22.46,"Concave"]]</script>
         <div class="mv-parts">
           <span class="parts-t">Parts</span>
           <button type="button" class="mv-part" data-group="artifact" aria-pressed="true">Artifact</button>
           <button type="button" class="mv-part" data-group="board" aria-pressed="true">Board</button>
           <button type="button" class="mv-part" data-group="screws" aria-pressed="true">Screws</button>
-          <button type="button" class="mv-part" data-group="adapter" aria-pressed="true">Marker adapter</button>
+          <button type="button" class="mv-part" data-group="adapter" aria-pressed="true">Adapter</button>
+          <button type="button" class="mv-part" data-group="tool" aria-pressed="true">Tool</button>
+          <button type="button" class="mv-part" data-group="headset" aria-pressed="true">HoloLens 2</button>
+          <button type="button" class="mv-part" data-group="ar" aria-pressed="true">Holograms</button>
         </div>
-        <!-- The legend is the accessible copy of the seven labels: it is plain markup,
-             so without JavaScript the names are all there and only the cards over the
-             model are missing. data-spot keys a row to its pin. -->
-        <ul class="legend">
-          <li data-group="artifact"><button type="button" data-spot="1" aria-pressed="false"><b>1</b><span>Planar horizontal divots<span class="legend-s">, 2.5 mm radius</span></span></button></li>
-          <li data-group="artifact"><button type="button" data-spot="2" aria-pressed="false"><b>2</b><span>Tilted plane divots<span class="legend-s">, 2.5 mm radius</span></span></button></li>
-          <li data-group="artifact"><button type="button" data-spot="3" aria-pressed="false"><b>3</b><span>Convex surface<span class="legend-s">, 2.5 mm radius</span></span></button></li>
-          <li data-group="artifact"><button type="button" data-spot="4" aria-pressed="false"><b>4</b><span>Concave surface<span class="legend-s">, 2.5 mm radius</span></span></button></li>
-          <li data-group="board"><button type="button" data-spot="5" aria-pressed="false"><b>5</b><span>Wooden board<span class="legend-s">, The support plane</span></span></button></li>
-          <li data-group="screws"><button type="button" data-spot="6" aria-pressed="false"><b>6</b><span>Wood screws<span class="legend-s">, Five, into the board</span></span></button></li>
-          <li data-group="adapter"><button type="button" data-spot="7" aria-pressed="false"><b>7</b><span>Marker adapter<span class="legend-s">, Sets the marker to preset rotations</span></span></button></li>
+        <ul class="legend legend-2">
+          <li data-group="artifact"><button type="button" data-spot="1" aria-pressed="false"><b>1</b><span>Horizontal plane<span class="legend-s">, Points 1 to 9</span></span></button></li>
+          <li data-group="artifact"><button type="button" data-spot="2" aria-pressed="false"><b>2</b><span>Tilted plane<span class="legend-s">, Points 10 to 18</span></span></button></li>
+          <li data-group="artifact"><button type="button" data-spot="3" aria-pressed="false"><b>3</b><span>Convex surface<span class="legend-s">, Points 19 to 27</span></span></button></li>
+          <li data-group="artifact"><button type="button" data-spot="4" aria-pressed="false"><b>4</b><span>Concave surface<span class="legend-s">, Points 28 to 36</span></span></button></li>
+          <li data-group="ar"><button type="button" data-spot="5" aria-pressed="false"><b>5</b><span>Reference points<span class="legend-s">, L1, L2 and L3, taken first</span></span></button></li>
+          <li data-group="ar"><button type="button" data-spot="6" aria-pressed="false"><b>6</b><span>Local frame<span class="legend-s">, Origin in L1, x towards L2</span></span></button></li>
+          <li data-group="ar"><button type="button" data-spot="7" aria-pressed="false"><b>7</b><span>Acquired points<span class="legend-s">, One per divot, 36 in all</span></span></button></li>
+          <li data-group="tool"><button type="button" data-spot="8" aria-pressed="false"><b>8</b><span>ArUco marker<span class="legend-s">, Its pose gives the position of the tip</span></span></button></li>
+          <li data-group="tool"><button type="button" data-spot="9" aria-pressed="false"><b>9</b><span>Tooltip<span class="legend-s">, A sphere of 2.5 mm radius, as the divots</span></span></button></li>
+          <li data-group="headset"><button type="button" data-spot="10" aria-pressed="false"><b>10</b><span>HoloLens 2<span class="legend-s">, Tracks the marker with its own camera</span></span></button></li>
+          <li data-group="board"><button type="button" data-spot="11" aria-pressed="false"><b>11</b><span>Wooden board<span class="legend-s">, Fixed with five wood screws</span></span></button></li>
+          <li data-group="adapter"><button type="button" data-spot="12" aria-pressed="false"><b>12</b><span>Adapter<span class="legend-s">, Houses an auxiliary reference system</span></span></button></li>
         </ul>
         <noscript><div class="mv-poster">The 3D preview requires JavaScript</div></noscript>
         </div>
         <div class="win-status">
-          <p class="status-text">The 3D printed measuring artifact of the methodology, the instrument the
-            tooltip is positioned on during the point picking measurements.</p>
-          <a class="ghost" href="/assets/biomedical/tooltip-artifact/download/tooltip-artifact.glb" download>Download model, 2.6 MB</a>
+          <p class="status-text">An illustration on the CAD of the study: artifact, board and tracked tool are the real parts. No operator is drawn, so headset and tool move on their own; on the HoloLens 2 an air tap stores each point. The points follow the sequence of Fig. 8b of the paper. The dots sit on the divot centres, they are not measurements.</p>
+          <a class="ghost" href="/assets/biomedical/tooltip-artifact/download/tooltip-artifact.glb" download>Download the artifact, 2.6 MB</a>
         </div>
         </div>
         </div>
 
         <div class="feature-text">
 
-          <p class="dek-q rv">A tracking error propagates to every point picked with the tool, and
+          <p class="dek-q">A tracking error propagates to every point picked with the tool, and
             aligning the points to their theoretical pattern hides its absolute part. This is a
             repeatable procedure to compare tracking methods, in the four stages of the paper.</p>
 
-          <p class="phases rv" aria-hidden="true"><span data-flow="0"><b>01</b>Initialization</span> <i>&#183;</i> <span data-flow="1"><b>02</b>Qualification</span> <i>&#183;</i> <span data-flow="2"><b>03</b>Experiment</span> <i>&#183;</i> <span data-flow="3"><b>04</b>Evaluation</span></p>
+          <p class="phases" aria-hidden="true"><span data-flow="0"><b>01</b>Initialization</span> <i>&#183;</i> <span data-flow="1"><b>02</b>Qualification</span> <i>&#183;</i> <span data-flow="2"><b>03</b>Experiment</span> <i>&#183;</i> <span data-flow="3"><b>04</b>Evaluation</span></p>
 
-          <div class="steps-wrap">
+          <div class="steps-wrap steps-open">
           <ol class="steps">
-            <li class="step rv" data-flow="0" style="--i:0"><p class="step-n">01</p>
-              <h3>Initialization</h3>
-              <p class="lead">The artifact is printed and the tracked tool is chosen or built. Its 36 divots are hemispherical, 2.5 mm in radius, so a tool with a tip of the same radius sits in one and pivots. A slot in the middle houses the auxiliary reference system the captured points will be referred to.</p>
-              <div class="obj"><p class="obj-t">What the stage produces</p><ul class="spec"><li><b>200 mm</b><span>square base</span></li><li><b>36</b><span>hemispherical divots</span></li><li><b>2.5 mm</b><span>divot and tip radius</span></li><li><b>45&#176;</b><span>steepest wall, for extrusion printing</span></li></ul><ul class="surf"><li><button type="button" data-spot="1">Planar horizontal</button></li><li><button type="button" data-spot="2">Planar tilted</button></li><li><button type="button" data-spot="3">Convex</button></li><li><button type="button" data-spot="4">Concave</button></li></ul></div>
-              <p class="obj-cap">The artifact is the model beside these phases, printed by material extrusion, no wall over 45 degrees from the vertical. Pick a surface to light it there.</p>
+            <li class="step" data-flow="0"><p class="step-n">01 <span>Initialization</span></p>
+              <h3>An artifact with four surfaces</h3>
+              <p class="lead">The artifact is printed and the tracked tool is chosen or built. The divots are hemispherical, so a tool with a spherical tip of the same radius sits in one and pivots.</p>
+              <ul class="spec"><li><b>200 mm</b><span>square base</span></li><li><b>36</b><span>hemispherical divots, nine per surface</span></li><li><b>2.5 mm</b><span>divot and tip radius</span></li><li><b>45&#176;</b><span>steepest wall, for extrusion printing</span></li></ul>
+              <ul class="surf"><li><button type="button" data-spot="1">Planar horizontal</button></li><li><button type="button" data-spot="2">Planar tilted</button></li><li><button type="button" data-spot="3">Convex</button></li><li><button type="button" data-spot="4">Concave</button></li></ul>
+              <ul class="step-facts"><li>Pick a surface to light it on the model.</li><li>Printed in white PETG on a Prusa MK3S, in layers of 0.15 mm.</li><li>A slot in the artifact houses an auxiliary reference system the captured points can be aligned to.</li></ul>
             </li>
-            <li class="step rv" data-flow="1" style="--i:1"><p class="step-n">02</p>
-              <h3>Qualification</h3>
-              <p class="lead">Both ends of the comparison are measured first: the real divot centres of the printed artifact on a coordinate measuring system, and the tooltip offset by measurement or by pivoting calibration.</p>
-              <div class="obj"><p class="obj-t">The two things that are qualified</p><dl class="pair"><dt>The artifact</dt><dd>36 divot centres measured on a coordinate measuring system, each divot fitted as a Gaussian sphere, expressed in the frame Q of that instrument.</dd><dt>The tool</dt><dd>the tooltip offset, the position of the tip in the marker frame M, from the measured geometry of the tool or from pivoting calibration.</dd></dl></div>
-              <p class="obj-cap">Section 3.2. In this work the coordinate measuring system was an optical ATOS ScanBox 4105 with GOM Inspect Pro, each divot fitted as a Gaussian sphere.</p>
+            <li class="step" data-flow="1"><p class="step-n">02 <span>Qualification</span></p>
+              <h3>Both ends are measured first</h3>
+              <p class="lead">The real divot centres of the printed artifact are measured on a coordinate measuring system, and so is the tool: the position of its tip in the frame of its marker.</p>
+              <ul class="spec"><li><b>36</b><span>divot centres, each fitted as a Gaussian sphere</span></li><li><b>ATOS ScanBox 4105</b><span>the optical measuring system, with GOM Inspect Pro</span></li><li><b>Tooltip offset</b><span>the tip in the marker frame</span></li><li><b>Scan or pivoting</b><span>measured geometry, or pivoting calibration</span></li></ul>
+              <ul class="step-facts"><li>For the ArUco tool the offset comes from its scanned mesh.</li><li>Section 3.2 of the paper.</li></ul>
             </li>
-            <li class="step rv" data-flow="2" style="--i:2"><p class="step-n">03</p>
-              <h3>Experiment</h3>
-              <p class="lead">Four factors are crossed, surface geometry, artifact rotation, tool to device distance and operator, for 48 treatments. In each, the tip rests in the 36 divots in turn and the system reports its position.</p>
+            <li class="step" data-flow="2"><p class="step-n">03 <span>Experiment</span></p>
+              <h3>Thirty-nine points per replication</h3>
+              <p class="lead">Each replication takes L1, L2 and L3 first, which build the local frame, then rests the tip in the 36 divots in a fixed sequence. Four factors are crossed.</p>
+              <ul class="spec"><li><b>3 + 36</b><span>points in one replication</span></li><li><b>4 &#215; 2 &#215; 2 &#215; 3</b><span>geometry, rotation, distance, operator: 48 treatments</span></li><li><b>5</b><span>replications per condition</span></li><li><b>2</b><span>systems: HoloLens 2, and a stereo pair of RealSense SR305</span></li></ul>
               <div class="obj"><p class="obj-t">What is actually measured</p><div class="eq"><math display="block"><mrow><msub><mi>e</mi><mi>x</mi></msub><mo>=</mo><msubsup><mi>p</mi><mi>x</mi><mi>L</mi></msubsup><mo>&#8722;</mo><msubsup><mi>q</mi><mi>x</mi><mi>L</mi></msubsup></mrow></math><span class="num">(8)</span></div><p class="key"><b>p</b> is the tracked point, <b>q</b> the qualified one, both first carried into the local frame <b>L</b> of the artifact. The error is then a subtraction per axis, written for x and identical for y and z; the paper also uses their Euclidean distance.</p></div>
-              <p class="obj-cap">Equations 6 to 9, factors and levels from Fig. 8a. Rotation has two levels, 0 and 180 degrees, marked on the artifact itself.</p>
+              <ul class="step-facts"><li>On HoloLens 2 an air tap stores a point; on the stereo pair, a key.</li><li>Rotation has two levels, 0 and 180 degrees.</li><li>Equations 6 to 9, factors and levels from Fig. 8a.</li></ul>
             </li>
-            <li class="step rv" data-flow="3" style="--i:3"><p class="step-n">04</p>
-              <h3>Evaluation</h3>
+            <li class="step" data-flow="3"><p class="step-n">04 <span>Evaluation</span></p>
+              <h3>Accuracy with its uncertainty</h3>
               <p class="lead">A generalized linear model, terms selected stepwise at 15 percent, says which factors matter. Accuracy, precision and an expanded uncertainty at 95 percent then make two tracking systems comparable.</p>
-              <div class="obj"><p class="obj-t">Accuracy, precision, and the uncertainty around them</p><!-- Three equations that are read together are set as one table and not as three separate
-                   blocks, so their equal signs fall on the same vertical, which is the align environment
-                   of the paper they come from: left member right aligned, the sign centred, right member
-                   left aligned, the number of the equation last. Equations 10 and 11 carry two signs, and
-                   the alignment is on the first one, as it would be written by hand. -->
+              <div class="obj"><p class="obj-t">Accuracy, precision, and the uncertainty around them</p>
               <div class="eqs">
                 <div class="eq-r"><math display="block" class="lhs"><mrow><mi>Acc</mi><mo stretchy="false">(</mo><msubsup><mi>p</mi><mi>x</mi><mi>L</mi></msubsup><mo stretchy="false">)</mo></mrow></math><math display="block" class="rel"><mo>=</mo></math><math display="block" class="rhs"><mrow><msub><mover><mi>e</mi><mo>&#175;</mo></mover><mi>x</mi></msub><mo>=</mo><mfrac><mrow><munderover><mo>&#8721;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>e</mi><mrow><mi>x</mi><mi>i</mi></mrow></msub></mrow><mi>n</mi></mfrac></mrow></math><span class="num">(10)</span></div>
                 <div class="eq-r"><math display="block" class="lhs"><mrow><mi>Repr</mi><mo stretchy="false">(</mo><msubsup><mi>p</mi><mi>x</mi><mi>L</mi></msubsup><mo stretchy="false">)</mo></mrow></math><math display="block" class="rel"><mo>=</mo></math><math display="block" class="rhs"><mrow><mi>s</mi><mo stretchy="false">(</mo><msub><mi>e</mi><mi>x</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msqrt><mfrac><mrow><munderover><mo>&#8721;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="false">(</mo><msub><mi>e</mi><mrow><mi>x</mi><mi>i</mi></mrow></msub><mo>&#8722;</mo><msub><mover><mi>e</mi><mo>&#175;</mo></mover><mi>x</mi></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow><mrow><mi>n</mi><mo>&#8722;</mo><mn>1</mn></mrow></mfrac></msqrt></mrow></math><span class="num">(11)</span></div>
                 <div class="eq-r"><math display="block" class="lhs"><mrow><mi>U</mi><mo stretchy="false">(</mo><msup><mi>p</mi><mi>L</mi></msup><mo stretchy="false">)</mo></mrow></math><math display="block" class="rel"><mo>=</mo></math><math display="block" class="rhs"><mrow><msub><mi>t</mi><mrow><mn>1</mn><mo>&#8722;</mo><mfrac><mrow><mn>1</mn><mo>&#8722;</mo><mi>P</mi></mrow><mn>2</mn></mfrac><mo>,</mo><mi>&#957;</mi></mrow></msub><mo>&#8901;</mo><msub><mi>u</mi><mrow><msup><mi>p</mi><mi>L</mi></msup></mrow></msub></mrow></math><span class="num">(14)</span></div>
               </div><p class="key">Written for x, the same for the other axes: <b>n</b> repetitions, <b>&#275;</b> the mean error, <b>s</b> its standard deviation. The combined standard uncertainty <b>u</b> adds the calibration of the artifact and the resolution of the device in quadrature; the last line expands it to 95 percent with the Student <b>t</b> quantile at <b>&#957;</b> degrees of freedom.</p></div>
-              <p class="obj-cap">Equations 10, 11 and 14 of the paper. The variance budget behind <i>u</i>, equations 12 and 13, is in the PDF.</p>
+              <ul class="step-facts"><li>Equations 10, 11 and 14 of the paper.</li><li>The variance budget behind <i>u</i>, equations 12 and 13, is in the PDF.</li></ul>
             </li>
           </ol>
           </div>
-          <ul class="links rv">
+          <ul class="links">
             <li><a href="/assets/papers/compind2026-tooltip-tracking.pdf" target="_blank" rel="noopener">Paper PDF</a></li>
             <li><a href="/cv.html#pub-artifact">Citation, CV</a></li>
             <li><a href="https://data.mendeley.com/datasets/jxww2xj2dr/1" target="_blank" rel="noopener">Dataset, Mendeley</a></li>
@@ -680,98 +418,7 @@
         </div>
       </div>
 
-      <section class="sub rv" id="picking">
-        <h3>How the points are taken</h3>
-        <p class="lead">First the three reference points L1, L2 and L3, which build the local frame.
-          Then the 36 divots, surface by surface, in the same sequence in every treatment.</p>
-        <div class="win">
-        <div class="win-bar"><div class="win-head"><p class="win-name">Point picking sequence</p></div></div>
-        <div class="win-tools"></div>
-        <div class="win-stage stage seq-stage">
-          <model-viewer id="mv-seq"
-            src="/assets/biomedical/tooltip-artifact/model/artifact-triad.gltf"
-            alt="The measuring artifact with its 36 divots lighting one after the other in the order they are picked"
-            camera-controls touch-action="pan-y" disable-zoom disable-pan
-            orbit-sensitivity="0.334" interpolation-decay="25"
-            camera-orbit="45deg 48deg 105%" field-of-view="30deg"
-            min-field-of-view="0.2deg" max-camera-orbit="Infinity 157.5deg 3600%"
-            interaction-prompt="none" shadow-intensity="1" shadow-softness="0.6" exposure="0.75" tone-mapping="neutral" environment-image="/assets/env/studio.hdr" loading="lazy">
-            <div class="mv-poster" slot="poster">3D preview, loading</div>
-          <!-- The frame is built on the model before a single divot is picked, out of the
-               three slots that hold the auxiliary reference system. They are real features of
-               the mesh: three bosses of radius 5 mm whose top faces sit at y = 0.034, at the
-               three corners of the base that carry one (the fourth corner has none), measured
-               on Artefact_2_unione_corpi. L1 is the corner of the planar horizontal quadrant,
-               L2 the corner by the convex dome, L3 the corner by the concave dish, exactly as
-               in Fig. 8b, and that choice is what makes z point out of the base.
-               So x runs along the edge of the base from L1 to L2 and y along the other edge
-               from L1 to L3: L1 L2 and L1 L3 are perpendicular here, so the y of eq. 2, the
-               perpendicular to L1 L2 in their plane pointing towards L3, is that edge itself.
-               The stems lie at y = 0.034 too, that is in the plane through L1, L2 and L3.
-               Paper, eq. 2. -->
-          <div class="sd sd-ref" slot="hotspot-L1" data-position="0.099m 0.034m 0.099m" data-normal="0 1 0" data-step="ref"><b>L1</b></div>
-          <div class="sd sd-ref" slot="hotspot-L2" data-position="0.099m 0.034m -0.099m" data-normal="0 1 0" data-step="ref"><b>L2</b></div>
-          <div class="sd sd-ref" slot="hotspot-L3" data-position="-0.099m 0.034m 0.099m" data-normal="0 1 0" data-step="ref"><b>L3</b></div>
-          <!-- the names of the axes as eq. 2 of the paper writes them, at the tip of each
-               arrow, with a real subscript. They come out with their own arrow. -->
-          <div class="sd sd-axl" slot="hotspot-axl-x" data-position="0.106m 0.040m -0.010m" data-normal="0 1 0" hidden><b>x<sub>L</sub></b></div>
-          <div class="sd sd-axl" slot="hotspot-axl-y" data-position="-0.010m 0.040m 0.106m" data-normal="0 1 0" hidden><b>y<sub>L</sub></b></div>
-          <div class="sd sd-axl" slot="hotspot-axl-z" data-position="0.099m 0.143m 0.099m" data-normal="0 1 0" hidden><b>z<sub>L</sub></b></div>
-          <!-- The triad is not drawn over the viewer any more: the three axes are real
-               geometry inside this model, a thin cylinder and a cone each, built by
-               drafts/tools/make_triad.py into artifact-triad.gltf. They are the same
-               length, 99 mm, a unit triad and not the 198 mm between the slots, they carry
-               the CAD colours (x red, y green, z blue) and they appear one after the other
-               by the alpha of their own material. Being in the model they turn, zoom and
-               occlude with it exactly, which an overlay never did. -->
-          <div class="sd" slot="hotspot-d1" data-position="0.015m 0.039m 0.015m" data-normal="0m 1m 0m" data-surface="planar-1"><b>1</b></div>
-          <div class="sd" slot="hotspot-d2" data-position="0.05m 0.039m 0.015m" data-normal="0m 1m 0m" data-surface="planar-1"><b>2</b></div>
-          <div class="sd" slot="hotspot-d3" data-position="0.085m 0.039m 0.015m" data-normal="0m 1m 0m" data-surface="planar-1"><b>3</b></div>
-          <div class="sd" slot="hotspot-d4" data-position="0.015m 0.039m 0.05m" data-normal="0m 1m 0m" data-surface="planar-1"><b>4</b></div>
-          <div class="sd" slot="hotspot-d5" data-position="0.05m 0.039m 0.05m" data-normal="0m 1m 0m" data-surface="planar-1"><b>5</b></div>
-          <div class="sd" slot="hotspot-d6" data-position="0.085m 0.039m 0.05m" data-normal="0m 1m 0m" data-surface="planar-1"><b>6</b></div>
-          <div class="sd" slot="hotspot-d7" data-position="0.015m 0.039m 0.085m" data-normal="0m 1m 0m" data-surface="planar-1"><b>7</b></div>
-          <div class="sd" slot="hotspot-d8" data-position="0.05m 0.039m 0.085m" data-normal="0m 1m 0m" data-surface="planar-1"><b>8</b></div>
-          <div class="sd" slot="hotspot-d9" data-position="0.085m 0.039m 0.085m" data-normal="0m 1m 0m" data-surface="planar-1"><b>9</b></div>
-          <div class="sd" slot="hotspot-d10" data-position="-0.0802m 0.1308m -0.0808m" data-normal="0m 1m 0m" data-surface="planar-2"><b>10</b></div>
-          <div class="sd" slot="hotspot-d11" data-position="-0.0502m 0.1208m -0.0808m" data-normal="0m 1m 0m" data-surface="planar-2"><b>11</b></div>
-          <div class="sd" slot="hotspot-d12" data-position="-0.0202m 0.1108m -0.0808m" data-normal="0m 1m 0m" data-surface="planar-2"><b>12</b></div>
-          <div class="sd" slot="hotspot-d13" data-position="-0.0803m 0.1008m -0.0507m" data-normal="0m 1m 0m" data-surface="planar-2"><b>13</b></div>
-          <div class="sd" slot="hotspot-d14" data-position="-0.0502m 0.0908m -0.0507m" data-normal="0m 1m 0m" data-surface="planar-2"><b>14</b></div>
-          <div class="sd" slot="hotspot-d15" data-position="-0.0202m 0.0808m -0.0507m" data-normal="0m 1m 0m" data-surface="planar-2"><b>15</b></div>
-          <div class="sd" slot="hotspot-d16" data-position="-0.0802m 0.0708m -0.0207m" data-normal="0m 1m 0m" data-surface="planar-2"><b>16</b></div>
-          <div class="sd" slot="hotspot-d17" data-position="-0.0502m 0.0608m -0.0207m" data-normal="0m 1m 0m" data-surface="planar-2"><b>17</b></div>
-          <div class="sd" slot="hotspot-d18" data-position="-0.0202m 0.0508m -0.0207m" data-normal="0m 1m 0m" data-surface="planar-2"><b>18</b></div>
-          <div class="sd" slot="hotspot-d19" data-position="0.0276m 0.0508m -0.084m" data-normal="0m 1m 0m" data-surface="convex"><b>19</b></div>
-          <div class="sd" slot="hotspot-d20" data-position="0.029m 0.0616m -0.0707m" data-normal="0m 1m 0m" data-surface="convex"><b>20</b></div>
-          <div class="sd" slot="hotspot-d21" data-position="0.0632m 0.0616m -0.0764m" data-normal="0m 1m 0m" data-surface="convex"><b>21</b></div>
-          <div class="sd" slot="hotspot-d22" data-position="0.0238m 0.0616m -0.0364m" data-normal="0m 1m 0m" data-surface="convex"><b>22</b></div>
-          <div class="sd" slot="hotspot-d23" data-position="0.05m 0.0689m -0.05m" data-normal="0m 1m 0m" data-surface="convex"><b>23</b></div>
-          <div class="sd" slot="hotspot-d24" data-position="0.0792m 0.0616m -0.0456m" data-normal="0m 1m 0m" data-surface="convex"><b>24</b></div>
-          <div class="sd" slot="hotspot-d25" data-position="0.0906m 0.0508m -0.0524m" data-normal="0m 1m 0m" data-surface="convex"><b>25</b></div>
-          <div class="sd" slot="hotspot-d26" data-position="0.0318m 0.0508m -0.0136m" data-normal="0m 1m 0m" data-surface="convex"><b>26</b></div>
-          <div class="sd" slot="hotspot-d27" data-position="0.0548m 0.0616m -0.0208m" data-normal="0m 1m 0m" data-surface="convex"><b>27</b></div>
-          <div class="sd" slot="hotspot-d28" data-position="-0.084m 0.069m 0.0261m" data-normal="0m 1m 0m" data-surface="concave"><b>28</b></div>
-          <div class="sd" slot="hotspot-d29" data-position="-0.0592m 0.044m 0.0232m" data-normal="0m 1m 0m" data-surface="concave"><b>29</b></div>
-          <div class="sd" slot="hotspot-d30" data-position="-0.0273m 0.044m 0.033m" data-normal="0m 1m 0m" data-surface="concave"><b>30</b></div>
-          <div class="sd" slot="hotspot-d31" data-position="-0.0123m 0.069m 0.0324m" data-normal="0m 1m 0m" data-surface="concave"><b>31</b></div>
-          <div class="sd" slot="hotspot-d32" data-position="-0.0783m 0.044m 0.0505m" data-normal="0m 1m 0m" data-surface="concave"><b>32</b></div>
-          <div class="sd" slot="hotspot-d33" data-position="-0.05m 0.0311m 0.05m" data-normal="0m 1m 0m" data-surface="concave"><b>33</b></div>
-          <div class="sd" slot="hotspot-d34" data-position="-0.0268m 0.044m 0.0663m" data-normal="0m 1m 0m" data-surface="concave"><b>34</b></div>
-          <div class="sd" slot="hotspot-d35" data-position="-0.0583m 0.044m 0.0771m" data-normal="0m 1m 0m" data-surface="concave"><b>35</b></div>
-          <div class="sd" slot="hotspot-d36" data-position="-0.0537m 0.069m 0.0914m" data-normal="0m 1m 0m" data-surface="concave"><b>36</b></div>
-          </model-viewer>
-        </div>
-        <div class="win-status">
-          <p class="status-text seq-read"><span class="seq-n">L1</span><span class="seq-s">L1, the origin</span></p>
-        </div>
-        </div>
-        <p class="obj-cap">The ranges 1 to 9, 10 to 18, 19 to 27 and 28 to 36 are the point picking
-          sequence of Fig. 8b, read row by row inside each surface. L1, L2 and L3 are the three slots of
-          the auxiliary system, named as in Fig. 8b.</p>
-      </section>
-
-      <section class="sub rv" id="alignment">
+      <section class="sub" id="alignment">
         <h3>Aligning the captured points</h3>
         <p class="lead">Three reference points build the local frame: L1 is the origin, L2 gives the
           first axis, L3 fixes the plane. Tracked and qualified points are both carried into it before
@@ -824,7 +471,6 @@
       </section>
     </li>
 
-
   </ol>
 
   <a class="back" href="/biomedical.html">Back to Research and tools</a>
@@ -845,1167 +491,6 @@
 </footer>
 
 <script>
-  /* Click to orient, the same behaviour as the projects page, kept to the essential
-     because the renders live on the artifact alone, the one model on this page so far,
-     the platform block carrying an empty slot until its file arrives: each render becomes a
-     button that sends the model to the angle it was rendered at, in the near parallel
-     projection of a drawing (model-viewer has no orthographic camera, so a 1deg field of
-     view stands in for one). After 8 s, or on a second click, the card goes back to the
-     view it loads with and the model turns on its own again. Without JavaScript the
-     renders simply stay in place and are not clickable. */
-  (function () {
-    var ANGLES = ['0deg 90deg', '90deg 90deg', '45deg 54.7356deg'];
-    var LABELS = ['front view', 'side view', 'isometric view'];
-    var FOV_DEF = '30deg', FOV_FLAT = '1deg', RESUME = 8000;
-    /* Zoom, the same numbers as the projects page. The zoom and the pan of the element
-       are off (disable-zoom and disable-pan), so on its own a drag can only turn the
-       piece: the pan is hand() below, and the distance is changed by the two buttons
-       under the model, one step per click or continuously while one of them is held
-       down, and by Control+wheel through the same zoom(): they rewrite the third
-       component of camera-orbit, the radius in percent, and leave the two angles as
-       they are. The limits are relative to the radius written in the HTML. */
-    var ZOOM_STEP = 1.18;   /* one click moves the camera about 18 percent nearer or farther */
-    /* Near limit, calibrated by rendering and not by taste. model-viewer clamps the orbit
-       radius at a minimum of its own, measured at 0.422 of the radius written in the HTML
-       for eighteen of the twenty models (0.345 on the bearing, 0.518 on the artifact), and
-       that clamp is not protection: at it the lathe chuck shows its scroll plate through
-       the housing, and the gripper, the lamp, the tape holder, the bearing and the Rzeppa
-       are cut open too. Contact sheets at 0.55, 0.50, 0.42, 0.35, 0.30 and 0.26 from three
-       angles put the break between 0.50 and 0.42, so 0.50 is the floor: the chuck is whole
-       there from front, side and isometric, and so is the gripper, the worst of the others.
-       A model that can safely be approached more closely can still say so with a
-       data-zoom-near attribute of its own. The far limit has no such constraint. */
-    var ZOOM_NEAR = 1.0;    /* the camera never comes nearer than the framing of the HTML */
-    var ZOOM_FAR = 9.0;     /* farthest: nine times it, was three, then five */
-    /* Past the floor the camera stops moving and the lens takes over. A dolly cannot go
-       closer than the surface it is looking at, which is what opened the models up; a
-       narrower field of view at the same distance magnifies without ever moving the near
-       plane, so from the floor on a zoom step divides the field of view instead of the
-       radius. The radius stays written in percent, which model-viewer resolves against the
-       ideal distance of the field of view in force, that is against 1/sin(fov/2): the
-       percent is therefore scaled by sin(fov/2) so the distance in metres does not move at
-       all while the lens closes. */
-    var OPTIC_MAX = 20;     /* the lens alone, 30deg down to 1.5deg, twenty times nearer */
-    var FOV_FLOOR = 0.2;    /* degrees, never below this, whatever the base */
-    /* THE CAMERA NEVER MOVES IN. Not by taste: model-viewer fixes its near plane once, at
-       load, and never moves it again. It does not follow the radius and it does not follow
-       the field of view (measured: on the artifact viewer near stays 0.33818 m at 105% and
-       at 54%, at 30deg and at 3deg). It is also not the same number on two viewers of the
-       same model, 0.33818 on one and 0.67636 on the other, so no fraction of the radius
-       written in the HTML can be safe everywhere: 0.5 was just about right on a project card
-       and cut the board of the artifact open with a black wedge two clicks into the zoom.
-       Every dolly floor is therefore a guess about a number the element does not publish.
-       So the dolly only ever moves the camera AWAY, which cannot clip anything, and all the
-       zooming in is done by the lens: the near plane stays exactly where the framing written
-       in the HTML put it, which is the framing the page has always been read at, and no
-       geometry can be cut at any level of zoom, on any model, ever. */
-    /* Press and hold. A short press stays one single step; keeping the button down past
-       HOLD_DELAY starts a continuous glide, until the button is released or a limit is
-       reached. The glide is driven by the clock, not by a timer of fixed steps: a
-       setInterval of 1.04 every 90 ms was a ladder of eleven visible jumps a second, so
-       the same rate is now applied per second and sampled every animation frame. */
-    var HOLD_DELAY = 350;   /* how long the button stays down before it starts gliding */
-    var HOLD_TICK = 90;     /* the reference tick the rate below was measured on */
-    var HOLD_STEP = 1.04;   /* and the factor it used to apply, kept as documentation */
-    /* about 1.55, that is plus 54 percent of radius per second, exactly the old rhythm */
-    var HOLD_RATE = Math.pow(HOLD_STEP, 1000 / HOLD_TICK);
-    /* the camera damper: the value every viewer of this page carries in its markup, and
-       the one it is pinned to while a zoom button is held down or a drag is on, where the
-       frame loop or the hand already does the smoothing. It is 25 and no longer the 50 of
-       the element, and it has to be written here as well as in the markup: this is what
-       damper(false) puts back on release, and the element keeps whatever it was handed
-       for the rest of the visit. 50 ms of decay was three frames between the cursor and
-       the piece, 25 is still one or two, which is why a drag pins it to the minimum. */
-    var DECAY_DEF = '25', DECAY_GLIDE = '1';
-    /* THE GRIP OF A DRAG. The element turns the orbit by 2 * PI * s / height rad per pixel
-       of drag, s being orbit-sensitivity. At a radius of R percent the bounding sphere of
-       the piece is projected with a radius of height / (2 * R / 100) px, so for its surface
-       to keep pace with the hand one pixel must turn it by 2 * (R / 100) / height rad:
-       s = (R / 100) / PI, and once the lens has closed in by zoomAt the projected sphere is
-       zoomAt times bigger, so s is divided by that too. The markup carries the value at
-       home, 0.35 for 110 percent, and applyView rewrites it whenever the magnification
-       changes. GRIP is the one number to tune: 1 is exact surface tracking. */
-    var GRIP = 1;
-    /* the commands of a model are the toolbar of its window, drawn like every toolbar icon
-       of the site (My projects too): a 24-unit grid, stroked and never filled, stroke and
-       caps from .ct svg in /assets/css/slant.css */
-    var ICON_SPIN =
-      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
-      '<path d="M20.8 12a8.8 8.8 0 1 1-3.2-6.8"/><path d="M21.2 2.6v5.2H16"/></svg>';
-    var ICON_PROJ =
-      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
-      '<path d="M12 2.2 21.2 7v10L12 21.8 2.8 17V7z"/><path d="M12 12.4 21.2 7M12 12.4 2.8 7M12 12.4v9.4"/></svg>';
-    var ICON_RESET =
-      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
-      '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
-
-    /* the two zoom glyphs, on the same 12 unit grid as the icons above: a font's plus and
-       minus sit on a baseline and never on the centre of a disc, an SVG path does */
-    var ICON_PLUS =
-      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
-      '<path d="M12 5v14M5 12h14"/></svg>';
-    var ICON_MINUS =
-      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
-      '<path d="M5 12h14"/></svg>';
-
-    /* ---- THE HAND ON THE PIECE, the same on every viewer of the page ------------------
-       A drag must behave as in a CAD viewport: the point under the cursor stays under the
-       cursor for as long as the button is down, whether the piece is being turned or
-       carried, at any zoom, on the mouse, the pen or the fingers.
-       THE TURN is the orbit control of the element, left to do what it does with one
-       correction. The element follows the goal a drag writes through a critically damped
-       filter whose time constant is interpolation-decay, and at the 25 ms of the markup
-       the piece swims a frame or two behind the hand. While the primary button or one
-       finger is down, with no modifier asking for a pan, the decay is pinned to its
-       minimum and the camera is jumped to its goal on every move; the default is put back
-       on release, and on a move with no button held in case the release was lost, so a
-       click on a render or on a zoom button keeps its ease. How far one pixel turns the
-       piece is orbit-sensitivity, written by the block of each viewer from GRIP.
-       THE PAN is written here and never left to the element: disable-pan stays on, since
-       the element would pan through its damper and recentre on a tap, and neither is
-       wanted. It answers to every trigger a CAD hand expects, the middle button, the
-       right button, Shift+left and Control+left, and to two fingers on touch, carried by
-       the average of the two; one finger keeps turning, and touch-action pan-y keeps a
-       one finger vertical swipe with the page. The autoscroll the middle button normally
-       starts is refused three times over, on pointerdown, on the compatibility mousedown
-       that follows it and on auxclick, and the context menu of the right button is
-       refused on the viewer, because a page that starts scrolling, or a menu that opens,
-       under a drag is worse than no pan at all. Every listener is in the capture phase,
-       so a pan is taken before the orbit controls inside the element ever see it and the
-       piece does not turn while it is being carried.
-       THE MATHS. The camera sits at target + radius * v with
-           v     = (sin(phi) sin(theta), cos(phi), sin(phi) cos(theta))
-       so the two axes of the screen, in world space, are
-           right = (cos(theta), 0, -sin(theta))
-           up    = (-sin(theta) cos(phi), sin(phi), -cos(theta) cos(phi))
-       and one pixel is worth 2 * radius * tan(fov / 2) / height metres on the plane through
-       the target, which is what makes the point under the cursor stay under the cursor: the
-       further the camera, or the wider the lens, the more world a pixel covers. Dragging
-       right must carry the model right, so the target travels the other way, and clientY
-       grows downwards, so it does not need a sign of its own:
-           target = start - dx * mpp * right + dy * mpp * up
-       Everything is measured from where the drag started and never accumulated frame by
-       frame, so no rounding can drift and letting go and starting again is exact; and the
-       goal is reached inside the same frame, the damper never in the way.
-       THE LIMIT. The target is kept inside PAN_LIMIT of the bounding sphere of the model:
-       past that the piece leaves the frame and the visitor is adrift in an empty scene with
-       nothing to steer by, which no amount of dragging back is pleasant. The camera keeps
-       its distance from the target throughout, so a pan can never push it into the
-       geometry: it slides, it does not approach. Reset puts the target back. */
-    var PAN_LIMIT = 0.9;
-
-    function hand(viewer) {
-      var pan = null;      /* the pan in progress: one pointer, or the two fingers of a touch */
-      var grab = null;     /* the id of the pointer turning the piece, while it is down */
-      var fingers = {};    /* the touch pointers on the viewer, by id, with where they are */
-      var muted = {};      /* touch pointers whose moves are kept from the orbit controls */
-
-      function vec3(v) { return v ? [v.x, v.y, v.z] : null; }
-      function ask(name) {
-        if (typeof viewer[name] !== 'function') return null;
-        try { return viewer[name](); } catch (e) { return null; }
-      }
-      function jump() {
-        if (typeof viewer.jumpCameraToGoal === 'function') viewer.jumpCameraToGoal();
-      }
-      function damper(on) {
-        viewer.setAttribute('interpolation-decay', on ? DECAY_GLIDE : DECAY_DEF);
-      }
-      function wantsPan(event) {
-        return event.button === 1 || event.button === 2 ||
-               (event.button === 0 && (event.shiftKey || event.ctrlKey));
-      }
-
-      /* the basis of a pan, read from the camera as it stands when the drag starts */
-      function beginPan() {
-        var orbit = ask('getCameraOrbit');
-        var fov = ask('getFieldOfView');
-        var style = window.getComputedStyle(viewer);
-        var height = viewer.clientHeight - parseFloat(style.paddingTop || 0) -
-                     parseFloat(style.paddingBottom || 0);
-        if (!orbit || !(fov > 0) || !(height > 0)) return false;
-        var size = ask('getDimensions');
-        var st = Math.sin(orbit.theta), ct = Math.cos(orbit.theta);
-        var sp = Math.sin(orbit.phi), cp = Math.cos(orbit.phi);
-        pan = {
-          from: vec3(ask('getCameraTarget')) || [0, 0, 0],
-          centre: vec3(ask('getBoundingBoxCenter')),
-          reach: size ? PAN_LIMIT * Math.sqrt(size.x * size.x + size.y * size.y +
-                                              size.z * size.z) / 2 : 0,
-          right: [ct, 0, -st],
-          up: [-st * cp, sp, -ct * cp],
-          mpp: 2 * orbit.radius * Math.tan(fov * Math.PI / 360) / height
-        };
-        return true;
-      }
-
-      /* the target for a drag of dx, dy pixels from where the pan began */
-      function movePan(dx, dy) {
-        var to = [0, 0, 0], i;
-        for (i = 0; i < 3; i++) {
-          to[i] = pan.from[i] + (dy * pan.up[i] - dx * pan.right[i]) * pan.mpp;
-        }
-        if (pan.centre && pan.reach > 0) {
-          var ox = to[0] - pan.centre[0], oy = to[1] - pan.centre[1], oz = to[2] - pan.centre[2];
-          var away = Math.sqrt(ox * ox + oy * oy + oz * oz);
-          if (away > pan.reach) {
-            var k = pan.reach / away;
-            to = [pan.centre[0] + ox * k, pan.centre[1] + oy * k, pan.centre[2] + oz * k];
-          }
-        }
-        viewer.setAttribute('camera-target', to[0].toFixed(4) + 'm ' +
-                            to[1].toFixed(4) + 'm ' + to[2].toFixed(4) + 'm');
-        jump();
-      }
-
-      function endPan(pointerId) {
-        pan = null;
-        if (pointerId !== undefined && viewer.releasePointerCapture) {
-          try { viewer.releasePointerCapture(pointerId); } catch (e) { /* gone */ }
-        }
-      }
-      function release() { grab = null; damper(false); }
-
-      viewer.addEventListener('pointerdown', function (event) {
-        var id = event.pointerId;
-        if (event.pointerType === 'touch') {
-          fingers[id] = { x: event.clientX, y: event.clientY };
-          var ids = Object.keys(fingers).map(Number);
-          if (ids.length === 1) { grab = id; damper(true); return; }
-          /* a second finger: from here the two carry the piece together and neither is
-             seen by the orbit controls again, the first because its moves are kept from
-             them below, this one because it never reaches them at all */
-          event.stopPropagation();
-          if (ids.length !== 2 || pan || !beginPan()) return;
-          if (grab !== null) release();
-          pan.ids = ids;
-          ids.forEach(function (k) { fingers[k].x0 = fingers[k].x; fingers[k].y0 = fingers[k].y; });
-          return;
-        }
-        if (wantsPan(event)) {
-          if (!beginPan()) return;
-          pan.id = id;
-          pan.x = event.clientX;
-          pan.y = event.clientY;
-          event.preventDefault();
-          event.stopPropagation();
-          /* the moves and the release come here whatever they cross, and a pointer the
-             browser does not know, one raised by a script, is simply not captured */
-          try { viewer.setPointerCapture(id); } catch (e) { /* not a live pointer */ }
-          return;
-        }
-        if (event.button === 0) { grab = id; damper(true); }
-      }, true);
-
-      viewer.addEventListener('pointermove', function (event) {
-        var id = event.pointerId;
-        if (fingers[id]) { fingers[id].x = event.clientX; fingers[id].y = event.clientY; }
-        if (pan && pan.ids) {
-          var a = fingers[pan.ids[0]], b = fingers[pan.ids[1]];
-          if (pan.ids.indexOf(id) >= 0 && a && b) {
-            movePan((a.x - a.x0 + b.x - b.x0) / 2, (a.y - a.y0 + b.y - b.y0) / 2);
-          }
-          event.preventDefault();
-          event.stopPropagation();
-          return;
-        }
-        if (muted[id]) { event.stopPropagation(); return; }
-        if (pan && id === pan.id) {
-          if (event.buttons === 0) { endPan(id); return; }   /* the release was lost */
-          event.preventDefault();
-          event.stopPropagation();
-          movePan(event.clientX - pan.x, event.clientY - pan.y);
-          return;
-        }
-        if (id === grab) {
-          if (event.buttons === 0) { release(); return; }
-          jump();
-        }
-      }, true);
-
-      ['pointerup', 'pointercancel'].forEach(function (type) {
-        viewer.addEventListener(type, function (event) {
-          var id = event.pointerId;
-          if (pan && pan.ids) {
-            if (pan.ids.indexOf(id) >= 0) {
-              /* one of the two has lifted: the pan ends, and the finger that stays is kept
-                 from the orbit controls until it lifts too, or the piece would jump to it */
-              pan.ids.forEach(function (k) { if (k !== id) muted[k] = true; });
-              endPan();
-            }
-          } else if (pan && id === pan.id) {
-            endPan(id);
-          } else if (id === grab) {
-            release();
-          }
-          delete fingers[id];
-          delete muted[id];
-        }, true);
-      });
-      /* the autoscroll of the browser hangs on the compatibility mouse events of the middle
-         button, not on the pointer ones, so those are refused as well */
-      viewer.addEventListener('mousedown', function (event) {
-        if (event.button === 1) event.preventDefault();
-      }, true);
-      viewer.addEventListener('auxclick', function (event) {
-        if (event.button === 1) event.preventDefault();
-      }, true);
-      viewer.addEventListener('contextmenu', function (event) { event.preventDefault(); }, true);
-    }
-
-    Array.prototype.forEach.call(document.querySelectorAll('.stage'), function (stage) {
-      var viewer = stage.querySelector('model-viewer');
-      var shots = Array.prototype.slice.call(stage.querySelectorAll('.shots li'));
-      /* a stage without a column of renders still gets the controls: the sequence viewer
-         has no thumbnails and must answer to the same buttons as the one above it */
-      if (!viewer) return;
-      var home = viewer.getAttribute('camera-orbit') || '0deg 75deg 135%';
-      var radius = home.split(/\s+/)[2] || '135%';
-      var homePct = parseFloat(radius);
-      var pct = homePct;   /* radius currently asked for, in percent, zoom included */
-      var near = parseFloat(viewer.getAttribute('data-zoom-near')) || ZOOM_NEAR;
-      var far = parseFloat(viewer.getAttribute('data-zoom-far')) || ZOOM_FAR;
-      /* one single number drives the zoom now: how much bigger the model is than at home.
-         Under 1/near it is the camera that moves, over it the field of view. */
-      /* zDolly is 1: at the framing of the HTML the dolly has already done all it may do,
-         and everything nearer is the lens. near is kept for the far side and for a viewer
-         that one day wants to say something different with data-zoom-near. */
-      var floorPct = homePct, zoomAt = 1, zDolly = 1;
-      var timer;
-      viewer.setAttribute('orbit-sensitivity', grip());
-      hand(viewer);
-
-      /* the element ignores a camera-orbit equal to the string it already holds, so the
-         same render clicked twice would do nothing: one write with a trailing space makes
-         the second write a real change, and both parse the same */
-      function setOrbit(orbit) {
-        viewer.setAttribute('camera-orbit', orbit + ' ');
-        viewer.setAttribute('camera-orbit', orbit);
-      }
-
-      function toDefault(hard) {
-        window.clearTimeout(timer);
-        /* Reset is the only thing that undoes the choice of the visitor: it puts the
-           turntable back to the DEFAULT of this viewer, which is now off, and not to on */
-        if (hard === true) spin = spinHome;
-        shots.forEach(function (s) { s.classList.remove('is-current'); });
-        zoomAt = 1;   /* the reset undoes the zoom as well as the projection */
-        /* and the pan: with no attribute the target goes back to auto, the centre of the
-           model, so Reset is a real reset however far a pan has carried it */
-        viewer.removeAttribute('camera-target');
-        projection(false, false, home);
-        rotate(spin);
-      }
-
-      shots.forEach(function (shot, i) {
-        var image = shot.querySelector('img');
-        if (!image || !ANGLES[i]) return;
-        var orbit = ANGLES[i] + ' ' + radius;
-        var button = document.createElement('button');
-        button.type = 'button';
-        button.setAttribute('aria-label', 'Turn the model to the ' + LABELS[i]);
-        shot.insertBefore(button, image);
-        button.appendChild(image);
-
-        button.addEventListener('click', function () {
-          window.clearTimeout(timer);
-          if (shot.classList.contains('is-current')) { toDefault(); return; }
-          shots.forEach(function (s) { s.classList.remove('is-current'); });
-          shot.classList.add('is-current');
-          rotate(false);
-          /* auto-rotate turns the model on its turntable and never puts that rotation
-             back: without this reset the camera would sit at the right angle in front of
-             a model left at an arbitrary yaw */
-          if (typeof viewer.resetTurntableRotation === 'function') {
-            viewer.resetTurntableRotation(0);
-          }
-          /* a view sets the framing of the HTML again, so the zoom starts from there */
-          zoomAt = 1;
-          projection(true, true, orbit);
-          if (viewer.updateComplete && typeof viewer.jumpCameraToGoal === 'function') {
-            viewer.updateComplete.then(function () { viewer.jumpCameraToGoal(); });
-          }
-          timer = window.setTimeout(toDefault, RESUME);
-        });
-      });
-
-      /* Zoom buttons, beside the component toggles in the actions band. The angles are read from the
-         camera itself (getCameraOrbit gives radians, a unit camera-orbit accepts), so a
-         zoom never straightens a model the visitor has just dragged, and it never touches
-         the field of view either, so a view chosen from a render keeps its projection. */
-      function angles() {
-        if (typeof viewer.getCameraOrbit === 'function') {
-          try {
-            var o = viewer.getCameraOrbit();
-            return o.theta + 'rad ' + o.phi + 'rad';
-          } catch (e) { /* the element is not upgraded yet: fall back on the attribute */ }
-        }
-        var parts = (viewer.getAttribute('camera-orbit') || home).split(/\s+/);
-        return parts[0] + ' ' + parts[1];
-      }
-
-      /* returns false when the camera was already sitting on the near or the far limit,
-         which is what stops a press and hold instead of letting it tick for nothing */
-      function fovBase() { return flat ? parseFloat(FOV_FLAT) : parseFloat(FOV_DEF); }
-      function zCeiling() { return zDolly * Math.min(OPTIC_MAX, fovBase() / FOV_FLOOR); }
-
-      /* how far one pixel of drag turns the piece: GRIP at home, less as the lens closes in */
-      function grip() { return (GRIP * (homePct / 100) / Math.PI / zoomAt).toFixed(4); }
-
-      /* writes the camera for the current zoomAt: the radius while the dolly still has
-         room, the field of view once it has not */
-      function applyView(jump, orbit) {
-        var optic = zoomAt <= zDolly ? 1 : zoomAt / zDolly;
-        pct = optic > 1 ? floorPct : homePct / zoomAt;
-        var base = fovBase(), fov = base / optic;
-        viewer.setAttribute('field-of-view', (Math.round(fov * 1000) / 1000) + 'deg');
-        /* percent is resolved against 1/sin(fov/2), so this keeps the metres constant */
-        var shown = optic > 1
-          ? pct * Math.sin(fov * Math.PI / 360) / Math.sin(base * Math.PI / 360)
-          : pct;
-        var written = orbit || (angles() + ' ' + (Math.round(shown * 1000) / 1000) + '%');
-        /* the pins of this viewer follow the magnification: the power damps it and the two
-           limits keep a number readable when the camera is far and modest when it is close */
-        viewer.style.setProperty('--sd-k',
-          Math.min(3, Math.max(0.6, Math.pow(zoomAt, 0.6))).toFixed(3));
-        /* and so does the grip: the piece is zoomAt times bigger under the hand */
-        viewer.setAttribute('orbit-sensitivity', grip());
-        setOrbit(written);
-        if (jump && typeof viewer.jumpCameraToGoal === 'function') { viewer.jumpCameraToGoal(); return; }
-        /* a percent is resolved against the field of view in force when it is applied, and
-           the two are written in the same tick: outside a glide, where the next frame would
-           correct it anyway, the orbit is written once more when the element has taken the
-           new field of view in, so the distance in metres is exact */
-        if (optic > 1 && viewer.updateComplete) {
-          viewer.updateComplete.then(function () { setOrbit(written); });
-        }
-      }
-
-      /* returns false when the zoom was already sitting on one of its two limits,
-         which is what stops a press and hold instead of letting it tick for nothing */
-      function zoom(factor, jump) {
-        /* the visitor has taken the view over: the 8 s return to the default state is
-           dropped, the view stays until Reset is pressed */
-        window.clearTimeout(timer);
-        var next = Math.min(zCeiling(), Math.max(1 / far, zoomAt / factor));
-        var moved = Math.abs(next - zoomAt) > 1e-6;
-        zoomAt = next;
-        applyView(jump);
-        return moved;
-      }
-
-      /* ---- CONTROL AND THE WHEEL: ZOOM ---------------------------------------------------
-         The wheel alone still does nothing to the model, so the page keeps scrolling under
-         the pointer, which is the one thing a reader must never lose on a page this long:
-         Control is what hands the wheel to the model. The drag, turn and pan alike, is
-         hand() above, the same on every viewer of the page.
-
-         ZOOM goes through the same zoom() as the two buttons over the model, so it inherits
-         everything already calibrated there: the near and far limits, and the rule that the
-         camera never dollies in and only the lens closes, which is what keeps the fixed near
-         plane from cutting the piece open. The native zoom of the element stays disabled,
-         since it knows none of that. preventDefault is what stops the browser from zooming
-         the whole page instead, and it is also what makes a trackpad pinch land here: a
-         pinch arrives as a wheel event with ctrlKey already set by the browser, so the same
-         handler covers it for nothing. */
-      var WHEEL_UNIT = { 0: 1 / 100, 1: 1 / 3, 2: 1 };   /* pixels, lines, pages per notch */
-      viewer.addEventListener('wheel', function (event) {
-        if (!event.ctrlKey) return;   /* no Control: the page scrolls, the model ignores it */
-        event.preventDefault();
-        var unit = WHEEL_UNIT[event.deltaMode] || WHEEL_UNIT[0];
-        /* one notch of a wheel is one step of the buttons, and a trackpad, which sends many
-           small deltas instead of one notch, gets a proportionally smaller step each time.
-           Away from the reader is nearer, towards the reader is farther, and zoom() takes a
-           factor the current magnification is DIVIDED by, hence the sign. */
-        var steps = Math.max(-3, Math.min(3, event.deltaY * unit));
-        if (!steps) return;
-        /* the goal moves a step per notch but the camera is left to the damper of the
-           element, so a run of notches reads as one continuous glide and never as a
-           ladder of jumps: the wheel writes where to go, the element decides how */
-        zoom(Math.pow(ZOOM_STEP, steps), false);
-      }, { passive: false });
-
-      function control(label, content, action) {
-        var button = document.createElement('button');
-        button.type = 'button';
-        button.setAttribute('aria-label', label);
-        button.title = label;
-        button.innerHTML = content;
-        if (action) button.addEventListener('click', action);
-        return button;
-      }
-
-      /* One of the two zoom buttons. Pointer events, not mouse events, so a finger and a
-         pen behave like the mouse. A tap or a click is one ZOOM_STEP; a press longer than
-         HOLD_DELAY becomes a glide at HOLD_RATE per second, recomputed every animation
-         frame from the real time elapsed, so the movement is continuous whatever the
-         frame rate instead of stepping once every HOLD_TICK. It ends on pointerup, on
-         pointerleave, on pointercancel or when the limit is reached. The click that
-         follows a long press is swallowed, otherwise the release would add one extra step
-         on top of the glide. Keyboard is untouched: Enter and Space raise a plain click,
-         so they still move one step. */
-      function zoomControl(label, content, dir) {
-        var single = dir > 0 ? ZOOM_STEP : 1 / ZOOM_STEP;
-        var power = dir > 0 ? 1 : -1;
-        var wait = null, frame = null, last = 0, repeated = false;
-
-        function stop() {
-          window.clearTimeout(wait);
-          if (frame) { window.cancelAnimationFrame(frame); damper(false); }
-          wait = frame = null;
-        }
-
-        function glide(now) {
-          var step = Math.min(0.1, (now - last) / 1000);   /* a dropped frame is capped */
-          last = now;
-          if (!zoom(Math.pow(HOLD_RATE, power * step), true)) { stop(); return; }
-          frame = window.requestAnimationFrame(glide);
-        }
-
-        /* The stutter of the old repetition was never the rate of the updates: the
-           element damps every camera-orbit it is given, so writing a new goal on each
-           frame made the camera chase a target it never reached, which reads as steps.
-           During a glide the damper is therefore taken out of the way, interpolation-decay
-           to its minimum, and the animation frame loop is the only thing smoothing the
-           move; the default is put back on release, so a single click keeps its ease. */
-        function damper(on) {
-          viewer.setAttribute('interpolation-decay', on ? DECAY_GLIDE : DECAY_DEF);
-        }
-
-        var button = control(label, content, null);
-        button.addEventListener('pointerdown', function (event) {
-          if (event.button && event.button !== 0) return;   /* left button and touch only */
-          stop();
-          repeated = false;
-          wait = window.setTimeout(function () {
-            repeated = true;
-            damper(true);
-            last = window.performance.now();
-            frame = window.requestAnimationFrame(glide);
-          }, HOLD_DELAY);
-        });
-        ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (type) {
-          button.addEventListener(type, stop);
-        });
-        button.addEventListener('click', function () {
-          if (repeated) { repeated = false; return; }
-          zoom(single);
-        });
-        return button;
-      }
-
-      /* the controls are the toolbar of the window the stage stands in, as in the model
-         window of the projects page; the viewer is still wrapped in a .mv-wrap, which
-         takes over its flex role in the stage. Without JavaScript the wrapper is never
-         built, the toolbar stays empty and is not drawn. */
-
-      /* Projection, always available on every model. Perspective is the 30deg field of
-         view the page loads with; the parallel one is the 1deg near orthographic already
-         used by the renders, which reads as a drawing. The radius stays in percent, so it
-         is resolved against the ideal distance of whichever field of view is in force and
-         the framing does not change with the projection: that is what removes the jump of
-         apparent size the two dampers used to produce. The choice is the visitor's and it
-         sticks: it survives a drag, auto-rotate and a zoom, and the timeout that a click
-         on a render leaves behind no longer touches it. Only Reset goes back to the
-         default projection. */
-      var flat = false, projBtn = null, spinBtn = null;
-      /* whether the model should be turning at all. It is the visitor's choice and it
-         survives everything except Reset: a click on a render stops the turntable to hold
-         the pose, and the return to the default view eight seconds later puts the rotation
-         back only if it was on when the visitor left it on. */
-      /* TWO DIFFERENT THINGS, AND THEY USED TO BE ONE VARIABLE. Whether this viewer is able
-         to turn at all is a property of the viewer and is read from rotation-per-second,
-         which stays on the element whether the turntable is running or not: it is what says
-         "this one knows how to turn" and it is what decides whether the button exists. The
-         sequence viewer, which drives its own camera, carries no such attribute and is still
-         offered no button. Whether it IS turning is the state below, and its default is now
-         off: the page opens on a still model and the button is there, unpressed, waiting. */
-      var canSpin = viewer.hasAttribute('rotation-per-second');
-      var spin = viewer.hasAttribute('auto-rotate');
-      /* the state Reset goes back to: the default of this viewer, and no longer a hard yes */
-      var spinHome = spin;
-
-      function rotate(on) {
-        spin = on;
-        if (on) { viewer.setAttribute('auto-rotate', ''); }
-        else { viewer.removeAttribute('auto-rotate'); }
-        if (spinBtn) {
-          spinBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-          spinBtn.title = on ? 'The model is turning, stop it' : 'The model is still, make it turn';
-        }
-      }
-
-      function projection(on, jump, orbit) {
-        flat = on;
-        /* the parallel base is already narrow, so it leaves the lens less room: the zoom
-           is brought back inside whatever the new base allows before the view is written */
-        zoomAt = Math.min(zCeiling(), zoomAt);
-        applyView(false, orbit);
-        if (projBtn) {
-          projBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-          projBtn.title = on ? 'Parallel projection, switch back to perspective'
-                             : 'Perspective, switch to parallel projection';
-        }
-        if (jump && viewer.updateComplete && typeof viewer.jumpCameraToGoal === 'function') {
-          viewer.updateComplete.then(function () { viewer.jumpCameraToGoal(); });
-        }
-      }
-      if (!isNaN(homePct)) {
-        var wrap = document.createElement('div');
-        wrap.className = 'mv-wrap';
-        viewer.parentNode.insertBefore(wrap, viewer);
-        wrap.appendChild(viewer);
-
-        var zoomBar = document.createElement('div');
-        zoomBar.className = 'mv-zoom';
-        zoomBar.appendChild(zoomControl('Zoom in', ICON_PLUS, -1));
-        zoomBar.appendChild(zoomControl('Zoom out', ICON_MINUS, 1));
-        /* the sequence viewer drives its own camera, so it is not offered a turntable; every
-           other viewer gets the button whether it is turning or not, and the label and the
-           pressed state are read from the state itself, so they cannot drift from the default */
-        if (canSpin) {
-          spinBtn = control(spin ? 'The model is turning, stop it'
-                                 : 'The model is still, make it turn', ICON_SPIN,
-                            function () { rotate(!spin); });
-          spinBtn.setAttribute('aria-pressed', spin ? 'true' : 'false');
-          spinBtn.className = 'mv-spin';
-          zoomBar.appendChild(spinBtn);
-        }
-        projBtn = control('Perspective, switch to parallel projection', ICON_PROJ,
-                          function () { projection(!flat, true); });
-        projBtn.setAttribute('aria-pressed', 'false');
-        projBtn.className = 'mv-proj';
-        zoomBar.appendChild(projBtn);
-        zoomBar.appendChild(control('Back to the starting view', ICON_RESET,
-                                    function () { toDefault(true); }));
-        /* the commands are the toolbar of the window the stage stands in (a .ct-set of
-           .ct in its .win-tools); a stage outside a window keeps them over the model */
-        zoomBar.classList.add('ct-set');
-        Array.prototype.forEach.call(zoomBar.children, function (b) { b.classList.add('ct'); });
-        var win = stage.closest ? stage.closest('.win') : null;
-        var tools = win ? win.querySelector('.win-tools') : null;
-        (tools || wrap).appendChild(zoomBar);
-      }
-    });
-  })();
-
-  /* The colours of the models are toned down at load by /assets/js/model-tone.js, in the
-     capture phase on the document, so before every load listener below: the component
-     toggles remember, and restore, the toned colour. The arrows of the triad, which their
-     own block writes every frame, take the same tone through window.modelTone. */
-
-  /* The four components of the assembly, each switched on and off on its own. This
-     replaced an Explode button that could never work: the glTF carries no animation clip,
-     and separating the parts says less than simply taking one away. If a real clip named
-     "Explode" is ever baked into the model, this block is what has to be revisited.
-     Technique: the public scene graph API of model-viewer. A part is hidden by putting its
-     materials in BLEND and setting the alpha of their base colour factor to zero, which is
-     the documented way to hide a piece of a model without touching the file; the original
-     alpha mode and factor are kept and written back when the toggle comes on again. The
-     groups are named after the CAD materials, which are explicit and unique in this export,
-     so nothing is guessed from an index. Each label of the model carries the same
-     data-group and goes with its part. */
-  (function () {
-    var viewer = document.getElementById('mv-artifact');
-    if (!viewer) return;
-    var buttons = Array.prototype.slice.call(document.querySelectorAll('.mv-part'));
-    if (!buttons.length) return;
-    var GROUPS = {
-      artifact: ['color', 'color-1', 'color-2', 'color-3', 'color-4'],
-      board: ['satin finished teak 2d'],
-      screws: ['color-7'],
-      adapter: ['color-5', 'color-6']
-    };
-    var spots = Array.prototype.slice.call(viewer.querySelectorAll('.hs'));
-    var saved = {};
-
-    function materials(group) {
-      var names = GROUPS[group] || [];
-      var model = viewer.model;
-      if (!model || !model.materials) return [];
-      return model.materials.filter(function (m) { return names.indexOf(m.name) !== -1; });
-    }
-
-    /* read once, before anything is changed. Only the materials of a group are ever
-       touched: reading pbrMetallicRoughness of a material the scene never draws throws,
-       the element loads its materials lazily. */
-    function remember(m) {
-      if (!saved[m.name]) {
-        saved[m.name] = {
-          mode: m.getAlphaMode ? m.getAlphaMode() : 'OPAQUE',
-          factor: m.pbrMetallicRoughness.baseColorFactor.slice()
-        };
-      }
-      return saved[m.name];
-    }
-
-    function apply(group, on) {
-      materials(group).forEach(function (m) {
-        var was = remember(m);
-        if (on) {
-          m.setAlphaMode(was.mode);
-          m.pbrMetallicRoughness.setBaseColorFactor(was.factor);
-        } else {
-          m.setAlphaMode('BLEND');
-          m.pbrMetallicRoughness.setBaseColorFactor(
-            [was.factor[0], was.factor[1], was.factor[2], 0]);
-        }
-      });
-      /* a part that is not on the screen keeps neither its pin nor its legend row */
-      spots.forEach(function (el) {
-        if (el.getAttribute('data-group') === group) el.hidden = !on;
-      });
-      /* the pin goes with its part, the legend row stays and is dimmed: the list under
-         the model must not change length while it is being read */
-      Array.prototype.forEach.call(document.querySelectorAll('.legend li'), function (li) {
-        if (li.getAttribute('data-group') === group) li.classList.toggle('is-off', !on);
-      });
-      if (!on && window.__hsSelect) window.__hsSelect(-1);
-      refresh();
-    }
-
-    /* the callouts are drawn by the block below, which listens for this */
-    function refresh() {
-      viewer.dispatchEvent(new CustomEvent('hs-refresh'));
-    }
-
-    buttons.forEach(function (button) {
-      var group = button.getAttribute('data-group');
-      button.title = 'Show or hide this part of the model';
-      button.addEventListener('click', function () {
-        var on = button.getAttribute('aria-pressed') !== 'true';
-        button.setAttribute('aria-pressed', on ? 'true' : 'false');
-        apply(group, on);
-      });
-    });
-
-    /* a toggle switched off before the model finished loading is applied on arrival */
-    function sync() {
-      saved = {};
-      buttons.forEach(function (button) {
-        apply(button.getAttribute('data-group'),
-              button.getAttribute('aria-pressed') === 'true');
-      });
-    }
-    viewer.addEventListener('load', sync);
-    if (viewer.loaded) sync();
-  })();
-
-  /* How the seven callouts are organised, where each leader line runs, and the drag.
-     Seven cards open at once over one viewer is a thicket: they cross each other, they
-     cover each other and model-viewer clips whatever leaves its box, so the ones near an
-     edge were cut in half. The strategy is therefore: **the dot is the callout**, always
-     drawn, always exactly on its point, and the card is opened on demand, one at a time.
-     The four surfaces open at load on a wide screen, because they are the content of the
-     block and the model already colour codes them; the three components stay closed until
-     they are asked for, and none is open under 600 px, where there is no room for a card
-     over a 313 px model. Opening one closes the others, so at most one card and one line
-     are ever drawn, which is also what stops the lines from crossing.
-     Two more rules keep a card inside the frame: it is sent towards the side of the
-     viewer with more room (the .hs-l and .hs-r flip this script has always done), and it
-     is then clamped, an offset written on --dx and --dy so no edge of the card can leave
-     the box of the viewer.
-     The elbow is not a fixed CSS shape: the SVG is a 600 unit square centred on the
-     anchor, one unit per CSS pixel, and the path is rewritten from the dot to the edge of
-     the card wherever the card is, so the visitor can drag the card anywhere and the line
-     follows it while the dot never leaves its point. A card moved by hand is marked and
-     the automatic flip and the clamp stop overruling it.
-     Without JavaScript the classes written in the markup stand, the four surface cards sit
-     at their resting place and only the leader lines are missing. */
-  (function () {
-    var viewer = document.getElementById('mv-artifact');
-    if (!viewer) return;
-    var spots = Array.prototype.slice.call(viewer.querySelectorAll('.hs'));
-    if (!spots.length) return;
-    var waiting = false, arm = 18;
-
-    function measure() {
-      var value = window.getComputedStyle(spots[0]).getPropertyValue('--hs-arm');
-      arm = parseFloat(value) || 18;
-    }
-
-    var rows = Array.prototype.slice.call(document.querySelectorAll('.legend button'));
-
-    function open(el, on) {
-      el.classList.toggle('is-open', on);
-      var pin = el.querySelector('.hs-pin');
-      if (pin) pin.setAttribute('aria-expanded', on ? 'true' : 'false');
-    }
-
-    /* one single active callout for the whole block, whichever half asked for it: the
-       pin on the model and the row in the legend are two views of the same state */
-    function select(index) {
-      spots.forEach(function (el, i) { open(el, i === index && !el.hidden); });
-      rows.forEach(function (row, i) {
-        row.setAttribute('aria-pressed', i === index ? 'true' : 'false');
-      });
-      ask();
-    }
-    window.__hsSelect = select;   /* the component chips clear the selection through this */
-
-    rows.forEach(function (row, i) {
-      ['pointerenter', 'focus'].forEach(function (type) {
-        row.addEventListener(type, function () { select(i); });
-      });
-      row.addEventListener('click', function () {
-        select(row.getAttribute('aria-pressed') === 'true' ? -1 : i);
-      });
-    });
-
-    /* M from the dot at the centre of the square, one slanted arm to the knee, then the
-       horizontal one into the edge of the card that faces the dot */
-    function draw(el) {
-      var card = el.querySelector('.hs-box');
-      var paths = el.querySelectorAll('.hs-line path');
-      if (!card || !paths.length) return;
-      var point = el.getBoundingClientRect();
-      var box = card.getBoundingClientRect();
-      if (!box.width) return;
-      var ox = point.left - 300, oy = point.bottom - 300;
-      var right = (box.left + box.right) / 2 > point.left;
-      var ex = (right ? box.left : box.right) - ox;
-      var ey = box.top + box.height / 2 - oy;
-      var reach = Math.min(arm, Math.abs(ex - 300));
-      var kx = ex + (right ? -reach : reach);
-      /* the line starts on the rim of the pin, not at its centre: without this it runs
-         under the disc and crosses the number printed on it */
-      var pin = el.querySelector('.hs-pin');
-      var radius = (pin ? pin.getBoundingClientRect().width / 2 : 9.5) + 2;
-      var vx = kx - 300, vy = ey - 300;
-      var len = Math.sqrt(vx * vx + vy * vy) || 1;
-      var off = Math.min(len - 1, radius);
-      var sx = 300 + vx / len * off, sy = 300 + vy / len * off;
-      var d = 'M' + sx.toFixed(1) + ' ' + sy.toFixed(1) +
-              ' L' + kx.toFixed(1) + ' ' + ey.toFixed(1) + ' H' + ex.toFixed(1);
-      Array.prototype.forEach.call(paths, function (p) { p.setAttribute('d', d); });
-    }
-
-    /* the card is pushed back inside the viewer, never outside it, so nothing is ever cut
-       by the clip of model-viewer. A card the visitor has dragged is left where he put it. */
-    function clamp(el, frame) {
-      var card = el.querySelector('.hs-box');
-      if (!card || el.dataset.moved) return;
-      var box = card.getBoundingClientRect();
-      if (!box.width) return;
-      /* the rectangle the card would have with no offset, so one read is enough */
-      var cx = parseFloat(card.style.getPropertyValue('--dx')) || 0;
-      var cy = parseFloat(card.style.getPropertyValue('--dy')) || 0;
-      var pad = 4, dx = 0, dy = 0;
-      if (box.left - cx < frame.left + pad) dx = frame.left + pad - (box.left - cx);
-      else if (box.right - cx > frame.right - pad) dx = frame.right - pad - (box.right - cx);
-      if (box.top - cy < frame.top + pad) dy = frame.top + pad - (box.top - cy);
-      else if (box.bottom - cy > frame.bottom - pad) dy = frame.bottom - pad - (box.bottom - cy);
-      card.style.setProperty('--dx', Math.round(dx) + 'px');
-      card.style.setProperty('--dy', Math.round(dy) + 'px');
-    }
-
-    function place() {
-      waiting = false;
-      var frame = viewer.getBoundingClientRect();
-      if (!frame.width) return;
-      var mid = frame.left + frame.width / 2;
-      spots.forEach(function (el) {
-        if (el.hidden || !el.classList.contains('is-open')) return;
-        if (!el.dataset.moved) {
-          var point = el.getBoundingClientRect();
-          var toLeft = point.left > mid;
-          el.classList.toggle('hs-l', toLeft);
-          el.classList.toggle('hs-r', !toLeft);
-        }
-        clamp(el, frame);
-        draw(el);
-      });
-    }
-
-    function ask() {
-      if (waiting) return;
-      waiting = true;
-      window.requestAnimationFrame(place);
-    }
-
-    /* the card is the only part of a callout that answers the pointer: the offset is
-       cumulative and applied as a translate, so the resting side chosen above stays the
-       origin of the move. stopPropagation keeps the drag away from camera-controls,
-       which would otherwise turn the model under the finger at the same time. */
-    spots.forEach(function (el) {
-      var card = el.querySelector('.hs-box');
-      var dot = el.querySelector('.hs-pin');
-      if (!card) return;
-      var dx = 0, dy = 0, fromX = 0, fromY = 0, id = null;
-
-      /* the pin is the control on the model: it opens its own card and closes the one
-         that was open, so the scene never carries more than one box and one line */
-      if (dot) {
-        dot.addEventListener('pointerdown', function (event) { event.stopPropagation(); });
-        dot.addEventListener('click', function (event) {
-          event.stopPropagation();
-          select(el.classList.contains('is-open') ? -1 : spots.indexOf(el));
-        });
-      }
-
-      card.addEventListener('pointerdown', function (event) {
-        if (event.button && event.button !== 0) return;
-        event.preventDefault();
-        event.stopPropagation();
-        id = event.pointerId;
-        /* start from wherever the card is, the clamp above may have moved it */
-        dx = parseFloat(card.style.getPropertyValue('--dx')) || 0;
-        dy = parseFloat(card.style.getPropertyValue('--dy')) || 0;
-        fromX = event.clientX - dx;
-        fromY = event.clientY - dy;
-        try { card.setPointerCapture(id); } catch (e) { /* no capture, drag still works */ }
-      });
-
-      card.addEventListener('pointermove', function (event) {
-        if (id === null || event.pointerId !== id) return;
-        event.preventDefault();
-        event.stopPropagation();
-        dx = event.clientX - fromX;
-        dy = event.clientY - fromY;
-        el.dataset.moved = '1';
-        card.style.setProperty('--dx', dx + 'px');
-        card.style.setProperty('--dy', dy + 'px');
-        ask();
-      });
-
-      ['pointerup', 'pointercancel'].forEach(function (type) {
-        card.addEventListener(type, function (event) {
-          if (id === null) return;
-          try { card.releasePointerCapture(id); } catch (e) { /* already released */ }
-          id = null;
-          event.stopPropagation();
-        });
-      });
-    });
-
-    viewer.addEventListener('camera-change', ask);
-    viewer.addEventListener('load', ask);
-    viewer.addEventListener('hs-refresh', ask);
-    window.addEventListener('resize', function () { measure(); ask(); });
-    measure();
-    ask();
-  })();
-
-
-  /* The point picking sequence. The 36 dots on this second viewer are the real divots of
-     the mesh, found by clustering the vertices that line the cavities, so the sequence is
-     drawn on the geometry itself and not on estimated coordinates. It lights them in the
-     order the paper numbers them, 1 to 9 on the planar horizontal surface, 10 to 18 on the
-     tilted one, 19 to 27 on the convex and 28 to 36 on the concave, and turns the camera to
-     each surface as it gets there. Play, pause and replay sit in the same floating group as
-     the other viewer controls. Without JavaScript the 36 dots are simply all visible and
-     the viewer is a still model. */
-  (function () {
-    var viewer = document.getElementById('mv-seq');
-    if (!viewer) return;
-    /* the frame first, in the order it is built, then the 36 divots */
-    var refs = Array.prototype.slice.call(viewer.querySelectorAll('.sd-ref[data-step="ref"]'));
-    var dots = Array.prototype.slice.call(viewer.querySelectorAll('.sd[data-surface]'));
-    if (!dots.length) return;
-    /* six steps build the frame: the three slots, then one arrow each */
-    var FRAME_N = 6;
-    var FRAME_READ = ["L1, the slot at the corner of the horizontal plane, the origin",
-      "L2, the slot at the corner by the convex dome",
-      "L3, the slot at the corner by the concave dish",
-      "x axis, along the edge of the base from L1 towards L2",
-      "y axis, perpendicular to L1 L2 in the plane of the three slots, towards L3",
-      "z axis, out of the base, L1L2 cross L1L3"];
-    var read = document.querySelector('.seq-read');
-    var num = read && read.querySelector('.seq-n');
-    var lab = read && read.querySelector('.seq-s');
-    var STEP = 340;             /* one divot */
-    var NAMES = {'planar-1': 'Planar horizontal', 'planar-2': 'Planar tilted',
-                 'convex': 'Convex', 'concave': 'Concave'};
-    /* THE CAMERA DOES NOT MOVE. It used to swing about ninety degrees of azimuth at every
-       change of surface, at the tenth divot, at the nineteenth and at the twenty eighth, which
-       read as the whole board spinning under the reader and threw away any angle he had chosen
-       by hand. The opening three quarters from the L1 corner shows the four surfaces, the three
-       slots and the triad at once, so it is the view for the whole sequence: what says that the
-       surface has changed is the counter, the caption and the pin that lights, which were
-       already there and are enough. Some divots on the dome and in the dish are partly hidden
-       from a fixed angle, and that is accepted: a drag turns the model and, with the follow
-       gone, nothing overrides it. The sequence now writes the camera exactly never, which is
-       also what makes it impossible for it to put the camera inside the piece. */
-    var FRAME_STEP = 700;       /* one arrow, drawn while it is read */
-    var at = -FRAME_N, timer = null, playing = false, surface = null;
-
-    /* The triad is geometry inside the model, so nothing has to be projected by hand any
-       more: the three arrows appear by the alpha of their own material, through the
-       scene-graph API of model-viewer, exactly the way the component toggles of the block
-       above switch a part on and off. x red, y green, z blue, the CAD convention, which is
-       the name of an axis and not a colour of the interface. */
-    /* The fourth material is the ball at the origin of the frame, the joint the three axes
-       are planted in. It has no growth of its own: it comes out with the first arrow, the
-       one that plants the origin, and it fades with it, so grow[0] drives both. */
-    var TRIAD = ['triad-x', 'triad-y', 'triad-z', 'triad-o'];
-    var axl = ['x', 'y', 'z'].map(function (n) {
-      var d = viewer.querySelector('[slot="hotspot-axl-' + n + '"]');
-      if (d) d.classList.add('sd-axl-' + n);
-      return d;
-    });
-    var RGB = [[0.86, 0.08, 0.07], [0.09, 0.70, 0.16], [0.13, 0.34, 0.95], [0.96, 0.75, 0.09]];
-    /* toned like every colour of the model (/assets/js/model-tone.js): still x red, y green,
-       z blue, only quieter */
-    function axisRGB(k) { return window.modelTone ? window.modelTone(RGB[k]) : RGB[k]; }
-    var mats = [], hasAx = false, grow = [0, 0, 0], tween = null;
-    var reduceMo = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    function drawAxes() {
-      if (!hasAx) return;
-      mats.forEach(function (m, k) {
-        var a = k < grow.length ? grow[k] : grow[0];   /* the ball follows the first axis */
-        /* the name of the axis belongs to the arrow: it comes out with it and goes with it */
-        if (axl[k]) { axl[k].hidden = a < 0.999; }
-        try {
-          /* opaque once it is fully out, so the arrow reads as a solid and never blends
-             with the wood behind it; blended only while it is coming in */
-          m.setAlphaMode(a >= 0.999 ? 'OPAQUE' : 'BLEND');
-          var c = axisRGB(k);
-          m.pbrMetallicRoughness.setBaseColorFactor([c[0], c[1], c[2], a]);
-        } catch (e) { /* the element is not upgraded yet */ }
-      });
-    }
-    function findMaterials() {
-      if (!viewer.model || !viewer.model.materials) return;
-      mats = TRIAD.map(function (name) {
-        var list = viewer.model.materials;
-        for (var i = 0; i < list.length; i++) { if (list[i].name === name) return list[i]; }
-        return null;
-      });
-      hasAx = mats.every(function (m) { return !!m; });
-      drawAxes();
-    }
-    viewer.addEventListener('load', findMaterials);
-    if (viewer.model) findMaterials();
-
-    function growTo(k) {
-      if (grow[k] >= 1) { drawAxes(); return; }
-      if (reduceMo) { grow[k] = 1; drawAxes(); return; }
-      var t0 = null;
-      if (tween) window.cancelAnimationFrame(tween);
-      tween = window.requestAnimationFrame(function tick(now) {
-        if (t0 === null) t0 = now;
-        var u = Math.min(1, (now - t0) / 460);
-        grow[k] = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-        drawAxes();
-        tween = u < 1 ? window.requestAnimationFrame(tick) : null;
-      });
-    }
-
-    /* i counts from -FRAME_N: the negative half builds the frame, the positive half
-       picks the divots. The triad stays on the model, quiet, while the divots are picked. */
-    function show(i) {
-      var f = i + FRAME_N;   /* how many frame steps are out */
-      refs.forEach(function (d, k) {
-        d.classList.toggle('now', i < 0 && k === f);
-        d.classList.toggle('done', k < f);
-        d.classList.toggle('dim', i >= 0);
-        d.hidden = i < 0 && k > f;
-      });
-      if (i < 0) {
-        for (var k = 0; k < 3; k++) {
-          if (f > 3 + k) grow[k] = 1;
-          else if (f < 3 + k) grow[k] = 0;
-        }
-        if (f >= 3) growTo(f - 3); else drawAxes();
-      } else if (grow[2] < 1) { grow = [1, 1, 1]; drawAxes(); }
-      dots.forEach(function (d, k) {
-        d.classList.toggle('now', k === i);
-        d.classList.toggle('done', k < i);
-        /* the 36 divots have nothing to do with the three reference points, so while the
-           frame is being built they step back and let it be read */
-        d.classList.toggle('dim', i < 0);
-      });
-      if (i < 0) {
-        if (num) num.textContent = (f < 3) ? 'L' + (f + 1) : '{L}';
-        if (lab) lab.textContent = FRAME_READ[f] || '';
-        /* the frame is built on the base, so it is read from above, where all three
-           reference points and the plane they define are visible at once */
-        surface = 'frame';
-        return false;
-      }
-      var d = dots[i];
-      var kind = d.getAttribute('data-surface');
-      if (num) num.textContent = d.textContent;
-      if (lab) lab.textContent = NAMES[kind] || '';
-      surface = kind;
-      return false;
-    }
-
-    function step() {
-      at = at + 1;
-      if (at >= dots.length) at = -FRAME_N;   /* build the frame again, then round */
-      show(at);
-      timer = window.setTimeout(step, at < 0 ? FRAME_STEP : STEP);
-    }
-
-    function play(on) {
-      playing = on;
-      window.clearTimeout(timer);
-      if (on) step();
-      if (playBtn) {
-        playBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-        playBtn.title = on ? 'Pause the sequence' : 'Play the sequence';
-        playBtn.innerHTML = on ? ICON_PAUSE : ICON_PLAY;
-      }
-    }
-
-    /* the toolbar glyphs of the site: a 24-unit grid, stroked, from .ct svg */
-    var ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
-                    '<path d="M7 4.5 19 12 7 19.5z"/></svg>';
-    var ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
-                     '<path d="M8.5 5v14M15.5 5v14"/></svg>';
-    var ICON_BACK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
-                    '<path d="M3.2 12a8.8 8.8 0 1 0 3.2-6.8"/><path d="M2.8 2.6v5.2H8"/></svg>';
-
-    function control(label, content, action) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.setAttribute('aria-label', label);
-      b.title = label;
-      b.innerHTML = content;
-      b.addEventListener('click', action);
-      return b;
-    }
-
-    /* the zoom, projection and reset of this viewer were already built by the shared
-       block above: play and replay are added to that same group, so the row of controls
-       is one row and always in the same corner */
-    var wrap = viewer.parentNode.classList.contains('mv-wrap') ? viewer.parentNode : null;
-    if (!wrap) {
-      wrap = document.createElement('div');
-      wrap.className = 'mv-wrap';
-      viewer.parentNode.insertBefore(wrap, viewer);
-      wrap.appendChild(viewer);
-    }
-    /* the shared block put the commands in the toolbar of the window when there is one */
-    var win = viewer.closest ? viewer.closest('.win') : null;
-    var bar = (win || wrap).querySelector('.mv-zoom');
-    if (!bar) { bar = document.createElement('div'); bar.className = 'mv-zoom ct-set'; wrap.appendChild(bar); }
-    var playBtn = control('Play the sequence', ICON_PLAY, function () { play(!playing); });
-    playBtn.setAttribute('aria-pressed', 'false');
-    playBtn.className = 'ct mv-play';
-    bar.insertBefore(playBtn, bar.firstChild);
-    var againBtn = control('Start again from the first divot', ICON_BACK, function () {
-      at = -FRAME_N; surface = null;
-      show(at);
-      play(true);
-    });
-    againBtn.className = 'ct';
-    bar.insertBefore(againBtn, bar.firstChild.nextSibling);
-
-    /* it starts when it is looked at, and stops when it is not, so it never runs unseen */
-    if ('IntersectionObserver' in window) {
-      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (e.isIntersecting && !playing && at <= -FRAME_N && !reduce) play(true);
-          else if (!e.isIntersecting && playing) play(false);
-        });
-      }, { threshold: 0.35 }).observe(viewer);
-    }
-  })();
-
   /* The alignment, as the paper does it and not as a drawing trick. The pattern is real:
      the 36 divot centres of this model, expressed in the local frame with the procedure of
      the published script (origin L1, x along L1L2, z as L1L2 cross L1L3, y as z cross x),
@@ -2573,194 +1058,7 @@
       }, { threshold: 0.3 }).observe(fig);
     }
   })();
-
-  /* The eight tools mounted on the last link of the platform arm, one checkbox each.
-     Same technique as the component chips of the artifact, the public scene graph API:
-     a tool is hidden by putting its materials in BLEND and taking the alpha of their base
-     colour factor to zero, and the original alpha mode and factor are written back when it
-     comes on again. What makes it exact here is the model and not the script:
-     prune_platform.py gave every tool a private copy of the materials it shared with the
-     other seven, renamed tool--<slug>--<original>, so a prefix on the material name selects
-     one tool and nothing else. The seven screws and nuts that fix the pointers to the link
-     are siblings of the tools in the CAD tree and belong to no tool, so they always stay.
-     Without JavaScript the menu is a plain list of checked boxes and the model is whole. */
-  (function () {
-    var viewer = document.getElementById('mv-platform');
-    if (!viewer) return;
-    var checks = Array.prototype.slice.call(document.querySelectorAll('.tool-check'));
-    if (!checks.length) return;
-    var count = document.querySelector('.mv-menu-n[data-count]');
-    var saved = {};
-
-    function materials(slug) {
-      var model = viewer.model;
-      if (!model || !model.materials) return [];
-      var p = 'tool--' + slug + '--';
-      return model.materials.filter(function (m) {
-        return m.name && m.name.lastIndexOf(p, 0) === 0;
-      });
-    }
-
-    /* reading the pbr block of a material the scene never draws throws, the element
-       loads its materials lazily: a material that cannot be read is simply left alone */
-    function remember(m) {
-      if (!saved[m.name]) {
-        try {
-          saved[m.name] = {
-            mode: m.getAlphaMode ? m.getAlphaMode() : 'OPAQUE',
-            factor: m.pbrMetallicRoughness.baseColorFactor.slice()
-          };
-        } catch (e) { return null; }
-      }
-      return saved[m.name];
-    }
-
-    function apply(slug, on) {
-      materials(slug).forEach(function (m) {
-        var was = remember(m);
-        if (!was) return;
-        if (on) {
-          m.setAlphaMode(was.mode);
-          m.pbrMetallicRoughness.setBaseColorFactor(was.factor);
-        } else {
-          m.setAlphaMode('BLEND');
-          m.pbrMetallicRoughness.setBaseColorFactor(
-            [was.factor[0], was.factor[1], was.factor[2], 0]);
-        }
-      });
-    }
-
-    function tally() {
-      var on = checks.filter(function (c) { return c.checked; }).length;
-      if (count) count.textContent = on + ' of ' + checks.length;
-    }
-
-    checks.forEach(function (c) {
-      c.addEventListener('change', function () {
-        apply(c.getAttribute('data-tool'), c.checked);
-        tally();
-      });
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('.mv-menu-all button'), function (b) {
-      b.addEventListener('click', function () {
-        var on = b.getAttribute('data-all') === '1';
-        checks.forEach(function (c) {
-          c.checked = on;
-          apply(c.getAttribute('data-tool'), on);
-        });
-        tally();
-      });
-    });
-    /* a box unticked before the model finished loading is applied once it has */
-    viewer.addEventListener('load', function () {
-      checks.forEach(function (c) {
-        if (!c.checked) apply(c.getAttribute('data-tool'), false);
-      });
-      tally();
-    });
-    tally();
-  })();
-
-  /* Featured block only, two moves that both read the scroll position: the pieces arrive
-     as they enter the screen, and the rail of the steps is filled as the block is scrolled,
-     the step nearest the middle of the screen being the one lit. Everything is progressive
-     and additive: the .reveal class is added here and never in the markup and the rail is a
-     plain line by default, so without JavaScript, with no IntersectionObserver, or under
-     prefers-reduced-motion the block is simply all visible and all rules drawn. */
-  (function () {
-    /* the page carries two featured blocks now, the artifact and the platform, and each
-       one gets its own reveal, its own rail and its own line of phases: one closure per
-       block, so the two never share a state */
-    Array.prototype.forEach.call(document.querySelectorAll('.feature'), setup);
-
-    function setup(feature) {
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var hasIO = 'IntersectionObserver' in window;
-
-    var items = feature.querySelectorAll('.rv');
-    if (hasIO && items.length && !reduce) {
-      feature.classList.add('reveal');
-      var arrive = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
-          e.target.classList.add('is-in');
-          arrive.unobserve(e.target);
-        });
-      }, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
-      Array.prototype.forEach.call(items, function (el) { arrive.observe(el); });
-    }
-
-    /* the rail and the current step, both from one measurement per frame of scroll */
-    var steps = feature.querySelectorAll('.step');
-    var wrap = feature.querySelector('.steps-wrap');
-    if (!steps.length || !wrap) return;
-    if (reduce) wrap.style.setProperty('--p', '1');
-    var waiting = false;
-
-    function update() {
-      waiting = false;
-      var mid = window.innerHeight / 2;
-      var first = steps[0].getBoundingClientRect();
-      var last = steps[steps.length - 1].getBoundingClientRect();
-      var span = last.bottom - first.top;
-      if (!reduce && span > 0) {
-        var p = Math.max(0, Math.min(1, (mid - first.top) / span));
-        wrap.style.setProperty('--p', p.toFixed(3));
-      }
-      var box = feature.getBoundingClientRect();
-      var onScreen = box.bottom > 0 && box.top < window.innerHeight;
-      var best = null, bestGap = Infinity;
-      Array.prototype.forEach.call(steps, function (el) {
-        var r = el.getBoundingClientRect();
-        var gap = Math.abs((r.top + r.bottom) / 2 - mid);
-        if (gap < bestGap) { bestGap = gap; best = el; }
-      });
-      Array.prototype.forEach.call(steps, function (el) {
-        el.classList.toggle('is-active', onScreen && el === best);
-      });
-    }
-
-    function ask() {
-      if (waiting) return;
-      waiting = true;
-      window.requestAnimationFrame(update);
-    }
-
-    window.addEventListener('scroll', ask, { passive: true });
-    window.addEventListener('resize', ask);
-    window.addEventListener('load', ask);
-    update();
-
-    /* The line of phases at the top of the column is a display, not a control: it shows
-       which of the four is being read and that is the whole of its job. The same names are
-       the four headings a few pixels below, so a click could only scroll to something
-       already on screen, which is interaction without a purpose. */
-    var boxes = Array.prototype.slice.call(feature.querySelectorAll('.phases span[data-flow]'));
-    if (boxes.length) {
-      var mark = function () {
-        var current = feature.querySelector('.step.is-active');
-        var key = current ? current.getAttribute('data-flow') : null;
-        boxes.forEach(function (g) {
-          g.classList.toggle('on', g.getAttribute('data-flow') === key);
-        });
-      };
-      window.addEventListener('scroll', mark, { passive: true });
-      window.addEventListener('resize', mark);
-      mark();
-    }
-
-    /* the four surface names in the qualification phase light their own pin on the model,
-       which is the one link between the text and the piece beside it */
-    Array.prototype.forEach.call(feature.querySelectorAll('.surf button'), function (b) {
-      b.addEventListener('click', function () {
-        var i = parseInt(b.getAttribute('data-spot'), 10) - 1;
-        if (window.__hsSelect) window.__hsSelect(i);
-      });
-    });
-    }
-  })();
 </script>
-
 
 <script src="/assets/js/mesh-field.js" defer></script>
 </body>
