@@ -310,6 +310,7 @@
     'uniform vec2 u_centre;',
     'uniform vec2 u_ptr;',
     'uniform float u_amp;',
+    'uniform float u_lit;',
     'uniform vec2 u_column;',
     'uniform mediump float u_feather;',
     'uniform float u_dpr;',
@@ -326,15 +327,15 @@
        downstream has to know whether the light came from height or distance. */
     'float fall(vec2 p) {',
     '  float u = clamp(1.0 - length(p - u_ptr) / RADIUS, 0.0, 1.0);',
-    '  return u * u * (3.0 - 2.0 * u) * u_amp;',
+    '  return u * u * (3.0 - 2.0 * u) * u_lit;',
     '}',
     'vec3 lift(vec2 p) {',
     '  vec2 d = p - u_ptr;',
     '  float r = length(d);',
     '  float u = clamp(1.0 - r / RADIUS, 0.0, 1.0);',
-    '  float f = u * u * (3.0 - 2.0 * u) * u_amp;',
+    '  float f = u * u * (3.0 - 2.0 * u) * u_lit;',
     '  float z = PEAK * f;',
-    '  float g = PEAK * u_amp * 6.0 * u * (1.0 - u) / RADIUS;',
+    '  float g = PEAK * u_lit * 6.0 * u * (1.0 - u) / RADIUS;',
     '  vec2 q = u_centre + (p - u_centre) * (DEPTH / (DEPTH - z)) + d * (SLIDE * g / max(r, 0.5));',
     '  return vec3(q, f);',
     '}',
@@ -502,7 +503,7 @@
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { gl.deleteProgram(p); return null; }
     return p;
   }
-  var UNIFORMS = ['u_res', 'u_centre', 'u_ptr', 'u_amp', 'u_column', 'u_feather',
+  var UNIFORMS = ['u_res', 'u_centre', 'u_ptr', 'u_amp', 'u_lit', 'u_column', 'u_feather',
                   'u_dpr', 'u_low', 'u_mid', 'u_high', 'u_hot', 'u_was', 'u_wasf'];
   function uniforms(p) {
     var u = {};
@@ -730,7 +731,7 @@
   var hotCur = -1, hotWas = -1, hotF = 0;
 
   function pickHot(dt) {
-    var want = amp > 0.02 ? hotFace(px, py) : -1;
+    var want = amp > 0.02 && !quiet ? hotFace(px, py) : -1;
     if (want !== hotCur) {
       var take = true;
       if (want >= 0 && hotCur >= 0) {
@@ -756,6 +757,7 @@
     gl.useProgram(faceProg);
     gl.uniform2f(faceU.u_ptr, px, py);
     gl.uniform1f(faceU.u_amp, amp);
+    gl.uniform1f(faceU.u_lit, amp * lit);
     gl.uniform2f(faceU.u_hot,
       hotCur >= 0 ? triC[hotCur * 2] : -9999, hotCur >= 0 ? triC[hotCur * 2 + 1] : -9999);
     gl.uniform2f(faceU.u_was,
@@ -772,6 +774,7 @@
     gl.useProgram(lineProg);
     gl.uniform2f(lineU.u_ptr, px, py);
     gl.uniform1f(lineU.u_amp, amp);
+    gl.uniform1f(lineU.u_lit, amp * lit);
     gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf);
     gl.enableVertexAttribArray(2);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 24, 0);
@@ -779,11 +782,12 @@
     gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 24, 16);
     gl.drawArrays(gl.TRIANGLES, 0, lineVerts);
 
-    if (amp === 0) return;   /* the nodes belong to the pointer, not to the page */
+    if (amp * lit === 0) return;   /* the nodes belong to the pointer, not to the page */
 
     gl.useProgram(pointProg);
     gl.uniform2f(pointU.u_ptr, px, py);
     gl.uniform1f(pointU.u_amp, amp);
+    gl.uniform1f(pointU.u_lit, amp * lit);
     gl.bindBuffer(gl.ARRAY_BUFFER, pointBuf);
     gl.disableVertexAttribArray(1);
     gl.disableVertexAttribArray(2);
@@ -899,16 +903,55 @@
     qEl.style.display = 'none';
   }
 
+  var PRESS_ROLE = { button: 1, link: 1, slider: 1, tab: 1, 'switch': 1, checkbox: 1, radio: 1,
+                     menuitem: 1, option: 1, dialog: 1 };
   function interactive(node) {
     while (node && node !== document.body) {
       if (node.nodeType === 1) {
         var t = node.tagName;
         if (t === 'A' || t === 'BUTTON' || t === 'INPUT' || t === 'SELECT' ||
-            t === 'TEXTAREA' || t === 'SUMMARY' || t === 'LABEL' ||
+            t === 'TEXTAREA' || t === 'SUMMARY' || t === 'LABEL' || t === 'DIALOG' ||
             t === 'MODEL-VIEWER' || t === 'VIDEO' || t === 'IFRAME') return true;
         if (node.className === 'mesh-quote') return 'quote';
+        var role = node.getAttribute('role');
+        if (role && PRESS_ROLE[role]) return true;
+        var ti = node.getAttribute('tabindex');
+        if (ti !== null && ti !== '-1') return true;
+        var cl = node.classList;
+        if (cl && (cl.contains('win') || cl.contains('veil') || cl.contains('titlebar'))) return true;
       }
       node = node.parentNode;
+    }
+    return false;
+  }
+
+  /* ---- keeping out of the way of a click -----------------------------------
+     A lit facet beside a button looks like one more thing to press, and one
+     under a link is noise behind the word being aimed at (Federico, 2026-12-09).
+     So the lit patch -- the hot face, the graded faces round it, the lift, the
+     nodes -- belongs to the empty background only: with the pointer on a
+     control, or within NEAR of one, it sinks in QUIET_OUT and only the resting
+     lattice stays, which is a few levels above black. It comes back QUIET_HOLD
+     after the pointer is clear, so crossing the gap between two rows of a list
+     does not make it blink. The test is a hit test at the pointer and on a ring
+     of eight points round it, once per frame and only when the pointer or the
+     page under it has moved. A click that lands in the quiet zone opens no
+     quote: a press that missed a button by a few pixels must not be answered
+     by a card. */
+  var NEAR       = 30;   /* css px round the pointer that must be free of controls */
+  var QUIET_OUT  = 55;   /* ms, the patch sinking as a control comes under the hand */
+  var QUIET_IN   = 150;  /* ms, the patch rising again on open background */
+  var QUIET_HOLD = 130;  /* ms the pointer must stay clear before it does */
+  var RING = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]];
+  var PRESS_CURSOR = { pointer: 1, grab: 1, grabbing: 1, move: 1 };
+
+  function pressable(x, y) {
+    for (var i = 0; i < RING.length; i++) {
+      var el = document.elementFromPoint(x + RING[i][0] * NEAR, y + RING[i][1] * NEAR);
+      if (!el || el === document.body || el === docEl) continue;
+      if (interactive(el)) return true;
+      var c = window.getComputedStyle(el).cursor;
+      if (PRESS_CURSOR[c] || c.indexOf('resize') >= 0) return true;
     }
     return false;
   }
@@ -963,6 +1006,7 @@
     var what = interactive(e.target);
     if (what === 'quote') { hideQuote(); return; }   /* click it to dismiss it */
     if (what) return;                                /* a link is a link */
+    if (pressable(e.clientX, e.clientY)) return;     /* and a near miss is not a wish for a quote */
     var sel = window.getSelection && window.getSelection();
     if (sel && String(sel).length) return;           /* they were selecting text */
     if (qOpen) { hideQuote(); return; }              /* one at a time */
@@ -1000,6 +1044,7 @@
      frame on screen is, by construction, the frame that would come next. */
   var tx = 0, ty = 0, px = 0, py = 0, amp = 0;
   var live = false, dead = false, raf = 0, last = 0;
+  var lit = 1, quiet = false, clearAt = 0, probeX = -1, probeY = -1, probeDirty = true;
 
   function wake() {
     if (!raf && !dead) { last = performance.now(); raf = requestAnimationFrame(frame); }
@@ -1026,11 +1071,25 @@
     if (da < 0.01 && da > -0.01) amp = goal;   /* below the first visible edge either way */
     else amp += da * (1 - Math.exp(-dt / (live ? FADE_IN : FADE_OUT)));
 
+    /* on the background, or on (or beside) something to press? */
+    if (live && (probeDirty || tx !== probeX || ty !== probeY)) {
+      probeDirty = false; probeX = tx; probeY = ty;
+      if (pressable(tx, ty)) {
+        if (amp < 0.05) lit = 0;          /* arriving straight onto a control: never lit at all */
+        quiet = true; clearAt = 0;
+      } else if (quiet && !clearAt) clearAt = now;
+    }
+    if (quiet && clearAt && now - clearAt >= QUIET_HOLD) { quiet = false; clearAt = 0; }
+    var lgoal = quiet ? 0 : 1;
+    var dl = lgoal - lit;
+    if (dl < 0.01 && dl > -0.01) lit = lgoal;
+    else lit += dl * (1 - Math.exp(-dt / (quiet ? QUIET_OUT : QUIET_IN)));
+
     pickHot(dt);
     draw();
 
     /* still: stop, and the frame on screen is the one that would come next */
-    if (px === tx && py === ty && amp === goal && hotF === 0) return;
+    if (px === tx && py === ty && amp === goal && hotF === 0 && lit === lgoal && !clearAt) return;
     raf = requestAnimationFrame(frame);
   }
 
@@ -1079,6 +1138,11 @@
     leave();
   }, { passive: true });
   window.addEventListener('blur', leave);
+  /* the page can move under a still pointer: the wheel, a key, a tour */
+  window.addEventListener('scroll', function () {
+    probeDirty = true;
+    if (live) wake();
+  }, { passive: true, capture: true });
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) leave();
   });
