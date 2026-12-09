@@ -197,6 +197,184 @@
       .surf button,
       .hs-pin{transition:none}
     }
+    /* ---- the influence factors, in the text of stage 03: five families side by side, no
+       fill. The family is a label (.kind); a factor the study crosses is in the accent with
+       its levels under it in text-2; the other factors run on one line in text-3 ---- */
+    .fx-fams{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:var(--sp-4);
+    }
+    .fx-on,
+    .fx-l,
+    .fx-out{
+      margin:var(--sp-1) 0 0;
+      font-size:var(--fs-sm);
+      line-height:var(--lh);
+    }
+    .fx-on dt{font-weight:var(--w-strong);color:var(--accent-text)}
+    .fx-on dd{margin:0;color:var(--text-2)}
+    .fx-on dd + dt{margin-top:var(--sp-1)}
+    .fx-l{color:var(--text-3)}
+    .fx-l > li{display:inline}
+    .fx-l > li + li::before{content:"\00B7";margin:0 var(--sp-1);color:var(--text-4)}
+    .fx-out{color:var(--text-3)}
+    .fx-src{
+      margin-top:var(--sp-4);
+      font-size:var(--fs-sm);
+      line-height:var(--lh);
+      color:var(--text-3);
+    }
+
+    @media (min-width:800px){
+      .fx-fams{grid-template-columns:repeat(3,minmax(0,1fr))}
+    }
+    /* ---- the uncertainty budget: a calculation in five steps, on the stage's own fill.
+       The millimetre line keeps one scale for every choice; the variances stack on their
+       own rows, so a contribution that is a hair still has its name. Colour: the errors in
+       the control fills, the contributions in text-3, u in text-1, U in the accent ---- */
+    .budget{
+      --ub-run-w:150px;                 /* the column of the five steps, wide screens */
+      --ub-curve-h:72px;                /* the normal curve at its tallest */
+      --ub-tick:6px;                    /* a numbered tick of the millimetre line; a plain one is half */
+      --ub-stroke:1.5px;                /* the curve, the mean, a drawn glyph */
+      --ub-bar-h:8px;                   /* a variance on its row */
+      --ub-iv-h:6px;                    /* the intervals, plus or minus u and U */
+      --ub-hair:1px;                    /* the least a variance is drawn: a hair, never nothing */
+      --ub-glyph-w:20px;                /* the glyph of a distribution */
+      --ub-glyph-h:14px;
+    }
+    .budget sub,
+    .budget sup{line-height:0}
+    .ub-box{
+      display:grid;
+      grid-template-columns:minmax(0,1fr);
+      gap:var(--sp-4);
+      padding:var(--sp-4);
+    }
+    .al-run.ub-run{position:static;align-self:start;max-width:none}
+    .ub-draw{min-width:0}
+
+    /* the errors: their two figures, then the curve on the millimetre line */
+    .ub-cap{
+      display:flex;
+      flex-wrap:wrap;
+      gap:var(--sp-1) var(--sp-4);
+      font-size:var(--fs-sm);
+      line-height:var(--lh);
+      color:var(--text-3);
+    }
+    .ub-cap b{font-weight:var(--w-strong);color:var(--text-1);font-variant-numeric:tabular-nums}
+    .ub-field{margin-top:var(--sp-2)}
+    .ub-strip{position:relative;height:calc(var(--fs-xs) * var(--lh))}
+    .ub-at,
+    .ub-unit{
+      position:absolute;
+      top:0;
+      font-size:var(--fs-xs);
+      line-height:var(--lh);
+      color:var(--text-4);
+      white-space:nowrap;
+      font-variant-numeric:tabular-nums;
+    }
+    .ub-at{left:calc(var(--m) * 100%);transform:translateX(-50%)}
+    .ub-unit{right:0}
+    .ub-mlb,
+    .ub-tu{color:var(--text-1)}
+    .ub-tU{color:var(--accent-text)}
+    .ub-curve,
+    .ub-ticks{display:block;width:100%;overflow:visible}
+    .ub-curve{height:var(--ub-curve-h);transform-origin:bottom}
+    .ub-ticks{height:var(--ub-tick)}
+    .ub-curve path,
+    .ub-ticks path{vector-effect:non-scaling-stroke}
+    .ub-area{fill:var(--control)}
+    .ub-band{fill:var(--control-hover)}
+    .ub-line{fill:none;stroke:var(--text-3);stroke-width:var(--ub-stroke)}
+    .ub-mean{fill:none;stroke:var(--text-1);stroke-width:var(--ub-stroke)}
+    .ub-ticks path{fill:none;stroke:var(--text-4);stroke-width:1px}
+    /* plus or minus u and U on one track: U, in the accent, grows out from under u */
+    .ub-ivb{
+      position:absolute;
+      top:50%;
+      left:calc(50% - var(--h) * 50%);
+      width:calc(var(--h) * 100%);
+      height:var(--ub-iv-h);
+      margin-top:calc(var(--ub-iv-h) / -2);
+      border-radius:var(--pill);
+      transform-origin:center;
+    }
+    .ub-ivU{background:var(--accent)}
+    .ub-ivu{background:var(--text-1)}
+
+    /* the four contributions and their sum: one row each, the variance at the end */
+    .ub-tab{
+      width:100%;
+      margin-top:var(--sp-4);
+      border-collapse:collapse;
+      border-spacing:0;
+      font-size:var(--fs-sm);
+      line-height:var(--lh);
+    }
+    .ub-tab th,
+    .ub-tab td{
+      padding:var(--sp-1) var(--sp-3) var(--sp-1) 0;
+      font-weight:var(--w);
+      text-align:left;
+      white-space:nowrap;
+      vertical-align:middle;
+    }
+    .ub-tab th{color:var(--text-2)}
+    .ub-d{margin-left:var(--sp-2);font-size:var(--fs-xs);color:var(--text-4)}
+    .ub-g svg{display:block;width:var(--ub-glyph-w);height:var(--ub-glyph-h)}
+    .ub-gf{fill:var(--text-3)}
+    .ub-gs{fill:none;stroke:var(--text-3);stroke-width:var(--ub-stroke)}
+    .ub-f{color:var(--text-3)}
+    .ub-v{text-align:right;color:var(--text-1);font-variant-numeric:tabular-nums}
+    .ub-tab .ub-b{width:100%;padding-right:0}
+    .ub-track{position:relative;display:block;height:calc(var(--fs-sm) * var(--lh))}
+    .ub-seg{
+      position:absolute;
+      top:50%;
+      left:calc(var(--x) * 100%);
+      width:max(var(--ub-hair),calc(var(--w) * 100%));
+      height:var(--ub-bar-h);
+      margin-top:calc(var(--ub-bar-h) / -2);
+      background:var(--text-3);
+      transform-origin:left;
+    }
+    .ub-sum th,
+    .ub-sum td{padding-top:var(--sp-3)}
+    .ub-sum th{color:var(--text-1)}
+    .ub-sum .ub-seg{background:var(--text-1)}
+
+    /* the result: the one figure in the accent */
+    .ub-res{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:baseline;
+      gap:var(--sp-1) var(--sp-3);
+      margin-top:var(--sp-4);
+    }
+    .ub-res b{
+      font-size:var(--fs-fig);
+      font-weight:var(--w-strong);
+      line-height:var(--lh-fig);
+      color:var(--accent-text);
+      font-variant-numeric:tabular-nums;
+    }
+    .ub-res-t{font-size:var(--fs-sm);line-height:var(--lh);color:var(--text-3)}
+
+    @media (min-width:900px){
+      .ub-box{grid-template-columns:var(--ub-run-w) minmax(0,1fr)}
+    }
+    @media (max-width:600px){
+      .budget{--ub-curve-h:56px}
+      .ub-box{padding:var(--sp-3) var(--sp-2)}
+      .ub-d{display:none}
+      .ub-tab th,
+      .ub-tab td{padding-right:var(--sp-2)}
+    }
   </style>
   <!-- preload:start (add_preload.py) -->
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*.html"},{"href_matches":"/"}]},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>
@@ -406,6 +584,39 @@
               <h3>Thirty-nine points per replication</h3>
               <p class="lead">Each replication takes three points first: L1 is the origin, L1 to L2 the x axis, L3 fixes the plane. Then the tip rests in the 36 divots in a fixed sequence. Four factors are crossed.</p>
               <ul class="spec"><li><b>3 + 36</b><span>points in one replication</span></li><li><b>48</b><span>treatments, 4 &#215; 2 &#215; 2 &#215; 3</span></li><li><b>5</b><span>replications per condition</span></li><li><b>2160</b><span>errors per system, 48 &#215; 9 &#215; 5</span></li></ul>
+              <!-- The five families of the Ishikawa diagram (Fig. 7), each with its factors, the
+                   names of the paper. The four factors the plan crosses (Fig. 8a) come first in
+                   their family, in the accent, each with its levels; the rest follow in text-3. -->
+              <div class="obj fx">
+                <p class="obj-t">Influence factors: five families, four crossed in the study</p>
+                <ul class="fx-fams">
+                  <li>
+                    <p class="kind">AR interaction dynamics</p>
+                    <dl class="fx-on"><dt>tool-device distance</dt><dd>Min, Max</dd></dl>
+                    <ul class="fx-l"><li>gesture</li><li>feedback nature</li><li>ergonomics</li><li>augmented content</li></ul>
+                  </li>
+                  <li>
+                    <p class="kind">Tracking system setup</p>
+                    <ul class="fx-l"><li>camera configuration</li><li>camera specifications</li><li>tracking algorithm</li><li>detection principle</li><li>tooltip offset</li></ul>
+                  </li>
+                  <li>
+                    <p class="kind">Point picking</p>
+                    <dl class="fx-on"><dt>artifact pose (rotation)</dt><dd>0&#176;, 180&#176; to the tracking system</dd><dt>operator</dt><dd>three participants, blocked</dd></dl>
+                    <ul class="fx-l"><li>tool holding</li><li>tool orientation</li></ul>
+                  </li>
+                  <li>
+                    <p class="kind">Measurand</p>
+                    <dl class="fx-on"><dt>geometry</dt><dd>planar horizontal, planar tilted, spherical concave, spherical convex</dd></dl>
+                    <ul class="fx-l"><li>dimensions</li><li>pose</li><li>accessibility</li></ul>
+                  </li>
+                  <li>
+                    <p class="kind">Environment</p>
+                    <ul class="fx-l"><li>light conditions</li><li>line of sight</li><li>background</li></ul>
+                    <p class="fx-out">Not in the plan: the study keeps to controlled indoor conditions.</p>
+                  </li>
+                </ul>
+                <p class="fx-src">Fig. 7 and Fig. 8a of the paper.</p>
+              </div>
 
               <div class="obj"><p class="obj-t">What is actually measured</p><div class="eq"><math display="block"><mrow><msub><mi>e</mi><mi>x</mi></msub><mo>=</mo><msubsup><mi>p</mi><mi>x</mi><mi>L</mi></msubsup><mo>&#8722;</mo><msubsup><mi>q</mi><mi>x</mi><mi>L</mi></msubsup></mrow></math><span class="num">(8)</span></div><p class="key"><b>p</b> is the tracked point, <b>q</b> the qualified one, both first carried into the local frame <b>L</b> of the artifact. The error is then a subtraction per axis, written for x and identical for y and z; the paper also uses their Euclidean distance.</p></div>
               <ul class="step-facts"><li>Two systems were tested: the HoloLens 2, where an air tap stores a point, and a stereo pair of RealSense SR305, where a key does.</li><li>Equations 2 to 9 of the paper.</li></ul>
@@ -414,13 +625,12 @@
               <h3>Accuracy with its uncertainty</h3>
               <p class="lead">A generalized linear model, terms selected stepwise at 15 percent, says which factors matter. Accuracy, reproducibility and an expanded uncertainty at 95 percent then make two tracking systems comparable.</p>
               <ul class="spec"><li><b>5.071 mm</b><span>expanded uncertainty of the Euclidean distance, HoloLens 2</span></li><li><b>6.800 mm</b><span>the same for the RealSense stereo pair</span></li><li><b>k = 2</b><span>coverage factor, 95 percent</span></li><li><b>3.489 mm</b><span>HoloLens 2 on the horizontal plane alone, at the maximum distance</span></li></ul>
-              <div class="obj"><p class="obj-t">Accuracy, precision, and the uncertainty around them</p>
+              <div class="obj"><p class="obj-t">Accuracy and reproducibility</p>
               <div class="eqs">
                 <div class="eq-r"><math display="block" class="lhs"><mrow><mi>Acc</mi><mo stretchy="false">(</mo><msubsup><mi>p</mi><mi>x</mi><mi>L</mi></msubsup><mo stretchy="false">)</mo></mrow></math><math display="block" class="rel"><mo>=</mo></math><math display="block" class="rhs"><mrow><msub><mover><mi>e</mi><mo>&#175;</mo></mover><mi>x</mi></msub><mo>=</mo><mfrac><mrow><munderover><mo>&#8721;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>e</mi><mrow><mi>x</mi><mi>i</mi></mrow></msub></mrow><mi>n</mi></mfrac></mrow></math><span class="num">(10)</span></div>
                 <div class="eq-r"><math display="block" class="lhs"><mrow><mi>Repr</mi><mo stretchy="false">(</mo><msubsup><mi>p</mi><mi>x</mi><mi>L</mi></msubsup><mo stretchy="false">)</mo></mrow></math><math display="block" class="rel"><mo>=</mo></math><math display="block" class="rhs"><mrow><mi>s</mi><mo stretchy="false">(</mo><msub><mi>e</mi><mi>x</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msqrt><mfrac><mrow><munderover><mo>&#8721;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="false">(</mo><msub><mi>e</mi><mrow><mi>x</mi><mi>i</mi></mrow></msub><mo>&#8722;</mo><msub><mover><mi>e</mi><mo>&#175;</mo></mover><mi>x</mi></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow><mrow><mi>n</mi><mo>&#8722;</mo><mn>1</mn></mrow></mfrac></msqrt></mrow></math><span class="num">(11)</span></div>
-                <div class="eq-r"><math display="block" class="lhs"><mrow><mi>U</mi><mo stretchy="false">(</mo><msup><mi>p</mi><mi>L</mi></msup><mo stretchy="false">)</mo></mrow></math><math display="block" class="rel"><mo>=</mo></math><math display="block" class="rhs"><mrow><msub><mi>t</mi><mrow><mn>1</mn><mo>&#8722;</mo><mfrac><mrow><mn>1</mn><mo>&#8722;</mo><mi>P</mi></mrow><mn>2</mn></mfrac><mo>,</mo><mi>&#957;</mi></mrow></msub><mo>&#8901;</mo><msub><mi>u</mi><mrow><msup><mi>p</mi><mi>L</mi></msup></mrow></msub></mrow></math><span class="num">(14)</span></div>
-              </div><p class="key">Written for x, the same for the other axes: <b>n</b> repetitions, <b>&#275;</b> the mean error, <b>s</b> its standard deviation. The combined standard uncertainty <b>u</b> adds the calibration of the artifact and the resolution of the device in quadrature; the last line expands it to 95 percent with the Student <b>t</b> quantile at <b>&#957;</b> degrees of freedom.</p></div>
-              <ul class="step-facts"><li>Read against a tolerance, as in ISO 14253-1: for a safe zone of 10 mm in pelvic tumour resection the HoloLens 2 conforms and the stereo pair is not recommended; for the 3.8 mm of pedicle screw placement on L5 neither conforms.</li><li>Equations 10, 11 and 14, Tables 5 and 6 of the paper. The budget behind <i>u</i> is <a href="#uncertainty">animated below</a>.</li></ul>
+              </div><p class="key">Written for x, the same for the other axes: <b>n</b> errors, <b>&#275;</b> their mean, <b>s</b> their standard deviation. Both enter the uncertainty budget below, with the calibration of the artifact and the resolution of the device.</p></div>
+              <ul class="step-facts"><li>Read against a tolerance, as in ISO 14253-1: for a safe zone of 10 mm in pelvic tumour resection the HoloLens 2 conforms and the stereo pair is not recommended; for the 3.8 mm of pedicle screw placement on L5 neither conforms.</li><li>Equations 10 and 11, Tables 5 and 6 of the paper. The budget behind <i>u</i> is <a href="#uncertainty">animated below</a>.</li></ul>
             </li>
           </ol>
           </div>
@@ -432,6 +642,117 @@
         </div>
       </div>
 
+      <section class="sub" id="uncertainty">
+        <h3>From the errors to an expanded uncertainty</h3>
+        <p class="lead">Every tracked coordinate carries an uncertainty. The budget of the paper adds
+          four contributions in quadrature and expands the result to 95 percent.</p>
+        <!-- One window. The figure is a calculation, played in five steps on the values of
+             Tables 4 and 5: every number printed is a number of the tables, as the tables print
+             it; the script computes only geometry (the curve, the stacked variances, the
+             intervals). The markup holds the last state of the default choice, HoloLens 2 and
+             e_d, so the figure reads whole without the script. The steps are the rail of the
+             alignment figure (.al-run), in the flow instead of over the drawing. -->
+        <figure class="budget win">
+          <div class="win-bar"><div class="win-head"><p class="win-name">Uncertainty budget</p></div></div>
+          <!-- play, a step back and a step forward: written by the script, the toolbar of the window -->
+          <div class="win-tools"></div>
+          <div class="win-stage stage">
+            <div class="ub-box">
+              <ol class="al-run ub-run" aria-live="polite">
+                <li><span class="al-fill"></span>Errors</li>
+                <li><span class="al-fill"></span>Four contributions</li>
+                <li><span class="al-fill"></span>Sum in quadrature</li>
+                <li><span class="al-fill"></span>Combined uncertainty</li>
+                <li>Expanded uncertainty</li>
+              </ol>
+              <div class="ub-draw">
+                <p class="ub-cap"><span class="ub-c1">Mean error <i>&#275;</i> <b><span data-k="acc">2.7111</span> mm</b></span><span class="ub-c2">Standard deviation <i>s</i> <b><span data-k="s">1.9680</span> mm</b></span></p>
+                <!-- the millimetre line, one scale for every choice: 12 mm each side of zero.
+                     Above it the errors, below it the intervals. Every value drawn here is
+                     also text in the caption above, the table and the result below. -->
+                <div class="ub-field" aria-hidden="true">
+                  <div class="ub-strip"><span class="ub-at ub-mlb" style="--m:0.613"><i>&#275;</i></span></div>
+                  <svg class="ub-curve" viewBox="0 0 240 100" preserveAspectRatio="none" focusable="false">
+                    <path class="ub-area" d="M68.4 100L68.4 100L71.7 100L75 99.9L78.2 99.8L81.5 99.7L84.8 99.5L88.1 99.2L91.4 98.7L94.6 97.9L97.9 96.7L101.2 95.1L104.5 92.9L107.8 89.9L111 86.1L114.3 81.5L117.6 75.9L120.9 69.4L124.2 62.4L127.4 54.9L130.7 47.5L134 40.5L137.3 34.4L140.6 29.7L143.8 26.7L147.1 25.6L150.4 26.7L153.7 29.7L157 34.4L160.2 40.5L163.5 47.5L166.8 54.9L170.1 62.4L173.4 69.4L176.6 75.9L179.9 81.5L183.2 86.1L186.5 89.9L189.8 92.9L193 95.1L196.3 96.7L199.6 97.9L202.9 98.7L206.2 99.2L209.4 99.5L212.7 99.7L216 99.8L219.3 99.9L222.6 100L225.8 100L225.8 100Z"/>
+                    <path class="ub-band" d="M127.4 100L127.4 54.9L130.7 47.5L134 40.5L137.3 34.4L140.6 29.7L143.8 26.7L147.1 25.6L150.4 26.7L153.7 29.7L157 34.4L160.2 40.5L163.5 47.5L166.8 54.9L166.8 100Z"/>
+                    <path class="ub-line" d="M68.4 100L71.7 100L75 99.9L78.2 99.8L81.5 99.7L84.8 99.5L88.1 99.2L91.4 98.7L94.6 97.9L97.9 96.7L101.2 95.1L104.5 92.9L107.8 89.9L111 86.1L114.3 81.5L117.6 75.9L120.9 69.4L124.2 62.4L127.4 54.9L130.7 47.5L134 40.5L137.3 34.4L140.6 29.7L143.8 26.7L147.1 25.6L150.4 26.7L153.7 29.7L157 34.4L160.2 40.5L163.5 47.5L166.8 54.9L170.1 62.4L173.4 69.4L176.6 75.9L179.9 81.5L183.2 86.1L186.5 89.9L189.8 92.9L193 95.1L196.3 96.7L199.6 97.9L202.9 98.7L206.2 99.2L209.4 99.5L212.7 99.7L216 99.8L219.3 99.9L222.6 100L225.8 100"/>
+                    <path class="ub-mean" d="M147.1 100V25.6"/>
+                  </svg>
+                  <svg class="ub-ticks" viewBox="0 0 240 6" preserveAspectRatio="none" focusable="false"><path d="M0 0H240M0 0v6M10 0v3M20 0v3M30 0v3M40 0v6M50 0v3M60 0v3M70 0v3M80 0v6M90 0v3M100 0v3M110 0v3M120 0v6M130 0v3M140 0v3M150 0v3M160 0v6M170 0v3M180 0v3M190 0v3M200 0v6M210 0v3M220 0v3M230 0v3M240 0v6"/></svg>
+                  <div class="ub-strip"><span class="ub-at" style="--m:0.1667">&#8722;8</span><span class="ub-at" style="--m:0.3333">&#8722;4</span><span class="ub-at" style="--m:0.5">0</span><span class="ub-at" style="--m:0.6667">4</span><span class="ub-at" style="--m:0.8333">8</span><span class="ub-unit">mm</span></div>
+                  <div class="ub-strip"><span class="ub-ivb ub-ivU" style="--h:0.4226"></span><span class="ub-ivb ub-ivu" style="--h:0.2113"></span></div>
+                  <div class="ub-strip"><span class="ub-at ub-tu" style="--m:0.6057"><i>u</i></span><span class="ub-at ub-tU" style="--m:0.7113"><i>U</i></span></div>
+                </div>
+                <table class="ub-tab" aria-label="The four contributions as standard uncertainties, and their combination">
+                  <tbody>
+                    <tr class="ub-r">
+                      <td class="ub-g"><svg viewBox="0 0 20 14" role="img" focusable="false"><title>Uniform distribution</title><path class="ub-gf" d="M3 13V5h14v8z"/></svg></td>
+                      <th scope="row">Accuracy<span class="ub-d">uniform</span></th>
+                      <td class="ub-f">|<i>&#275;</i>| / &#8730;3</td>
+                      <td class="ub-v"><span data-k="ua">1.565</span> mm</td>
+                      <td class="ub-b" aria-hidden="true"><span class="ub-track"><span class="ub-seg" style="--x:0;--w:0.381"></span></span></td>
+                    </tr>
+                    <tr class="ub-r">
+                      <td class="ub-g"><svg viewBox="0 0 20 14" role="img" focusable="false"><title>Normal distribution</title><path class="ub-gf" d="M1 13C5 13 6.5 3 10 3s5 10 9 10z"/></svg></td>
+                      <th scope="row">Reproducibility<span class="ub-d">normal</span></th>
+                      <td class="ub-f"><i>s</i></td>
+                      <td class="ub-v"><span data-k="up">1.968</span> mm</td>
+                      <td class="ub-b" aria-hidden="true"><span class="ub-track"><span class="ub-seg" style="--x:0.381;--w:0.6024"></span></span></td>
+                    </tr>
+                    <tr class="ub-r">
+                      <td class="ub-g"><svg viewBox="0 0 20 14" role="img" focusable="false"><title>Calibration of the artifact</title><path class="ub-gs" d="M2 12.5h16M4 12.5V5M8 12.5V8.5M12 12.5V5M16 12.5V8.5"/></svg></td>
+                      <th scope="row">Traceability<span class="ub-d">calibration</span></th>
+                      <td class="ub-f"><i>u</i><sub>cal</sub></td>
+                      <td class="ub-v"><span data-k="ut">0.002</span> mm</td>
+                      <td class="ub-b" aria-hidden="true"><span class="ub-track"><span class="ub-seg" style="--x:0.9834;--w:0"></span></span></td>
+                    </tr>
+                    <tr class="ub-r">
+                      <td class="ub-g"><svg viewBox="0 0 20 14" role="img" focusable="false"><title>Triangular distribution</title><path class="ub-gf" d="M2 13 10 3l8 10z"/></svg></td>
+                      <th scope="row">Resolution<span class="ub-d">triangular</span></th>
+                      <td class="ub-f">pxl / &#8730;6</td>
+                      <td class="ub-v"><span data-k="ur">0.327</span> mm</td>
+                      <td class="ub-b" aria-hidden="true"><span class="ub-track"><span class="ub-seg" style="--x:0.9834;--w:0.0166"></span></span></td>
+                    </tr>
+                    <tr class="ub-sum">
+                      <td class="ub-g"></td>
+                      <th scope="row">Combined <i>u</i></th>
+                      <td class="ub-f">&#8730;&#931;<i>u</i><sub><i>i</i></sub><sup>2</sup></td>
+                      <td class="ub-v"><span data-k="u">2.536</span> mm</td>
+                      <td class="ub-b" aria-hidden="true"><span class="ub-track"><span class="ub-seg" style="--x:0;--w:1"></span></span></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <p class="ub-res"><b><span data-k="U">5.071</span> mm</b><span class="ub-res-t">Expanded uncertainty <i>U</i> = <i>k</i> &#183; <i>u</i>, <i>k</i> = 2, at 95 percent</span></p>
+              </div>
+            </div>
+            <div class="mv-parts">
+              <span class="parts-t">System</span>
+              <button type="button" class="mv-part" data-sys="hl2" aria-pressed="true">HoloLens 2</button>
+              <button type="button" class="mv-part" data-sys="rs" aria-pressed="false">RealSense stereo</button>
+              <span class="parts-t">Response</span>
+              <button type="button" class="mv-part" data-resp="x" aria-pressed="false" title="Error along x, in the local frame of the artifact">e<sub>x</sub></button>
+              <button type="button" class="mv-part" data-resp="y" aria-pressed="false" title="Error along y, in the local frame of the artifact">e<sub>y</sub></button>
+              <button type="button" class="mv-part" data-resp="z" aria-pressed="false" title="Error along z, in the local frame of the artifact">e<sub>z</sub></button>
+              <button type="button" class="mv-part" data-resp="d" aria-pressed="true" title="Euclidean distance of the three errors">e<sub>d</sub></button>
+            </div>
+          </div>
+          <figcaption class="win-status"><span class="status-text">Values of Tables 4 and 5 of the paper: the worst case,
+            over all 2160 errors of the plan (48 treatments &#215; 9 points &#215; 5 replications); the curve is
+            the normal distribution the model assumes, not a histogram of the data.</span></figcaption>
+        </figure>
+        <div class="obj">
+          <p class="obj-t">The budget, and its expansion to 95 percent</p>
+          <div class="eqs">
+            <div class="eq-r"><math display="block" class="lhs"><mrow><msubsup><mi>u</mi><msup><mi>p</mi><mi>L</mi></msup><mn>2</mn></msubsup></mrow></math><math display="block" class="rel"><mo>=</mo></math><math display="block" class="rhs"><mrow><msubsup><mi>u</mi><mi>Acc</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>u</mi><mi>Prec</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>u</mi><mi>Trac</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>u</mi><mi>Res</mi><mn>2</mn></msubsup></mrow></math><span class="num">(13)</span></div>
+            <div class="eq-r"><math display="block" class="rel"><mo>=</mo></math><math display="block" class="rhs"><mrow><mfrac><msup><mover><mi>e</mi><mo>&#175;</mo></mover><mn>2</mn></msup><mn>3</mn></mfrac><mo>+</mo><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><msubsup><mi>u</mi><mi>cal</mi><mn>2</mn></msubsup><mo>+</mo><mfrac><msup><mi>pxl</mi><mn>2</mn></msup><mn>6</mn></mfrac></mrow></math></div>
+            <div class="eq-r"><math display="block" class="lhs"><mrow><mi>U</mi><mo stretchy="false">(</mo><msup><mi>p</mi><mi>L</mi></msup><mo stretchy="false">)</mo></mrow></math><math display="block" class="rel"><mo>=</mo></math><math display="block" class="rhs"><mrow><msub><mi>t</mi><mrow><mn>1</mn><mo>&#8722;</mo><mfrac><mrow><mn>1</mn><mo>&#8722;</mo><mi>P</mi></mrow><mn>2</mn></mfrac><mo>,</mo><mi>&#957;</mi></mrow></msub><mo>&#8901;</mo><msub><mi>u</mi><mrow><msup><mi>p</mi><mi>L</mi></msup></mrow></msub></mrow></math><span class="num">(14)</span></div>
+          </div>
+          <p class="key"><b>&#275;</b> is the mean error and <b>s</b> its standard deviation, <b>u</b><sub>cal</sub> the
+            calibration uncertainty of the qualified artifact, <b>pxl</b> the pixel size of the AR system. The
+            coverage factor is the Student <b>t</b> quantile at <b>&#957;</b> degrees of freedom, from the
+            Welch-Satterthwaite equation (15); the tables of the paper use <b>k</b> = 2.</p>
+        </div>
+      </section>
       <section class="sub" id="alignment">
         <h3>Aligning the captured points</h3>
         <p class="lead">Three reference points build the local frame: L1 is the origin, L2 gives the
@@ -1068,6 +1389,274 @@
         entries.forEach(function (e) {
           if (e.isIntersecting && !run) { start = null; run = window.requestAnimationFrame(loop); }
           else if (!e.isIntersecting && run) { window.cancelAnimationFrame(run); run = null; last = 1; frame(1); }
+        });
+      }, { threshold: 0.3 }).observe(fig);
+    }
+  })();
+</script>
+<script>
+  /* The uncertainty budget of the paper (eq. 12 to 15, the PUMA method of ISO 14253-2),
+     played on the values of its Tables 4 and 5. Every number written here is a number of
+     the tables, as the tables print it: nothing is recomputed for display. What is
+     computed is geometry only: the normal curve drawn from the mean error and the standard
+     deviation, the lengths of the four variances laid end to end, the half widths of the
+     two intervals. Five steps on one clock: the errors on a millimetre line, the four
+     contributions as standard uncertainties, their variances stacked, the combined
+     uncertainty, the expanded one. The millimetre line keeps one scale for every choice
+     (12 mm each side of zero, the largest U being 6.800 mm), so two systems compare at a
+     glance. It runs once when the figure comes into view, and again on play or on a new
+     chip; if it leaves the view while running it stops on its last state. Under reduced
+     motion the last state is shown at once and the steps change without moving.
+     Plain DOM and SVG, no library. */
+  (function () {
+    var fig = document.querySelector('.budget');
+    if (!fig) return;
+    var MINUS = '−';
+    /* per response: [mean error, standard deviation, u Acc, u Prec, u, U], in mm, as printed;
+       u Trac and u Res are the same on every row of a system */
+    var DATA = {
+      hl2: { trac: '0.002', res: '0.327', rows: {
+        x: [MINUS + '0.3086', '1.9589', '0.178', '1.959', '1.994', '3.988'],
+        y: [MINUS + '0.0811', '2.2577', '0.047', '2.258', '2.282', '4.563'],
+        z: [MINUS + '0.2215', '1.4633', '0.128', '1.463', '1.505', '3.009'],
+        d: ['2.7111', '1.9680', '1.565', '1.968', '2.536', '5.071'] } },
+      rs: { trac: '0.002', res: '0.143', rows: {
+        x: [MINUS + '1.3143', '2.3204', '0.759', '2.320', '2.446', '4.891'],
+        y: [MINUS + '1.0154', '3.1273', '0.586', '3.127', '3.185', '6.370'],
+        z: ['1.2672', '1.8917', '0.732', '1.892', '2.033', '4.067'],
+        d: ['4.1643', '2.3998', '2.404', '2.400', '3.400', '6.800'] } }
+    };
+    function num(s) { return parseFloat(s.replace(MINUS, '-')); }
+    /* One vertical scale for the eight curves: the narrowest reaches the top of the box,
+       so every curve has the same area and a wider spread reads as a lower, broader bell. */
+    var SMIN = Infinity;
+    Object.keys(DATA).forEach(function (k) {
+      Object.keys(DATA[k].rows).forEach(function (r) { SMIN = Math.min(SMIN, num(DATA[k].rows[r][1])); });
+    });
+    var W = 240, H = 100, AX = 12, DENS = 6;   /* viewBox, half range in mm, points per s */
+
+    function q(s) { return fig.querySelector(s); }
+    function qa(s) { return Array.prototype.slice.call(fig.querySelectorAll(s)); }
+    var sysChips = qa('.mv-part[data-sys]'), respChips = qa('.mv-part[data-resp]');
+    var cur = { sys: 'hl2', resp: 'd' };
+    sysChips.concat(respChips).forEach(function (b) {
+      if (b.getAttribute('aria-pressed') !== 'true') return;
+      if (b.hasAttribute('data-sys')) cur.sys = b.getAttribute('data-sys');
+      else cur.resp = b.getAttribute('data-resp');
+    });
+
+    var curve = q('.ub-curve'), area = q('.ub-area'), band = q('.ub-band');
+    var line = q('.ub-line'), mean = q('.ub-mean'), meanLb = q('.ub-mlb');
+    var cap1 = q('.ub-c1'), cap2 = q('.ub-c2');
+    var rows = qa('.ub-r'), segs = qa('.ub-r .ub-seg');
+    var sumHead = q('.ub-sum th'), sumF = q('.ub-sum .ub-f'), sumV = q('.ub-sum .ub-v');
+    var sumSeg = q('.ub-sum .ub-seg');
+    var barU = q('.ub-ivU'), baru = q('.ub-ivu'), labU = q('.ub-tU'), labu = q('.ub-tu');
+    var res = q('.ub-res');
+    var steps = qa('.ub-run li'), fills = qa('.ub-run .al-fill');
+    var ratio = 0.5;   /* u over U of the choice: where U starts to grow from */
+
+    function put(k, v) { var el = q('[data-k="' + k + '"]'); if (el) el.textContent = v; }
+    function f1(v) { return String(Math.round(v * 10) / 10); }
+    function f4(v) { return String(Math.round(v * 1e4) / 1e4); }
+    function X(mm) { return (mm + AX) / (2 * AX) * W; }
+
+    /* everything that depends on the choice: the text, the curve, the bars, the intervals */
+    function paint() {
+      var sys = DATA[cur.sys], row = sys.rows[cur.resp];
+      var m = num(row[0]), s = num(row[1]);
+      put('acc', row[0]); put('s', row[1]);
+      put('ua', row[2]); put('up', row[3]); put('ut', sys.trac); put('ur', sys.res);
+      put('u', row[4]); put('U', row[5]);
+      function Y(mm) { var z = (mm - m) / s; return H - H * SMIN / s * Math.exp(-z * z / 2); }
+      function run(a, b) {
+        var n = Math.max(4, Math.ceil((b - a) / s * DENS)), p = [], i, x;
+        for (i = 0; i <= n; i++) { x = a + (b - a) * i / n; p.push(f1(X(x)) + ' ' + f1(Y(x))); }
+        return p;
+      }
+      var a = Math.max(-AX, m - 4 * s), b = Math.min(AX, m + 4 * s);
+      var ba = Math.max(a, m - s), bb = Math.min(b, m + s);
+      var pl = run(a, b), pb = run(ba, bb);
+      line.setAttribute('d', 'M' + pl.join('L'));
+      area.setAttribute('d', 'M' + f1(X(a)) + ' ' + H + 'L' + pl.join('L') + 'L' + f1(X(b)) + ' ' + H + 'Z');
+      band.setAttribute('d', 'M' + f1(X(ba)) + ' ' + H + 'L' + pb.join('L') + 'L' + f1(X(bb)) + ' ' + H + 'Z');
+      mean.setAttribute('d', 'M' + f1(X(m)) + ' ' + H + 'V' + f1(Y(m)));
+      meanLb.style.setProperty('--m', f4((m + AX) / (2 * AX)));
+      /* the four variances end to end, on a scale their sum fills */
+      var v = [num(row[2]), num(row[3]), num(sys.trac), num(sys.res)].map(function (x) { return x * x; });
+      var sum = v[0] + v[1] + v[2] + v[3], at = 0;
+      segs.forEach(function (el, i) {
+        el.style.setProperty('--x', f4(at / sum));
+        el.style.setProperty('--w', f4(v[i] / sum));
+        at += v[i];
+      });
+      var u = num(row[4]), U = num(row[5]);
+      baru.style.setProperty('--h', f4(u / AX));
+      barU.style.setProperty('--h', f4(U / AX));
+      labu.style.setProperty('--m', f4((u + AX) / (2 * AX)));
+      labU.style.setProperty('--m', f4((U + AX) / (2 * AX)));
+      ratio = u / U;
+    }
+
+    /* the clock: the end of each step, in ms, and what each piece does inside it */
+    var END = [1800, 3900, 6000, 7400, 9200], TOTAL = END[END.length - 1];
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function ease(k) { return k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; }
+    function ramp(t, a, d) { return t <= a ? 0 : (t >= a + d ? 1 : ease((t - a) / d)); }
+    function op(el, v) { el.style.opacity = v >= 1 ? '' : v.toFixed(3); }
+    function sx(el, v) { el.style.transform = v >= 1 ? '' : 'scaleX(' + v.toFixed(4) + ')'; }
+    /* the step a time belongs to, its end included: a step shown whole is still current */
+    function stepOf(t) {
+      for (var i = 0; i < END.length; i++) { if (t <= END[i]) return i; }
+      return END.length - 1;
+    }
+    var shown = -1, filled = [];
+
+    function render(time) {
+      var t = reduce ? (time <= 0 ? 0 : END[stepOf(time)]) : time;
+      /* 1. the errors: the curve rises from the line, then the band and the mean */
+      var g = ramp(t, 150, 700);
+      curve.style.transform = g >= 1 ? '' : 'scaleY(' + g.toFixed(4) + ')';
+      op(curve, g);
+      var b1 = ramp(t, 700, 500);
+      op(band, b1); op(mean, b1); op(meanLb, b1);
+      op(cap1, ramp(t, 900, 400)); op(cap2, ramp(t, 1100, 400));
+      /* 2. the four contributions, one after the other */
+      rows.forEach(function (tr, i) { op(tr, ramp(t, 1950 + i * 450, 400)); });
+      /* 3. their variances, each starting where the one before ends, then the sum */
+      op(sumHead, ramp(t, 3950, 300)); op(sumF, ramp(t, 3950, 300));
+      segs.forEach(function (el, i) { sx(el, ramp(t, 4050 + i * 360, 320)); });
+      sx(sumSeg, ramp(t, 5500, 450));
+      /* 4. the root: u, in the table and as plus or minus u on the line */
+      op(sumV, ramp(t, 6100, 350));
+      sx(baru, ramp(t, 6250, 650)); op(labu, ramp(t, 6800, 300));
+      /* 5. k = 2: the interval widens from u to U, and U is written */
+      op(barU, t > 7500 ? 1 : 0);
+      sx(barU, ratio + (1 - ratio) * ramp(t, 7500, 900));
+      op(labU, ramp(t, 8300, 300));
+      op(res, ramp(t, 8400, 500));
+      /* the rail of the steps */
+      var now = stepOf(t);
+      if (now !== shown) {
+        shown = now;
+        steps.forEach(function (li, i) {
+          li.classList.toggle('is-now', i === now);
+          li.classList.toggle('is-done', i < now);
+          if (i === now) li.setAttribute('aria-current', 'step');
+          else li.removeAttribute('aria-current');
+        });
+      }
+      fills.forEach(function (el, i) {
+        var a = i ? END[i - 1] : 0;
+        var p = Math.round(Math.max(0, Math.min(1, (t - a) / (END[i] - a))) * 100) / 100;
+        if (filled[i] !== p) { filled[i] = p; el.style.setProperty('--p', p); }
+      });
+    }
+
+    /* the toolbar of the window: a step back, play, a step forward, as over a clip */
+    var G = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">';
+    var ICON = {
+      play: G + '<path d="M8 5.2v13.6L19 12z"/></svg>',
+      pause: G + '<path d="M8.5 5.5v13M15.5 5.5v13"/></svg>',
+      again: G + '<path d="M20.8 12a8.8 8.8 0 1 1-3.2-6.8"/><path d="M21.2 2.6v5.2H16"/></svg>',
+      prev: G + '<path d="M15 6l-6 6 6 6"/></svg>',
+      next: G + '<path d="M9 6l6 6-6 6"/></svg>'
+    };
+    function btn(label, html, action) {
+      var e = document.createElement('button');
+      e.type = 'button'; e.className = 'ct';
+      e.setAttribute('aria-label', label); e.title = label;
+      e.innerHTML = html;
+      e.addEventListener('click', action);
+      return e;
+    }
+    var t = 0, playing = false, raf = 0, last = null, seen = false;
+    var prev = btn('Previous step', ICON.prev, goPrev);
+    var play = btn('Play the calculation', ICON.play, function () {
+      if (playing) { stop(); sync(); } else start();
+    });
+    var next = btn('Next step', ICON.next, goNext);
+    var set = document.createElement('div');
+    set.className = 'ct-set ct-end';
+    set.appendChild(prev); set.appendChild(play); set.appendChild(next);
+    var tools = q('.win-tools');
+    if (tools) tools.appendChild(set);
+
+    /* a step back cannot act at the start, a step forward at the end: written when that changes */
+    var edge = '';
+    function edges() {
+      var e = (t <= 0 ? 'p' : '') + (t >= TOTAL ? 'n' : '');
+      if (e === edge) return;
+      edge = e;
+      prev.setAttribute('aria-disabled', t <= 0 ? 'true' : 'false');
+      next.setAttribute('aria-disabled', t >= TOTAL ? 'true' : 'false');
+    }
+    function sync() {
+      var end = t >= TOTAL;
+      var label = playing ? 'Pause the calculation'
+                          : (end ? 'Play the calculation again' : 'Play the calculation');
+      play.innerHTML = playing ? ICON.pause : (end ? ICON.again : ICON.play);
+      play.setAttribute('aria-label', label); play.title = label;
+      edges();
+    }
+    function tick(now) {
+      if (last !== null) t = Math.min(TOTAL, t + Math.min(100, now - last));   /* a dropped frame is capped */
+      last = now;
+      render(t);
+      edges();
+      if (t >= TOTAL) { raf = 0; playing = false; sync(); return; }
+      raf = window.requestAnimationFrame(tick);
+    }
+    function stop() {
+      if (raf) window.cancelAnimationFrame(raf);
+      raf = 0; playing = false;
+    }
+    function start() {
+      stop();
+      if (t >= TOTAL) t = 0;
+      playing = true; last = null; seen = true;
+      sync();
+      render(t);
+      raf = window.requestAnimationFrame(tick);
+    }
+    /* a step forward shows the step under way whole, or the next one if it already is */
+    function goNext() {
+      if (t >= TOTAL) return;
+      stop(); seen = true;
+      var i = stepOf(t);
+      t = t >= END[i] ? END[Math.min(i + 1, END.length - 1)] : END[i];
+      render(t); sync();
+    }
+    /* a step back shows the last step completed before the one under way */
+    function goPrev() {
+      if (t <= 0) return;
+      stop(); seen = true;
+      var i = stepOf(t);
+      t = i > 0 ? END[i - 1] : 0;
+      render(t); sync();
+    }
+
+    /* a chip: one system and one response at a time; a new choice runs the calculation again */
+    function choose(list, el, key) {
+      if (el.getAttribute('aria-pressed') === 'true') return;
+      list.forEach(function (b) { b.setAttribute('aria-pressed', b === el ? 'true' : 'false'); });
+      cur[key] = el.getAttribute('data-' + key);
+      paint();
+      if (reduce) { stop(); t = TOTAL; render(t); sync(); seen = true; }
+      else { t = 0; start(); }
+    }
+    sysChips.forEach(function (b) { b.addEventListener('click', function () { choose(sysChips, b, 'sys'); }); });
+    respChips.forEach(function (b) { b.addEventListener('click', function () { choose(respChips, b, 'resp'); }); });
+
+    paint();
+    var watch = !reduce && 'IntersectionObserver' in window;
+    t = watch ? 0 : TOTAL;
+    render(t); sync();
+    if (watch) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { if (!seen) start(); }
+          else if (playing) { stop(); t = TOTAL; render(t); sync(); }
         });
       }, { threshold: 0.3 }).observe(fig);
     }
