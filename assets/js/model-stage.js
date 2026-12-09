@@ -1027,6 +1027,7 @@
 
     var dur = frames.length ? frames[frames.length - 1][0] : 0;
     var t = dur, playing = false, last = 0, raf = 0, ready = false;
+    var idle = true;           /* not played yet, or put back together: the bar is empty */
     var shift = [0, 0, 0];     /* the centre the element measured, less the one of the file */
     var offset = [0, 0, 0];    /* what a pan has added to the target */
     var sent = null;           /* the target last written here: its string and its centre */
@@ -1042,7 +1043,8 @@
     range.min = '0';
     range.max = String(STEPS);
     range.step = '1';
-    range.value = String(STEPS);
+    range.value = '0';
+    range.style.setProperty('--p', '0');
     range.setAttribute('aria-label', 'Position in the ' + what);
     var phase = null, phaseAt = -2;
     if (phases.length) {
@@ -1119,17 +1121,38 @@
                     a[3] + (b[3] - a[3]) * f + shift[1] * box,
                     a[4] + (b[4] - a[4]) * f + shift[2] * box];
       if (!guided) {
-        /* the whole scene: no close-up, and as far as the row was one the target goes
-           back to the centre of the scene at rest, which is where the page opens */
+        /* THE STILL LOOK (Federico, 2026-12-10: the scene «shakes, as in an earthquake»).
+           One target for the whole clip, the centre the page opens on, whatever the rows
+           aim at; and the distance changes only where the scene itself grows (parts that
+           fly in, a model that floats beside the bench), never for a close-up */
         var end = frames[frames.length - 1];
-        var w = Math.min(1, 4 * Math.max(1 - box, 1 - k));
-        w = w <= 0 ? 0 : w * w * (3 - 2 * w);
-        k = Math.max(1, k);
-        centre = [centre[0] + (end[2] + shift[0] - centre[0]) * w,
-                  centre[1] + (end[3] + shift[1] - centre[1]) * w,
-                  centre[2] + (end[4] + shift[2] - centre[2]) * w];
+        return { k: wholeK(time),
+                 centre: [end[2] + shift[0], end[3] + shift[1], end[4] + shift[2]] };
       }
       return { k: k, centre: centre };
+    }
+
+    /* how far the still look stands: read from the rows that frame the whole scene, linear
+       between two of them. A scene that grows by a hair is left where it is */
+    var wide = null;
+    function wholeK(time) {
+      var a, b, i, f;
+      if (!wide) {
+        wide = frames.filter(function (row) { return row[1] >= 0.999 && !(row[5] > 0); })
+                     .map(function (row) { return [row[0], row[1] < 1.03 ? 1 : row[1]]; });
+      }
+      if (!wide.length) return 1;
+      a = wide[0];
+      b = wide[wide.length - 1];
+      if (time <= a[0]) b = a;
+      else if (time >= b[0]) a = b;
+      else {
+        for (i = 1; i < wide.length; i++) {
+          if (wide[i][0] >= time) { a = wide[i - 1]; b = wide[i]; break; }
+        }
+      }
+      f = b[0] > a[0] ? (time - a[0]) / (b[0] - a[0]) : 0;
+      return Math.max(1, a[1] + (b[1] - a[1]) * f);
     }
 
     function parse(target) {
@@ -1175,7 +1198,9 @@
       if (!whole && !viewer.classList.contains('is-apart') && viewer.__hs) viewer.__hs.select(-1);
       viewer.classList.toggle('is-apart', !whole);
       win.classList.toggle('is-apart', !whole);
-      var p = dur > 0 ? t / dur : 1;
+      /* a clip that has not been played yet shows an empty bar with the knob on the left,
+         as any player does, although the model stands finished (Federico, 2026-12-10) */
+      var p = idle ? 0 : (dur > 0 ? t / dur : 1);
       range.value = String(Math.round(p * STEPS));
       range.style.setProperty('--p', p.toFixed(4));
       stage(whole);
@@ -1202,6 +1227,7 @@
     function start() {
       if (!ready || playing) return;
       if (t >= dur - 1e-3) t = 0;
+      idle = false;
       if (viewer.__stage) viewer.__stage.hold();
       playing = true;
       label();
@@ -1212,6 +1238,7 @@
     play.addEventListener('click', function () { if (playing) stop(); else start(); });
     range.addEventListener('input', function () {
       stop();
+      idle = false;
       if (viewer.__stage) viewer.__stage.hold();
       t = dur * parseFloat(range.value) / STEPS;
       show();
@@ -1226,7 +1253,7 @@
     }
     viewer.addEventListener('stage-reset', follow);
     viewer.__clip = {
-      assemble: function () { stop(); t = dur; show(); }
+      assemble: function () { stop(); t = dur; idle = true; show(); }
     };
 
     /* the element builds the action of the clip when the model arrives, a moment before or
@@ -1245,6 +1272,7 @@
       frames.forEach(function (row) { row[0] *= scale; });
       phases.forEach(function (row) { row[0] *= scale; });
       dur = d;
+      wide = null;
       var c = null;
       try { c = viewer.getBoundingBoxCenter(); } catch (e) { c = null; }
       var end = frames[frames.length - 1];
