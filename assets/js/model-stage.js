@@ -87,9 +87,11 @@
      the piece is projected with a radius of height / (2 * R / 100) px, so for its surface
      to keep pace with the hand one pixel must turn it by 2 * (R / 100) / height rad:
      s = (R / 100) / PI, and once the lens has closed in by zoomAt the projected sphere is
-     zoomAt times bigger, so s is divided by that too. The markup carries the value at
-     home, 0.35 for 110 percent, and applyView rewrites it whenever the magnification
-     changes. GRIP is the one number to tune: 1 is exact surface tracking. */
+     zoomAt times bigger. Dividing s by that as well kept the surface under the hand at
+     any zoom, and it made a turn slower and slower the closer the lens was: Federico
+     (2026-12-09) wants a turn to be worth the same at every zoom, so s is the value at
+     home and nothing else, whatever the magnification, a close-up of a clip included.
+     GRIP is the one number to tune: 1 is exact surface tracking at the framing of the HTML. */
   var GRIP = 1;
   /* the commands of a model are the toolbar of its window, drawn like every toolbar icon
      of the site (My projects too): a 24-unit grid, stroked and never filled, stroke and
@@ -427,8 +429,8 @@
     function fovBase() { return flat ? parseFloat(FOV_FLAT) : parseFloat(FOV_DEF); }
     function zCeiling() { return zDolly * Math.min(OPTIC_MAX, fovBase() / FOV_FLOOR); }
 
-    /* how far one pixel of drag turns the piece: GRIP at home, less as the lens closes in */
-    function grip() { return (GRIP * (homePct * frameK / 100) / Math.PI / (zoomAt * lensK)).toFixed(4); }
+    /* how far one pixel of drag turns the piece: the same at every zoom */
+    function grip() { return (GRIP * (homePct / 100) / Math.PI).toFixed(4); }
 
     /* writes the camera for the current zoomAt: the radius while the dolly still has
        room, the field of view once it has not */
@@ -448,8 +450,6 @@
          limits keep a number readable when the camera is far and modest when it is close */
       viewer.style.setProperty('--sd-k',
         Math.min(3, Math.max(0.6, Math.pow(zoomAt, 0.6))).toFixed(3));
-      /* and so does the grip: the piece is zoomAt times bigger under the hand */
-      viewer.setAttribute('orbit-sensitivity', grip());
       setOrbit(written);
       if (jump && typeof viewer.jumpCameraToGoal === 'function') { viewer.jumpCameraToGoal(); return; }
       /* a percent is resolved against the field of view in force when it is applied, and
@@ -987,8 +987,18 @@
    A clip made of stages can name them: a <script type="application/json"
    class="clip-phases"> with rows of [seconds, name] beside the frames. While the clip is
    away from its end the name of the stage it is at stands before the play button, with
-   its number, and the cursor reads it out as its value. */
+   its number, and the cursor reads it out as its value.
+   TWO WAYS OF LOOKING (Federico, 2026-12-09). A clip with close-ups is offered a switch
+   after the cursor: on, the camera is directed, it goes to the part each stage is about;
+   off, the whole scene stays in the frame, centred, and nothing moves the look. The rows
+   are the same: with the switch off a row is read without its close-up, k never under 1
+   and the target back on the centre of the scene. The choice is kept for the visit of the
+   site (sessionStorage), so it holds from one page to the next. */
 (function () {
+  var ICON_GUIDE =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path d="M12 9.2v5.6M9.2 12h5.6"/></svg>';
+  var VIEW_KEY = 'clip-view';
   var ICON_PLAY =
     '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
     '<path d="M8 5.2v13.6L19 12z"/></svg>';
@@ -1041,6 +1051,25 @@
     }
     set.appendChild(play);
     set.appendChild(range);
+    /* the switch of the look: only where the clip has a close-up to give up */
+    var directed = frames.some(function (row) { return row[1] < 0.999 || (row[5] || 0) > 0; });
+    var guided = true, guide = null;
+    try { guided = window.sessionStorage.getItem(VIEW_KEY) !== 'whole'; } catch (e) { guided = true; }
+    function guideLabel() {
+      var text = guided ? 'The camera follows each step, switch to the whole scene'
+                        : 'The whole scene stays in view, let the camera follow each step';
+      guide.setAttribute('aria-pressed', guided ? 'true' : 'false');
+      guide.setAttribute('aria-label', text);
+      guide.title = text;
+    }
+    if (directed) {
+      guide = document.createElement('button');
+      guide.type = 'button';
+      guide.className = 'ct clip-view';
+      guide.innerHTML = ICON_GUIDE;
+      guideLabel();
+      set.appendChild(guide);
+    }
     tools.appendChild(set);
 
     /* the stage the clip is at: none once it has reached its end */
@@ -1083,12 +1112,22 @@
       /* the centre of the box is corrected by what the element measured; a point of the
          scene, which a close-up aims at, is where the file says it is */
       var box = 1 - ((a[5] || 0) + ((b[5] || 0) - (a[5] || 0)) * f);
-      return {
-        k: a[1] + (b[1] - a[1]) * f,
-        centre: [a[2] + (b[2] - a[2]) * f + shift[0] * box,
-                 a[3] + (b[3] - a[3]) * f + shift[1] * box,
-                 a[4] + (b[4] - a[4]) * f + shift[2] * box]
-      };
+      var k = a[1] + (b[1] - a[1]) * f;
+      var centre = [a[2] + (b[2] - a[2]) * f + shift[0] * box,
+                    a[3] + (b[3] - a[3]) * f + shift[1] * box,
+                    a[4] + (b[4] - a[4]) * f + shift[2] * box];
+      if (!guided) {
+        /* the whole scene: no close-up, and as far as the row was one the target goes
+           back to the centre of the scene at rest, which is where the page opens */
+        var end = frames[frames.length - 1];
+        var w = Math.min(1, 4 * Math.max(1 - box, 1 - k));
+        w = w <= 0 ? 0 : w * w * (3 - 2 * w);
+        k = Math.max(1, k);
+        centre = [centre[0] + (end[2] + shift[0] - centre[0]) * w,
+                  centre[1] + (end[3] + shift[1] - centre[1]) * w,
+                  centre[2] + (end[4] + shift[2] - centre[2]) * w];
+      }
+      return { k: k, centre: centre };
     }
 
     function parse(target) {
@@ -1175,6 +1214,14 @@
       t = dur * parseFloat(range.value) / STEPS;
       show();
     });
+    if (guide) {
+      guide.addEventListener('click', function () {
+        guided = !guided;
+        try { window.sessionStorage.setItem(VIEW_KEY, guided ? 'guided' : 'whole'); } catch (e) { /* private mode */ }
+        guideLabel();
+        show();
+      });
+    }
     viewer.addEventListener('stage-reset', follow);
     viewer.__clip = {
       assemble: function () { stop(); t = dur; show(); }

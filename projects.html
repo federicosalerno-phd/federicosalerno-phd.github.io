@@ -845,10 +845,11 @@
        pixel of drag, s being orbit-sensitivity. At a radius of R percent the bounding
        sphere of the model is drawn with a radius of height / (2 * R / 100) pixels, so
        one pixel of drag should turn it by 2 * (R / 100) / height radians, hence
-       s = (R / 100) / PI, and the zoom magnifies the surface by zoomAt, so s is divided by
-       it. The markup carries the base value (0.43 at 135 percent, 0.525 at 165) and
-       grip() in enhanceStage rewrites it whenever the zoom changes. GRIP is the one knob:
-       1 is the point under the cursor staying under the cursor, as in a CAD viewport. */
+       s = (R / 100) / PI. The zoom magnifies the surface by zoomAt, and s used to be divided
+       by it, which made a turn slower the closer the lens was: since 2026-12-09 a turn is
+       worth the same at every zoom, so s is the base value of the markup (0.43 at 135
+       percent, 0.525 at 165) and nothing else. GRIP is the one knob: 1 is the point under
+       the cursor staying under the cursor at the framing of the HTML. */
     var GRIP = 1;
     /* the model's commands, drawn like every toolbar icon of the site: a 24-unit grid,
        stroked and never filled, stroke and caps from .ct svg in /assets/css/slant.css */
@@ -890,7 +891,7 @@
       var gripAt = null;
       function grip() {
         if (isNaN(homePct)) return;
-        var s = Math.round(GRIP * (homePct / 100) / Math.PI / zoomAt * 1000) / 1000;
+        var s = Math.round(GRIP * (homePct / 100) / Math.PI * 1000) / 1000;
         if (s === gripAt) return;
         gripAt = s;
         viewer.setAttribute('orbit-sensitivity', String(s));
