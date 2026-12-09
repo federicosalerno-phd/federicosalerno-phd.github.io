@@ -71,81 +71,859 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/css/slant.css">
   <style>
-    /* SlantUI only: the tour window of the library as a plain picture (it carries its own
-       title band, so no window of the site around it), a row of switches under it, one per
-       palette, that swaps the picture, and the line that names the palette shown. The head,
-       the card, the pairs and the links are /assets/css/slant.css. */
-    .ui-shot{
-      display:block;
-      width:100%;
-      height:auto;
-      border-radius:var(--r-lg);
-      background:var(--surface-0);
-    }
-    .ui-cap{
-      font-size:var(--fs-sm);
-      line-height:var(--lh);
-      color:var(--text-3);
+    /* SlantUI, live. The page is laid out as a SlantUI window: the site's band, the rail of
+       steps under it (sticky, with the tour's play button at its right end), then the parts
+       of the library standing open on the page fill. Every part is the real thing in HTML,
+       CSS and a little script; nothing is a picture of a window and nothing is framed as one.
+       A library widget's class starts with ui- so it never meets a rule of the site (.card,
+       .row, .note and .block are the site's). The values are SlantUI's (metrics.css,
+       components.css, layout.css, splash.py), each named once in :root. */
+    :root{
+      /* the twelve roles slant.css does not carry, at their Teal Dark values (SlantUI
+         palettes.css:94-136): with them all 31 are here, and the palette switch rewrites every one */
+      --ok:#2F7A46;
+      --warn:#8F6410;
+      --err:#B0524A;
+      --on-status:#FFFFFF;
+      --ok-text:#58B36B;
+      --warn-text:#E0A93C;
+      --err-text:#F77D67;
+      --warn-surface:#282218;
+      --err-surface:#2C1F1E;
+      --err-surface-hover:#3A2724;
+      --scrim:#0D0D0FB8;
+      --overlay:#101013F2;
+
+      /* metrics of the library this page needs and slant.css does not name */
+      --mono:Consolas,'Courier New',monospace;
+      --r-md:6px;                     /* a card, a popup, a cell (metrics.css:20) */
+      --tab-h:42px;                   /* the rail (metrics.css:103) */
+      --tab-w:132px;
+      --tab-min:84px;
+      --tn:17px;                      /* the step's number */
+      --rp-w:244px;                   /* the side panel */
+      --pill-w:150px;                 /* the status pill, one width whatever it says */
+      --sd:6px;                       /* the status dot */
+      --glyph:13px;                   /* a sign in a button */
+      --input-h:32px;
+      --combo-h:28px;
+      --combo-c:11px;
+      --box:13px;                     /* the box of a switch */
+      --ring-field:1px;               /* a field in focus (components.css:356) */
+      --track:3px;                    /* a slider, a progress bar, the splash bar */
+      --thumb:12px;
+      --ctsep:10px;                   /* a gap between toolbar groups, never a rule */
+      --pop-y:10px;                   /* the popup's shadow, one of the three (components.css:405) */
+      --pop-blur:26px;
+      --prog-w:300px;
+      --fs-figure:52px;               /* the progress figure */
+      --fs-sym:20px;
+      --w-thin:300;                   /* its weight, the one light weight (components.css:922) */
+      --ls-figure:-1.5px;
+      --spin:16px;
+      --spin-t:2px;
+      --choice-w:200px;
+      --choice-h:120px;
+      --choice-sign:28px;
+      --stcell-w:150px;
+      --splash-ring:132px;            /* splash.py RING */
+      --splash-t:4px;                 /* max(3, round(132 / 34)) */
+      --splash-mark:69px;             /* .52 of the ring */
+      --splash-bar:172px;             /* 1.3 rings */
+      --splash-gap:17px;
+      --t-out:180ms;                  /* a toast letting go */
+      --toast-y:6px;
+
+      /* this page: the band drawn large, its dimension lines, the strips of the roles */
+      --k:2;
+      --gut:44px;
+      --tick:7px;
+      --dims-h:24px;
+      --role-h:28px;
+      --role-lbl:84px;
+      --cell-gap:3px;
+      --hatch:var(--control);
+      --near:1.12;                    /* contrast with the page under which a cell is hatched */
     }
 
-    /* the palettes: the switches of the work pages, one on at a time */
-    .mv-parts{
-      display:grid;
-      grid-template-columns:repeat(auto-fill,minmax(var(--chip-w),1fr));
+    /* the strip under the thin end of the band has no colour of its own: it is the rail's */
+    .titlebar{background:var(--surface-1)}
+
+    /* ---------------------------------------------------------------- the rail */
+    .rail{
+      position:sticky;
+      top:0;
+      z-index:10;
+      flex:none;
+      display:flex;
       align-items:center;
-      gap:var(--sp-1);
-      padding:var(--sp-2) 0;
+      gap:var(--sp-3);
+      height:var(--tab-h);
+      padding:0 var(--edge);
+      background:var(--surface-1);
     }
-    .parts-t{
-      grid-column:1 / -1;
+    .rail-steps{display:flex;align-items:center;gap:var(--sp-1);min-width:0;flex:0 1 auto}
+    .rail-steps li{display:flex;flex:0 1 auto;width:var(--tab-w);min-width:var(--tab-min)}
+    .ui-tab{
+      position:relative;
+      display:flex;
+      align-items:center;
+      width:100%;
+      height:var(--slot);
+      padding:0 var(--sp-3);
+      border-radius:var(--r);
+      overflow:hidden;
+      color:var(--text-4);
+      font-size:var(--fs);
+      line-height:var(--lh);
+      white-space:nowrap;
+      transition:background-color var(--t),color var(--t),transform var(--t-grow) var(--ease-grow);
+    }
+    .tab-name{overflow:hidden;text-overflow:ellipsis}
+    .tn{
+      flex:none;
+      display:grid;
+      place-items:center;
+      width:var(--tn);
+      height:var(--tn);
+      margin-right:var(--sp-2);
+      border-radius:var(--round);
+      background:var(--control);
+      color:var(--text-4);
+      font-size:var(--fs-xs);
+      font-weight:var(--w-strong);
+      line-height:1;
+      transition:background-color var(--t),color var(--t);
+    }
+    .ui-tab:hover,
+    .ui-tab:focus-visible{background:var(--control);color:var(--text-2)}
+    .ui-tab.is-done{color:var(--text-3)}
+    .ui-tab.is-done .tn{background:var(--accent-surface-hover);color:var(--accent-text)}
+    .ui-tab[aria-current]{background:var(--accent-surface);color:var(--accent-text)}
+    .ui-tab[aria-current] .tn{background:var(--accent);color:var(--on-accent)}
+    .rail .tour{flex:1 1 0;min-width:0}
+
+    /* ---------------------------------------------------------------- the column */
+    .wrap{padding-top:var(--slot-2)}
+    .intro .dek{margin-top:var(--sp-3)}
+    .part{margin-top:var(--block);scroll-margin-top:calc(var(--tab-h) + var(--slot))}
+    .part-n{
       font-size:var(--fs-xs);
       font-weight:var(--w-strong);
       letter-spacing:var(--ls-label);
       line-height:var(--lh);
       text-transform:uppercase;
-      color:var(--text-4);
+      color:var(--accent-text);
     }
-    .mv-part{
+    .part-n span{margin-left:var(--sp-1);color:var(--text-3)}
+    .part h2{
+      margin-top:var(--sp-1);
+      font-size:var(--fs);
+      font-weight:var(--w-strong);
+      line-height:var(--lh);
+      color:var(--text-1);
+    }
+    .part-lead{margin-top:var(--sp-2);max-width:var(--prose);color:var(--text-2)}
+    .part .sec-lbl{margin-bottom:var(--sp-2)}
+    .spc{min-width:0}
+    .gap,
+    .stack > .spc + .spc{margin-top:var(--slot)}
+    .cap{
+      margin-top:var(--sp-3);
+      max-width:var(--prose);
+      font-size:var(--fs-sm);
+      line-height:var(--lh-prose);
+      color:var(--text-3);
+    }
+    .cap b{font-weight:var(--w-strong);color:var(--text-1);font-variant-numeric:tabular-nums}
+    .go{scroll-margin-top:calc(var(--tab-h) + var(--slot))}
+
+    /* ---------------------------------------------------------------- 01 the band, drawn large
+       The same profile as the band on top of the page, at k times its size, from four fills
+       of the control role: the thin strip, the thick end under the name, the taper hung where
+       the name ends, and the name itself. What follows the name moves by transform only. */
+    .anat{margin-top:var(--slot)}
+    .anat-stage{position:relative;margin:0 var(--gut);padding-top:var(--dims-h)}
+    .anat-band{
+      position:relative;
+      height:calc(var(--tbar-h) * var(--k));
+      border-radius:var(--r-lg);
+      overflow:hidden;
+    }
+    .anat-band > span{position:absolute;left:0;top:0;display:block;background:var(--control)}
+    .anat-band > .anat-brand{background:none}
+    .anat-thin{width:100%;height:calc(var(--tbar-thin) * var(--k));border-radius:0 0 var(--r-lg) 0}
+    .anat-thick{width:100%;height:100%;transform:scaleX(0);transform-origin:0 0}
+    .anat-taper{height:100%;width:0}
+    .anat-brand{
+      bottom:0;
+      display:flex !important;
+      align-items:center;
+      padding:0 calc(var(--tbar-name-end) * var(--k)) 0 calc(var(--edge) * var(--k));
+      white-space:nowrap;
+    }
+    .anat-mark{
+      flex:none;
+      width:calc(var(--tbar-mark) * var(--k));
+      height:calc(var(--tbar-mark) * var(--k));
+      margin-right:calc(var(--tbar-mark-gap) * var(--k));
+      fill:currentColor;
+      color:var(--accent);
+    }
+    .anat-name{
+      position:relative;
+      text-box:trim-both cap alphabetic;
+      font-family:var(--font-brand);
+      font-size:calc(var(--fs-brand) * var(--k));
+      letter-spacing:calc(var(--ls-brand) * var(--k));
+      line-height:var(--lh);
+      color:var(--text-2);
+    }
+    .anat-name b{font-weight:var(--w-strong);letter-spacing:calc(var(--ls-strong) * var(--k));color:var(--text-1)}
+    .anat-name i{font-style:normal;margin-left:calc(var(--sp-3) * var(--k))}
+    .anat-name i:empty{display:none}
+    .anat-caret{
+      position:absolute;
+      left:100%;
+      top:50%;
+      display:none;
+      width:calc(var(--ring) * var(--k) / 2);
+      height:1.1em;
+      margin:-.55em 0 0 calc(var(--sp-1) * var(--k) / 2);
+      background:var(--accent);
+    }
+    .is-typing .anat-caret{display:block}
+
+    /* the dimension lines: hairlines in text-4, figures in text-3, placed by the script */
+    .anat-dims,
+    .vdim{position:absolute;pointer-events:none}
+    .anat-dims{left:0;right:0;top:0;height:var(--dims-h)}
+    .anat-dims > span{position:absolute;left:0;bottom:0;display:block}
+    .d-line{bottom:calc(var(--tick) / 2) !important;width:1px;height:1px;background:var(--text-4);transform-origin:0 50%}
+    .d-tick{width:1px;height:var(--tick);background:var(--text-4)}
+    .d-lbl,
+    .v-lbl{
+      font-size:var(--fs-xs);
+      line-height:var(--lh);
+      color:var(--text-3);
+      font-variant-numeric:tabular-nums;
+      white-space:nowrap;
+    }
+    .d-lbl{bottom:calc(var(--tick) + var(--sp-1) / 2) !important}
+    .vdim{top:var(--dims-h);width:var(--gut);height:calc(var(--tbar-h) * var(--k))}
+    .vdim-l{left:calc(-1 * var(--gut))}
+    .vdim-r{right:calc(-1 * var(--gut))}
+    .vdim > span{position:absolute;top:0;display:block}
+    .v-line{width:1px;height:100%;background:var(--text-4);transform-origin:50% 0}
+    .v-tick{width:var(--tick);height:1px;background:var(--text-4)}
+    .vdim-l .v-line{right:var(--sp-2)}
+    .vdim-r .v-line{left:var(--sp-2)}
+    .vdim-l .v-tick{right:calc(var(--sp-2) - var(--tick) / 2)}
+    .vdim-r .v-tick{left:calc(var(--sp-2) - var(--tick) / 2)}
+    .v-bottom{top:auto !important;bottom:0}
+    .vdim-l .v-lbl{right:calc(var(--sp-2) + var(--sp-1));top:50% !important;transform:translateY(-50%)}
+    .vdim-r .v-lbl{left:calc(var(--sp-2) + var(--sp-1))}
+    .anat .cap{margin-left:var(--gut);margin-right:var(--gut)}
+
+    /* the sliders of the band: SlantUI's wide row, the name and the value over the track */
+    .anat-ctl{
+      margin:var(--sp-4) var(--gut) 0;
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:var(--sp-2) var(--slot);
+    }
+    .ui-sl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+    .ui-sl-l{font-size:var(--fs);line-height:var(--lh);color:var(--text-3)}
+    .ui-sl-v{
+      font-size:var(--fs);
+      font-weight:var(--w-strong);
+      line-height:var(--lh);
+      color:var(--text-1);
+      font-variant-numeric:tabular-nums;
+      text-align:right;
+    }
+    .ui-range{
+      grid-column:1 / -1;
       display:block;
+      width:100%;
+      height:var(--ct);
+      margin:0;
+      padding:0;
+      background:none;
+      -webkit-appearance:none;
+      appearance:none;
+      cursor:pointer;
+      touch-action:pan-y;
+    }
+    .ui-range::-webkit-slider-runnable-track{height:var(--track);border-radius:var(--pill);background:var(--control)}
+    .ui-range::-moz-range-track{height:var(--track);border-radius:var(--pill);background:var(--control)}
+    .ui-range::-webkit-slider-thumb{
+      -webkit-appearance:none;
+      appearance:none;
+      width:var(--thumb);
+      height:var(--thumb);
+      margin-top:calc((var(--track) - var(--thumb)) / 2);
+      border:0;
+      border-radius:var(--round);
+      background:var(--accent);
+      transition:background-color var(--t);
+    }
+    .ui-range::-moz-range-thumb{width:var(--thumb);height:var(--thumb);border:0;border-radius:var(--round);background:var(--accent)}
+    .ui-range:hover::-webkit-slider-thumb{background:var(--accent-hover)}
+    .ui-range:hover::-moz-range-thumb{background:var(--accent-hover)}
+    .ui-range:active::-webkit-slider-thumb{background:var(--accent-active)}
+    .ui-range:active::-moz-range-thumb{background:var(--accent-active)}
+    .ui-range:focus-visible{box-shadow:none}
+    .ui-range:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 var(--ring) var(--surface-0),0 0 0 calc(2 * var(--ring)) var(--accent-text)}
+    .ui-range:focus-visible::-moz-range-thumb{box-shadow:0 0 0 var(--ring) var(--surface-0),0 0 0 calc(2 * var(--ring)) var(--accent-text)}
+    .anat-reset{grid-column:1 / -1;justify-self:end;margin-top:var(--sp-2)}
+
+    /* ---------------------------------------------------------------- 02 colour */
+    .pals{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:var(--sp-1);
+    }
+    .pal{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:var(--sp-2);
       width:100%;
       height:var(--ct);
       padding:0 var(--sp-2);
       border-radius:calc(var(--ct) / 2);
       overflow:hidden;
-      text-overflow:ellipsis;
-      white-space:nowrap;
-      text-align:center;
       background:var(--control);
       color:var(--text-3);
       font-size:var(--fs-sm);
-      font-weight:var(--w);
       line-height:var(--ct);
+      white-space:nowrap;
       transition:background-color var(--t),color var(--t),transform var(--t-grow) var(--ease-grow);
     }
-    .mv-part[aria-pressed="true"]{color:var(--accent-text)}
-    .mv-part:hover,
-    .mv-part:focus-visible{background:var(--control-hover);color:var(--text-1)}
-    .mv-part[aria-pressed="true"]:hover{color:var(--accent-text)}
-    .mv-part:active{background:var(--control-active)}
+    .pal i{flex:none;width:var(--dot);height:var(--dot);border-radius:var(--round);background:var(--pal-dot,var(--control-hover))}
+    .pal span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+    .pal:hover,
+    .pal:focus-visible,
+    .pal.is-hover{background:var(--control-hover);color:var(--text-1)}
+    .pal:active,
+    .pal.is-press{background:var(--control-active)}
+    .pal[aria-pressed="true"]{background:var(--accent-surface);color:var(--accent-text)}
+    .pal[aria-pressed="true"]:hover,
+    .pal[aria-pressed="true"]:focus-visible{background:var(--accent-surface-hover);color:var(--accent-text)}
+    .pal-note{
+      margin-top:var(--sp-2);
+      min-height:calc(2 * var(--fs-sm) * var(--lh));
+      max-width:var(--prose);
+      font-size:var(--fs-sm);
+      line-height:var(--lh);
+      color:var(--text-3);
+    }
+    .pal-note b{font-weight:var(--w-strong);color:var(--text-1)}
+
+    /* the roles: one strip per family, the steps between fills are the only edges */
+    .roles{
+      display:grid;
+      grid-template-columns:var(--role-lbl) minmax(0,1fr);
+      gap:var(--sp-2) var(--sp-3);
+      align-items:center;
+    }
+    .role-t{font-size:var(--fs-sm);line-height:var(--lh);color:var(--text-3)}
+    .role-strip{display:flex;gap:var(--cell-gap);height:var(--role-h)}
+    .ui-cell{
+      position:relative;
+      flex:1 1 0;
+      min-width:0;
+      height:100%;
+      border-radius:var(--r-xs);
+      background:var(--c);
+      transition:transform var(--t-grow) var(--ease-grow);
+    }
+    /* a role a hair away from the page would vanish into it: a fine hatch keeps its place */
+    .ui-cell.is-near{background:repeating-linear-gradient(135deg,var(--hatch) 0 1px,transparent 1px var(--sp-1)),var(--c)}
+    .ui-cell::after{
+      content:"";
+      position:absolute;
+      left:50%;
+      top:50%;
+      width:var(--sd);
+      height:var(--sd);
+      margin:calc(var(--sd) / -2) 0 0 calc(var(--sd) / -2);
+      border-radius:var(--round);
+      background:var(--mark,transparent);
+    }
+    .ui-cell:hover,
+    .ui-cell:focus-visible{z-index:1}
+    .role-read{
+      margin-top:var(--sp-3);
+      min-height:calc(2 * var(--fs-sm) * var(--lh));
+      max-width:var(--prose);
+      font-size:var(--fs-sm);
+      line-height:var(--lh);
+      color:var(--text-3);
+    }
+    .role-read b,
+    .role-read code{font-family:var(--mono);font-weight:var(--w)}
+    .role-read b{color:var(--text-1)}
+    .role-read code{margin:0 var(--sp-2);font-size:var(--fs-sm)}
+
+    /* ---------------------------------------------------------------- 03 widgets: buttons */
+    .ui-row{display:flex;align-items:center;gap:var(--sp-2);min-width:0}
+    .ui-btn{
+      flex:none;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      height:var(--ctl-h);
+      padding:0 var(--sp-3);
+      border-radius:var(--r);
+      overflow:hidden;
+      font-size:var(--fs);
+      font-weight:var(--w);
+      line-height:var(--lh);
+      white-space:nowrap;
+      transition:background-color var(--t),color var(--t),transform var(--t-grow) var(--ease-grow);
+    }
+    .ui-btn > span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+    .ui-btn svg{
+      flex:none;
+      width:var(--glyph);
+      height:var(--glyph);
+      margin-right:var(--sp-2);
+      fill:none;
+      stroke:currentColor;
+      stroke-width:var(--ct-stroke);
+      stroke-linecap:round;
+      stroke-linejoin:round;
+    }
+    .ui-btn svg.r{margin:0 0 0 var(--sp-2)}
+    .ui-btn-sq{aspect-ratio:1;padding:0}
+    .ui-btn-sq svg{margin:0}
+    .ui-btn-sm{height:var(--btn-sm-h);font-size:var(--fs-sm)}
+    .ui-grow{flex:1 1 0;min-width:0}
+    /* primary: the one action that moves forward, one per view */
+    .ui-btn-1{background:var(--accent);color:var(--on-accent);font-weight:var(--w-strong)}
+    .ui-btn-1:not(:disabled):hover,
+    .ui-btn-1:focus-visible,
+    .ui-btn-1.is-hover{background:var(--accent-hover)}
+    .ui-btn-1:not(:disabled):active,
+    .ui-btn-1.is-press{background:var(--accent-active)}
+    .ui-btn-1:focus-visible{box-shadow:inset 0 0 0 var(--ring) var(--on-accent)}
+    /* secondary: everything else */
+    .ui-btn-2{background:var(--control);color:var(--text-2)}
+    .ui-btn-2:not(:disabled):hover,
+    .ui-btn-2:focus-visible,
+    .ui-btn-2.is-hover{background:var(--control-hover);color:var(--text-1)}
+    .ui-btn-2:not(:disabled):active,
+    .ui-btn-2.is-press{background:var(--control-active)}
+    /* destructive */
+    .ui-btn-x{background:var(--err-surface);color:var(--err-text)}
+    .ui-btn-x:not(:disabled):hover,
+    .ui-btn-x:focus-visible,
+    .ui-btn-x.is-hover{background:var(--err-surface-hover)}
+    /* nothing to act on: text-4 on the plainest fill */
+    .ui-btn:disabled{background:var(--surface-2);color:var(--text-4);font-weight:var(--w);cursor:default}
+    .ui-btn-1:disabled{background:var(--control)}
+
+    /* ---------------------------------------------------------------- the side panel */
+    .ui-run{
+      display:grid;
+      grid-template-columns:var(--rp-w) minmax(0,1fr);
+      gap:var(--slot);
+      align-items:start;
+    }
+    .ui-rp{display:flex;flex-direction:column;border-radius:var(--r-lg);overflow:hidden;background:var(--surface-1)}
+    .ui-rp-hd{height:var(--block);padding:var(--sp-3);background:var(--surface-3)}
+    .ui-rp-title{font-size:var(--fs-lg);font-weight:var(--w-strong);line-height:var(--lh);color:var(--text-1)}
+    .ui-rp-sub{margin-top:var(--sp-1);font-size:var(--fs-sm);line-height:var(--lh);color:var(--text-3)}
+    .ui-rp-body{display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3)}
+    .ui-rp-body .sec-lbl{margin:var(--sp-1) 0 0}
+    .ui-rp-body .sec-lbl:first-child{margin-top:0}
+    .ui-rp-foot{display:flex;gap:var(--sp-2);padding:var(--sp-3);background:var(--surface-3)}
+
+    /* the dropdown: a list in the page, on surface-3 with the popup's shadow */
+    .ui-combo{
+      display:flex;
+      align-items:center;
+      width:100%;
+      height:var(--combo-h);
+      padding:0 var(--sp-2) 0 var(--sp-3);
+      border-radius:var(--r-xs);
+      background:var(--control);
+      color:var(--text-2);
+      font-size:var(--fs);
+      line-height:var(--lh);
+      text-align:left;
+      transition:background-color var(--t),color var(--t),transform var(--t-grow) var(--ease-grow);
+    }
+    .ui-combo-v{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .ui-combo svg{
+      flex:none;
+      width:var(--combo-c);
+      height:var(--combo-c);
+      margin-left:var(--sp-1);
+      fill:none;
+      stroke:currentColor;
+      stroke-width:var(--ct-stroke);
+      stroke-linecap:round;
+      stroke-linejoin:round;
+    }
+    .ui-combo:hover,
+    .ui-combo:focus-visible,
+    .ui-combo.is-hover,
+    .ui-combo[aria-expanded="true"]{background:var(--control-hover);color:var(--text-1)}
+    .ui-combo[aria-expanded="true"] svg{transform:rotate(180deg)}
+    .ui-pop{
+      position:fixed;
+      z-index:20;
+      margin:0;
+      padding:var(--sp-1);
+      border-radius:var(--r-md);
+      background:var(--surface-3);
+      box-shadow:0 var(--pop-y) var(--pop-blur) var(--shadow);
+    }
+    .ui-opt{
+      height:var(--ctl-h);
+      padding:0 var(--sp-3);
+      border-radius:var(--r-xs);
+      overflow:hidden;
+      color:var(--text-2);
+      font-size:var(--fs);
+      line-height:var(--ctl-h);
+      white-space:nowrap;
+      text-overflow:ellipsis;
+      cursor:pointer;
+    }
+    .ui-opt.is-hi{background:var(--control);color:var(--text-1)}
+    .ui-opt[aria-selected="true"]{background:var(--accent-surface);color:var(--accent-text);font-weight:var(--w-strong)}
+    .ui-opt[aria-selected="true"].is-hi{background:var(--accent-surface-hover)}
+
+    /* a switch: a filled chip with its box; on is the accent fill and its tick */
+    .ui-toggle{
+      position:relative;
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      padding:var(--sp-1) var(--sp-2);
+      border-radius:var(--r);
+      background:var(--surface-3);
+      color:var(--text-1);
+      font-size:var(--fs-sm);
+      line-height:var(--lh);
+      cursor:pointer;
+      transition:background-color var(--t),transform var(--t-grow) var(--ease-grow);
+    }
+    .ui-toggle input{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+    .ui-toggle b{font-weight:var(--w-strong)}
+    .ui-box{
+      flex:none;
+      display:grid;
+      place-items:center;
+      width:var(--box);
+      height:var(--box);
+      margin-right:var(--sp-2);
+      border-radius:var(--r-xs);
+      background:var(--control);
+      color:var(--on-accent);
+      transition:background-color var(--t);
+    }
+    .ui-box svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+    .ui-toggle:hover,
+    .ui-toggle.is-hover{background:var(--control)}
+    .ui-toggle:hover .ui-box,
+    .ui-toggle.is-hover .ui-box{background:var(--control-hover)}
+    .ui-toggle input:checked + .ui-box{background:var(--accent)}
+    .ui-toggle input:checked + .ui-box svg{opacity:1}
+    .ui-toggle:has(input:focus-visible){box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
+    .ui-aside{flex-basis:100%;padding-left:calc(var(--box) + var(--sp-2));color:var(--text-3)}
+
+    /* ---------------------------------------------------------------- the stage beside it */
+    .ui-stage{display:flex;flex-direction:column;gap:var(--sp-2);min-width:0}
+    .ui-stage .sec-lbl{margin:var(--sp-3) 0 0}
+    .ui-stage .sec-lbl:first-child{margin-top:0}
+    .ui-chips{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1)}
+    .ui-chip{
+      display:inline-flex;
+      align-items:center;
+      height:var(--ct);
+      padding:0 var(--sp-3);
+      border-radius:calc(var(--ct) / 2);
+      background:var(--control);
+      color:var(--text-3);
+      font-size:var(--fs-sm);
+      line-height:var(--ct);
+      white-space:nowrap;
+    }
+    .ui-chip-a{background:var(--accent-surface);color:var(--accent-text)}
+    .ui-chip-w{background:var(--warn-surface);color:var(--warn-text)}
+    .ui-chip-e{background:var(--err-surface);color:var(--err-text)}
+    .ui-pill{
+      flex:none;
+      display:flex;
+      align-items:center;
+      width:var(--pill-w);
+      height:var(--ct);
+      padding:0 var(--sp-3);
+      border-radius:var(--pill);
+      background:var(--surface-2);
+      color:var(--text-3);
+      font-size:var(--fs-sm);
+      line-height:var(--lh);
+    }
+    .ui-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .ui-sd{
+      flex:none;
+      width:var(--sd);
+      height:var(--sd);
+      margin-right:var(--sp-2);
+      border-radius:var(--round);
+      background:var(--text-4);
+      transition:background-color var(--t);
+    }
+    .ui-sd.is-ok{background:var(--ok)}
+    .ui-sd.is-warn{background:var(--warn)}
+    .ui-sd.is-err{background:var(--err)}
+    .ui-sd.is-busy{background:var(--accent);animation:ui-pulse 1s infinite}
+    @keyframes ui-pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+    /* a job with a percentage: a title, a large figure, a track, the stage it is at */
+    .ui-prog{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      width:min(100%,var(--prog-w));
+      padding:calc(var(--sp-4) + var(--sp-3)) calc(var(--sp-4) + var(--sp-3)) calc(2 * var(--sp-3));
+      border-radius:var(--r-lg);
+      background:var(--surface-3);
+    }
+    .ui-prog-t{margin-bottom:var(--sp-4);font-size:var(--fs);line-height:var(--lh);color:var(--text-3)}
+    .ui-prog-pct{display:flex;align-items:flex-start;margin-bottom:calc(var(--sp-4) + var(--sp-1));line-height:1;color:var(--text-1)}
+    .ui-prog-num{font-size:var(--fs-figure);font-weight:var(--w-thin);letter-spacing:var(--ls-figure);font-variant-numeric:tabular-nums}
+    .ui-prog-sym{margin:var(--sp-1) 0 0 var(--sp-1);font-size:var(--fs-sym);font-weight:var(--w-thin);color:var(--text-3)}
+    .ui-prog-s{margin-top:var(--sp-3);min-height:calc(var(--fs-sm) * var(--lh));font-size:var(--fs-sm);line-height:var(--lh);color:var(--text-4)}
+    .ui-track{width:100%;height:var(--track);border-radius:var(--pill);background:var(--control);overflow:hidden}
+    .ui-fill{
+      width:100%;
+      height:100%;
+      border-radius:var(--pill);
+      transform:scaleX(0);
+      transform-origin:0 50%;
+      background:linear-gradient(90deg,var(--accent-active),var(--accent));
+    }
+    /* no percentage to give: a band crosses the track, on the transform alone */
+    .ui-fill.is-unknown{width:35%;transform:translateX(-100%);animation:ui-sweep 1.15s ease-in-out infinite}
+    @keyframes ui-sweep{from{transform:translateX(-100%)}to{transform:translateX(286%)}}
+    .ui-kv,
+    .ui-stage > .ui-track{width:min(100%,var(--prog-w))}
+    .ui-kv{display:grid;gap:var(--sp-1);padding:0 var(--sp-3)}
+    .ui-kv p{
+      display:flex;
+      justify-content:space-between;
+      gap:var(--sp-2);
+      font-size:var(--fs);
+      line-height:var(--lh);
+    }
+    .ui-kv span:first-child{color:var(--text-3)}
+    .ui-kv span:last-child{color:var(--text-2);font-variant-numeric:tabular-nums}
+    .ui-busy{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-sm);line-height:var(--lh);color:var(--text-3)}
+    /* the one ring that is geometry, drawn as a fill: a quarter of accent on the track */
+    .ui-spin{
+      flex:none;
+      width:var(--spin);
+      height:var(--spin);
+      border-radius:var(--round);
+      background:conic-gradient(from -45deg,var(--accent) 0 25%,var(--control) 0);
+      -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--spin-t) - .5px),var(--text-1) calc(100% - var(--spin-t)));
+      mask:radial-gradient(farthest-side,transparent calc(100% - var(--spin-t) - .5px),var(--text-1) calc(100% - var(--spin-t)));
+      animation:ui-turn .65s linear infinite;
+    }
+    @keyframes ui-turn{to{transform:rotate(360deg)}}
+
+    /* ---------------------------------------------------------------- the toolbar */
+    .ui-tools{
+      display:flex;
+      align-items:center;
+      gap:var(--sp-1);
+      height:var(--toolbar);
+      padding:0 var(--sp-1);
+      border-radius:var(--r);
+      background:var(--surface-2);
+    }
+    .ui-tools .ct.is-hover{background:var(--control);color:var(--text-1)}
+    .ui-tools .ct.is-x{color:var(--err-text)}
+    .ui-tools .ct.is-x:hover,
+    .ui-tools .ct.is-x:focus-visible,
+    .ui-tools .ct.is-x.is-hover{background:var(--err-surface);color:var(--err-text)}
+    .ui-tools .ct[aria-pressed="true"].is-hover{background:var(--control-hover);color:var(--accent-text)}
+    .ui-sep{flex:none;width:var(--ctsep)}
+    .ui-hint{
+      flex:1 1 auto;
+      min-width:0;
+      margin-left:var(--sp-2);
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      font-size:var(--fs-sm);
+      line-height:var(--lh);
+      color:var(--text-3);
+    }
+    .ui-zoom{flex:none;padding:0 var(--sp-2);font-size:var(--fs-sm);line-height:var(--lh);color:var(--text-3);font-variant-numeric:tabular-nums}
     @media (hover:hover) and (prefers-reduced-motion:no-preference){
-      .mv-part:hover{transform:scale(var(--grow))}
-    }
-    @media (prefers-reduced-motion:no-preference){
-      .mv-part:focus-visible{transform:scale(var(--grow))}
-    }
-    @media (prefers-reduced-motion:reduce){
-      .mv-part{transition:none}
+      .ui-tools .ct.is-hover{transform:scale(var(--grow-ct))}
     }
 
-    /* the one line that installs it, on the control fill */
+    /* ---------------------------------------------------------------- fields, card, chips */
+    .ui-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--slot)}
+    .ui-fields{display:grid;gap:var(--sp-2)}
+    .ui-field{display:flex;align-items:center;gap:var(--sp-2);min-width:0}
+    .ui-input{
+      flex:1 1 auto;
+      min-width:0;
+      width:100%;
+      height:var(--input-h);
+      margin:0;
+      padding:0 var(--sp-3);
+      border:0;
+      border-radius:var(--r-xs);
+      background:var(--surface-3);
+      color:var(--text-1);
+      caret-color:var(--accent-text);
+      font:inherit;
+      font-size:var(--fs);
+      line-height:var(--lh);
+    }
+    .ui-input::placeholder{color:var(--text-4)}
+    .ui-input:focus-visible{outline:none;box-shadow:inset 0 0 0 var(--ring-field) var(--accent-text)}
+    input[type="number"].ui-input{-moz-appearance:textfield;appearance:textfield}
+    .ui-input::-webkit-inner-spin-button,
+    .ui-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+    .ui-unit{flex:none;font-size:var(--fs);line-height:var(--lh);color:var(--text-3)}
+    .ui-num{position:relative;flex:1 1 auto;min-width:0;display:flex}
+    .ui-num .ui-input{padding-right:calc(var(--sp-4) + var(--sp-3))}
+    .ui-spinb{position:absolute;right:var(--sp-2);top:0;bottom:0;display:flex;flex-direction:column;justify-content:center}
+    .ui-spinb button{display:grid;place-items:center;width:var(--sp-3);height:var(--sp-3);color:var(--text-4);transition:color var(--t)}
+    .ui-num:hover .ui-spinb button{color:var(--text-3)}
+    .ui-spinb button:hover{color:var(--accent-text)}
+    .ui-spinb svg{width:calc(var(--sp-1) + 1px);height:calc(var(--sp-2) - 1px);fill:currentColor}
+    .ui-card{
+      display:flex;
+      flex-direction:column;
+      gap:var(--sp-2);
+      padding:var(--sp-2) var(--sp-3);
+      border-radius:var(--r-md);
+      background:var(--surface-3);
+    }
+    .ui-card p{font-size:var(--fs-sm);line-height:var(--lh-prose);color:var(--text-3)}
+    .ui-card .ui-row p{flex:1 1 auto;min-width:0}
+
+    /* ---------------------------------------------------------------- 04 screens */
+    .ui-screens{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:var(--slot);align-items:start}
+    .ui-choices{
+      --cols:2;
+      display:grid;
+      gap:var(--sp-2);
+      grid-auto-rows:1fr;
+      grid-template-columns:repeat(auto-fit,minmax(max(min(100%,var(--choice-w)),calc((100% - var(--cols) * var(--sp-2)) / var(--cols))),1fr));
+    }
+    .ui-choice{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:var(--sp-1);
+      min-width:0;
+      min-height:var(--choice-h);
+      padding:var(--sp-3);
+      border-radius:var(--r-lg);
+      background:var(--control);
+      color:var(--text-2);
+      text-align:center;
+      transition:background-color var(--t),color var(--t),transform var(--t-grow) var(--ease-grow);
+    }
+    .ui-choice svg{
+      flex:none;
+      width:var(--choice-sign);
+      height:var(--choice-sign);
+      margin-bottom:var(--sp-1);
+      fill:none;
+      stroke:currentColor;
+      stroke-width:1.5;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+    }
+    .ui-choice-n,
+    .ui-choice-l{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:var(--lh)}
+    .ui-choice-n{font-size:var(--fs-lg);font-weight:var(--w-strong);color:var(--text-1)}
+    .ui-choice-l{font-size:var(--fs-sm);color:var(--text-3);white-space:normal}
+    .ui-choice:not(:disabled):hover,
+    .ui-choice:focus-visible,
+    .ui-choice.is-hover{background:var(--control-hover);color:var(--text-1)}
+    .ui-choice:not(:disabled):active{background:var(--control-active)}
+    .ui-choice:disabled{background:var(--surface-2);color:var(--text-4);cursor:default}
+    .ui-choice:disabled > *{color:var(--text-4)}
+    .ui-stcells{
+      --cols:2;
+      margin-top:var(--sp-2);
+      display:grid;
+      gap:var(--sp-2);
+      grid-template-columns:repeat(auto-fit,minmax(max(min(100%,var(--stcell-w)),calc((100% - var(--cols) * var(--sp-2)) / var(--cols))),1fr));
+    }
+    .ui-stcell{
+      display:grid;
+      grid-template-columns:auto minmax(0,1fr);
+      align-items:center;
+      column-gap:var(--sp-2);
+      min-width:0;
+      padding:var(--sp-2) var(--sp-3);
+      border-radius:var(--r-md);
+      background:var(--surface-2);
+      text-align:left;
+      transition:background-color var(--t),transform var(--t-grow) var(--ease-grow);
+    }
+    .ui-stcell > .ui-sd{grid-row:span 2;margin:0}
+    .ui-stcell-l,
+    .ui-stcell-v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:var(--lh)}
+    .ui-stcell-l{font-size:var(--fs-sm);color:var(--text-3)}
+    .ui-stcell-v{font-size:var(--fs);color:var(--text-1);font-variant-numeric:tabular-nums}
+    button.ui-stcell:hover,
+    button.ui-stcell:focus-visible,
+    button.ui-stcell.is-hover{background:var(--control)}
+    button.ui-stcell:active{background:var(--control-active)}
+
+    /* the loading screen: the mark in a ring that measures, a figure, a line, a bar that
+       only says the load goes on. The ring fills by turning two halves (transform only) */
+    .ui-splash{display:flex;flex-direction:column;align-items:center}
+    .sp-in{display:flex;flex-direction:column;align-items:center}
+    .sp-ring{position:relative;width:var(--splash-ring);height:var(--splash-ring)}
+    .sp-arc{
+      position:absolute;
+      inset:0;
+      border-radius:var(--round);
+      background:var(--control);
+      -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--splash-t) - .5px),var(--text-1) calc(100% - var(--splash-t)));
+      mask:radial-gradient(farthest-side,transparent calc(100% - var(--splash-t) - .5px),var(--text-1) calc(100% - var(--splash-t)));
+    }
+    .sp-half{position:absolute;inset:0}
+    .sp-half-r{clip-path:inset(0 0 0 50%)}
+    .sp-half-l{clip-path:inset(0 50% 0 0)}
+    .sp-half i{position:absolute;inset:0;border-radius:var(--round);background:linear-gradient(90deg,var(--accent) 50%,transparent 50%)}
+    .sp-mark{position:absolute;inset:0;width:var(--splash-mark);height:var(--splash-mark);margin:auto;fill:currentColor;color:var(--accent)}
+    .sp-fig{margin-top:var(--splash-gap);font-size:var(--fs-lg);font-weight:var(--w-strong);line-height:var(--lh);color:var(--accent-text);font-variant-numeric:tabular-nums}
+    .sp-line{font-size:var(--fs-sm);line-height:var(--lh);color:var(--text-3)}
+    .sp-bar{width:var(--splash-bar);height:var(--track);margin-top:var(--sp-3);border-radius:var(--pill);background:var(--control);overflow:hidden}
+    .sp-bar i{display:block;width:35%;height:100%;border-radius:var(--pill);background:var(--accent);transform:translateX(-100%);animation:ui-sweep 1.6s ease-in-out infinite}
+    .ui-splash .cap{text-align:center}
+    .ui-replay{margin-top:var(--sp-3)}
+
+    /* ---------------------------------------------------------------- 05 install */
     .install{
       display:block;
-      margin-top:var(--sp-3);
+      margin-top:var(--sp-4);
       padding:var(--sp-2) var(--sp-3);
       overflow-x:auto;
       border-radius:var(--r);
       background:var(--control);
-      font-family:ui-monospace,Consolas,monospace;
+      font-family:var(--mono);
       font-size:var(--fs-sm);
       line-height:var(--lh);
       color:var(--text-1);
@@ -153,10 +931,116 @@
       scrollbar-width:none;
     }
     .install::-webkit-scrollbar{display:none}
+    .part .spec{margin-top:var(--slot)}
+    .part .pair{margin-top:var(--slot);max-width:var(--prose)}
+
+    /* a line at the bottom, and then gone */
+    .ui-toast{
+      position:fixed;
+      left:50%;
+      bottom:var(--sp-4);
+      z-index:40;
+      max-width:calc(100% - 2 * var(--sp-4));
+      padding:var(--sp-2) var(--sp-4);
+      border-radius:var(--r-md);
+      background:var(--control);
+      color:var(--text-1);
+      font-size:var(--fs);
+      line-height:var(--lh);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      opacity:0;
+      pointer-events:none;
+      transform:translate(-50%,var(--toast-y));
+      transition:opacity var(--t-out),transform var(--t-out);
+    }
+    .ui-toast.is-on{opacity:1;transform:translate(-50%,0)}
+
+    /* the endless ones run only while their part is on screen */
+    .ui-spin,
+    .ui-fill.is-unknown,
+    .sp-bar i,
+    .ui-sd.is-busy{animation-play-state:paused}
+    .is-live .ui-spin,
+    .is-live .ui-fill.is-unknown,
+    .is-live .sp-bar i,
+    .is-live .ui-sd.is-busy,
+    .rail .ui-sd.is-busy{animation-play-state:running}
+
+    /* one palette for another: every fill and every ink crosses in the same 120 ms */
+    html.is-repainting,
+    html.is-repainting *,
+    html.is-repainting *::before,
+    html.is-repainting *::after{
+      transition:background-color var(--t) linear,color var(--t) linear,fill var(--t) linear !important;
+    }
+
+    /* ---------------------------------------------------------------- the one motion */
+    @media (hover:hover) and (prefers-reduced-motion:no-preference){
+      .ui-tab:hover,
+      .pal:hover,
+      .ui-cell:hover,
+      .ui-btn:not(:disabled):hover,
+      .ui-combo:hover,
+      .ui-toggle:hover,
+      .ui-choice:not(:disabled):hover,
+      button.ui-stcell:hover{transform:scale(var(--grow))}
+    }
+    @media (prefers-reduced-motion:no-preference){
+      html{scroll-behavior:smooth}
+      .ui-tab:focus-visible,
+      .pal:focus-visible,
+      .pal.is-hover,
+      .ui-cell:focus-visible,
+      .ui-btn:focus-visible,
+      .ui-btn.is-hover,
+      .ui-combo:focus-visible,
+      .ui-combo.is-hover,
+      .ui-toggle:has(input:focus-visible),
+      .ui-toggle.is-hover,
+      .ui-choice:focus-visible,
+      .ui-choice.is-hover,
+      button.ui-stcell:focus-visible,
+      button.ui-stcell.is-hover{transform:scale(var(--grow))}
+    }
+    @media (prefers-reduced-motion:reduce){
+      .ui-tab,.tn,.pal,.ui-cell,.ui-btn,.ui-combo,.ui-toggle,.ui-box,.ui-choice,.ui-stcell,
+      .ui-sd,.ui-toast,.ui-spinb button,.ui-range::-webkit-slider-thumb{transition:none}
+      .ui-spin,.ui-sd.is-busy{animation:none}
+      .ui-fill.is-unknown,
+      .sp-bar i{animation:none;transform:translateX(100%)}
+    }
+
+    /* ---------------------------------------------------------------- narrow screens */
+    @media (max-width:760px){
+      .rail-steps li{flex:none;width:auto;min-width:0}
+      .ui-tab{width:var(--slot);padding:0;justify-content:center}
+      .ui-tab .tn{margin:0}
+      .tab-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+      .ui-run,
+      .ui-trio{grid-template-columns:minmax(0,1fr)}
+      .ui-rp{max-width:var(--prose)}
+    }
+    @media (max-width:600px){
+      :root{--k:1;--gut:32px;--role-lbl:64px}
+      .part{margin-top:var(--slot-2)}
+      .anat-ctl{grid-template-columns:minmax(0,1fr);gap:var(--sp-3)}
+      .vdim-l .v-line{right:var(--sp-1)}
+      .vdim-r .v-line{left:var(--sp-1)}
+      .vdim-l .v-tick{right:calc(var(--sp-1) - var(--tick) / 2)}
+      .vdim-r .v-tick{left:calc(var(--sp-1) - var(--tick) / 2)}
+      .vdim-l .v-lbl{right:calc(var(--sp-1) + var(--sp-1))}
+      .vdim-r .v-lbl{left:calc(var(--sp-1) + var(--sp-1))}
+      .pals{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .ui-screens{grid-template-columns:minmax(0,1fr)}
+      .ui-choices{--choice-w:calc(var(--stcell-w) - var(--slot))}
+      .rail .clip-range{flex-basis:var(--slot-2)}
+    }
   </style>
 </head>
 <body>
-<a class="skip" href="#works">Skip to the library</a>
+<a class="skip" href="#band">Skip to the library</a>
 
 <header class="titlebar">
   <div class="tbar-brand">
@@ -165,84 +1049,367 @@
   </div>
 </header>
 
+<!-- The rail of steps, SlantUI's .topbar: one step per part of the page, the tour at the
+     right end in the language of the clips of the research pages (phase, play, cursor). -->
+<nav class="rail" id="rail" aria-label="Parts of SlantUI">
+  <ol class="rail-steps">
+    <li><a class="ui-tab" href="#band"><span class="tn">1</span><span class="tab-name">Band</span></a></li>
+    <li><a class="ui-tab" href="#colour"><span class="tn">2</span><span class="tab-name">Colour</span></a></li>
+    <li><a class="ui-tab" href="#widgets"><span class="tn">3</span><span class="tab-name">Widgets</span></a></li>
+    <li><a class="ui-tab" href="#screens"><span class="tn">4</span><span class="tab-name">Screens</span></a></li>
+    <li><a class="ui-tab" href="#install"><span class="tn">5</span><span class="tab-name">Install</span></a></li>
+  </ol>
+  <div class="ct-set clip tour" id="tour">
+    <span class="clip-phase" id="tour-phase" aria-hidden="true"></span>
+    <button type="button" class="ct clip-play" id="tour-play" aria-label="Play the tour" title="Play the tour"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.2v13.6L19 12z"/></svg></button>
+    <input type="range" class="clip-range" id="tour-range" min="0" max="1000" step="1" value="1000" aria-label="Position in the tour">
+  </div>
+</nav>
+
 <main class="wrap">
-  <header>
+  <header class="intro">
     <h1>SlantUI</h1>
     <p class="lede">The interface library this site is drawn from.</p>
+    <p class="dek">A Python library that gives a desktop app its whole window: an oblique title band,
+      a frameless Qt shell with an HTML page inside, and a set of widgets drawn from one set of
+      colour tokens.</p>
+    <p class="meta">Python package on PyPI, MIT licence</p>
+    <p class="note">This page is laid out the same way: the band on top, the rail of steps under it.
+      Play the tour from the rail, or try every part by hand.</p>
   </header>
 
-  <ol class="works" id="works">
-    <!-- The pictures are the tour window of the library, step 2 of 4, one per palette,
-         from docs/img/tour in the repository, scaled to 1600 px and quantized. To add a
-         palette: a 1600 x 1032 PNG in assets/tools/slantui and one more switch below. -->
-    <li class="work feature" id="slantui">
-      <div class="feature-head">
-        <p class="kind">UI library</p>
-        <h2>A window look as a library</h2>
-        <p class="dek">A Python library that gives a desktop app its whole window: an oblique title band,
-          a frameless Qt shell with an HTML page inside, and a set of widgets drawn from one set of
-          colour tokens.</p>
-        <p class="meta">Python package on PyPI, MIT licence</p>
-      </div>
+  <!-- ============================================================ 01 the band -->
+  <section class="part" id="band" aria-labelledby="band-t">
+    <p class="part-n">01<span>The band</span></p>
+    <h2 id="band-t">One shape across the whole width</h2>
+    <p class="part-lead">It never stops, it only gets thinner, and the slope always starts where the name ends.</p>
 
-      <div class="feature-grid">
-        <div class="feature-media">
-          <img class="ui-shot" id="ui-shot" src="/assets/tools/slantui/teal-dark.png" width="1600" height="1032"
-            alt="The SlantUI tour window in the Teal Dark palette: the slanted title band, the rail of steps, a toolbar, the stage with the band cut as a shape, and the side panel with sliders, switches and buttons" />
-          <div class="mv-parts" role="group" aria-label="Palette">
-            <span class="parts-t">Palette</span>
-            <button type="button" class="mv-part" data-pal="teal-dark" aria-pressed="true">Teal Dark</button>
-            <button type="button" class="mv-part" data-pal="gold-dark" aria-pressed="false">Gold Dark</button>
-            <button type="button" class="mv-part" data-pal="gold-light" aria-pressed="false">Gold Light</button>
-            <button type="button" class="mv-part" data-pal="blue-dark" aria-pressed="false">Blue Dark</button>
-            <button type="button" class="mv-part" data-pal="green-dark" aria-pressed="false">Green Dark</button>
-            <button type="button" class="mv-part" data-pal="purple-dark" aria-pressed="false">Purple Dark</button>
-            <button type="button" class="mv-part" data-pal="slate-light" aria-pressed="false">Slate Light</button>
-            <button type="button" class="mv-part" data-pal="high-contrast" aria-pressed="false">High Contrast</button>
-          </div>
-          <p class="ui-cap" id="ui-status" aria-live="polite">The tour window of the library in the Teal Dark palette, one of eight.</p>
+    <figure class="anat go" id="anat">
+      <div class="anat-stage">
+        <div class="anat-dims" aria-hidden="true">
+          <span class="d-line" id="d-a"></span>
+          <span class="d-tick" id="d-a0"></span>
+          <span class="d-tick" id="d-a1"></span>
+          <span class="d-lbl" id="d-al">0 px</span>
+          <span class="d-line" id="d-b"></span>
+          <span class="d-tick" id="d-b1"></span>
+          <span class="d-lbl" id="d-bl">38 px</span>
         </div>
-
-        <div class="feature-text">
-          <p class="dek-q">Every fill and every ink is a colour role, and a palette gives each role
-            its value, so one switch repaints the whole window. The same tokens export to other
-            toolkits.</p>
-
-          <div class="obj">
-            <p class="obj-t">In numbers</p>
-            <ul class="spec">
-              <li><b>31</b><span>colour roles</span></li>
-              <li><b>8</b><span>palettes, dark and light</span></li>
-              <li><b>5</b><span>colours build a new palette</span></li>
-              <li><b>3</b><span>targets: Qt, WPF, Unity</span></li>
-            </ul>
-          </div>
-
-          <div class="obj">
-            <dl class="pair">
-              <dt>The title band</dt>
-              <dd>44 px under the name, a 38 px slope, a 28 px strip on the right. The slope starts
-                where the name ends.</dd>
-              <dt>The widgets</dt>
-              <dd>Rail of steps, toolbar, side panel, buttons, fields, dropdowns, sliders, chips, cards,
-                progress bars, a start page and a splash screen.</dd>
-              <dt>The contrast</dt>
-              <dd>An audit runs with the tests and fails on any pair of colours under the floor.</dd>
-              <dt>The licence</dt>
-              <dd>MIT. The credit line, Layout by Federico Salerno, stays on screen.</dd>
-            </dl>
-            <code class="install">pip install "slantui[shell]"</code>
-          </div>
-          <p class="obj-cap">Python 3.10 or later. Windows first, still in alpha.</p>
-
-          <ul class="links">
-            <li><a href="https://github.com/federicosalerno-phd/SlantUI" target="_blank" rel="noopener">Repository, GitHub</a></li>
-            <li><a href="https://pypi.org/project/slantui/" target="_blank" rel="noopener">Package, PyPI</a></li>
-          </ul>
+        <div class="anat-band" id="anat-band" aria-hidden="true">
+          <span class="anat-thin" id="anat-thin"></span>
+          <span class="anat-thick" id="anat-thick"></span>
+          <span class="anat-taper" id="anat-taper"></span>
+          <span class="anat-brand" id="anat-brand">
+            <svg class="anat-mark" viewBox="0 0 24 24" focusable="false"><path d="M2 5.8h20v5.6h-6.1L9.6 18.2H2z"/></svg>
+            <span class="anat-name"><b id="anat-b">SlantUI</b><i id="anat-l">Tour</i><span class="anat-caret"></span></span>
+          </span>
+        </div>
+        <div class="vdim vdim-l" aria-hidden="true">
+          <span class="v-line"></span><span class="v-tick"></span><span class="v-tick v-bottom"></span>
+          <span class="v-lbl" id="v-hl">44 px</span>
+        </div>
+        <div class="vdim vdim-r" aria-hidden="true">
+          <span class="v-line" id="v-r"></span><span class="v-tick"></span><span class="v-tick" id="v-r1"></span>
+          <span class="v-lbl" id="v-rl">28 px</span>
         </div>
       </div>
-    </li>
-  </ol>
+      <figcaption class="cap"><b id="cap-h">44</b> px under the name, a <b id="cap-s">38</b> px slope,
+        a <b id="cap-t">28</b> px strip on the right. The slope starts where the name ends:
+        here, <b id="cap-x">0</b> px in.</figcaption>
+
+      <div class="anat-ctl" id="anat-ctl">
+        <label class="ui-sl"><span class="ui-sl-l">Thin end</span><span class="ui-sl-v" id="sv-thin">28 px</span>
+          <input type="range" class="ui-range" id="sl-thin" min="12" max="40" step="1" value="28"></label>
+        <label class="ui-sl"><span class="ui-sl-l">Slope</span><span class="ui-sl-v" id="sv-slant">38 px</span>
+          <input type="range" class="ui-range" id="sl-slant" min="0" max="110" step="1" value="38"></label>
+        <label class="ui-sl"><span class="ui-sl-l">Joints</span><span class="ui-sl-v" id="sv-join">8 px</span>
+          <input type="range" class="ui-range" id="sl-join" min="0" max="20" step="1" value="8"></label>
+        <button type="button" class="ui-btn ui-btn-2 ui-btn-sm anat-reset" id="anat-reset" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 5.5 4 11 9.5 11"/><path d="M4.6 15a8 8 0 1 0 1.2-7"/></svg><span>Back to the metrics</span></button>
+      </div>
+    </figure>
+  </section>
+
+  <!-- ============================================================ 02 colour -->
+  <section class="part" id="colour" aria-labelledby="colour-t">
+    <p class="part-n">02<span>Colour</span></p>
+    <h2 id="colour-t">One switch repaints the whole window</h2>
+    <p class="part-lead">Every fill and every ink is a colour role, and a palette gives each role its
+      value. Pick a palette and this page follows, band included, until you leave it.</p>
+
+    <div class="gap go stack" id="colour-live">
+      <div class="spc" id="palettes">
+        <p class="sec-lbl">Eight palettes</p>
+        <div class="pals" role="group" aria-label="Palette">
+          <button type="button" class="pal" data-pal="teal-dark" aria-pressed="true"><i></i><span>Teal Dark</span></button>
+          <button type="button" class="pal" data-pal="gold-dark" aria-pressed="false"><i></i><span>Gold Dark</span></button>
+          <button type="button" class="pal" data-pal="gold-light" aria-pressed="false"><i></i><span>Gold Light</span></button>
+          <button type="button" class="pal" data-pal="blue-dark" aria-pressed="false"><i></i><span>Blue Dark</span></button>
+          <button type="button" class="pal" data-pal="green-dark" aria-pressed="false"><i></i><span>Green Dark</span></button>
+          <button type="button" class="pal" data-pal="purple-dark" aria-pressed="false"><i></i><span>Purple Dark</span></button>
+          <button type="button" class="pal" data-pal="slate-light" aria-pressed="false"><i></i><span>Slate Light</span></button>
+          <button type="button" class="pal" data-pal="high-contrast" aria-pressed="false"><i></i><span>High Contrast</span></button>
+        </div>
+        <p class="pal-note" id="pal-note" aria-live="polite"><b>Teal Dark</b>, dark. Gold Dark with a teal accent in front. This site wears it.</p>
+      </div>
+
+      <div class="spc" id="roles-spc">
+        <p class="sec-lbl">Thirty one roles</p>
+        <div class="roles" id="roles">
+          <p class="role-t">Surfaces</p>
+          <div class="role-strip">
+            <button type="button" class="ui-cell" data-role="surface-0" aria-label="surface-0" style="--c:var(--surface-0)"></button>
+            <button type="button" class="ui-cell" data-role="surface-1" aria-label="surface-1" style="--c:var(--surface-1)"></button>
+            <button type="button" class="ui-cell" data-role="surface-2" aria-label="surface-2" style="--c:var(--surface-2)"></button>
+            <button type="button" class="ui-cell" data-role="surface-3" aria-label="surface-3" style="--c:var(--surface-3)"></button>
+          </div>
+          <p class="role-t">Controls</p>
+          <div class="role-strip">
+            <button type="button" class="ui-cell" data-role="control" aria-label="control" style="--c:var(--control)"></button>
+            <button type="button" class="ui-cell" data-role="control-hover" aria-label="control-hover" style="--c:var(--control-hover)"></button>
+            <button type="button" class="ui-cell" data-role="control-active" aria-label="control-active" style="--c:var(--control-active)"></button>
+          </div>
+          <p class="role-t">Text</p>
+          <div class="role-strip">
+            <button type="button" class="ui-cell" data-role="text-1" aria-label="text-1" style="--c:var(--text-1)"></button>
+            <button type="button" class="ui-cell" data-role="text-2" aria-label="text-2" style="--c:var(--text-2)"></button>
+            <button type="button" class="ui-cell" data-role="text-3" aria-label="text-3" style="--c:var(--text-3)"></button>
+            <button type="button" class="ui-cell" data-role="text-4" aria-label="text-4" style="--c:var(--text-4)"></button>
+          </div>
+          <p class="role-t">Accent</p>
+          <div class="role-strip">
+            <button type="button" class="ui-cell" data-role="accent" aria-label="accent" style="--c:var(--accent)"></button>
+            <button type="button" class="ui-cell" data-role="accent-hover" aria-label="accent-hover" style="--c:var(--accent-hover)"></button>
+            <button type="button" class="ui-cell" data-role="accent-active" aria-label="accent-active" style="--c:var(--accent-active)"></button>
+            <button type="button" class="ui-cell" data-role="on-accent" aria-label="on-accent" style="--c:var(--on-accent)"></button>
+            <button type="button" class="ui-cell" data-role="accent-text" aria-label="accent-text" style="--c:var(--accent-text)"></button>
+            <button type="button" class="ui-cell" data-role="accent-surface" aria-label="accent-surface" style="--c:var(--accent-surface)"></button>
+            <button type="button" class="ui-cell" data-role="accent-surface-hover" aria-label="accent-surface-hover" style="--c:var(--accent-surface-hover)"></button>
+          </div>
+          <p class="role-t">Status</p>
+          <div class="role-strip">
+            <button type="button" class="ui-cell" data-role="ok" aria-label="ok" style="--c:var(--ok)"></button>
+            <button type="button" class="ui-cell" data-role="warn" aria-label="warn" style="--c:var(--warn)"></button>
+            <button type="button" class="ui-cell" data-role="err" aria-label="err" style="--c:var(--err)"></button>
+            <button type="button" class="ui-cell" data-role="on-status" aria-label="on-status" style="--c:var(--on-status)"></button>
+            <button type="button" class="ui-cell" data-role="ok-text" aria-label="ok-text" style="--c:var(--ok-text)"></button>
+            <button type="button" class="ui-cell" data-role="warn-text" aria-label="warn-text" style="--c:var(--warn-text)"></button>
+            <button type="button" class="ui-cell" data-role="err-text" aria-label="err-text" style="--c:var(--err-text)"></button>
+            <button type="button" class="ui-cell" data-role="warn-surface" aria-label="warn-surface" style="--c:var(--warn-surface)"></button>
+            <button type="button" class="ui-cell" data-role="err-surface" aria-label="err-surface" style="--c:var(--err-surface)"></button>
+            <button type="button" class="ui-cell" data-role="err-surface-hover" aria-label="err-surface-hover" style="--c:var(--err-surface-hover)"></button>
+          </div>
+          <p class="role-t">Depth</p>
+          <div class="role-strip">
+            <button type="button" class="ui-cell" data-role="scrim" aria-label="scrim" style="--c:var(--scrim)"></button>
+            <button type="button" class="ui-cell" data-role="shadow" aria-label="shadow" style="--c:var(--shadow)"></button>
+            <button type="button" class="ui-cell" data-role="overlay" aria-label="overlay" style="--c:var(--overlay)"></button>
+          </div>
+        </div>
+        <p class="role-read" id="role-read" aria-live="polite"><b id="rr-n">accent</b><code id="rr-h">#3FBFB0</code><span id="rr-t">The one colour that marks the action moving the workflow forward.</span></p>
+        <p class="cap">Point at a role to read what it is for. A hatched cell is within a hair of the page colour.</p>
+      </div>
+    </div>
+
+    <div class="spc gap go" id="audit">
+      <p class="sec-lbl">The contrast audit, on this palette</p>
+      <ul class="spec">
+        <li><b id="au-pairs">110</b><span id="au-pairs-c">pairs measured, none under the floor</span></li>
+        <li><b id="au-body">4.81:1</b><span id="au-body-c">lowest for text: ok-text on control-hover, floor 4.5:1</span></li>
+        <li><b id="au-minor">3.20:1</b><span id="au-minor-c">lowest for text-4: on control-hover, floor 3.0:1</span></li>
+        <li><b id="au-fill">5.06:1</b><span id="au-fill-c">lowest on a fill: on-status on err, floor 4.5:1</span></li>
+      </ul>
+      <p class="cap">Every text role on every surface it may land on, measured here the way the tests
+        measure it. An audit runs with the tests and fails on any pair of colours under the floor.</p>
+      <p class="cap">A new palette takes five colours: a base, an accent, a text colour, ok and err.
+        Every text colour is then solved so that it passes the audit.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 03 widgets -->
+  <section class="part" id="widgets" aria-labelledby="widgets-t">
+    <p class="part-n">03<span>Widgets</span></p>
+    <h2 id="widgets-t">One of each, live</h2>
+    <p class="part-lead">Rail of steps, toolbar, side panel, buttons, fields, dropdowns, sliders,
+      switches, chips, cards and progress bars, drawn by the library's own rules from the roles
+      above. Press, drag and type.</p>
+    <p class="note">The rail is the strip at the top of this page: the step you are on is an accent
+      pill, a finished one keeps its number in the accent, one not reached yet fades.</p>
+
+    <div class="ui-run gap go" id="run">
+      <div class="spc">
+        <p class="sec-lbl">Side panel</p>
+        <div class="ui-rp">
+          <div class="ui-rp-hd">
+            <p class="ui-rp-title">Run</p>
+            <p class="ui-rp-sub">A slot, a signal, and the two ways of waiting</p>
+          </div>
+          <div class="ui-rp-body">
+            <p class="sec-lbl">The job</p>
+            <div class="ui-row">
+              <button type="button" class="ui-btn ui-btn-1 ui-grow" id="run-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6 19 12 7 19.4z"/></svg><span>Run</span></button>
+              <button type="button" class="ui-btn ui-btn-x ui-grow" id="run-stop" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></svg><span>Cancel</span></button>
+            </div>
+            <p class="sec-lbl" id="len-lbl">Advanced</p>
+            <button type="button" class="ui-combo" id="len" aria-haspopup="listbox" aria-expanded="false" aria-controls="len-pop" aria-labelledby="len-lbl len-v">
+              <span class="ui-combo-v" id="len-v">Normal (2.4 s)</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9.5 12 15.5 18 9.5"/></svg>
+            </button>
+            <label class="ui-toggle" id="tg-snap-l"><input type="checkbox" id="tg-snap" checked><span class="ui-box"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg></span>Snap to the mesh</label>
+            <label class="ui-toggle" id="tg-place-l"><input type="checkbox" id="tg-place"><span class="ui-box"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg></span><b>Place points</b><span class="ui-aside">arm this before clicking</span></label>
+          </div>
+          <div class="ui-rp-foot">
+            <button type="button" class="ui-btn ui-btn-2 ui-btn-sq" data-go="colour" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="14.5 5 7.5 12 14.5 19"/></svg></button>
+            <button type="button" class="ui-btn ui-btn-2 ui-grow" data-go="screens"><span>Screens</span><svg class="r" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9.5 5 16.5 12 9.5 19"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ui-stage">
+        <p class="sec-lbl">Status</p>
+        <div class="ui-chips">
+          <span class="ui-pill"><span class="ui-sd" id="st-dot"></span><span id="st-text">Ready</span></span>
+          <span class="ui-chip" id="ch-run">idle</span>
+          <span class="ui-chip ui-chip-w" id="ch-stale" hidden>not measured</span>
+          <span class="ui-chip ui-chip-e" id="ch-cancel" hidden>cancelled</span>
+        </div>
+        <p class="sec-lbl">Progress</p>
+        <div class="ui-prog">
+          <p class="ui-prog-t">Running the job</p>
+          <p class="ui-prog-pct"><span class="ui-prog-num" id="job-pct">62</span><span class="ui-prog-sym">%</span></p>
+          <div class="ui-track"><div class="ui-fill" id="job-fill" style="transform:scaleX(.62)"></div></div>
+          <p class="ui-prog-s" id="job-stage">Building the patch</p>
+        </div>
+        <div class="ui-kv">
+          <p><span>Ended</span><span id="kv-ended">never</span></p>
+          <p><span>Ticks</span><span id="kv-ticks">0</span></p>
+        </div>
+        <p class="sec-lbl">No percentage</p>
+        <p class="ui-busy"><span class="ui-spin" aria-hidden="true"></span>Reading the scans</p>
+        <div class="ui-track"><div class="ui-fill is-unknown"></div></div>
+      </div>
+    </div>
+
+    <div class="spc gap go" id="tools-spc">
+      <p class="sec-lbl">Toolbar</p>
+      <div class="ui-tools" id="tools" role="toolbar" aria-label="Toolbar">
+        <button type="button" class="ct" id="ct-in" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.4" y1="15.4" x2="20" y2="20"/><line x1="7.6" y1="10.5" x2="13.4" y2="10.5"/><line x1="10.5" y1="7.6" x2="10.5" y2="13.4"/></svg></button>
+        <button type="button" class="ct" id="ct-out" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.4" y1="15.4" x2="20" y2="20"/><line x1="7.6" y1="10.5" x2="13.4" y2="10.5"/></svg></button>
+        <button type="button" class="ct" id="ct-fit" title="Fit the drawing to the stage" aria-label="Fit the drawing to the stage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5V5.6A1.6 1.6 0 0 1 5.6 4h3.9"/><path d="M14.5 4h3.9A1.6 1.6 0 0 1 20 5.6v3.9"/><path d="M20 14.5v3.9a1.6 1.6 0 0 1-1.6 1.6h-3.9"/><path d="M9.5 20H5.6A1.6 1.6 0 0 1 4 18.4v-3.9"/></svg></button>
+        <span class="ui-sep"></span>
+        <button type="button" class="ct" id="ct-roles" title="Name the roles the drawing uses" aria-label="Name the roles the drawing uses" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg></button>
+        <button type="button" class="ct" id="ct-undo" title="Nothing to undo" aria-label="Undo" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 5.5 4 11 9.5 11"/><path d="M4.6 15a8 8 0 1 0 1.2-7"/></svg></button>
+        <span class="ui-sep"></span>
+        <button type="button" class="ct is-x" id="ct-clear" title="Forget the file" aria-label="Forget the file"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><line x1="6.3" y1="17.7" x2="17.7" y2="6.3"/></svg></button>
+        <span class="ui-hint" id="tools-hint">A gap, never a rule</span>
+        <span class="ui-zoom" id="tools-zoom">100 %</span>
+      </div>
+    </div>
+
+    <div class="ui-trio gap">
+      <div class="spc">
+        <p class="sec-lbl">Fields</p>
+        <div class="ui-fields">
+          <div class="ui-field"><input type="text" class="ui-input" value="Sample name" spellcheck="false" aria-label="A text field"><span class="ui-unit">px</span></div>
+          <div class="ui-field">
+            <div class="ui-num">
+              <input type="number" class="ui-input" id="num" value="150" min="40" max="400" step="10" aria-label="A number field">
+              <span class="ui-spinb">
+                <button type="button" tabindex="-1" data-for="num" data-dir="1" aria-label="Increase"><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M5 0.7 9.2 5.5 0.8 5.5z"/></svg></button>
+                <button type="button" tabindex="-1" data-for="num" data-dir="-1" aria-label="Decrease"><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M5 5.3 0.8 0.5 9.2 0.5z"/></svg></button>
+              </span>
+            </div>
+            <span class="ui-unit">px</span>
+          </div>
+        </div>
+      </div>
+      <div class="spc">
+        <p class="sec-lbl">Card</p>
+        <div class="ui-card">
+          <p>A card is another surface and a radius of six. It holds a note, a row of controls, or both.</p>
+          <div class="ui-row"><p>Cut once, painted twice</p><span class="ui-chip ui-chip-a">titlebar.js</span></div>
+        </div>
+      </div>
+      <div class="spc">
+        <p class="sec-lbl">Chips</p>
+        <div class="ui-chips">
+          <span class="ui-chip">plain</span>
+          <span class="ui-chip ui-chip-a">accent</span>
+          <span class="ui-chip ui-chip-w">caution</span>
+          <span class="ui-chip ui-chip-e">error</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 04 screens -->
+  <section class="part" id="screens" aria-labelledby="screens-t">
+    <p class="part-n">04<span>Screens</span></p>
+    <h2 id="screens-t">Where an application starts</h2>
+    <p class="part-lead">A start page of large choices, each a sign, a name and one short line, over
+      cells that say how things stand. Before it, the loading screen: the brand in a ring, a figure,
+      a line saying what is happening and a thin bar.</p>
+
+    <div class="ui-screens gap go" id="screens-row">
+      <div class="spc" id="start-page">
+        <p class="sec-lbl">Start page</p>
+        <div class="ui-choices">
+          <button type="button" class="ui-choice" data-go="anat"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="6" height="6" rx="1"/><rect x="13.5" y="4.5" width="6" height="6" rx="1"/><rect x="4.5" y="13.5" width="6" height="6" rx="1"/><rect x="13.5" y="13.5" width="6" height="6" rx="1"/></svg><span class="ui-choice-n">Controls</span><span class="ui-choice-l">The band, cut on the stage</span></button>
+          <button type="button" class="ui-choice" data-go="run" data-run="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6 19 12 7 19.4z"/></svg><span class="ui-choice-n">Run</span><span class="ui-choice-l">A slot, a signal, a wait</span></button>
+          <button type="button" class="ui-choice" data-go="audit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><span class="ui-choice-n">Results</span><span class="ui-choice-l">Numbers in rows</span></button>
+          <button type="button" class="ui-choice" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span class="ui-choice-n">Export</span><span class="ui-choice-l">Not in the tour</span></button>
+        </div>
+        <div class="ui-stcells">
+          <div class="ui-stcell"><span class="ui-sd"></span><span class="ui-stcell-l">File</span><span class="ui-stcell-v">None yet</span></div>
+          <button type="button" class="ui-stcell" id="sc-run" data-go="run"><span class="ui-sd" id="sc-run-dot"></span><span class="ui-stcell-l">Last run</span><span class="ui-stcell-v" id="sc-run-v">Never</span></button>
+        </div>
+      </div>
+
+      <div class="spc" id="splash">
+        <p class="sec-lbl">Splash screen</p>
+        <div class="ui-splash">
+          <div class="sp-in" id="sp-in">
+            <div class="sp-ring" id="sp-ring" aria-hidden="true">
+              <div class="sp-arc">
+                <div class="sp-half sp-half-r"><i id="sp-r"></i></div>
+                <div class="sp-half sp-half-l"><i id="sp-l"></i></div>
+              </div>
+              <svg class="sp-mark" viewBox="0 0 24 24" focusable="false"><path d="M2 5.8h20v5.6h-6.1L9.6 18.2H2z"/></svg>
+            </div>
+            <p class="sp-fig" id="sp-fig">62 %</p>
+            <p class="sp-line" id="sp-line">reading the folders</p>
+            <div class="sp-bar" aria-hidden="true"><i></i></div>
+          </div>
+          <p class="cap">The ring measures. The bar has no scale: it only shows that the load is still going.</p>
+          <button type="button" class="ui-btn ui-btn-2 ui-btn-sm ui-replay" id="sp-replay"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 5.5 4 11 9.5 11"/><path d="M4.6 15a8 8 0 1 0 1.2-7"/></svg><span>Load again</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 05 install -->
+  <section class="part" id="install" aria-labelledby="install-t">
+    <p class="part-n">05<span>Install</span></p>
+    <h2 id="install-t">Use it</h2>
+    <code class="install">pip install "slantui[shell]"</code>
+    <p class="obj-cap">Python 3.10 or later. Windows first, still in alpha.</p>
+    <ul class="spec">
+      <li><b>31</b><span>colour roles</span></li>
+      <li><b>8</b><span>palettes, dark and light</span></li>
+      <li><b>5</b><span>colours build a new palette</span></li>
+      <li><b>3</b><span>targets: Qt, WPF, Unity</span></li>
+    </ul>
+    <dl class="pair">
+      <dt>The licence</dt>
+      <dd>MIT. The credit line, Layout by Federico Salerno, stays on screen.</dd>
+      <dt>Other toolkits</dt>
+      <dd>The same tokens export to WPF and to Unity's UI Toolkit, or as plain JSON.</dd>
+    </dl>
+    <ul class="links">
+      <li><a href="https://github.com/federicosalerno-phd/SlantUI" target="_blank" rel="noopener">Repository, GitHub</a></li>
+      <li><a href="https://pypi.org/project/slantui/" target="_blank" rel="noopener">Package, PyPI</a></li>
+    </ul>
+  </section>
 
   <a class="back" href="/biomedical.html">Back to Research and tools</a>
 </main>
@@ -261,32 +1428,841 @@
   </div>
 </footer>
 
+<ul class="ui-pop" id="len-pop" role="listbox" aria-label="Length of the job" hidden>
+  <li class="ui-opt" role="option" id="len-0" aria-selected="false">Quick (1.2 s)</li>
+  <li class="ui-opt" role="option" id="len-1" aria-selected="true">Normal (2.4 s)</li>
+  <li class="ui-opt" role="option" id="len-2" aria-selected="false">Slow (4.8 s)</li>
+</ul>
+<p class="ui-toast" id="toast" role="status" aria-live="polite"></p>
+
 <script>
-  /* the palettes: one switch on at a time, the picture and the status line follow it.
-     The other seven pictures load on the first hover or focus of the row, not before. */
+  /* SlantUI, live. Everything on this page that moves or answers is here, in eight parts:
+     the data of the library, the palette of the page, the band drawn large, the widgets, the
+     start page, the splash screen, the rail, and the tour that walks through them.
+     The tour is a clock: render(t) gives every part its state at t, so the cursor can be
+     dragged back and forth, and a part is put back at rest when the clock leaves it. It stops
+     at the first touch anywhere else; with prefers-reduced-motion it never starts by itself. */
   (function () {
-    var img = document.getElementById('ui-shot');
-    var status = document.getElementById('ui-status');
-    var buttons = Array.prototype.slice.call(document.querySelectorAll('.mv-part[data-pal]'));
-    if (!img || !buttons.length) return;
-    var base = '/assets/tools/slantui/';
-    var warmed = false;
-    function warm() {
-      if (warmed) return;
-      warmed = true;
-      buttons.forEach(function (b) { new Image().src = base + b.dataset.pal + '.png'; });
+    'use strict';
+    var root = document.documentElement;
+    var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+    function $(id) { return document.getElementById(id); }
+    function all(sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); }
+    function clamp(x, a, b) { return x < a ? a : (x > b ? b : x); }
+    function ease(x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
+    function seg(t, a, b) { return ease((t - a) / (b - a)); }   /* 0 before a, 1 after b */
+    function lerp(a, b, f) { return a + (b - a) * f; }
+    function css(el, name) { return parseFloat(getComputedStyle(el).getPropertyValue(name)) || 0; }
+    function sim(el, cls, on) { if (el) el.classList.toggle(cls, !!on); }
+    function text(el, s) { if (el && el.textContent !== s) el.textContent = s; }
+
+    /* ---------------------------------------------------------------- 1. the library's data
+       The 31 roles and the 8 palettes, written from slantui/css/palettes.css (SlantUI 0.4.0);
+       what each role is for, from slantui/tokens/roles.py. */
+    var ROLES = ['surface-0', 'surface-1', 'surface-2', 'surface-3', 'control', 'control-hover', 'control-active', 'text-1', 'text-2', 'text-3', 'text-4', 'accent', 'accent-hover', 'accent-active', 'on-accent', 'accent-text', 'accent-surface', 'accent-surface-hover', 'ok', 'warn', 'err', 'on-status', 'ok-text', 'warn-text', 'err-text', 'warn-surface', 'err-surface', 'err-surface-hover', 'scrim', 'shadow', 'overlay'];
+    var PALETTES = {
+      'gold-dark': { name: 'Gold Dark', dark: true, note: 'Gold on near black. It\u2019s the palette the design was drawn in.',
+        v: ['#0D0D0F','#101013','#121216','#16161B','#1E1E24','#33333B','#26262B','#E6E6EC','#C8C8D0','#A0A0AA','#80808A','#F5C542','#FFD45E','#C9A033','#0D0D0F','#F5C542','#2A2519','#332C1D','#2F7A46','#8F6410','#B0524A','#FFFFFF','#58B36B','#E0A93C','#F77D67','#282218','#2C1F1E','#3A2724','#0D0D0FB8','#00000099','#101013F2'] },
+      'gold-light': { name: 'Gold Light', dark: false, note: 'The same gold on paper. The surfaces and the text are the ones a printed report uses.',
+        v: ['#EFEFF2','#F1F1F4','#F7F7F9','#FFFFFF','#DDDDE0','#CECED1','#D6D6D9','#17171B','#3B3C40','#545458','#6E6E73','#F5C542','#E4B52B','#D2A300','#17171B','#764A00','#FFF8E4','#FCEFCD','#2F7A46','#8F6410','#B0524A','#FFFFFF','#0F612F','#7F4600','#913630','#F2EBE0','#F7E8E8','#F1DCDC','#EFEFF2B8','#00000038','#F1F1F4F2'] },
+      'teal-dark': { name: 'Teal Dark', dark: true, note: 'Gold Dark with a teal accent in front.',
+        v: ['#0D0D0F','#101013','#121216','#16161B','#1E1E24','#33333B','#26262B','#E6E6EC','#C8C8D0','#A0A0AA','#80808A','#3FBFB0','#55D1C1','#14A697','#0D0D0F','#3FBFB0','#1D2428','#202C2F','#2F7A46','#8F6410','#B0524A','#FFFFFF','#58B36B','#E0A93C','#F77D67','#282218','#2C1F1E','#3A2724','#0D0D0FB8','#00000099','#101013F2'] },
+      'blue-dark': { name: 'Blue Dark', dark: true, note: 'Gold Dark with a blue accent in front.',
+        v: ['#0D0D0F','#101013','#121216','#16161B','#1E1E24','#33333B','#26262B','#E6E6EC','#C8C8D0','#A0A0AA','#80808A','#5B8DEF','#6B9EFF','#4A7ADB','#0D0D0F','#6CA0FF','#1D212D','#202737','#2F7A46','#8F6410','#B0524A','#FFFFFF','#58B36B','#E0A93C','#F77D67','#282218','#2C1F1E','#3A2724','#0D0D0FB8','#00000099','#101013F2'] },
+      'purple-dark': { name: 'Purple Dark', dark: true, note: 'Gold Dark with a purple accent in front.',
+        v: ['#0D0D0F','#101013','#121216','#16161B','#1E1E24','#33333B','#26262B','#E6E6EC','#C8C8D0','#A0A0AA','#80808A','#B07CF0','#C18DFF','#9763D5','#0D0D0F','#BC88FD','#231F2D','#2A2537','#2F7A46','#8F6410','#B0524A','#FFFFFF','#58B36B','#E0A93C','#F77D67','#282218','#2C1F1E','#3A2724','#0D0D0FB8','#00000099','#101013F2'] },
+      'green-dark': { name: 'Green Dark', dark: true, note: 'Gold Dark with a green accent in front. The accent and the ok colour share a hue here, so read the shape, not the colour.',
+        v: ['#0D0D0F','#101013','#121216','#16161B','#1E1E24','#33333B','#26262B','#E6E6EC','#C8C8D0','#A0A0AA','#80808A','#57B26A','#69C47B','#3C9952','#0D0D0F','#58B36B','#1D2323','#212B27','#2F7A46','#8F6410','#B0524A','#FFFFFF','#58B36B','#E0A93C','#F77D67','#282218','#2C1F1E','#3A2724','#0D0D0FB8','#00000099','#101013F2'] },
+      'slate-light': { name: 'Slate Light', dark: false, note: 'Cool greys and a blue accent, for an application that should not look like the default.',
+        v: ['#E9EBEF','#EDEFF3','#F1F3F7','#F5F7FB','#D7D9DD','#C8CACE','#D0D2D6','#1A1C22','#373940','#4F5159','#696C73','#3B72D9','#2D62C8','#1C52B6','#FFFFFF','#164BAF','#E2EAF9','#D7E3F8','#2F7A46','#8F6410','#AB4E46','#FFFFFF','#095E2C','#7C4300','#8E332E','#EBE5DD','#EEE3E5','#EBD9DA','#E9EBEFB8','#00000038','#EDEFF3F2'] },
+      'high-contrast': { name: 'High Contrast', dark: true, note: 'Pure black, pure white, saturated accents. Nothing in it is near a threshold, and the surfaces are far enough apart to be told apart without a divider.',
+        v: ['#000000','#0A0A0A','#141414','#1E1E1E','#2B2B2B','#3D3D3D','#333333','#FFFFFF','#F0F0F0','#DCDCDC','#B4B4B4','#FFD400','#FFE44A','#D9B400','#000000','#FFD400','#332B00','#4A3E00','#0A6B28','#8A5200','#A81E16','#FFFFFF','#3FD174','#FFB020','#FF9080','#351700','#3A0F0C','#4F1612','#000000CC','#000000B3','#000000F2'] }
+    };
+    var PURPOSE = {
+      'surface-0': 'The window backdrop, the plane everything else sits on.',
+      'surface-1': 'Bands fixed to the window edge: title bar, step rail, side panel.',
+      'surface-2': 'Strips and toolbars inside the work area.',
+      'surface-3': 'The most raised plane: cards, popups, dialogs, panel headers.',
+      'control': 'The resting fill of a secondary control: buttons, tracks, thumbs.',
+      'control-hover': 'The same control under the pointer.',
+      'control-active': 'The same control while it is being pressed.',
+      'text-1': 'Primary text: values, titles, the label on a hovered button.',
+      'text-2': 'Secondary text: body copy, the label on a resting button.',
+      'text-3': 'Captions, row labels, units, hints.',
+      'text-4': 'The faintest text allowed: uppercase section labels, placeholders, disabled controls. Never a sentence.',
+      'accent': 'The one colour that marks the action moving the workflow forward.',
+      'accent-hover': 'The accent fill under the pointer.',
+      'accent-active': 'The accent fill while it is being pressed.',
+      'on-accent': 'Text and glyphs drawn on an accent fill.',
+      'accent-text': 'The accent used as a text colour, and as the focus ring. On light palettes this is a darker shade of the same hue than the fill.',
+      'accent-surface': 'A surface tinted toward the accent: active tab, selected row, chip.',
+      'accent-surface-hover': 'The same tinted surface under the pointer.',
+      'ok': 'A filled indicator that something succeeded.',
+      'warn': 'A filled indicator that something needs attention.',
+      'err': 'A filled indicator that something failed.',
+      'on-status': 'Text and glyphs drawn on an ok, warn or err fill.',
+      'ok-text': 'A success colour used as text, with no fill behind it.',
+      'warn-text': 'A warning colour used as text, with no fill behind it.',
+      'err-text': 'A failure colour used as text, with no fill behind it.',
+      'warn-surface': 'A surface tinted toward warn: the caution note, the chip on a condition the user should see before going on.',
+      'err-surface': 'A surface tinted toward err: the destructive button.',
+      'err-surface-hover': 'The same tinted surface under the pointer.',
+      'scrim': 'Covers the work area while the application is busy.',
+      'shadow': 'The colour a popup casts. Used inside a box-shadow.',
+      'overlay': 'A plate drawn over content of an unknown colour, such as the label over a photograph.'
+    };
+    Object.keys(PALETTES).forEach(function (slug) {
+      var p = PALETTES[slug];
+      p.m = {};
+      ROLES.forEach(function (r, i) { p.m[r] = p.v[i]; });
+    });
+
+    /* colour as slantui/tokens/color.py measures it: WCAG 2 relative luminance */
+    function rgba(hex) {
+      var h = hex.replace('#', '');
+      return [parseInt(h.substr(0, 2), 16) / 255, parseInt(h.substr(2, 2), 16) / 255,
+              parseInt(h.substr(4, 2), 16) / 255, h.length === 8 ? parseInt(h.substr(6, 2), 16) / 255 : 1];
     }
-    buttons.forEach(function (b) {
-      b.addEventListener('pointerenter', warm);
-      b.addEventListener('focus', warm);
+    function lin(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+    function lum(hex) { var c = rgba(hex); return 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]); }
+    function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+    function over(fg, bg) {
+      var f = rgba(fg), b = rgba(bg), out = '#', i, v;
+      for (i = 0; i < 3; i++) {
+        v = Math.round((f[i] * f[3] + b[i] * (1 - f[3])) * 255);
+        out += (v < 16 ? '0' : '') + v.toString(16);
+      }
+      return out.toUpperCase();
+    }
+
+    /* the audit (slantui/tokens/contrast.py, roles.py): every text role on every surface it
+       may land on, overlay composited the way the palette reads it; then the inks on fills */
+    var SURFACES = ['surface-0', 'surface-1', 'surface-2', 'surface-3', 'control', 'control-hover',
+      'control-active', 'accent-surface', 'accent-surface-hover', 'warn-surface', 'err-surface',
+      'err-surface-hover', 'overlay'];
+    var TEXTS = [['text-1', 'body'], ['text-2', 'body'], ['text-3', 'body'], ['text-4', 'minor'],
+      ['accent-text', 'body'], ['ok-text', 'body'], ['warn-text', 'body'], ['err-text', 'body']];
+    var ON_FILL = [['on-accent', ['accent', 'accent-hover', 'accent-active']], ['on-status', ['ok', 'warn', 'err']]];
+    var FLOOR = { body: 4.5, minor: 3, fill: 4.5 };
+    function audit(p) {
+      if (p.audit) return p.audit;
+      var m = p.m, s = {}, a = { pairs: 0, fails: 0, body: null, minor: null, fill: null };
+      SURFACES.forEach(function (r) {
+        s[r] = m[r].length > 7 ? over(m[r], p.dark ? '#000000' : '#FFFFFF') : m[r];
+      });
+      function take(tier, fg, bg, r) {
+        a.pairs++;
+        if (r < FLOOR[tier]) a.fails++;
+        if (!a[tier] || r < a[tier].r) a[tier] = { fg: fg, bg: bg, r: r };
+      }
+      TEXTS.forEach(function (t) {
+        SURFACES.forEach(function (bg) { take(t[1], t[0], bg, ratio(m[t[0]], s[bg])); });
+      });
+      ON_FILL.forEach(function (f) {
+        f[1].forEach(function (bg) { take('fill', f[0], bg, ratio(m[f[0]], m[bg])); });
+      });
+      p.audit = a;
+      return a;
+    }
+
+    /* the shape of the band, as slantui/js/titlebar.js cuts it (MIT, same author): a path
+       through the points, each corner rounded by its own r with a quadratic through the vertex */
+    function roundedPolyPath(pts) {
+      var n = pts.length, d = '', i, prev, cur, next, r, v1x, v1y, v2x, v2y, l1, l2, a, b;
+      for (i = 0; i < n; i++) {
+        prev = pts[(i - 1 + n) % n]; cur = pts[i]; next = pts[(i + 1) % n]; r = cur.r || 0;
+        if (r <= 0) { d += (i === 0 ? 'M' : 'L') + cur.x.toFixed(2) + ',' + cur.y.toFixed(2) + ' '; continue; }
+        v1x = prev.x - cur.x; v1y = prev.y - cur.y; v2x = next.x - cur.x; v2y = next.y - cur.y;
+        l1 = Math.hypot(v1x, v1y) || 1; l2 = Math.hypot(v2x, v2y) || 1;
+        a = Math.min(r, l1 / 2); b = Math.min(r, l2 / 2);
+        d += (i === 0 ? 'M' : 'L') + (cur.x + v1x / l1 * a).toFixed(2) + ',' + (cur.y + v1y / l1 * a).toFixed(2) + ' ';
+        d += 'Q' + cur.x.toFixed(2) + ',' + cur.y.toFixed(2) + ' ' +
+             (cur.x + v2x / l2 * b).toFixed(2) + ',' + (cur.y + v2y / l2 * b).toFixed(2) + ' ';
+      }
+      return d + 'Z';
+    }
+
+    /* ---------------------------------------------------------------- the frame clock */
+    var raf = 0, lastNow = 0;
+    var tickers = [];
+    function need() { if (!raf) raf = requestAnimationFrame(frame); }
+    function frame(now) {
+      raf = 0;
+      var dt = lastNow ? Math.min(64, now - lastNow) : 16, more = false;
+      lastNow = now;
+      tickers.forEach(function (f) { if (f(dt)) more = true; });
+      if (more) need(); else lastNow = 0;
+    }
+
+    /* ---------------------------------------------------------------- 2. the palette of the page
+       One switch: the 31 roles written on <html>, so every rule of the site and of this page
+       takes the new value; for this visit only, nothing is kept. */
+    var current = 'teal-dark', userPal = 'teal-dark', repaintTimer = 0;
+    var pals = all('.pal');
+    pals.forEach(function (b) {
+      var p = PALETTES[b.getAttribute('data-pal')];
+      if (p) b.style.setProperty('--pal-dot', p.m.accent);
+    });
+    function applyPalette(slug, instant) {
+      var p = PALETTES[slug];
+      if (!p) return;
+      if (slug !== current) {
+        if (!instant && !reduce.matches) {
+          root.classList.add('is-repainting');
+          clearTimeout(repaintTimer);
+          repaintTimer = setTimeout(function () { root.classList.remove('is-repainting'); }, 260);
+        }
+        ROLES.forEach(function (r) { root.style.setProperty('--' + r, p.m[r]); });
+        root.style.colorScheme = p.dark ? 'dark' : 'light';
+        root.style.backgroundColor = 'var(--surface-0)';   /* mesh-field.js wrote a colour here */
+        current = slug;
+      }
+      pals.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-pal') === slug ? 'true' : 'false'); });
+      palNote(slug);
+      showAudit(p);
+      markCells();
+      roleRead();
+    }
+    function palNote(slug) {
+      var p = PALETTES[slug], el = $('pal-note'), b = document.createElement('b');
+      b.textContent = p.name;
+      el.textContent = '';
+      el.appendChild(b);
+      el.appendChild(document.createTextNode(', ' + (p.dark ? 'dark' : 'light') + '. ' + p.note +
+        (slug === 'teal-dark' ? ' This site wears it.' : '') +
+        (slug === 'gold-dark' ? ' The library’s default.' : '')));
+    }
+    function showAudit(p) {
+      var a = audit(p);
+      text($('au-pairs'), String(a.pairs));
+      text($('au-pairs-c'), 'pairs measured, ' + (a.fails ? a.fails + ' under the floor' : 'none under the floor'));
+      text($('au-body'), a.body.r.toFixed(2) + ':1');
+      text($('au-body-c'), 'lowest for text: ' + a.body.fg + ' on ' + a.body.bg + ', floor 4.5:1');
+      text($('au-minor'), a.minor.r.toFixed(2) + ':1');
+      text($('au-minor-c'), 'lowest for text-4: on ' + a.minor.bg + ', floor 3.0:1');
+      text($('au-fill'), a.fill.r.toFixed(2) + ':1');
+      text($('au-fill-c'), 'lowest on a fill: ' + a.fill.fg + ' on ' + a.fill.bg + ', floor 4.5:1');
+    }
+    pals.forEach(function (b) {
       b.addEventListener('click', function () {
-        buttons.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-        var name = b.textContent.trim();
-        img.src = base + b.dataset.pal + '.png';
-        img.alt = img.alt.replace(/in the .+? palette/, 'in the ' + name + ' palette');
-        status.textContent = 'The tour window of the library in the ' + name + ' palette, one of eight.';
+        userPal = b.getAttribute('data-pal');
+        applyPalette(userPal);
       });
     });
+
+    /* the roles: a cell under the pointer or the keyboard is read out, a pressed one stays */
+    var cells = all('.ui-cell'), sel = 'accent';
+    function roleRead(role) {
+      role = role || sel;
+      text($('rr-n'), role);
+      text($('rr-h'), PALETTES[current].m[role]);
+      text($('rr-t'), PURPOSE[role]);
+    }
+    function markFor(role) {
+      var m = PALETTES[current].m, c = m[role];
+      if (c.length > 7) c = over(c, m['surface-0']);
+      return ratio(c, m['text-1']) >= ratio(c, m['surface-0']) ? 'var(--text-1)' : 'var(--surface-0)';
+    }
+    var NEAR = css(root, '--near') || 1.12;
+    function markCells() {
+      var m = PALETTES[current].m, page = m['surface-0'];
+      cells.forEach(function (c) {
+        var role = c.getAttribute('data-role'), on = role === sel, v = m[role];
+        c.classList.toggle('is-near', ratio(v.length > 7 ? over(v, page) : v, page) < NEAR);
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+        c.tabIndex = on ? 0 : -1;
+        c.style.setProperty('--mark', on ? markFor(sel) : 'transparent');
+      });
+    }
+    cells.forEach(function (c, i) {
+      var role = c.getAttribute('data-role');
+      c.addEventListener('pointerenter', function () { roleRead(role); });
+      c.addEventListener('pointerleave', function () { roleRead(); });
+      c.addEventListener('focus', function () { roleRead(role); });
+      c.addEventListener('blur', function () { roleRead(); });
+      c.addEventListener('click', function () { sel = role; markCells(); roleRead(); });
+      c.addEventListener('keydown', function (e) {
+        var j = i;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') j = Math.min(cells.length - 1, i + 1);
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') j = Math.max(0, i - 1);
+        else if (e.key === 'Home') j = 0;
+        else if (e.key === 'End') j = cells.length - 1;
+        else return;
+        e.preventDefault();
+        cells[i].tabIndex = -1;
+        cells[j].tabIndex = 0;
+        cells[j].focus();
+      });
+    });
+
+    /* ---------------------------------------------------------------- 3. the band drawn large */
+    var B = {
+      fig: $('anat'), band: $('anat-band'), brand: $('anat-brand'), nb: $('anat-b'), nl: $('anat-l'),
+      thin: $('anat-thin'), thick: $('anat-thick'), taper: $('anat-taper'),
+      k: 1, W: 1, x: -1, target: 0, wa: 0, wb: 0, wr: 0
+    };
+    var D = {   /* the library's metrics, from the site's own tokens (slant.css :root) */
+      h: css(root, '--tbar-h') || 44, th: css(root, '--tbar-thin') || 28,
+      sl: css(root, '--tbar-slant') || 38, jn: css(root, '--tbar-join') || 8
+    };
+    var V = { th: D.th, sl: D.sl, jn: D.jn };
+    var SL = { th: $('sl-thin'), sl: $('sl-slant'), jn: $('sl-join') };
+    var dims = { a: $('d-a'), a0: $('d-a0'), a1: $('d-a1'), al: $('d-al'), b: $('d-b'), b1: $('d-b1'), bl: $('d-bl'),
+                 r: $('v-r'), r1: $('v-r1'), rl: $('v-rl') };
+
+    function bandMeasure() {
+      B.k = css(B.fig, '--k') || 1;
+      B.W = B.band.clientWidth || 1;
+      B.target = B.brand.offsetWidth;
+    }
+    function bandGeom() {
+      var k = B.k, H = D.h * k, th = V.th * k, s = V.sl * k, j = V.jn * k, w = s + 2 * j;
+      B.taper.style.width = w + 'px';
+      B.taper.style.display = w > 0 ? '' : 'none';
+      if (w > 0) {
+        B.taper.style.clipPath = 'path("' + roundedPolyPath([
+          { x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: th },
+          { x: j + s, y: th, r: j }, { x: j, y: H, r: j }, { x: 0, y: H }]) + '")';
+      }
+      B.thin.style.height = th + 'px';
+      dims.r.style.transform = 'scaleY(' + (th / H) + ')';
+      dims.r1.style.transform = 'translateY(' + (th - 1) + 'px)';
+      text(dims.rl, V.th + ' px');
+      text(dims.bl, V.sl + ' px');
+      B.wr = dims.rl.offsetHeight;
+      B.wb = dims.bl.offsetWidth;
+      dims.rl.style.transform = 'translateY(' + (th / 2 - B.wr / 2) + 'px)';
+      text($('cap-h'), String(D.h));
+      text($('cap-s'), String(V.sl));
+      text($('cap-t'), String(V.th));
+      text($('sv-thin'), V.th + ' px');
+      text($('sv-slant'), V.sl + ' px');
+      text($('sv-join'), V.jn + ' px');
+      $('anat-reset').disabled = V.th === D.th && V.sl === D.sl && V.jn === D.jn;
+    }
+    function bandPlace() {
+      var k = B.k, j = V.jn * k, s = V.sl * k, x = Math.max(0, B.x);
+      B.thick.style.transform = 'scaleX(' + (Math.max(0, x - j) / B.W) + ')';
+      B.taper.style.transform = 'translateX(' + (x - j) + 'px)';
+      dims.a.style.transform = 'scaleX(' + x + ')';
+      dims.a1.style.transform = 'translateX(' + (x - 1) + 'px)';
+      dims.al.style.transform = 'translateX(' + (x / 2 - B.wa / 2) + 'px)';
+      dims.b.style.transform = 'translateX(' + x + 'px) scaleX(' + s + ')';
+      dims.b1.style.transform = 'translateX(' + (x + s - 1) + 'px)';
+      dims.bl.style.transform = 'translateX(' + (x + s / 2 - B.wb / 2) + 'px)';
+    }
+    function bandLabel() {
+      var v = Math.round(B.target / B.k);
+      text(dims.al, v + ' px');
+      text($('cap-x'), String(v));
+      B.wa = dims.al.offsetWidth;
+    }
+    /* the slope follows the name: a short glide on the transform, nothing else moves */
+    tickers.push(function (dt) {
+      if (B.x === B.target) return false;
+      var d = B.target - B.x;
+      if (B.x < 0 || reduce.matches || Math.abs(d) < 0.25) B.x = B.target;
+      else B.x += d * (1 - Math.exp(-dt / 70));
+      bandPlace();
+      return B.x !== B.target;
+    });
+    function bandAll(snap) {
+      bandMeasure();
+      bandLabel();
+      bandGeom();
+      if (snap) B.x = B.target;
+      bandPlace();
+    }
+    function setName(b, l) {
+      if (B.nb.textContent === b && B.nl.textContent === l) return;
+      B.nb.textContent = b;
+      B.nl.textContent = l;
+      B.target = B.brand.offsetWidth;
+      bandLabel();
+      need();
+    }
+    function bandSet(th, sl, jn) {
+      V.th = Math.round(th); V.sl = Math.round(sl); V.jn = Math.round(jn);
+      SL.th.value = V.th; SL.sl.value = V.sl; SL.jn.value = V.jn;
+      bandGeom();
+      bandPlace();
+    }
+    ['th', 'sl', 'jn'].forEach(function (key) {
+      SL[key].addEventListener('input', function () {
+        V[key] = parseFloat(SL[key].value);
+        bandGeom();
+        bandPlace();
+      });
+    });
+    $('anat-reset').addEventListener('click', function () { bandSet(D.th, D.sl, D.jn); });
+
+    /* the names the tour types: the strong word and the page word, from the library's tour,
+       its gallery and its README; the slope rides on every letter */
+    var NAMES = [['SlantUI', 'Tour'], ['SlantUI', 'Gallery'], ['My', 'App']];
+    var SEP = '\u0001', TYPE = 0.085, DEL = 0.04, HOLD = 0.9;
+    var keys = [[0, NAMES[0]]], kt = 0.5;
+    function split(s) { var c = s.indexOf(SEP); return c < 0 ? [s, ''] : [s.slice(0, c), s.slice(c + 1)]; }
+    function typeTo(from, to) {
+      var a = from.join(SEP), b = to.join(SEP), n = 0, i;
+      while (n < a.length && n < b.length && a[n] === b[n]) n++;
+      for (i = a.length - 1; i >= n; i--) { if (a[i] !== SEP) kt += DEL; keys.push([kt, split(a.slice(0, i))]); }
+      for (i = n + 1; i <= b.length; i++) { if (b[i - 1] !== SEP) kt += TYPE; keys.push([kt, split(b.slice(0, i))]); }
+    }
+    typeTo(NAMES[0], NAMES[1]); kt += HOLD;
+    typeTo(NAMES[1], NAMES[2]); kt += HOLD;
+    typeTo(NAMES[2], NAMES[0]); kt += 0.5;
+    var TYPE_DUR = kt;
+    function nameAt(t) {
+      var n = keys[0][1], i;
+      for (i = 0; i < keys.length && keys[i][0] <= t; i++) n = keys[i][1];
+      return n;
+    }
+
+    /* ---------------------------------------------------------------- 4. the widgets */
+    /* the toast: one line at the bottom, then gone */
+    var toastEl = $('toast'), toastTimer = 0;
+    function toast(s, ms) {
+      text(toastEl, s);
+      toastEl.classList.add('is-on');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toastEl.classList.remove('is-on'); }, ms || 2200);
+    }
+    function toastSet(s) {
+      clearTimeout(toastTimer);
+      if (s) { text(toastEl, s); toastEl.classList.add('is-on'); } else toastEl.classList.remove('is-on');
+    }
+
+    /* the job: the tour's backend (examples/tour/backend.py), a report every 60 ms and the
+       stage it names by how far it has gone */
+    var STAGES = [[18, 'Reading the file'], [45, 'Measuring'], [72, 'Building the patch'], [100, 'Writing the results']];
+    var TICK = 0.06, JOB_S = [1.2, 2.4, 4.8], REST_PCT = 62;
+    function stageOf(p) { for (var i = 0; i < STAGES.length; i++) { if (p <= STAGES[i][0]) return STAGES[i][1]; } return STAGES[3][1]; }
+    function dot(el, kind) { el.className = 'ui-sd' + (kind ? ' is-' + kind : ''); }
+    function jobShow(mode, pct, ticks) {
+      var run = mode === 'run', cancel = mode === 'cancel', done = mode === 'done';
+      if (mode === 'rest') pct = REST_PCT;
+      $('run-go').disabled = run;
+      $('run-stop').disabled = !run;
+      dot($('st-dot'), run ? 'busy' : done ? 'ok' : cancel ? 'warn' : '');
+      text($('st-text'), run ? 'Working' : done ? 'Done' : cancel ? 'Cancelled' : 'Ready');
+      text($('ch-run'), run ? 'running' : done ? 'finished' : 'idle');
+      $('ch-stale').hidden = !cancel;
+      $('ch-cancel').hidden = !cancel;
+      text($('job-pct'), String(pct));
+      $('job-fill').style.transform = 'scaleX(' + (pct / 100) + ')';
+      text($('job-stage'), stageOf(pct));
+      if (mode === 'rest') text($('kv-ended'), 'never');
+      if (done) text($('kv-ended'), 'finished');
+      if (cancel) text($('kv-ended'), 'cancelled');
+      text($('kv-ticks'), String(ticks || 0));
+      dot($('sc-run-dot'), run ? 'busy' : done ? 'ok' : cancel ? 'warn' : '');
+      text($('sc-run-v'), run ? 'Running' : done ? 'Finished' : cancel ? 'Cancelled' : 'Never');
+    }
+    var job = { timer: 0, n: 0, total: 0, pct: REST_PCT };
+    function jobStart() {
+      if (job.timer) return;
+      job.n = 0;
+      job.total = Math.round(JOB_S[lenIdx] / TICK);
+      job.pct = 0;
+      jobShow('run', 0, 0);
+      job.timer = setInterval(function () {
+        job.n++;
+        job.pct = Math.min(100, Math.round(job.n * 100 / job.total));
+        jobShow('run', job.pct, job.n);
+        if (job.pct >= 100) {
+          clearInterval(job.timer);
+          job.timer = 0;
+          jobShow('done', 100, job.n);
+          toast('The job finished');
+        }
+      }, TICK * 1000);
+    }
+    function jobCancel() {
+      if (!job.timer) return;
+      clearInterval(job.timer);
+      job.timer = 0;
+      jobShow('cancel', job.pct, job.n);
+      toast('The job was cancelled');
+    }
+    function jobHalt() { if (job.timer) { clearInterval(job.timer); job.timer = 0; } }
+    $('run-go').addEventListener('click', jobStart);
+    $('run-stop').addEventListener('click', jobCancel);
+
+    /* the dropdown: SlantUI's own list in the page, never the platform's popup */
+    var combo = $('len'), pop = $('len-pop'), opts = all('.ui-opt', pop), lenIdx = 1, comboOpen = false, comboHi = -1;
+    function placePop() {
+      var r = combo.getBoundingClientRect();
+      pop.style.left = r.left + 'px';
+      pop.style.top = (r.bottom + css(root, '--sp-1')) + 'px';
+      pop.style.width = r.width + 'px';
+    }
+    function comboShow(open, hi) {
+      comboOpen = open;
+      comboHi = open ? hi : -1;
+      combo.setAttribute('aria-expanded', open ? 'true' : 'false');
+      pop.hidden = !open;
+      if (open) placePop();
+      opts.forEach(function (o, i) {
+        o.classList.toggle('is-hi', i === comboHi);
+        o.setAttribute('aria-selected', i === lenIdx ? 'true' : 'false');
+      });
+      if (open && comboHi >= 0) combo.setAttribute('aria-activedescendant', opts[comboHi].id);
+      else combo.removeAttribute('aria-activedescendant');
+    }
+    function comboPick(i) {
+      lenIdx = i;
+      text($('len-v'), opts[i].textContent);
+      comboShow(false, -1);
+    }
+    combo.addEventListener('click', function () { comboShow(!comboOpen, lenIdx); });
+    combo.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!comboOpen) comboShow(true, lenIdx);
+        else comboShow(true, clamp(comboHi + (e.key === 'ArrowDown' ? 1 : -1), 0, opts.length - 1));
+      } else if ((e.key === 'Enter' || e.key === ' ') && comboOpen) {
+        e.preventDefault();
+        comboPick(comboHi < 0 ? lenIdx : comboHi);
+      } else if (e.key === 'Escape' || e.key === 'Tab') {
+        if (comboOpen) comboShow(false, -1);
+      }
+    });
+    opts.forEach(function (o, i) {
+      o.addEventListener('pointerenter', function () { if (comboOpen) comboShow(true, i); });
+      o.addEventListener('click', function () { comboPick(i); combo.focus(); });
+    });
+    document.addEventListener('pointerdown', function (e) {
+      if (comboOpen && !pop.contains(e.target) && !combo.contains(e.target)) comboShow(false, -1);
+    });
+
+    /* the toolbar: a hint for whatever is under the pointer, a zoom with its undo, a switch */
+    var cts = all('.ct', $('tools')), hint = $('tools-hint'), HINT0 = hint.textContent;
+    var ZOOMS = [50, 75, 100, 125, 150, 200, 300], zoom = 100, undo = [];
+    var ctIn = $('ct-in'), ctOut = $('ct-out'), ctFit = $('ct-fit'), ctRoles = $('ct-roles'), ctUndo = $('ct-undo'), ctClear = $('ct-clear');
+    function toolsShow() {
+      text($('tools-zoom'), zoom + ' %');
+      ctUndo.setAttribute('aria-disabled', undo.length ? 'false' : 'true');
+      ctUndo.title = undo.length ? 'Undo' : 'Nothing to undo';
+    }
+    function zoomTo(z) { if (z !== zoom) { undo.push(zoom); zoom = z; } toolsShow(); }
+    function hintOf(c) { return c ? c.title : HINT0; }
+    cts.forEach(function (c) {
+      c.addEventListener('pointerenter', function () { text(hint, hintOf(c)); });
+      c.addEventListener('pointerleave', function () { text(hint, HINT0); });
+      c.addEventListener('focus', function () { text(hint, hintOf(c)); });
+      c.addEventListener('blur', function () { text(hint, HINT0); });
+    });
+    ctIn.addEventListener('click', function () { var i = ZOOMS.indexOf(zoom); zoomTo(ZOOMS[Math.min(ZOOMS.length - 1, i + 1)]); });
+    ctOut.addEventListener('click', function () { var i = ZOOMS.indexOf(zoom); zoomTo(ZOOMS[Math.max(0, i - 1)]); });
+    ctFit.addEventListener('click', function () { zoomTo(100); });
+    ctUndo.addEventListener('click', function () {
+      if (!undo.length) return;
+      zoom = undo.pop();
+      toolsShow();
+      text(hint, hintOf(ctUndo));
+    });
+    ctRoles.addEventListener('click', function () {
+      ctRoles.setAttribute('aria-pressed', ctRoles.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+    });
+    ctClear.addEventListener('click', function () { zoom = 100; undo = []; toolsShow(); });
+
+    /* the number field's own stepper */
+    all('.ui-spinb button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var inp = $(b.getAttribute('data-for')), st = parseFloat(inp.step) || 1;
+        var v = (parseFloat(inp.value) || 0) + st * parseFloat(b.getAttribute('data-dir'));
+        inp.value = clamp(v, parseFloat(inp.min), parseFloat(inp.max));
+      });
+    });
+
+    /* a control that goes to another part of the page */
+    function reveal(el, align) {
+      if (!el) return;
+      var r = el.getBoundingClientRect(), top = css(root, '--tab-h') + css(root, '--sp-3');
+      var bottom = window.innerHeight - css(root, '--sp-4'), room = bottom - top;
+      if (!align && r.top >= top && r.bottom <= bottom) return;
+      var y = window.pageYOffset + r.top - top;
+      if (!align && r.height < room) y -= (room - r.height) / 2;
+      window.scrollTo({ top: Math.max(0, y), behavior: reduce.matches ? 'auto' : 'smooth' });
+    }
+    all('[data-go]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        reveal($(b.getAttribute('data-go')), b.getAttribute('data-go') === 'colour' || b.getAttribute('data-go') === 'screens');
+        if (b.getAttribute('data-run')) jobStart();
+      });
+    });
+
+    /* ---------------------------------------------------------------- 5. the splash screen
+       The ring measures, the bar only says the load goes on; then the handover: the ring grows
+       a little and fades (docs/window.md, The loading screen) */
+    var SP = { ring: $('sp-ring'), r: $('sp-r'), l: $('sp-l'), fig: $('sp-fig'), line: $('sp-line'), all: $('sp-in'), local: -1 };
+    var SP_REST = { p: REST_PCT / 100, line: 'reading the folders', s: 1, o: 1 }, SP_DUR = 4.2;
+    function splashAt(e) {
+      if (e < 0 || e >= SP_DUR) return SP_REST;
+      if (e < 3) {
+        var p = 1 - Math.pow(1 - e / 3, 2.2);
+        return { p: p, line: p < 0.15 ? 'starting' : 'reading the folders', s: 1, o: 1 };
+      }
+      if (e < 3.5) { var f = (e - 3) / 0.5; return { p: 1, line: 'reading the folders', s: 1 + 0.1 * ease(f), o: 1 - ease(f) }; }
+      return { p: SP_REST.p, line: SP_REST.line, s: 1, o: ease((e - 3.5) / 0.7) };
+    }
+    function splashShow(st) {
+      var p = clamp(st.p, 0, 1);
+      SP.r.style.transform = 'rotate(' + (Math.min(p, 0.5) * 360) + 'deg)';
+      SP.l.style.transform = 'rotate(' + (180 + Math.max(0, p - 0.5) * 360) + 'deg)';
+      SP.r.style.visibility = p > 0.002 ? '' : 'hidden';
+      SP.l.style.visibility = p > 0.5 ? '' : 'hidden';
+      text(SP.fig, Math.round(p * 100) + ' %');
+      text(SP.line, st.line);
+      SP.ring.style.transform = st.s !== 1 ? 'scale(' + st.s + ')' : '';
+      SP.all.style.opacity = st.o < 1 ? String(st.o) : '';
+    }
+    tickers.push(function (dt) {
+      if (SP.local < 0) return false;
+      SP.local += dt / 1000;
+      if (SP.local >= SP_DUR) SP.local = -1;
+      splashShow(splashAt(SP.local));
+      return SP.local >= 0;
+    });
+    $('sp-replay').addEventListener('click', function () {
+      if (reduce.matches) return;
+      SP.local = 0;
+      need();
+    });
+
+    /* ---------------------------------------------------------------- 6. the rail
+       The step of the part being read, or the part the tour is showing while it plays */
+    var tabs = all('.ui-tab'), parts = tabs.map(function (a) { return $(a.getAttribute('href').slice(1)); });
+    var railAt = -2;
+    function railShow(i) {
+      if (i === railAt) return;
+      railAt = i;
+      tabs.forEach(function (a, j) {
+        a.classList.toggle('is-done', j < i);
+        if (j === i) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
+      });
+    }
+    var spyRaf = 0;
+    function spy() {
+      spyRaf = 0;
+      if (tour.playing) return;
+      var lim = window.innerHeight * 0.5, i = 0;
+      parts.forEach(function (s, j) { if (s && s.getBoundingClientRect().top < lim) i = j; });
+      if (window.innerHeight + window.pageYOffset >= root.scrollHeight - 2) i = parts.length - 1;
+      railShow(i);
+    }
+    window.addEventListener('scroll', function () {
+      if (!spyRaf) spyRaf = requestAnimationFrame(spy);
+      if (comboOpen) placePop();
+    }, { passive: true });
+
+    /* the endless animations run only while their part is in view */
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { e.target.classList.toggle('is-live', e.isIntersecting); });
+      });
+      ['widgets', 'screens'].forEach(function (id) { io.observe($(id)); });
+    } else {
+      ['widgets', 'screens'].forEach(function (id) { $(id).classList.add('is-live'); });
+    }
+
+    /* ---------------------------------------------------------------- 7. the tour */
+    var ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.2v13.6L19 12z"/></svg>';
+    var ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg>';
+    var play = $('tour-play'), range = $('tour-range'), phaseEl = $('tour-phase');
+    var choices = all('.ui-choice:not(:disabled)');
+    var PHASES = [
+      { name: 'The band', step: 0, el: 'anat', dur: TYPE_DUR,
+        run: function (t) { B.fig.classList.add('is-typing'); var n = nameAt(t); setName(n[0], n[1]); },
+        rest: function () { B.fig.classList.remove('is-typing'); setName(NAMES[0][0], NAMES[0][1]); } },
+      { name: 'Sliders', step: 0, el: 'anat', dur: 4.4,
+        run: function (t) {
+          bandSet(lerp(D.th, 16, seg(t, 0.6, 1.6) - seg(t, 3.0, 3.8)),
+                  lerp(D.sl, 110, seg(t, 0, 1.2) - seg(t, 2.8, 3.6)),
+                  lerp(D.jn, 20, seg(t, 1.2, 2.2) - seg(t, 3.2, 4.0)));
+        },
+        rest: function () { bandSet(D.th, D.sl, D.jn); } },
+      { name: 'Palettes', step: 1, el: 'colour-live', dur: 6.4,
+        run: function (t) {
+          var seq = [[0.45, 'gold-dark'], [2.05, 'slate-light'], [3.65, 'high-contrast'], [5.25, userPal]];
+          var slug = userPal, hov = null;
+          seq.forEach(function (s) {
+            if (t >= s[0]) slug = s[1];
+            else if (!hov && t >= s[0] - 0.4) hov = s[1];
+          });
+          applyPalette(slug);
+          pals.forEach(function (b) { sim(b, 'is-hover', b.getAttribute('data-pal') === hov); });
+        },
+        rest: function () { pals.forEach(function (b) { sim(b, 'is-hover', false); }); applyPalette(userPal); } },
+      { name: 'Side panel', step: 2, el: 'run', dur: 6.8,
+        run: function (t) {
+          var start = 2.75, len = JOB_S[0];
+          sim(combo, 'is-hover', t >= 0.1 && t < 0.5);
+          var open = t >= 0.5 && t < 1.4, hi = t < 0.9 ? 1 : 0;
+          lenIdx = t >= 1.4 ? 0 : 1;
+          text($('len-v'), opts[lenIdx].textContent);
+          if (open !== comboOpen || (open && hi !== comboHi)) comboShow(open, hi);
+          else if (open) placePop();
+          sim($('tg-place-l'), 'is-hover', t >= 1.6 && t < 2.1);
+          $('tg-place').checked = t >= 1.9;
+          sim($('run-go'), 'is-hover', t >= 2.3 && t < 2.75);
+          sim($('run-go'), 'is-press', t >= 2.55 && t < 2.75);
+          if (t < start) jobShow('rest');
+          else if (t < start + len) {
+            var n = Math.floor((t - start) / TICK), total = Math.round(len / TICK);
+            jobShow('run', Math.min(100, Math.round(n * 100 / total)), n);
+          } else jobShow('done', 100, Math.round(len / TICK));
+          toastSet(t >= start + len && t < start + len + 2.2 ? 'The job finished' : '');
+        },
+        rest: function () {
+          sim(combo, 'is-hover', false);
+          lenIdx = 1;
+          text($('len-v'), opts[1].textContent);
+          comboShow(false, -1);
+          sim($('tg-place-l'), 'is-hover', false);
+          $('tg-place').checked = false;
+          sim($('run-go'), 'is-hover', false);
+          sim($('run-go'), 'is-press', false);
+          jobShow('rest');
+          toastSet('');
+        } },
+      { name: 'Toolbar', step: 2, el: 'tools-spc', dur: 3.4,
+        run: function (t) {
+          var hov = t >= 0.2 && t < 0.75 ? ctIn : t >= 0.9 && t < 1.45 ? ctUndo :
+                    t >= 1.6 && t < 2.55 ? ctRoles : t >= 2.7 && t < 3.25 ? ctClear : null;
+          cts.forEach(function (c) { sim(c, 'is-hover', c === hov); });
+          zoom = t >= 0.6 && t < 1.3 ? 125 : 100;
+          undo = zoom === 125 ? [100] : [];
+          ctRoles.setAttribute('aria-pressed', t >= 1.9 && t < 2.35 ? 'false' : 'true');
+          toolsShow();
+          text(hint, hintOf(hov));
+        },
+        rest: function () {
+          cts.forEach(function (c) { sim(c, 'is-hover', false); });
+          zoom = 100; undo = [];
+          ctRoles.setAttribute('aria-pressed', 'true');
+          toolsShow();
+          text(hint, HINT0);
+        } },
+      { name: 'Start page', step: 3, el: 'screens-row', dur: 2.9,
+        run: function (t) {
+          var h = t >= 0.2 && t < 0.7 ? 0 : t >= 0.8 && t < 1.3 ? 1 : t >= 1.4 && t < 1.9 ? 2 : t >= 2.1 && t < 2.7 ? 3 : -1;
+          choices.forEach(function (c, i) { sim(c, 'is-hover', i === h); });
+          sim($('sc-run'), 'is-hover', h === 3);
+        },
+        rest: function () {
+          choices.forEach(function (c) { sim(c, 'is-hover', false); });
+          sim($('sc-run'), 'is-hover', false);
+        } },
+      { name: 'Splash screen', step: 3, el: 'screens-row', dur: SP_DUR,
+        run: function (t) { splashShow(splashAt(t)); },
+        rest: function () { splashShow(SP_REST); } }
+    ];
+    var tour = { t: 0, dur: 0, playing: false, idx: -2, touched: false };
+    PHASES.forEach(function (ph) { ph.start = tour.dur; tour.dur += ph.dur; ph.on = false; });
+    tour.t = tour.dur;
+
+    function label() {
+      phaseEl.textContent = '';
+      var i = tour.idx;
+      if (i < 0) { range.removeAttribute('aria-valuetext'); return; }
+      var b = document.createElement('b');
+      b.textContent = (i < 9 ? '0' : '') + (i + 1);
+      phaseEl.appendChild(b);
+      phaseEl.appendChild(document.createTextNode(PHASES[i].name));
+      range.setAttribute('aria-valuetext', (i + 1) + ' of ' + PHASES.length + ', ' + PHASES[i].name);
+    }
+    function playIcon() {
+      var s = tour.playing ? 'Pause the tour' : 'Play the tour';
+      play.innerHTML = tour.playing ? ICON_PAUSE : ICON_PLAY;
+      play.setAttribute('aria-label', s);
+      play.title = s;
+    }
+    function render(t) {
+      var i = -1, j;
+      if (t < tour.dur) { for (j = 0; j < PHASES.length; j++) { if (t < PHASES[j].start + PHASES[j].dur) { i = j; break; } } }
+      PHASES.forEach(function (ph, k) { if (k !== i && ph.on) { ph.on = false; ph.rest(); } });
+      if (i >= 0) { PHASES[i].on = true; PHASES[i].run(t - PHASES[i].start); }
+      if (i !== tour.idx) {
+        tour.idx = i;
+        label();
+        if (tour.playing && i >= 0) reveal($(PHASES[i].el));
+      }
+      if (tour.playing && i >= 0) railShow(PHASES[i].step);
+      range.value = String(Math.round(t / tour.dur * 1000));
+      range.style.setProperty('--p', String(t / tour.dur));
+    }
+    tickers.push(function (dt) {
+      if (!tour.playing) return false;
+      tour.t = Math.min(tour.dur, tour.t + dt / 1000);
+      if (tour.t >= tour.dur) { tour.playing = false; playIcon(); }
+      render(tour.t);
+      if (!tour.playing) spy();
+      return tour.playing;
+    });
+    function tourPlay() {
+      if (tour.t >= tour.dur - 1e-6) tour.t = 0;
+      jobHalt();
+      SP.local = -1;
+      if (comboOpen) comboShow(false, -1);
+      tour.playing = true;
+      playIcon();
+      render(tour.t);
+      need();
+    }
+    /* a touch anywhere else hands the page back: nothing pretends to be pointed at any more */
+    function settle() {
+      all('.is-hover, .is-press').forEach(function (el) { el.classList.remove('is-hover', 'is-press'); });
+      if (comboOpen) comboShow(false, -1);
+      B.fig.classList.remove('is-typing');
+      toastSet('');
+      text(hint, HINT0);
+    }
+    function tourPause(touch) {
+      tour.playing = false;
+      playIcon();
+      if (touch) settle();
+      spy();
+    }
+    play.addEventListener('click', function () { if (tour.playing) tourPause(false); else tourPlay(); });
+    range.addEventListener('input', function () {
+      if (tour.playing) { tour.playing = false; playIcon(); }
+      tour.t = parseFloat(range.value) / 1000 * tour.dur;
+      render(tour.t);
+    });
+    function touched(e) {
+      var el = e.target;
+      if (el && el.closest && el.closest('.tour')) return;
+      tour.touched = true;
+      if (tour.playing) tourPause(true);
+    }
+    ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(function (type) {
+      document.addEventListener(type, touched, { capture: true, passive: true });
+    });
+
+    /* ---------------------------------------------------------------- 8. start */
+    jobShow('rest');
+    toolsShow();
+    splashShow(SP_REST);
+    palNote(current);
+    showAudit(PALETTES[current]);
+    markCells();
+    roleRead();
+    playIcon();
+    label();
+    range.style.setProperty('--p', '1');
+    bandAll(true);
+    spy();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { bandAll(true); });
+    window.addEventListener('resize', function () { bandAll(true); if (comboOpen) placePop(); spy(); });
+    if ('ResizeObserver' in window) new ResizeObserver(function () { bandAll(true); }).observe(B.band);
+    /* the tour starts by itself once, a moment after the page, unless the page was opened on
+       a part, the visitor has already touched it, or the system asks for less motion */
+    if (!reduce.matches && !window.location.hash) {
+      setTimeout(function () {
+        if (!tour.touched && !tour.playing && document.visibilityState === 'visible' && tour.t >= tour.dur) tourPlay();
+      }, 1400);
+    }
   })();
 </script>
 <script src="/assets/js/mesh-field.js" defer></script>
