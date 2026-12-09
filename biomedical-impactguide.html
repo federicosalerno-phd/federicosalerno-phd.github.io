@@ -127,42 +127,41 @@
 
 <main class="wrap">
   <header>
+    <p class="kind">Computer vision &#183; Augmented Reality</p>
     <h1>ImpactGuide, an app that notices a knocked marker</h1>
-    <p class="lede">Work in progress, shown as its code implements it: live Augmented Reality from a phone, checked and corrected by two neural networks.</p>
+    <p class="lede">Live Augmented Reality from a phone, checked and corrected by two neural networks.</p>
+    <p class="meta">Unpublished work in progress. &#169; 2026 Federico Salerno, all rights reserved.</p>
+    <ul class="links">
+      <li><a href="https://github.com/federicosalerno-phd/ImpactGuide" target="_blank" rel="noopener">ImpactGuide, GitHub</a></li>
+      <li><a href="/biomedical-bench.html">Impact bench</a></li>
+    </ul>
   </header>
 
   <ol class="works" id="works">
 
     <!-- One work per page: the app, apart from the bench it serves (biomedical-bench.html).
          The model is an illustration, see the comment of its window. Unpublished work: method
-         only, no result on this page and no download of the model. -->
+         only, no result on this page and no download of the model. Written by
+         drafts/research/tools/make_impactguide_stage.py. -->
 
     <li class="work feature" id="impactguide">
-      <div class="feature-head">
-        <p class="kind">AI registration check, Augmented Reality</p>
-        <h2>Two neural networks watch the overlay</h2>
-        <p class="dek">ImpactGuide runs on a PC. A phone sends its camera and gets the picture back,
-          with the virtual face laid on the real one. When a knock moves the marker, SAM 2.1 notices
-          it and a second network puts the face back.</p>
-        <p class="meta">Unpublished work in progress. &#169; 2026 Federico Salerno, all rights reserved.</p>
-      </div>
-
       <div class="feature-grid">
         <div class="feature-media">
         <!-- impactguide-live:begin. An illustration built for the page by
              drafts/research/tools/build_impactguide_scene.py from the Blender scene of the impact
-             bench: the phantom head (printed skull and mandible, silicone face with a window cut
-             over the jaw, rigid cap), its marker on the dental splint and the phone, here held by
-             a glass hand (MakeHuman base mesh, CC0). The screen of the phone is a strip of pictures
-             taken from its own lens and drawn over as the app draws them, with the app's own words;
-             the wire mesh is the virtual model, face and mandible, where the pose of the board puts
-             it; the cutting plane, square to the body of the mandible, and the drill hole beside it
-             are an example of a plan tied to it, which the app does not draw, with a teal trace on
-             the bone where they belong; the panel is the
-             PC, with the same live picture and the AI in sight (SAM 2.1 tiny, the outline check,
-             the refinement network). The knock is drawn larger than it is. Hand and panel float,
-             so no shadow on a floor. One clip, Recovery: marker, overlay, knock, AI check, views,
-             correction. Method only, no result. Written by make_impactguide_stage.py. -->
+             bench: the phantom head (printed skull and mandible, silicone face cleared over the jaw
+             with a soft fade, rigid cap), its marker on the dental splint, the swinging part of the
+             pendulum of the bench (shown for the knock only) and the phone, here held by a glass hand
+             (MakeHuman base mesh, CC0). The camera axis and the beam of the phone end on the centre of
+             the board; the frames of camera and board are drawn. The screen of the phone is a strip of
+             pictures taken from its own lens and drawn over as the app draws them, with the app's own
+             words; the distance and tilt of the board on it are those of the drawn scene. The wire mesh
+             is the virtual model, face and mandible, where the pose of the board puts it; the cutting
+             plane and the drill hole are an example of a plan tied to it, which the app does not draw.
+             The panel is the PC: the frames fly to it from the phone, SAM 2.1 tiny, the outline check,
+             the refinement network and its gate. The knock is drawn larger than it is. Two clips:
+             Recovery (marker, overlay, knock, AI check, views, correction) and Explode. Method only,
+             no result. Written by make_impactguide_stage.py. -->
         <div class="win">
         <div class="win-bar"><div class="win-head"><p class="win-name">ImpactGuide, live AR</p></div></div>
         <div class="win-tools"></div>
@@ -170,8 +169,9 @@
         <div class="mv-split">
         <model-viewer id="mv-live" class="pins"
           src="/assets/biomedical/impactguide/model/live.glb"
-          alt="3D illustration of ImpactGuide at work: a glass hand holds a phone toward a phantom head with a marker in front of its mouth; a window cut in the silicone face shows the printed mandible; the screen of the phone shows the live AR, a wire mesh marks the virtual face and mandible, a cutting plane across the body of the mandible and a drill hole beside it sit on the bone, and a panel shows the AI of the app: SAM 2.1, the outline check and the refinement network"
+          alt="3D illustration of ImpactGuide at work: a glass hand holds a phone toward a phantom head with a marker in front of its mouth; the camera axis of the phone ends on the centre of the marker board; the silicone face is cleared over the jaw so the printed mandible shows; a wire mesh marks the virtual face and mandible, a cutting plane and a drill hole sit on the bone; a pendulum strikes the marker, and a panel shows the AI of the app: SAM 2.1, the outline check and the refinement network"
           data-clip="Recovery" data-clip-label="recovery" data-clip-speed="1" animation-name="Recovery"
+          data-explode="Explode" data-explode-k="1.25"
           camera-controls touch-action="pan-y" disable-zoom disable-pan
           auto-rotate-delay="3000" rotation-per-second="17.6deg"
           orbit-sensitivity="0.334" interpolation-decay="25"
@@ -180,90 +180,91 @@
           max-camera-orbit="Infinity 157.5deg 3600%"
           interaction-prompt="none" shadow-intensity="0" exposure="0.75" tone-mapping="neutral" environment-image="/assets/env/studio.hdr" loading="eager">
           <div class="mv-poster" slot="poster">3D preview, loading</div>
-          <div class="hs hs-l" slot="hotspot-1" data-group="phone" data-position="0.2291m 0.3194m 0.1626m" data-normal="0.8204m 0.2347m 0.5214m">
+          <div class="hs hs-l" slot="hotspot-1" data-group="phone" data-position="0.2284m 0.3205m 0.1609m" data-normal="0.8424m 0.3398m 0.4182m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="1, Phone screen">1</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">Phone screen</b><span class="hs-s">Live AR, sent back by the PC</span></span>
           </div>
-          <div class="hs hs-l" slot="hotspot-2" data-group="hand" data-position="0.1704m 0.3676m 0.2977m" data-normal="0.8808m 0.4472m 0.1553m">
+          <div class="hs hs-l" slot="hotspot-2" data-group="hand" data-position="0.1793m 0.371m 0.2991m" data-normal="0.8808m 0.4472m 0.1553m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="2, Hand">2</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">Hand</b><span class="hs-s">Drawn: on the bench the phone rides the arm</span></span>
           </div>
-          <div class="hs hs-l" slot="hotspot-3" data-group="marker" data-position="-0.0012m 0.211m 0.0088m" data-normal="-0.0825m 0.0473m 0.9955m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="3, ChArUco board">3</button>
+          <div class="hs hs-l" slot="hotspot-3" data-group="phone" data-position="0.2344m 0.312m 0.1272m" data-normal="-0.8424m -0.3398m -0.4182m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="3, Camera axis">3</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">ChArUco board</b><span class="hs-s">Its corners give the pose of the marker</span></span>
+            <span class="hs-box"><b class="hs-t">Camera axis</b><span class="hs-s">Ends on the centre of the board</span></span>
           </div>
-          <div class="hs hs-l" slot="hotspot-4" data-group="marker" data-position="0.002m 0.2619m 0.0087m" data-normal="0.0316m 0.9499m 0.3109m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="4, Strike cap">4</button>
+          <div class="hs hs-l" slot="hotspot-4" data-group="marker" data-position="0m 0.218m 0.0116m" data-normal="-0m 0.5387m 0.8425m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="4, ChArUco board">4</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Strike cap</b><span class="hs-s">A knock pushes and tips the marker</span></span>
+            <span class="hs-box"><b class="hs-t">ChArUco board</b><span class="hs-s">Its 16 corners give the pose</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-5" data-group="skin" data-position="0.0311m 0.3135m -0.0796m" data-normal="0.8808m 0.4472m 0.1553m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="5, Silicone face">5</button>
+          <div class="hs hs-l" slot="hotspot-5" data-group="marker" data-position="-0m 0.262m -0.0141m" data-normal="0m 0.9781m -0.2079m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="5, Strike cap">5</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Silicone face</b><span class="hs-s">Cut open over the jaw, so the bone shows</span></span>
+            <span class="hs-box"><b class="hs-t">Strike cap</b><span class="hs-s">Where the pendulum strikes</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-6" data-group="bone" data-position="0.0446m 0.1894m -0.1159m" data-normal="0.8808m 0.4472m 0.1553m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="6, Skull and mandible">6</button>
+          <div class="hs hs-r" slot="hotspot-6" data-group="skin" data-position="0.0311m 0.3135m -0.0796m" data-normal="0.8808m 0.4472m 0.1553m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="6, Silicone face">6</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Skull and mandible</b><span class="hs-s">Printed, under the silicone face</span></span>
+            <span class="hs-box"><b class="hs-t">Silicone face</b><span class="hs-s">Cleared over the jaw, to show the bone</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-7" data-group="ar" data-position="0.0087m 0.2656m -0.0594m" data-normal="0.8808m 0.4472m 0.1553m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="7, Virtual model">7</button>
+          <div class="hs hs-r" slot="hotspot-7" data-group="bone" data-position="0.0446m 0.1894m -0.1159m" data-normal="0.8808m 0.4472m 0.1553m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="7, Skull and mandible">7</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Virtual model</b><span class="hs-s">Face and mandible, set by the board</span></span>
+            <span class="hs-box"><b class="hs-t">Skull and mandible</b><span class="hs-s">Printed, under the silicone</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-8" data-group="plan" data-position="0.0235m 0.2124m -0.1011m" data-normal="0.8808m 0.4472m 0.1553m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="8, Cutting plane">8</button>
+          <div class="hs hs-r" slot="hotspot-8" data-group="ar" data-position="0.0087m 0.2656m -0.0594m" data-normal="0.8808m 0.4472m 0.1553m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="8, Virtual model">8</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Virtual model</b><span class="hs-s">Placed by the pose of the board</span></span>
+          </div>
+          <div class="hs hs-r" slot="hotspot-9" data-group="plan" data-position="0.0235m 0.2124m -0.1011m" data-normal="0.8808m 0.4472m 0.1553m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="9, Cutting plane">9</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">Cutting plane</b><span class="hs-s">An example plan, square to the jaw</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-9" data-group="plan" data-position="0.052m 0.1824m -0.0843m" data-normal="0.8377m 0.1453m 0.5265m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="9, Drill hole">9</button>
+          <div class="hs hs-r" slot="hotspot-10" data-group="plan" data-position="0.052m 0.1824m -0.0843m" data-normal="0.8377m 0.1453m 0.5265m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="10, Drill hole">10</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Drill hole</b><span class="hs-s">An example plan, red while off its mark</span></span>
+            <span class="hs-box"><b class="hs-t">Drill hole</b><span class="hs-s">Red while off its mark</span></span>
           </div>
-          <div class="hs hs-l" slot="hotspot-10" data-group="ai" data-position="0.2062m 0.3186m 0.1118m" data-normal="0m 1m 0m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="10, Kept views">10</button>
+          <div class="hs hs-l" slot="hotspot-11" data-group="ai" data-position="0.1634m 0.2834m 0.0941m" data-normal="0m 1m 0m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="11, Kept views">11</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">Kept views</b><span class="hs-s">Frames at least 5&#176; apart</span></span>
           </div>
-          <div class="hs hs-l" slot="hotspot-11" data-group="ai" data-position="0.0552m 0.4828m 0.2715m" data-normal="0.9633m 0.2079m 0.1699m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="11, ImpactGuide on the PC">11</button>
+          <div class="hs hs-l" slot="hotspot-12" data-group="ai" data-position="0.0552m 0.4828m 0.2715m" data-normal="0.9633m 0.2079m 0.1699m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="12, Live frame">12</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">ImpactGuide on the PC</b><span class="hs-s">The picture it sends to the phone</span></span>
+            <span class="hs-box"><b class="hs-t">Live frame</b><span class="hs-s">What the PC sends back</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-12" data-group="ai" data-position="0.0681m 0.514m 0.1601m" data-normal="0.9633m 0.2079m 0.1699m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="12, SAM 2.1 tiny">12</button>
+          <div class="hs hs-r" slot="hotspot-13" data-group="ai" data-position="0.0681m 0.514m 0.1601m" data-normal="0.9633m 0.2079m 0.1699m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="13, SAM 2.1 tiny">13</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">SAM 2.1 tiny</b><span class="hs-s">A network that finds the face in the frame</span></span>
+            <span class="hs-box"><b class="hs-t">SAM 2.1 tiny</b><span class="hs-s">Finds the face in one frame</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-13" data-group="ai" data-position="0.0794m 0.514m 0.0961m" data-normal="0.9633m 0.2079m 0.1699m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="13, Outline check">13</button>
+          <div class="hs hs-r" slot="hotspot-14" data-group="ai" data-position="0.0794m 0.514m 0.0961m" data-normal="0.9633m 0.2079m 0.1699m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="14, Outline check">14</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">Outline check</b><span class="hs-s">Face found against face drawn</span></span>
           </div>
-          <div class="hs hs-l" slot="hotspot-14" data-group="ai" data-position="0.0822m 0.4524m 0.1557m" data-normal="0.9633m 0.2079m 0.1699m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="14, Refinement network">14</button>
+          <div class="hs hs-l" slot="hotspot-15" data-group="ai" data-position="0.0822m 0.4524m 0.1557m" data-normal="0.9633m 0.2079m 0.1699m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="15, ResNet-18">15</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Refinement network</b><span class="hs-s">ResNet-18 encoder, four rounds</span></span>
+            <span class="hs-box"><b class="hs-t">ResNet-18</b><span class="hs-s">Refines the pose, four rounds</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-15" data-group="ai" data-position="0.098m 0.4434m 0.0771m" data-normal="0.9633m 0.2079m 0.1699m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="15, Safety check">15</button>
+          <div class="hs hs-r" slot="hotspot-16" data-group="ai" data-position="0.098m 0.4434m 0.0771m" data-normal="0.9633m 0.2079m 0.1699m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="16, Gate">16</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Safety check</b><span class="hs-s">Applied only under a calibrated limit</span></span>
+            <span class="hs-box"><b class="hs-t">Gate</b><span class="hs-s">Applied under a calibrated limit</span></span>
           </div>
         </model-viewer>
-        <ul class="shots">
-          <li data-orbit="48deg 74deg" data-view="view from behind the phone"><img src="/assets/biomedical/impactguide/photos/shot-phone.png" width="820" height="820" alt="The scene from behind the phone: its screen with the live AR, the phantom head beyond it" loading="lazy" /></li>
-          <li data-orbit="0deg 0deg" data-view="top view"><img src="/assets/biomedical/impactguide/photos/shot-top.png" width="820" height="820" alt="The scene from above: the phone, the marker in front of the mouth and the head" loading="lazy" /></li>
-          <li data-orbit="112deg 50deg" data-view="view from above the head"><img src="/assets/biomedical/impactguide/photos/shot-side.png" width="820" height="820" alt="The scene from above and behind the head: the wire mesh of the virtual model on the face, the marker, the phone in the hand and the panel of the PC" loading="lazy" /></li>
-        </ul>
         </div>
-        <script type="application/json" class="clip-frames">[[0.0,1.011,0.0701,0.345,0.0814,0.0],[0.167,1.0112,0.0702,0.345,0.0814,0.0],[0.333,0.9996,0.071,0.3449,0.0833,0.011],[0.5,0.7958,0.0829,0.343,0.1204,0.232],[0.667,0.5479,0.1024,0.3396,0.1813,0.593],[0.833,0.396,0.1192,0.3363,0.2343,0.908],[1.0,0.36,0.124,0.335,0.25,1.0],[1.167,0.36,0.1236,0.3349,0.2502,1.0],[1.333,0.36,0.1231,0.335,0.2505,1.0],[1.5,0.36,0.1226,0.3354,0.2507,1.0],[1.667,0.36,0.1222,0.3359,0.2509,1.0],[1.833,0.36,0.1219,0.3365,0.2511,1.0],[2.0,0.36,0.1217,0.3369,0.2511,1.0],[2.167,0.36,0.1217,0.3371,0.2511,1.0],[2.333,0.36,0.122,0.337,0.251,1.0],[2.5,0.36,0.1223,0.3366,0.2508,1.0],[2.667,0.36,0.1228,0.3361,0.2506,1.0],[2.833,0.4127,0.1125,0.333,0.22,0.916],[3.0,0.5761,0.0831,0.3229,0.1378,0.759],[3.167,0.6569,0.0621,0.3093,0.0848,0.822],[3.333,0.6233,0.0561,0.2997,0.074,0.989],[3.5,0.62,0.0559,0.2994,0.0739,1.0],[3.667,0.62,0.0559,0.2996,0.074,1.0],[3.833,0.62,0.0557,0.2999,0.074,1.0],[4.0,0.62,0.0555,0.3001,0.0741,1.0],[4.167,0.62,0.0553,0.3002,0.0742,1.0],[4.333,0.62,0.0551,0.3002,0.0743,1.0],[4.5,0.5702,0.0526,0.2894,0.0582,1.0],[4.667,0.4401,0.0456,0.2556,0.0033,0.945],[4.833,0.3232,0.0373,0.2159,-0.0601,0.906],[5.0,0.2536,0.0306,0.1867,-0.0995,0.991],[5.167,0.25,0.0302,0.1851,-0.1016,1.0],[5.333,0.25,0.0302,0.1851,-0.1016,1.0],[5.5,0.25,0.0302,0.1851,-0.1016,1.0],[5.667,0.25,0.0302,0.1851,-0.1016,1.0],[5.833,0.25,0.0302,0.1851,-0.1016,1.0],[6.0,0.25,0.0302,0.1851,-0.1016,1.0],[6.167,0.25,0.0302,0.1851,-0.1016,1.0],[6.333,0.25,0.0302,0.1851,-0.1016,1.0],[6.5,0.25,0.0302,0.1851,-0.1016,1.0],[6.667,0.25,0.0302,0.1851,-0.1016,1.0],[6.833,0.25,0.0302,0.1851,-0.1016,1.0],[7.0,0.25,0.0302,0.1851,-0.1016,1.0],[7.167,0.25,0.0302,0.1851,-0.1016,1.0],[7.333,0.254,0.0306,0.1869,-0.0995,0.989],[7.5,0.3456,0.0393,0.2222,-0.0591,0.768],[7.667,0.5495,0.0451,0.2734,0.0028,0.499],[7.833,0.5731,0.0248,0.2727,0.0118,0.659],[8.0,0.4473,0.0014,0.2401,-0.018,0.98],[8.167,0.44,0.0,0.238,-0.02,1.0],[8.333,0.44,0.0,0.238,-0.02,1.0],[8.5,0.44,0.0,0.238,-0.02,1.0],[8.667,0.44,0.0,0.238,-0.02,1.0],[8.833,0.4361,0.0032,0.2366,-0.0279,1.0],[9.0,0.4274,0.015,0.233,-0.0536,0.988],[9.167,0.4397,0.0329,0.2356,-0.0768,0.913],[9.333,0.4036,0.0352,0.2239,-0.1035,0.991],[9.5,0.4,0.0349,0.2228,-0.1054,1.0],[9.667,0.4,0.0349,0.2228,-0.1054,1.0],[9.833,0.4,0.0349,0.2228,-0.1054,1.0],[10.0,0.4,0.0349,0.2228,-0.1054,1.0],[10.167,0.4,0.0349,0.2228,-0.1054,1.0],[10.333,0.4,0.0349,0.2228,-0.1054,1.0],[10.5,0.4,0.0349,0.2228,-0.1054,1.0],[10.667,0.4,0.0349,0.2228,-0.1054,1.0],[10.833,0.4,0.0349,0.2228,-0.1054,1.0],[11.0,0.4,0.0349,0.2228,-0.1054,1.0],[11.167,0.4361,0.0384,0.2369,-0.0849,0.909],[11.333,0.5547,0.0529,0.3222,0.0249,0.688],[11.5,0.588,0.0638,0.4177,0.1371,0.688],[11.667,0.5039,0.0655,0.4738,0.1934,0.909],[11.833,0.47,0.065,0.487,0.205,1.0],[12.0,0.47,0.065,0.487,0.205,1.0],[12.167,0.47,0.065,0.487,0.205,1.0],[12.333,0.47,0.065,0.487,0.205,1.0],[12.5,0.47,0.065,0.487,0.205,1.0],[12.667,0.47,0.065,0.487,0.205,1.0],[12.833,0.47,0.065,0.487,0.205,1.0],[13.0,0.47,0.065,0.487,0.205,1.0],[13.167,0.47,0.065,0.487,0.205,1.0],[13.333,0.47,0.065,0.487,0.205,1.0],[13.5,0.4741,0.0651,0.4854,0.2036,0.989],[13.667,0.5613,0.0661,0.4541,0.1763,0.768],[13.833,0.7403,0.0679,0.4028,0.1316,0.407],[14.0,0.942,0.0696,0.3581,0.0928,0.092],[14.167,1.0112,0.0704,0.345,0.0813,0.0],[14.333,1.0116,0.0709,0.345,0.0813,0.0],[14.5,1.012,0.0715,0.345,0.0812,0.0],[14.667,1.0123,0.0723,0.345,0.0811,0.0],[14.833,1.0127,0.073,0.345,0.0809,0.0],[15.0,1.013,0.0739,0.345,0.0807,0.0],[15.167,1.0133,0.0748,0.345,0.0804,0.0],[15.333,1.0137,0.0758,0.345,0.0801,0.0],[15.5,1.014,0.0768,0.345,0.0798,0.0],[15.667,1.0143,0.078,0.345,0.0794,0.0],[15.833,1.0145,0.0793,0.345,0.0789,0.0],[16.0,1.0146,0.0806,0.345,0.0782,0.0],[16.167,1.0146,0.082,0.345,0.0775,0.0],[16.333,1.0143,0.0834,0.345,0.0767,0.0],[16.5,1.0139,0.0848,0.345,0.0757,0.0],[16.667,1.0131,0.086,0.345,0.0746,0.0],[16.833,1.0122,0.0872,0.345,0.0734,0.0],[17.0,1.0111,0.0883,0.345,0.0722,0.0],[17.167,1.0098,0.0893,0.345,0.0709,0.0],[17.333,1.0086,0.0902,0.345,0.0697,0.0],[17.5,1.0073,0.091,0.345,0.0685,0.0],[17.667,1.0061,0.0916,0.345,0.0675,0.0],[17.833,1.0051,0.0923,0.345,0.0665,0.0],[18.0,1.0041,0.0928,0.345,0.0657,0.0],[18.167,1.0033,0.0932,0.345,0.0649,0.0],[18.333,1.0026,0.0936,0.345,0.0643,0.0],[18.5,1.0021,0.0938,0.345,0.0638,0.0],[18.667,1.0016,0.094,0.345,0.0635,0.0],[18.833,0.9813,0.0963,0.3448,0.0656,0.02],[19.0,0.6813,0.1365,0.3417,0.1098,0.376],[19.167,0.4224,0.1895,0.337,0.1676,0.844],[19.333,0.36,0.2075,0.3351,0.1866,1.0],[19.5,0.36,0.2078,0.3349,0.1862,1.0],[19.667,0.36,0.2082,0.335,0.1859,1.0],[19.833,0.36,0.2085,0.3353,0.1855,1.0],[20.0,0.36,0.2087,0.3358,0.1853,1.0],[20.167,0.4265,0.1793,0.3515,0.1696,0.858],[20.333,0.5856,0.108,0.4009,0.1478,0.63],[20.5,0.5574,0.0724,0.454,0.1725,0.773],[20.667,0.474,0.0653,0.4854,0.2034,0.989],[20.833,0.47,0.065,0.487,0.205,1.0],[21.0,0.47,0.065,0.487,0.205,1.0],[21.167,0.47,0.065,0.487,0.205,1.0],[21.333,0.47,0.065,0.487,0.205,1.0],[21.5,0.47,0.065,0.487,0.205,1.0],[21.667,0.47,0.065,0.487,0.205,1.0],[21.833,0.47,0.065,0.487,0.205,1.0],[22.0,0.47,0.065,0.487,0.205,1.0],[22.167,0.4676,0.0646,0.4839,0.2015,1.0],[22.333,0.4235,0.0572,0.4229,0.1336,1.0],[22.5,0.3601,0.0448,0.3226,0.0225,1.0],[22.667,0.3136,0.0342,0.2349,-0.0748,0.996],[22.833,0.3,0.031,0.2099,-0.1027,1.0],[23.0,0.3,0.031,0.2099,-0.1027,1.0],[23.167,0.3,0.0307,0.2091,-0.1024,1.0],[23.333,0.3,0.0304,0.2078,-0.1019,1.0],[23.5,0.3,0.0304,0.2078,-0.1019,1.0],[23.667,0.3,0.0304,0.2078,-0.1019,1.0],[23.833,0.3,0.0304,0.2078,-0.1019,1.0],[24.0,0.3,0.0304,0.2078,-0.1019,1.0],[24.167,0.3,0.0302,0.2072,-0.1016,1.0],[24.333,0.3,0.0302,0.2071,-0.1016,1.0],[24.5,0.3,0.0302,0.2071,-0.1016,1.0],[24.667,0.3,0.0302,0.2071,-0.1016,1.0],[24.833,0.3,0.0302,0.2071,-0.1016,1.0],[25.0,0.3,0.0302,0.2071,-0.1016,1.0],[25.167,0.3,0.0302,0.2071,-0.1016,1.0],[25.333,0.3025,0.0309,0.2081,-0.0999,1.0],[25.5,0.3866,0.0495,0.2382,-0.056,0.929],[25.667,0.5632,0.0786,0.2845,0.0124,0.835],[25.833,0.6315,0.0926,0.3005,0.0429,0.929],[26.0,0.62,0.0939,0.2994,0.0449,1.0],[26.167,0.62,0.0938,0.2997,0.045,1.0],[26.333,0.62,0.0937,0.2999,0.0452,1.0],[26.5,0.62,0.0935,0.3001,0.0453,1.0],[26.667,0.62,0.0933,0.3002,0.0455,1.0],[26.833,0.62,0.0932,0.3001,0.0457,1.0],[27.0,0.62,0.0931,0.3,0.0458,1.0],[27.167,0.62,0.0931,0.2997,0.0458,1.0],[27.333,0.62,0.0931,0.2995,0.0458,1.0],[27.5,0.648,0.0933,0.3035,0.0473,0.908],[27.667,0.7532,0.0936,0.3178,0.0526,0.593],[27.833,0.8953,0.0939,0.3344,0.0587,0.232],[28.0,0.9948,0.0942,0.3445,0.0623,0.011],[28.167,1.0001,0.0943,0.345,0.0624,0.0],[28.333,1.0,0.0944,0.345,0.0623,0.0],[28.458,1.0,0.0945,0.345,0.0622,0.0]]</script>
-        <script type="application/json" class="clip-phases">[[0,"Marker"],[3.25,"Overlay"],[7.71,"Knock"],[11.54,"AI check"],[13.29,"Views"],[20.38,"Correction"]]</script>
+        <script type="application/json" class="clip-frames">[[0.0,1.0006,0.0467,0.345,0.0869,0.0],[0.167,1.0007,0.0469,0.345,0.0869,0.0],[0.333,0.9893,0.0479,0.3449,0.0887,0.011],[0.5,0.7895,0.065,0.3432,0.1246,0.232],[0.667,0.5456,0.093,0.3399,0.1833,0.593],[0.833,0.3956,0.1172,0.3368,0.2345,0.908],[1.0,0.36,0.1241,0.3355,0.2497,1.0],[1.167,0.36,0.1237,0.3354,0.2499,1.0],[1.333,0.36,0.1232,0.3355,0.2501,1.0],[1.5,0.36,0.1228,0.3359,0.2504,1.0],[1.667,0.36,0.1223,0.3365,0.2506,1.0],[1.833,0.36,0.122,0.337,0.2507,1.0],[2.0,0.36,0.1219,0.3374,0.2508,1.0],[2.167,0.36,0.1219,0.3376,0.2508,1.0],[2.333,0.36,0.1221,0.3375,0.2507,1.0],[2.5,0.36,0.1225,0.3371,0.2505,1.0],[2.667,0.36,0.1229,0.3366,0.2503,1.0],[2.833,0.4124,0.1107,0.3334,0.2201,0.916],[3.0,0.5747,0.0776,0.3232,0.1389,0.759],[3.167,0.6557,0.058,0.3095,0.0856,0.822],[3.333,0.6233,0.0559,0.3,0.074,0.989],[3.5,0.62,0.056,0.2996,0.0738,1.0],[3.667,0.62,0.056,0.2998,0.0738,1.0],[3.833,0.62,0.0558,0.3001,0.0739,1.0],[4.0,0.62,0.0556,0.3003,0.074,1.0],[4.167,0.62,0.0554,0.3004,0.0741,1.0],[4.333,0.62,0.0552,0.3004,0.0742,1.0],[4.5,0.5702,0.0527,0.2896,0.058,1.0],[4.667,0.4399,0.0444,0.2557,0.0035,0.945],[4.833,0.3229,0.0351,0.2159,-0.0596,0.906],[5.0,0.2536,0.0304,0.1867,-0.0995,0.991],[5.167,0.25,0.0302,0.1851,-0.1016,1.0],[5.333,0.25,0.0302,0.1851,-0.1016,1.0],[5.5,0.25,0.0302,0.1851,-0.1016,1.0],[5.667,0.25,0.0302,0.1851,-0.1016,1.0],[5.833,0.25,0.0302,0.1851,-0.1016,1.0],[6.0,0.25,0.0302,0.1851,-0.1016,1.0],[6.167,0.25,0.0302,0.1851,-0.1016,1.0],[6.333,0.25,0.0302,0.1851,-0.1016,1.0],[6.5,0.25,0.0302,0.1851,-0.1016,1.0],[6.667,0.25,0.0302,0.1851,-0.1016,1.0],[6.833,0.25,0.0302,0.1851,-0.1016,1.0],[7.0,0.25,0.0302,0.1851,-0.1016,1.0],[7.167,0.25,0.0302,0.1851,-0.1016,1.0],[7.333,0.2539,0.0304,0.1869,-0.0995,0.989],[7.5,0.3448,0.0338,0.2222,-0.0579,0.768],[7.667,0.5466,0.0334,0.2734,0.0055,0.499],[7.833,0.5711,0.0168,0.2727,0.0137,0.659],[8.0,0.4472,0.0009,0.2401,-0.0179,0.98],[8.167,0.44,0.0,0.238,-0.02,1.0],[8.333,0.44,0.0,0.238,-0.02,1.0],[8.5,0.44,0.0,0.238,-0.02,1.0],[8.667,0.44,0.0,0.238,-0.02,1.0],[8.833,0.4361,0.0028,0.2342,-0.0273,1.0],[9.0,0.4273,0.0128,0.2224,-0.051,0.988],[9.167,0.4393,0.0273,0.2154,-0.0716,0.913],[9.333,0.4036,0.0303,0.198,-0.0974,0.991],[9.5,0.4,0.0302,0.1965,-0.0993,1.0],[9.667,0.4,0.0302,0.1965,-0.0993,1.0],[9.833,0.4,0.0302,0.1965,-0.0993,1.0],[10.0,0.4,0.0302,0.1965,-0.0993,1.0],[10.167,0.4,0.0302,0.1965,-0.0993,1.0],[10.333,0.4,0.0302,0.1965,-0.0993,1.0],[10.5,0.4,0.0302,0.1965,-0.0993,1.0],[10.667,0.4,0.0302,0.1965,-0.0993,1.0],[10.833,0.4,0.0302,0.1965,-0.0993,1.0],[11.0,0.4,0.0302,0.1965,-0.0993,1.0],[11.167,0.4357,0.0321,0.2133,-0.0789,0.909],[11.333,0.5529,0.0435,0.3102,0.0292,0.688],[11.5,0.586,0.0561,0.4151,0.1392,0.688],[11.667,0.5034,0.0633,0.4737,0.1938,0.909],[11.833,0.47,0.065,0.487,0.205,1.0],[12.0,0.47,0.065,0.487,0.205,1.0],[12.167,0.47,0.065,0.487,0.205,1.0],[12.333,0.47,0.065,0.487,0.205,1.0],[12.5,0.47,0.065,0.487,0.205,1.0],[12.667,0.47,0.065,0.487,0.205,1.0],[12.833,0.47,0.065,0.487,0.205,1.0],[13.0,0.47,0.065,0.487,0.205,1.0],[13.167,0.47,0.065,0.487,0.205,1.0],[13.333,0.47,0.065,0.487,0.205,1.0],[13.5,0.47,0.065,0.487,0.205,1.0],[13.667,0.474,0.0648,0.4854,0.2037,0.989],[13.833,0.56,0.0607,0.454,0.1775,0.768],[14.0,0.7356,0.0542,0.4026,0.1346,0.407],[14.167,0.9329,0.0489,0.3578,0.0972,0.092],[14.333,1.0005,0.0478,0.3447,0.0862,0.0],[14.5,1.0008,0.0485,0.3447,0.086,0.0],[14.667,1.0011,0.0493,0.3447,0.0859,0.0],[14.833,1.0014,0.0502,0.3447,0.0857,0.0],[15.0,1.0016,0.0511,0.3447,0.0854,0.0],[15.167,1.0018,0.0522,0.3447,0.0851,0.0],[15.333,1.002,0.0533,0.3447,0.0847,0.0],[15.5,1.0022,0.0546,0.3447,0.0843,0.0],[15.667,1.0023,0.0559,0.3447,0.0838,0.0],[15.833,1.0023,0.0574,0.3447,0.0831,0.0],[16.0,1.0028,0.0597,0.3447,0.0824,0.0],[16.167,1.0035,0.0626,0.3447,0.0815,0.0],[16.333,1.0041,0.0655,0.3447,0.0805,0.0],[16.5,1.0045,0.0685,0.3447,0.0793,0.0],[16.667,1.0048,0.0715,0.3447,0.0781,0.0],[16.833,1.0048,0.0743,0.3447,0.0767,0.0],[17.0,1.0047,0.0771,0.3447,0.0753,0.0],[17.167,1.0045,0.0796,0.3447,0.0738,0.0],[17.333,1.0041,0.082,0.3447,0.0724,0.0],[17.5,1.0037,0.0841,0.3447,0.0711,0.0],[17.667,1.0033,0.0859,0.3447,0.0698,0.0],[17.833,1.0028,0.0875,0.3447,0.0687,0.0],[18.0,1.0024,0.0889,0.3447,0.0677,0.0],[18.167,1.002,0.09,0.3447,0.0669,0.0],[18.333,1.0017,0.0909,0.3447,0.0662,0.0],[18.5,1.0014,0.0916,0.3447,0.0656,0.0],[18.667,1.0012,0.0921,0.3447,0.0652,0.0],[18.833,1.001,0.0924,0.3447,0.0649,0.0],[19.0,1.0009,0.0926,0.3447,0.0648,0.0],[19.167,1.0008,0.0927,0.3447,0.0647,0.0],[19.333,0.8529,0.1108,0.3432,0.0835,0.156],[19.5,0.5288,0.1647,0.3388,0.1401,0.624],[19.667,0.3673,0.206,0.3356,0.183,0.98],[19.833,0.36,0.2086,0.3357,0.1851,1.0],[20.0,0.36,0.2088,0.3363,0.1848,1.0],[20.167,0.369,0.1956,0.3507,0.1866,1.0],[20.333,0.4012,0.1503,0.3982,0.193,1.0],[20.5,0.4439,0.0978,0.4524,0.1998,0.995],[20.667,0.4706,0.0661,0.4854,0.2043,0.996],[20.833,0.47,0.065,0.487,0.205,1.0],[21.0,0.47,0.065,0.487,0.205,1.0],[21.167,0.47,0.065,0.487,0.205,1.0],[21.333,0.47,0.065,0.487,0.205,1.0],[21.5,0.47,0.065,0.487,0.205,1.0],[21.667,0.47,0.065,0.487,0.205,1.0],[21.833,0.47,0.065,0.487,0.205,1.0],[22.0,0.47,0.065,0.487,0.205,1.0],[22.167,0.4676,0.0646,0.4838,0.2016,1.0],[22.333,0.4235,0.0569,0.4215,0.134,1.0],[22.5,0.3601,0.0443,0.3198,0.0233,1.0],[22.667,0.3136,0.0335,0.2306,-0.0736,0.996],[22.833,0.3,0.0302,0.2051,-0.1013,1.0],[23.0,0.3,0.0302,0.2051,-0.1013,1.0],[23.167,0.3,0.0302,0.2057,-0.1014,1.0],[23.333,0.3,0.0302,0.2065,-0.1015,1.0],[23.5,0.3,0.0302,0.2065,-0.1015,1.0],[23.667,0.3,0.0302,0.2065,-0.1015,1.0],[23.833,0.3,0.0302,0.2065,-0.1015,1.0],[24.0,0.3,0.0302,0.2065,-0.1015,1.0],[24.167,0.3,0.0302,0.207,-0.1016,1.0],[24.333,0.3,0.0302,0.2071,-0.1016,1.0],[24.5,0.3,0.0302,0.2071,-0.1016,1.0],[24.667,0.3,0.0302,0.2071,-0.1016,1.0],[24.833,0.3,0.0302,0.2071,-0.1016,1.0],[25.0,0.3,0.0302,0.2071,-0.1016,1.0],[25.167,0.3,0.0302,0.2071,-0.1016,1.0],[25.333,0.3025,0.0309,0.2081,-0.0999,1.0],[25.5,0.3866,0.0495,0.2383,-0.0559,0.929],[25.667,0.5632,0.0785,0.2847,0.0125,0.835],[25.833,0.6315,0.0926,0.3007,0.0429,0.929],[26.0,0.62,0.094,0.2996,0.0447,1.0],[26.167,0.62,0.0939,0.2999,0.0448,1.0],[26.333,0.62,0.0937,0.3001,0.045,1.0],[26.5,0.62,0.0936,0.3003,0.0451,1.0],[26.667,0.62,0.0934,0.3004,0.0453,1.0],[26.833,0.62,0.0933,0.3003,0.0455,1.0],[27.0,0.62,0.0932,0.3002,0.0456,1.0],[27.167,0.62,0.0931,0.2999,0.0456,1.0],[27.333,0.62,0.0932,0.2997,0.0456,1.0],[27.5,0.648,0.0932,0.3037,0.0473,0.908],[27.667,0.7532,0.0931,0.318,0.0531,0.593],[27.833,0.8952,0.0931,0.3344,0.0599,0.232],[28.0,0.9948,0.0933,0.3445,0.0639,0.011],[28.167,1.0001,0.0935,0.345,0.064,0.0],[28.333,1.0,0.0937,0.345,0.0639,0.0],[28.458,1.0,0.0937,0.345,0.0638,0.0]]</script>
+        <script type="application/json" class="clip-phases">[[0,"Marker"],[3.25,"Overlay"],[7.71,"Knock"],[11.54,"AI check"],[13.46,"Views"],[20.38,"Correction"]]</script>
+        <script type="application/json" class="part-names">[["*see-through*","Silicone face, cleared"],["grp--skin--silicone*","Silicone face"],["grp--skin--fabric*","Rigid cap"],["grp--skin--pla skin","Face buttons"],["grp--skin--steel","Button screws"],["grp--bone--bone, mandible*","Mandible"],["grp--bone--bone","Skull"],["grp--bone--connector","Skull connector"],["grp--bone--brass","Threaded inserts"],["grp--bone--petg white","Face pads"],["grp--bone--aluminium*","Head post"],["grp--bone--steel dark screw","Screws"],["grp--bone--steel washer","Washers"],["grp--bone--steel magnet","Magnets"],["grp--bone--pla black","Head star base"],["grp--marker--petg yellow","Strike cap"],["grp--marker--sphere","Marker spheres"],["grp--marker--print *","ChArUco board"],["grp--marker--pla green","Link tube"],["grp--marker--nbr rubber","O-rings"],["grp--marker--pla black","Marker plate and stem"],["grp--marker--steel","Board pins"],["grp--marker--petg red","Dental splint"],["*--marker--*knock","Blow"],["*--ar--*axis*","Pose axes"],["*--ar--*corner","Board corners"],["*--ar--*board centre","Centre of the board"],["*--ar--*virtual face","Virtual face"],["*--ar--*virtual jaw","Virtual mandible"],["*--plan--*cut plane*","Cutting plane"],["*--plan--*plan line*","Plan outline"],["*--plan--*planned mark","Planned position"],["*--plan--*offset","Offset from the plan"],["*--phone--*view beam","Camera view"],["*--phone--*camera axis","Camera axis"],["*--phone--*live view","Phone screen"],["grp--phone--*","Phone"],["grp--hand--*","Hand, drawn"],["*--ai--*kept view","Kept view"],["*--ai--*live view","Frame on the PC"],["*--ai--*panel","ImpactGuide on the PC"],["*--ai--*black box","PC"],["*--ai--*model outline","Outline of the model"],["*--ai--*wave","Network at work"],["*--ai--*glow","AI at work"],["grp--pendulum--*","Pendulum"]]</script>
         <div class="mv-parts">
           <span class="parts-t">Parts</span>
           <button type="button" class="mv-part" data-group="skin" aria-pressed="true">Face and cap</button>
@@ -274,28 +275,30 @@
           <button type="button" class="mv-part" data-group="ar" aria-pressed="true">Virtual model</button>
           <button type="button" class="mv-part" data-group="plan" aria-pressed="true">Plan</button>
           <button type="button" class="mv-part" data-group="ai" aria-pressed="true">AI on the PC</button>
+          <button type="button" class="mv-part" data-group="pendulum" aria-pressed="true">Pendulum</button>
         </div>
         <ul class="legend legend-2">
           <li data-group="phone"><button type="button" data-spot="1" aria-pressed="false"><b>1</b><span>Phone screen<span class="legend-s">, Live AR, sent back by the PC</span></span></button></li>
           <li data-group="hand"><button type="button" data-spot="2" aria-pressed="false"><b>2</b><span>Hand<span class="legend-s">, Drawn: on the bench the phone rides the arm</span></span></button></li>
-          <li data-group="marker"><button type="button" data-spot="3" aria-pressed="false"><b>3</b><span>ChArUco board<span class="legend-s">, Its corners give the pose of the marker</span></span></button></li>
-          <li data-group="marker"><button type="button" data-spot="4" aria-pressed="false"><b>4</b><span>Strike cap<span class="legend-s">, A knock pushes and tips the marker</span></span></button></li>
-          <li data-group="skin"><button type="button" data-spot="5" aria-pressed="false"><b>5</b><span>Silicone face<span class="legend-s">, Cut open over the jaw, so the bone shows</span></span></button></li>
-          <li data-group="bone"><button type="button" data-spot="6" aria-pressed="false"><b>6</b><span>Skull and mandible<span class="legend-s">, Printed, under the silicone face</span></span></button></li>
-          <li data-group="ar"><button type="button" data-spot="7" aria-pressed="false"><b>7</b><span>Virtual model<span class="legend-s">, Face and mandible, set by the board</span></span></button></li>
-          <li data-group="plan"><button type="button" data-spot="8" aria-pressed="false"><b>8</b><span>Cutting plane<span class="legend-s">, An example plan, square to the jaw</span></span></button></li>
-          <li data-group="plan"><button type="button" data-spot="9" aria-pressed="false"><b>9</b><span>Drill hole<span class="legend-s">, An example plan, red while off its mark</span></span></button></li>
-          <li data-group="ai"><button type="button" data-spot="10" aria-pressed="false"><b>10</b><span>Kept views<span class="legend-s">, Frames at least 5&#176; apart</span></span></button></li>
-          <li data-group="ai"><button type="button" data-spot="11" aria-pressed="false"><b>11</b><span>ImpactGuide on the PC<span class="legend-s">, The picture it sends to the phone</span></span></button></li>
-          <li data-group="ai"><button type="button" data-spot="12" aria-pressed="false"><b>12</b><span>SAM 2.1 tiny<span class="legend-s">, A network that finds the face in the frame</span></span></button></li>
-          <li data-group="ai"><button type="button" data-spot="13" aria-pressed="false"><b>13</b><span>Outline check<span class="legend-s">, Face found against face drawn</span></span></button></li>
-          <li data-group="ai"><button type="button" data-spot="14" aria-pressed="false"><b>14</b><span>Refinement network<span class="legend-s">, ResNet-18 encoder, four rounds</span></span></button></li>
-          <li data-group="ai"><button type="button" data-spot="15" aria-pressed="false"><b>15</b><span>Safety check<span class="legend-s">, Applied only under a calibrated limit</span></span></button></li>
+          <li data-group="phone"><button type="button" data-spot="3" aria-pressed="false"><b>3</b><span>Camera axis<span class="legend-s">, Ends on the centre of the board</span></span></button></li>
+          <li data-group="marker"><button type="button" data-spot="4" aria-pressed="false"><b>4</b><span>ChArUco board<span class="legend-s">, Its 16 corners give the pose</span></span></button></li>
+          <li data-group="marker"><button type="button" data-spot="5" aria-pressed="false"><b>5</b><span>Strike cap<span class="legend-s">, Where the pendulum strikes</span></span></button></li>
+          <li data-group="skin"><button type="button" data-spot="6" aria-pressed="false"><b>6</b><span>Silicone face<span class="legend-s">, Cleared over the jaw, to show the bone</span></span></button></li>
+          <li data-group="bone"><button type="button" data-spot="7" aria-pressed="false"><b>7</b><span>Skull and mandible<span class="legend-s">, Printed, under the silicone</span></span></button></li>
+          <li data-group="ar"><button type="button" data-spot="8" aria-pressed="false"><b>8</b><span>Virtual model<span class="legend-s">, Placed by the pose of the board</span></span></button></li>
+          <li data-group="plan"><button type="button" data-spot="9" aria-pressed="false"><b>9</b><span>Cutting plane<span class="legend-s">, An example plan, square to the jaw</span></span></button></li>
+          <li data-group="plan"><button type="button" data-spot="10" aria-pressed="false"><b>10</b><span>Drill hole<span class="legend-s">, Red while off its mark</span></span></button></li>
+          <li data-group="ai"><button type="button" data-spot="11" aria-pressed="false"><b>11</b><span>Kept views<span class="legend-s">, Frames at least 5&#176; apart</span></span></button></li>
+          <li data-group="ai"><button type="button" data-spot="12" aria-pressed="false"><b>12</b><span>Live frame<span class="legend-s">, What the PC sends back</span></span></button></li>
+          <li data-group="ai"><button type="button" data-spot="13" aria-pressed="false"><b>13</b><span>SAM 2.1 tiny<span class="legend-s">, Finds the face in one frame</span></span></button></li>
+          <li data-group="ai"><button type="button" data-spot="14" aria-pressed="false"><b>14</b><span>Outline check<span class="legend-s">, Face found against face drawn</span></span></button></li>
+          <li data-group="ai"><button type="button" data-spot="15" aria-pressed="false"><b>15</b><span>ResNet-18<span class="legend-s">, Refines the pose, four rounds</span></span></button></li>
+          <li data-group="ai"><button type="button" data-spot="16" aria-pressed="false"><b>16</b><span>Gate<span class="legend-s">, Applied under a calibrated limit</span></span></button></li>
         </ul>
         <noscript><div class="mv-poster">The 3D preview requires JavaScript</div></noscript>
         </div>
         <div class="win-status">
-          <p class="status-text">One recovery, as drawn. The virtual face and mandible are laid on the real ones, with a cutting plane and a drill hole on their marks. A knock moves the marker: the overlay follows it, plane and hole leave their marks and turn red. The AI check notices, the phone takes more views and the network brings them back. An illustration: the knock is drawn larger than it is, a window is cut in the silicone face to show the bone and the hand is drawn. Plane and hole are an example of a plan: the app draws face and mandible.</p>
+          <p class="status-text">One recovery, as drawn: the pendulum knocks the marker, the overlay falls, SAM 2.1 notices it and a second network puts it back. The knock is drawn larger.</p>
         </div>
         </div>
         <!-- impactguide-live:end -->
@@ -303,68 +306,41 @@
 
         <div class="feature-text">
 
-          <p class="dek-q">In surgery guided by Augmented Reality the overlay follows a marker fixed
-            to the teeth. If a knock moves the marker, the overlay moves with it, away from the
-            patient. ImpactGuide reads the picture itself to find out, and to put the overlay back.</p>
+          <p class="dek-q">In surgery guided by Augmented Reality the overlay follows a marker fixed to the teeth, so a knock moves it off the patient. ImpactGuide reads the camera picture itself to notice, and to put the overlay back.</p>
 
-          <p class="phases" aria-hidden="true"><span data-flow="0"><b>01</b>Marker</span> <i>&#183;</i> <span data-flow="1"><b>02</b>Overlay</span> <i>&#183;</i> <span data-flow="2"><b>03</b>Knock</span> <i>&#183;</i> <span data-flow="3"><b>04</b>AI check</span> <i>&#183;</i> <span data-flow="4"><b>05</b>Views</span> <i>&#183;</i> <span data-flow="5"><b>06</b>Correction</span></p>
-
-          <div class="steps-wrap steps-open">
+          <div class="steps-wrap steps-open steps-grid">
           <ol class="steps">
-            <li class="step" data-flow="0"><p class="step-n">01 <span>Marker</span></p>
-              <h3>The board gives the pose</h3>
-              <p class="lead">The camera finds the corners of the ChArUco board. From them the app works out where the marker is and how it is turned.</p>
-              <ul class="spec"><li><b>5 &#215; 5</b><span>ChArUco board, 9 mm squares</span></li><li><b>1920 &#215; 1440</b><span>live stream from the phone</span></li></ul>
-              <ul class="step-facts"><li>The app runs on the PC and drives the phone over USB.</li><li>The picture goes back to the screen of the phone.</li></ul>
+            <li class="step" data-flow="0" data-phase="Marker|Overlay"><p class="step-n">01 <span>Tracking</span></p>
+              <h3>Corners, pose, overlay</h3>
+              <dl class="step-pair"><div><dt>From the phone</dt><dd><img src="/assets/biomedical/impactguide/photos/shot-phone.png" width="820" height="820" alt="The scene from behind the phone: its camera axis ends on the centre of the marker board, the screen shows the live AR" loading="lazy" />The lens finds the <b>16</b> inner corners of the <b>5 &#215; 5</b> board.</dd></div><div><dt>On the head</dt><dd><img src="/assets/biomedical/impactguide/photos/shot-side.png" width="820" height="820" alt="The head from above and behind: the gold wire of the virtual face, the white wire of the mandible and the plan on the bone, seen through the cleared skin" loading="lazy" />The board&#8217;s pose places the virtual face and mandible.</dd></div></dl>
             </li>
-            <li class="step" data-flow="1"><p class="step-n">02 <span>Overlay</span></p>
-              <h3>The virtual model on the real head</h3>
-              <p class="lead">The virtual face and mandible are drawn where the marker says the real ones are. On the screen the two coincide.</p>
-              <ul class="spec"><li><b>4,000</b><span>triangles of the face drawn live</span></li><li><b>6,000</b><span>triangles of the mandible</span></li></ul>
-              <ul class="step-facts"><li>The face is drawn in gold, the mandible in white.</li><li>The cutting plane and the drill hole of the clip are an example of a plan tied to the model. The app draws the face and the mandible.</li></ul>
+            <li class="step" data-flow="1" data-phase="Knock"><p class="step-n">02 <span>Knock</span></p>
+              <h3>The pendulum strikes the cap</h3>
+              <p class="step-prose">The blow tips the marker back on its ball joint; the overlay goes with it and <b>falls</b> off the face.</p>
+              <p class="step-note">Drawn larger than a knock gives.</p>
             </li>
-            <li class="step" data-flow="2"><p class="step-n">03 <span>Knock</span></p>
-              <h3>A knock moves the marker</h3>
-              <p class="lead">A knock pushes the marker in and turns it on its ball joint. The virtual model follows the marker and leaves the real head: plane and hole are no longer where they were planned.</p>
-              <ul class="step-facts"><li>On the bench the knock comes from the <a href="/biomedical-bench.html">pendulum</a>.</li><li>In the clip the knock is drawn larger than it is, so that the offset can be seen. Its size is not a measure.</li></ul>
+            <li class="step" data-flow="2" data-phase="AI check"><p class="step-n">03 <span>AI check</span></p>
+              <h3>One frame, two outlines</h3>
+              <ol class="step-seq"><li><b>Phone</b> sends one frame to the PC</li><li><b>SAM 2.1 tiny</b> cuts out the face</li><li><b>Outlines</b>: found against drawn</li><li><b>Moved</b> when too far apart</li></ol>
             </li>
-            <li class="step" data-flow="3"><p class="step-n">04 <span>AI check</span></p>
-              <h3>A network looks for the real face</h3>
-              <p class="lead">SAM 2.1, a segmentation network, finds the real face in the frame. Its outline is compared with the outline of the virtual face: too far apart, and the app says Moved.</p>
-              <ul class="spec"><li><b>SAM 2.1</b><span>tiny model, segmentation</span></li><li><b>2</b><span>outlines compared: face found, face drawn</span></li></ul>
-              <ul class="step-facts"><li>The words on the screen are those of the app.</li></ul>
+            <li class="step" data-flow="3" data-phase="Views"><p class="step-n">04 <span>Views</span></p>
+              <h3>More sides of the face</h3>
+              <div class="step-fig"><p class="step-fig-n"><b>5&#176;</b><span>at least between kept frames</span></p><p class="step-fig-t">The phone moves round; up to <b>4</b> frames go into one pass of the network.</p></div>
             </li>
-            <li class="step" data-flow="4"><p class="step-n">05 <span>Views</span></p>
-              <h3>More views of the face</h3>
-              <p class="lead">The app asks to move the phone and keeps frames taken from different sides.</p>
-              <ul class="spec"><li><b>5&#176;</b><span>at least, between kept frames</span></li><li><b>1 to 4</b><span>views in one pass of the network</span></li></ul>
-              <ul class="step-facts"><li>In the clip the hand moves the phone; on the bench the arm does.</li></ul>
-            </li>
-            <li class="step" data-flow="5"><p class="step-n">06 <span>Correction</span></p>
-              <h3>A second network puts the model back</h3>
-              <p class="lead">A second network looks at all the kept views and proposes where the face should go, several rounds in a row. With the correction applied, plane and hole are on their marks again.</p>
-              <ul class="spec"><li><b>ResNet-18</b><span>encoder of the refinement network</span></li><li><b>4</b><span>rounds in a row</span></li></ul>
-              <ul class="step-facts"><li>The correction is applied only if the predicted error is under a calibrated limit.</li><li>Otherwise the app keeps the old registration and says so.</li></ul>
+            <li class="step" data-flow="4" data-phase="Correction"><p class="step-n">05 <span>Correction</span></p>
+              <h3>The model goes back</h3>
+              <p class="step-prose">A second network reads the kept views and moves the overlay back.</p>
+              <ul class="spec"><li><b>ResNet-18</b><span>encoder of the network</span></li><li><b>4</b><span>rounds in a row</span></li></ul>
+              <p class="step-note">Applied only under a calibrated limit.</p>
             </li>
           </ol>
           </div>
-          <p class="obj-cap">An illustration built for this page on the phantom of the bench. A
-            window is cut in the silicone face, so that the printed mandible shows. The hand is
-            drawn: on the bench the phone rides the turning arm. The cutting plane and the drill
-            hole stand for what a guided operation relies on; the app itself draws the face and the
-            mandible. This is the method as the code of the app implements it; no result is given.</p>
-          <ul class="links">
-            <li><a href="https://github.com/federicosalerno-phd/ImpactGuide" target="_blank" rel="noopener">ImpactGuide, GitHub</a></li>
-            <li><a href="/biomedical-bench.html">Impact bench</a></li>
-          </ul>
         </div>
       </div>
 
       <section class="sub" id="trials">
         <h3>The same app runs the trials of the bench</h3>
-        <p class="lead">On the <a href="/biomedical-bench.html">impact bench</a> ImpactGuide shows
-          the next trial and asks the operator to confirm each step. Here is how it reaches the
-          phone and the scanner, with two of its screens in simulation mode.</p>
+        <p class="lead">The same app runs each trial of the <a href="/biomedical-bench.html">impact bench</a>: phone, scanner and two of its screens.</p>
         <!-- What the drawing states comes from stages 3 and 5 of
              drafts/research/brief_marker_impact.md and from nowhere else. Accent: what the app
              does today; dashed in text-4: planned. -->
