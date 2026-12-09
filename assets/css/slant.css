@@ -33,16 +33,23 @@
   --veil:#0D0D0FE6;                 /* surface-0 at 90%: the screen behind a window */
   --shadow:#00000099;               /* the one shadow: the home disc, raised (SPEC 4.4) */
 
-  /* ---- metrics: type. SlantUI 0.3.0 as it is (metrics.css:37-64): the platform's face,
-         five sizes and no sixth, two weights and no third ---- */
+  /* ---- metrics: type. SlantUI 0.3.0 (metrics.css:37-64): the platform's face, five sizes
+         for the interface, two weights and no third. Since 2026-12-09 the sizes are fluid
+         (Federico: «why is the site so small, with all this space unused around it»): the
+         value at 1280 px wide grows linearly to 1.15 times it at 1920 px and stops a little
+         past that; under 1280 px it shrinks to the SlantUI size and no further. Two display
+         sizes stand above the five, for the title of a page and the title of a block. ---- */
   --font:'Segoe UI',system-ui,-apple-system,sans-serif;
   /* the name on the band, nothing else */
   --font-brand:'Abadi','Abadi MT Std','Segoe UI Variable Display','Selawik','Segoe UI',system-ui,sans-serif;
-  --fs-xs:10px;                     /* section label */
-  --fs-sm:11.5px;                   /* notes, status bars, ghost buttons, a window's counter */
-  --fs:12.5px;                      /* body, rows, Back, card names, a window's title */
-  --fs-lg:13.5px;                   /* SlantUI's panel title: the page title, a figure of a spec */
-  --fs-brand:14.5px;                /* the name on the band */
+  --fs-xs:clamp(10px,7.3px + .25vw,12.5px);        /* section label: 10.5 at 1280, 12 at 1920 */
+  --fs-sm:clamp(11.5px,8.4px + .28125vw,14.5px);   /* notes, status bars, ghost buttons, a window's counter */
+  --fs:clamp(13px,9.5px + .3125vw,16.5px);         /* body, rows, Back, card names: 13.5 to 15.5 */
+  --fs-lg:clamp(14px,10.5px + .3516vw,18px);       /* the lede, a figure of a spec */
+  --fs-brand:clamp(14.5px,11.5px + .2344vw,16.5px);/* the name on the band */
+  --fs-h2:clamp(15px,10px + .46875vw,21px);        /* the title of a block or a stage: 16 to 19 */
+  --fs-h1:clamp(21px,4px + 1.5625vw,38px);         /* the title of a page: 24 to 34 */
+  --lh-tight:1.18;                  /* the two display sizes */
   --w:400;                          /* text that is not strong, every pressable label */
   --w-strong:600;                   /* a label that heads something, a title */
   --lh:1.45;                        /* labels, controls, titles */
@@ -51,19 +58,26 @@
   --ls-strong:.4px;
   --ls-label:.8px;                  /* the section label (base.css:79) */
 
-  /* ---- metrics: space. 4 / 8 / 12 / 16 inside a component, slot and block between them ---- */
+  /* ---- metrics: space. 4 / 8 / 12 / 16 inside a component, slot and block between them;
+         the three between them grow with the screen like the type ---- */
   --sp-1:4px;
   --sp-2:8px;
   --sp-3:12px;
   --sp-4:16px;
-  --slot:32px;
-  --slot-2:64px;
-  --block:96px;
+  --slot:clamp(32px,16px + 1.25vw,44px);      /* 32 at 1280, 40 at 1920 */
+  --slot-2:clamp(64px,32px + 2.5vw,88px);     /* 64 to 80 */
+  --block:clamp(80px,32px + 5vw,136px);       /* 96 to 128 */
   --edge:calc((var(--tbar-h) - var(--tbar-mark)) / 2);  /* 11: the mark's inset, and the
                                        inline padding of every bar, so all of them share one edge */
-  --measure:720px;                  /* the reading column (mesh-field.js reads it too) */
-  --prose:520px;                    /* line length of a paragraph inside the column: SlantUI's
-                                       --sheet-w, the width of its one reading surface */
+  /* ---- metrics: width. Two columns. The reading column of a page of text (home, About,
+         CV, pets) is measured in the body's own em, so it grows with the type: 756 px at
+         1280, 868 at 1920. A page of works (#works: Research and tools, 3D assets and every
+         research page) is wide: 1040 px at 1280, 1440 at 1920, and its text keeps the
+         reading measure inside it. mesh-field.js reads the width .wrap is laid out at. */
+  --gutter:clamp(16px,2.5vw,64px);  /* the air left and right of the column */
+  --measure:56em;                   /* the reading column */
+  --page:clamp(720px,62.5vw + 240px,1560px);  /* the wide column of a page of works */
+  --prose:40em;                     /* line length of a paragraph: about 75 characters */
 
   /* ---- metrics: radii, one per role ---- */
   --r-xs:4px;                       /* a toolbar button, a photo inside a pane */
@@ -94,35 +108,38 @@
   --win-join:6px;
   /* the taper piece, 28.5 + 2 x 6 = 40.5 px wide */
   --win-taper:path("M0 0 H40.5 V21 Q34.5 21 28.97 23.33 L11.53 30.67 Q6 33 0 33 Z");
-  --win-w:880px;                    /* a model window, at most */
-  --stage-h:min(56vh,560px);        /* the model inside it */
-  --shot:calc((var(--stage-h) - 2 * var(--sp-1)) / 3);  /* a photo beside the model: three
-                                       squares exactly as tall as the model */
+  --win-w:clamp(880px,50vw + 400px,1400px);  /* a window that opens over the page, at most;
+                                       a window in a page of works is as wide as the page */
+  --stage-h:clamp(400px,72vh,960px);/* the model inside it: the hero of a research page */
+  --shot:min(200px,calc((var(--stage-h) - 2 * var(--sp-1)) / 3));  /* a photo beside the
+                                       model: three squares, as tall as the model or 200 px */
   --shot-sm:72px;                   /* the same photo in the row above the model, narrow screens */
-  --toolbar:32px;
-  --ct:24px;                        /* a toolbar button, square */
-  --ct-glyph:14px;                  /* its icon, on a 24-unit grid */
+  --toolbar:clamp(32px,22px + .78vw,38px);
+  --ct:clamp(24px,16px + .625vw,29px);       /* a toolbar button, square */
+  --ct-glyph:clamp(14px,9px + .39vw,17px);   /* its icon, on a 24-unit grid */
   --ct-stroke:1.8;                  /* one stroke for every icon */
   --rail:42px;                      /* the least height of a status bar */
 
   /* ---- metrics: rows, buttons, cards ---- */
-  --row-h:33px;                     /* the live geometry (SPEC 6.7): one line, never taller */
-  --row-w:360px;
+  --row-h:clamp(33px,23px + .78vw,40px);     /* the live geometry (SPEC 6.7): one line, never
+                                       taller; 33 at 1280, 38 at 1920 */
+  --row-w:clamp(360px,200px + 12.5vw,460px);
   --row-pad-r:16px;
   --row-pad-l:32px;
   --dot:8px;                        /* the flat mark on the left cap */
   --ctl-h:31px;                     /* a strip of --fs text: SlantUI .btn (SPEC 4.3), a card's name */
-  --chip-w:108px;                   /* a part chip, a choice chip: one width for all, the column of
-                                       chips beside a model. The longest name, "Spherical markers",
-                                       78 px at --fs-xs in Segoe UI, fits between --chip-pad-l and
-                                       the 8 px on the right */
-  --chip-h:20px;                    /* its height, ends rounded by half of it */
-  --chip-dot:8px;                   /* the dot of a chip, concentric with its left cap: the accent
-                                       when on, the page's fill when off */
+  --chip-w:clamp(112px,64px + 3.75vw,140px); /* a part chip, a choice chip: one width for all,
+                                       the column of chips beside a model. The longest name,
+                                       "Spherical markers", 78 px at 10 px in Segoe UI, fits
+                                       between --chip-pad-l and the 8 px on the right at every
+                                       size: 112 at 1280, 136 at 1920 */
+  --chip-h:clamp(20px,12px + .625vw,26px);   /* its height, ends rounded by half of it */
+  --chip-dot:clamp(8px,4px + .3125vw,10px);  /* the dot of a chip, concentric with its left cap:
+                                       the accent when on, the page's fill when off */
   --chip-pad-l:var(--chip-h);       /* where the name starts: past the square of the left cap, whose
                                        centre the dot sits on */
-  --btn-sm-h:27px;                  /* a strip of --fs-sm text: SlantUI .btn-sm, a ghost button,
-                                       a row of a legend */
+  --btn-sm-h:clamp(27px,19px + .625vw,32px); /* a strip of --fs-sm text: SlantUI .btn-sm, a
+                                       ghost button, a row of a legend */
   --card-min:124px;                 /* the narrowest a card gets before the grid drops a column:
                                        five columns in the reading column, small tiles */
   --ring:2px;                       /* focus ring, inset, keyboard only */
@@ -314,19 +331,30 @@ button{margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;cu
 .wrap{
   flex:1 0 auto;
   width:100%;
-  max-width:calc(var(--measure) + 2 * var(--slot));
+  max-width:calc(var(--measure) + 2 * var(--gutter));
   margin:0 auto;
-  padding:var(--block) var(--slot) var(--slot-2);
+  padding:var(--block) var(--gutter) var(--slot-2);
 }
+/* a page of works is wide: the windows, the grids of cards and the stages use the room,
+   the sentences keep the reading measure inside it */
+.wrap:has(#works){max-width:calc(var(--page) + 2 * var(--gutter))}
 
 h1{
-  font-size:var(--fs-lg);
+  max-width:32em;
+  font-size:var(--fs-h1);
   font-weight:var(--w-strong);
-  line-height:var(--lh);
+  line-height:var(--lh-tight);
+  letter-spacing:-.01em;
   color:var(--text-1);
+  text-wrap:balance;
 }
 
-.lede{margin-top:var(--sp-3);max-width:var(--prose)}
+.lede{
+  margin-top:var(--sp-4);
+  max-width:var(--prose);
+  font-size:var(--fs-lg);
+  line-height:var(--lh-prose);
+}
 .note{
   margin-top:var(--sp-3);
   font-size:var(--fs-sm);
@@ -704,7 +732,7 @@ model-viewer{
   gap:var(--sp-1);
   width:var(--shot);
 }
-.shots li{flex:1 1 0;min-height:0}
+.shots li{flex:none;height:var(--shot);min-height:0}
 .shots img{
   width:100%;
   height:100%;
@@ -814,7 +842,7 @@ model-viewer{
 /* ---------------------------------------------------------------- narrow screens */
 
 @media (max-width:600px){
-  :root{--stage-h:min(48vh,360px)}
+  :root{--stage-h:min(54vh,420px)}
   .wrap{padding:var(--slot-2) var(--sp-4)}
   .list,
   .block,
@@ -857,12 +885,12 @@ model-viewer{
 
 :root{
   --surface-3:#16161B;              /* a plate in the flow: under a screenshot (bench) */
-  --fs-fig:18px;                    /* a figure of a spec sheet, read before its caption: the
-                                       widest, 152 × 111 × 208 mm, still holds one line of a
-                                       4-column row at 720 px */
+  --fs-fig:clamp(17px,8px + .9375vw,28px);   /* a figure of a spec sheet, read before its
+                                       caption: 20 at 1280, 26 at 1920 */
   --lh-fig:1.25;
-  --pin:15px;                      /* a numbered marker on a model or in a drawn figure */
-  --pin-fs:9px;                     /* its digit: a glyph inside the marker, not a size of text */
+  --pin:clamp(15px,7px + .625vw,20px);       /* a numbered marker on a model, in a drawn figure
+                                       and in the legend that names them: 15 to 19 */
+  --pin-fs:clamp(9px,4.6px + .34vw,11.5px);  /* its digit: a glyph inside the marker */
   --rail-x:var(--sp-4);             /* the rail of the stages hangs this far left of the column */
   --rail-w:3px;
   --rail-dot:11px;
@@ -870,7 +898,7 @@ model-viewer{
 
 /* ---------------------------------------------------------------- the head of a work */
 
-.works{margin-top:var(--block)}
+.works{margin-top:var(--slot-2)}
 .kind{
   font-size:var(--fs-xs);
   font-weight:var(--w-strong);
@@ -879,16 +907,40 @@ model-viewer{
   text-transform:uppercase;
   color:var(--text-4);
 }
+/* the head of a page that is one work: its field over the title, then the lede, then one
+   line with the journal and the year and the links to the paper */
+header > .kind{margin-bottom:var(--sp-3);color:var(--accent-text)}
+header > .meta{margin-top:var(--sp-4)}
+header > .links{margin-top:var(--sp-4)}
 .feature h2{
   margin-top:var(--sp-2);
-  font-size:var(--fs);
+  font-size:var(--fs-lg);
   font-weight:var(--w-strong);
   line-height:var(--lh);
   color:var(--text-1);
 }
-.dek,
-.dek-q{max-width:var(--prose);color:var(--text-2)}
+.dek{max-width:var(--prose);color:var(--text-2)}
 .dek{margin-top:var(--sp-3)}
+/* the problem a work answers, said once, large: the one pull-quote of a page */
+.dek-q{
+  position:relative;
+  max-width:36em;
+  padding-left:var(--slot);
+  font-size:var(--fs-h2);
+  line-height:1.5;
+  color:var(--text-1);
+  text-wrap:pretty;
+}
+.dek-q::before{
+  content:"";
+  position:absolute;
+  top:.25em;
+  bottom:.25em;
+  left:0;
+  width:var(--rail-w);
+  border-radius:var(--pill);
+  background:var(--accent);
+}
 .meta{
   margin-top:var(--sp-2);
   font-size:var(--fs-sm);
@@ -911,22 +963,28 @@ model-viewer{
 
 .win-tools:empty{display:none}
 .win-bar:has(+ .win-tools:empty){background:var(--surface-0)}
+/* in a page of works a window is as wide as the page: the model is what the page shows */
+.works .win{width:100%}
 .win-stage.stage{flex-direction:column;justify-content:flex-start}
 .mv-wrap{position:relative;display:block}
 .win-stage > .mv-wrap,
 .mv-split > .mv-wrap{flex:1 1 auto;min-width:0}
 .mv-wrap > model-viewer{width:100%;height:var(--stage-h)}
 
-/* the list of what the model is made of, under it: rows of text with no fill at rest, the
-   control fill under the pointer, the accent tint on the one that is chosen. One line as
-   tall as a SlantUI .btn-sm, the end of a long name in an ellipsis */
+/* the legend: the key of the numbered pins on the model, under it. It must never be taken
+   for the chips beside the model (Federico, 2026-12-09: «the pills with the names get
+   confused with the numbered labels below»), so it is drawn as the pins themselves: each
+   name follows its number in the same disc as the pin on the model, the control fill and
+   the digit at rest, the accent once its card is open, with no fill and no pill around the
+   name. The names run in one line that wraps; the sentence of each pin is in its card on
+   the model (.legend-s stays in the markup for the scripts and is not drawn). */
 .legend button{
   display:flex;
   align-items:center;
   gap:var(--sp-2);
-  width:100%;
+  max-width:100%;
   height:var(--btn-sm-h);
-  padding:0 var(--sp-2);
+  padding:0 var(--sp-2) 0 var(--sp-1);
   overflow:hidden;
   white-space:nowrap;
   border-radius:var(--r-xs);
@@ -934,14 +992,13 @@ model-viewer{
   line-height:var(--lh);
   color:var(--text-2);
   text-align:left;
-  transition:background-color var(--t),color var(--t),transform var(--t-grow) var(--ease-grow);
+  transition:color var(--t),transform var(--t-grow) var(--ease-grow);
 }
 .legend button > span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .legend button:hover,
-.legend button:focus-visible{background:var(--control);color:var(--text-1)}
-.legend button:active{background:var(--control-active)}
-.legend button[aria-pressed="true"]{background:var(--accent-surface);color:var(--accent-text)}
-.legend button[aria-pressed="true"]:hover{background:var(--accent-surface-hover)}
+.legend button:focus-visible{color:var(--text-1)}
+.legend button[aria-pressed="true"]{color:var(--accent-text)}
+.legend .legend-s{display:none}
 
 /* ---------------------------------------------------------------- the stages of the paper
    One line naming the stages, then the stages on a rail hung left of the column: the track
@@ -1001,10 +1058,11 @@ model-viewer{
 .step.is-active .step-n{color:var(--accent-text)}
 .step h3{
   margin-top:var(--sp-1);
-  font-size:var(--fs);
+  font-size:var(--fs-h2);
   font-weight:var(--w-strong);
-  line-height:var(--lh);
+  line-height:var(--lh-tight);
   color:var(--text-1);
+  text-wrap:balance;
 }
 .step .lead{
   margin-top:var(--sp-2);
@@ -1208,8 +1266,10 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
    and off: a column of switches beside the model, inside its window. On is the accent ink
    on the control fill, off is the same fill in text-3. .surf is the same switch inside the
    text of a stage, or a second group of the column under its own .parts-t (the pointers of
-   the platform). The chips are stacked, never laid in a row: the window grows by the width
-   of the column, centred on the reading column, so the model keeps its size. */
+   the platform, the guide and the markers of the cutting guide). The chips are stacked,
+   never laid in a row, in a column of their own on the right of the model, inside its
+   window: a panel on the toolbar's fill, so they read as the switches of the window and
+   never as the key of the pins under the model. */
 .mv-parts{
   display:grid;
   grid-template-columns:var(--chip-w);
@@ -1218,20 +1278,21 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   gap:var(--sp-1);
   padding:var(--sp-2) var(--sp-1) 0;
 }
-.mv-parts > .parts-t ~ .parts-t{margin-top:var(--sp-3)}
+.mv-parts > .parts-t{margin-bottom:var(--sp-1)}
+.mv-parts > .parts-t ~ .parts-t{margin-top:var(--sp-4)}
 .mv-parts > .surf{grid-column:1 / -1;grid-template-columns:subgrid;margin-top:0}
 .stage:has(> .mv-parts){
   display:grid;
-  grid-template-columns:minmax(0,1fr) calc(var(--chip-w) + var(--sp-1));
+  grid-template-columns:minmax(0,1fr) calc(var(--chip-w) + 2 * var(--sp-3));
   align-items:start;
 }
 .stage:has(> .mv-parts) > *{grid-column:1}
-.stage:has(> .mv-parts) > .mv-parts{grid-column:2;grid-row:1 / span 2;padding:var(--sp-1) var(--sp-1) var(--sp-1) 0}
-.win:has(> .stage > .mv-parts){
-  --win-out:max(0px,min((var(--chip-w) + var(--sp-1)) / 2,(100vw - 100%) / 2 - var(--sp-4)));
-  width:calc(100% + 2 * var(--win-out));
-  margin-right:calc(-1 * var(--win-out));
-  margin-left:calc(-1 * var(--win-out));
+.stage:has(> .mv-parts) > .mv-parts{
+  grid-column:2;
+  grid-row:1 / span 2;
+  align-self:stretch;
+  padding:var(--sp-3);
+  background:var(--surface-2);
 }
 .parts-t{
   grid-column:1 / -1;
@@ -1309,26 +1370,36 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 }
 
 /* ---------------------------------------------------------------- the legend: the names,
-   keyed by the number of their pin */
+   keyed by the disc of their pin, in one line that wraps under the model */
 .stage > .legend{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-  gap:0 var(--sp-1);
-  padding:var(--sp-2) var(--sp-1) var(--sp-1);
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:var(--sp-1) var(--sp-4);
+  padding:var(--sp-3) var(--sp-3) var(--sp-2);
 }
 .legend b{
   flex:none;
-  min-width:var(--pin);
+  display:grid;
+  place-items:center;
+  width:var(--pin);
+  height:var(--pin);
+  border-radius:var(--round);
+  background:var(--control);
+  color:var(--text-2);
+  font-size:var(--pin-fs);
   font-weight:var(--w-strong);
-  color:var(--text-4);
+  line-height:1;
   font-variant-numeric:tabular-nums;
+  transition:background-color var(--t),color var(--t);
 }
-.legend .legend-s{color:var(--text-3)}
-.legend button[aria-pressed="true"] b{color:var(--accent-text)}
-/* a part switched off keeps its row, in text-4, and the row stops answering */
+.legend button:hover b,
+.legend button:focus-visible b{background:var(--control-hover);color:var(--text-1)}
+.legend button[aria-pressed="true"] b{background:var(--accent);color:var(--on-accent)}
+/* a part switched off keeps its name, in text-4, and the name stops answering */
 .legend li.is-off button,
-.legend li.is-off b,
-.legend li.is-off .legend-s{color:var(--text-4)}
+.legend li.is-off b{color:var(--text-4)}
+.legend li.is-off b{background:var(--surface-2)}
 .legend li.is-off button{pointer-events:none}
 
 /* ---------------------------------------------------------------- the callouts. At rest
@@ -1495,9 +1566,9 @@ model-viewer.is-apart .hs{display:none}
    stages: a heading, a paragraph, then a window or a card */
 .sub{margin-top:var(--block)}
 .sub h3{
-  font-size:var(--fs);
+  font-size:var(--fs-h2);
   font-weight:var(--w-strong);
-  line-height:var(--lh);
+  line-height:var(--lh-tight);
   color:var(--text-1);
 }
 .sub .lead{margin-top:var(--sp-2);max-width:var(--prose);color:var(--text-2)}
@@ -1515,14 +1586,15 @@ model-viewer.is-apart .hs{display:none}
   :root{--pin:13px}
   .hs{--hs-lw:22px;--hs-lh:15px;--hs-arm:12px}
   .sub{margin-top:var(--slot-2)}
-  /* the column of chips goes under the model, still stacked: two narrow columns */
-  .win:has(> .stage > .mv-parts){--win-out:0px}
+  /* the column of chips goes under the model, still stacked: two narrow columns, on the
+     same panel, between the model and the key of its pins */
   .stage:has(> .mv-parts){grid-template-columns:minmax(0,1fr)}
   .stage:has(> .mv-parts) > .mv-parts{
     grid-column:1;
     grid-row:auto;
     grid-template-columns:repeat(2,var(--chip-w));
-    padding:var(--sp-2) var(--sp-1) 0;
+    column-gap:var(--sp-2);
+    padding:var(--sp-3);
   }
 }
 @media (prefers-reduced-motion:reduce){
@@ -1532,8 +1604,6 @@ model-viewer.is-apart .hs{display:none}
   .surf button::before,
   .hs-pin{transition:none}
 }
-/* a legend of few long rows: two columns instead of three */
-.stage > .legend.legend-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 
 /* ---- passata 5: the stages as an open sheet ----
    The four work pages with a model (mould, guide, bench, imtop) mark their .steps-wrap with
@@ -1552,7 +1622,7 @@ model-viewer.is-apart .hs{display:none}
   top:0;
   left:calc(-1 * var(--rail-x));
   width:var(--ring);
-  height:calc(var(--fs-xs) * var(--lh) + var(--sp-1) + var(--fs) * var(--lh));
+  height:calc(var(--fs-xs) * var(--lh) + var(--sp-1) + var(--fs-h2) * var(--lh-tight));
   border-radius:var(--ring);
   background:transparent;
 }
@@ -1604,8 +1674,8 @@ model-viewer.is-apart .hs{display:none}
      E .step-prose  one or two sentences; also the sentence that opens B, C or D */
 
 :root{
-  --seq-min:150px;                  /* the narrowest sentence of a .step-seq: four to a row in
-                                       the 720 px column */
+  --seq-min:12em;                   /* the narrowest sentence of a .step-seq: four to a row in
+                                       the reading column */
 }
 .step-prose,
 .step-fig,
@@ -1706,6 +1776,108 @@ model-viewer.is-apart .hs{display:none}
   .step-seq li{position:relative;padding-left:var(--sp-4)}
   .step-seq li::before{position:absolute;left:0;top:0;margin:0;line-height:calc(var(--fs) * var(--lh))}
 }
+
+/* ---- passata 7: the wide page (2026-12-09) ----
+   A page of works uses the screen (Federico: «with all this space unused around it»): the
+   window of the model is as wide as the page, and from 1100 px the stages are read in two
+   columns, the number, the name and the title of each in a narrow column on the left, what
+   it says on the right at the reading measure, so the page alternates a title and its text
+   instead of running one narrow strip down the middle. A picture inside a stage (.step-shot,
+   or an img in a .step-pair) is a render on the stage's fill, square, at r-lg. */
+
+.step-pair img,
+.step-shot{
+  display:block;
+  width:100%;
+  max-width:360px;
+  height:auto;
+  aspect-ratio:1;
+  margin-bottom:var(--sp-3);
+  border-radius:var(--r-lg);
+  object-fit:cover;
+  background:var(--surface-0);
+}
+
+@media (min-width:1100px){
+  .works .steps-open:not(.steps-grid){--step-side:clamp(200px,24%,340px)}
+  .works .steps-open:not(.steps-grid) .step{display:flow-root}
+  .works .steps-open:not(.steps-grid) .step > .step-n,
+  .works .steps-open:not(.steps-grid) .step > h3{
+    float:left;
+    clear:left;
+    width:var(--step-side);
+  }
+  .works .steps-open:not(.steps-grid) .step > :not(.step-n):not(h3){margin-left:calc(var(--step-side) + var(--slot-2))}
+  .works .steps-open:not(.steps-grid) .step > h3 + *{margin-top:0}
+  /* the bar of the stage being read runs down the whole stage */
+  .works .steps-open:not(.steps-grid) .step::before{height:auto;bottom:var(--slot-2)}
+  .works .steps-open:not(.steps-grid) .step:last-child::before{bottom:0}
+}
+
+/* ---- the stages as a board (.steps-grid, 2026-12-10, Federico: «too much text, what matters
+   is the images»): no column running down the page but cards side by side under the scene,
+   three to a row, the first two wide with its pictures; each one or two lines and its figure.
+   A card that names stages of the clip (data-phase) gets a play button from model-stage.js
+   beside its number: it plays those stages in the scene above. No fill, space alone between
+   the cards, the bar of passata 5 on the one being read. */
+.steps-grid .steps{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:var(--slot-2) var(--slot);
+  align-items:start;
+}
+.steps-grid .step{padding-bottom:0}
+.steps-grid .step:first-child{grid-column:span 2}
+.steps-grid .spec{grid-template-columns:repeat(2,minmax(0,1fr))}
+.steps-grid .step:first-child .step-pair img{max-width:none}
+.steps-grid .step-seq{grid-template-columns:minmax(0,1fr);gap:var(--sp-2)}
+.steps-grid .step-seq li{position:relative;padding-left:calc(var(--sp-4) + var(--sp-2))}
+.steps-grid .step-seq li::before{position:absolute;left:0;top:0;margin:0;line-height:calc(var(--fs) * var(--lh))}
+.steps-grid .step-fig{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.steps-grid .step-fig-t{grid-column:2}
+.steps-grid .step::before{height:100%}
+.feature-text > .dek-q + .steps-wrap{margin-top:var(--slot-2)}
+@media (max-width:1000px){
+  .steps-grid .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px){
+  .steps-grid .steps{grid-template-columns:minmax(0,1fr);gap:var(--slot)}
+  .steps-grid .step:first-child{grid-column:auto}
+  .steps-grid .step-fig{grid-template-columns:minmax(0,1fr)}
+  .steps-grid .step-fig-t{grid-column:auto}
+  .steps-grid .step-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
+}
+
+/* the play button of a card: a toolbar button, as the play of the clip, after the name */
+.step-play{
+  display:inline-grid;
+  vertical-align:middle;
+  margin:-4px 0 -4px var(--sp-2);
+  color:var(--accent-text);
+}
+.step-play svg{fill:currentColor;stroke:none}
+
+/* the name of the part under the pointer, beside it: a small pane on the control fill, there
+   and gone in one frame, never in the way of the pointer */
+.mv-name{
+  position:absolute;
+  z-index:3;
+  top:0;
+  left:0;
+  max-width:240px;
+  padding:var(--sp-1) var(--sp-2);
+  border-radius:var(--r);
+  background:var(--control);
+  color:var(--text-1);
+  font-size:var(--fs-xs);
+  font-weight:var(--w-strong);
+  line-height:var(--lh);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  pointer-events:none;
+}
+.mv-name[hidden]{display:none}
 
 /* ---- a card's second and third line (Research and tools, 3D assets): the field or the
    group of the work, then the line that tells two works apart. One line each, ellipsis. */

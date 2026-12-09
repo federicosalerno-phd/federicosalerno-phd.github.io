@@ -120,7 +120,8 @@
        and the line that tells two works apart, the journal or the state. Newest first in each group. Four to a row, two under 600 px.
        .card-meta and .card-kind are shared with 3D assets, in /assets/css/slant.css with
        everything else */
-    :root{--card-min:160px}
+    /* four to a row at every width over 600 px: the page of works is wide, so the cards grow with it */
+    .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-4)}
     .work-card .card-name{
       height:auto;
       padding:var(--sp-2) var(--sp-3) 0;

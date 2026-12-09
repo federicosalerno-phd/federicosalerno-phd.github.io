@@ -267,7 +267,18 @@
      colour for the crest, faintly cooled towards the tint so the white and the
      colour belong to the same light. */
   var root = getComputedStyle(document.documentElement);
-  var measure = parseFloat(root.getPropertyValue('--measure')) || 720;
+  /* the reading column: the width the page's .wrap is laid out at, without its gutters
+     (slant.css makes it fluid, and wide on a page of works), read at every build so a
+     resize follows it; the token only if the page has no .wrap */
+  function measure() {
+    var col = document.querySelector('main.wrap');
+    if (col && col.clientWidth) {
+      var cs = getComputedStyle(col);
+      return col.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
+    }
+    var token = root.getPropertyValue('--measure');
+    return /px\s*$/.test(token) ? parseFloat(token) : 720;
+  }
   var bgRGB = parse(root.getPropertyValue('--bg'), [17, 17, 17]);
   var textRGB = parse(root.getPropertyValue('--text'), [237, 237, 237]);
   var accentRGB = parse(root.getPropertyValue('--accent'), [196, 196, 196]);
@@ -654,7 +665,7 @@
     gl.bufferData(gl.ARRAY_BUFFER, nodes, gl.STATIC_DRAW);
 
     /* everything that does not move: set once per build, for both programs */
-    var half = measure * 0.5;
+    var half = measure() * 0.5;
     var progs = [faceProg, lineProg, pointProg], us = [faceU, lineU, pointU];
     for (i = 0; i < 3; i++) {
       var u = us[i];

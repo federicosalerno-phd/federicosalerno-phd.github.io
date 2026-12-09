@@ -66,7 +66,7 @@
     /* the home only: the avatar and the portrait it opens, the role line, the bio.
        Everything else is /assets/css/slant.css */
     :root{
-      --avatar:48px;
+      --avatar:clamp(48px,24px + 2.5vw,72px);
       /* the avatar enlarged: the short side of the screen less the veil's padding, the
          stage's and the title bar, so its window fits either way round; 560 at most */
       --portrait:min(calc(100vmin - 2 * var(--sp-4) - 2 * var(--slot) - var(--win-h)),560px);

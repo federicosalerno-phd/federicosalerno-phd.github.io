@@ -1,11 +1,14 @@
 /* The model of a work page: /biomedical-mould.html, -guide, -bench, -imtop. One file for
    the four of them because it is the same on each, like mesh-field.js and model-tone.js;
    the two older work pages (artifact, platform) still carry their own copy inline.
-   Five blocks, each working on what it finds in the page and silent when it finds nothing:
+   Seven blocks, each working on what it finds in the page and silent when it finds nothing:
      1. the stage: click a render to orient, zoom, projection, turntable, the hand;
      2. the parts: a chip per group of the model, .mv-part[data-group];
      3. the callouts: numbered pins on the model, .hs, and their legend;
-     4. the clip: a model that carries an animation, model-viewer[data-clip];
+     4. the clip: a model that carries an animation, model-viewer[data-clip], and the play
+        buttons of the cards that name its stages;
+     6. the names: the part under the pointer named beside it;
+     7. explode: a switch that takes apart a model that carries an Explode animation;
      5. the reading: the rail of the stages and the stage being read.
    Markup of a window:
      <div class="win"> .win-bar  .win-tools (filled here)
@@ -52,6 +55,19 @@
      all while the lens closes. */
   var OPTIC_MAX = 20;     /* the lens alone, 30deg down to 1.5deg, twenty times nearer */
   var FOV_FLOOR = 0.2;    /* degrees, never below this, whatever the base */
+  /* THE CLOSEST LOOK (2026-12-09). The camera never moves in (below), but the lens alone
+     magnified up to twenty times, and the close-up of a clip was multiplied into the zoom
+     of the visitor down to the floor of the field of view, 150 times: on the cutting guide,
+     whose scene is a whole bench a metre wide, a trackpad pinch (it arrives as Control and
+     the wheel) or a few presses of + filled the frame with the wooden base, which reads as
+     a camera glued to the model (Federico, 2026-12-09). Measured on that page: at 20 times
+     the radius stays 1.863 m and the field at the target is 49 mm. So the magnification
+     over the framing written in the HTML, the zoom of the visitor and the close-up of a clip
+     together, stays under MAG_MAX, the view the page opens on cut to an eighth, which on
+     the largest scene still holds the guide whole with its marker. A close-up a clip asks
+     for may go past it; the zoom of the visitor never adds to one. A viewer may set its own
+     limit with data-zoom-max. */
+  var MAG_MAX = 8;
   /* THE CAMERA NEVER MOVES IN. Not by taste: model-viewer fixes its near plane once, at
      load, and never moves it again. It does not follow the radius and it does not follow
      the field of view (measured: on the artifact viewer near stays 0.33818 m at 105% and
@@ -332,6 +348,7 @@
     var pct = homePct;   /* radius currently asked for, in percent, zoom included */
     var near = parseFloat(viewer.getAttribute('data-zoom-near')) || ZOOM_NEAR;
     var far = parseFloat(viewer.getAttribute('data-zoom-far')) || ZOOM_FAR;
+    var magMax = parseFloat(viewer.getAttribute('data-zoom-max')) || MAG_MAX;
     /* one single number drives the zoom now: how much bigger the model is than at home.
        Under 1/near it is the camera that moves, over it the field of view. */
     /* zDolly is 1: at the framing of the HTML the dolly has already done all it may do,
@@ -427,7 +444,11 @@
     /* returns false when the camera was already sitting on the near or the far limit,
        which is what stops a press and hold instead of letting it tick for nothing */
     function fovBase() { return flat ? parseFloat(FOV_FLAT) : parseFloat(FOV_DEF); }
-    function zCeiling() { return zDolly * Math.min(OPTIC_MAX, fovBase() / FOV_FLOOR); }
+    /* the zoom of the visitor stops where the lens would pass the closest look, the close-up
+       of the clip in force included */
+    function zCeiling() {
+      return Math.min(zDolly * Math.min(OPTIC_MAX, fovBase() / FOV_FLOOR), Math.max(1, magMax / lensK));
+    }
 
     /* how far one pixel of drag turns the piece: the same at every zoom */
     function grip() { return (GRIP * (homePct / 100) / Math.PI).toFixed(4); }
@@ -435,7 +456,7 @@
     /* writes the camera for the current zoomAt: the radius while the dolly still has
        room, the field of view once it has not */
     function applyView(jump, orbit) {
-      var z = zoomAt * lensK;
+      var z = Math.min(zoomAt * lensK, Math.max(magMax, lensK));
       var base = fovBase();
       var optic = z <= zDolly ? 1 : Math.min(z / zDolly, base / FOV_FLOOR);
       pct = optic > 1 ? floorPct : homePct / z;
@@ -1027,6 +1048,7 @@
 
     var dur = frames.length ? frames[frames.length - 1][0] : 0;
     var t = dur, playing = false, last = 0, raf = 0, ready = false;
+    var until = null;          /* where a stage played from a card stops (play a part, below) */
     var idle = true;           /* not played yet, or put back together: the bar is empty */
     var shift = [0, 0, 0];     /* the centre the element measured, less the one of the file */
     var offset = [0, 0, 0];    /* what a pan has added to the target */
@@ -1188,6 +1210,7 @@
       var step = Math.min(0.1, (now - last) / 1000);   /* a dropped frame is capped */
       last = now;
       t = Math.min(dur, t + step * speed);
+      if (until !== null && t >= until) { t = until; until = null; show(); stop(); return; }
       show();
       if (t >= dur) { stop(); return; }
       raf = window.requestAnimationFrame(tick);
@@ -1202,6 +1225,7 @@
 
     function start() {
       if (!ready || playing) return;
+      if (viewer.__explode) viewer.__explode.reset();
       if (t >= dur - 1e-3) t = 0;
       idle = false;
       if (viewer.__stage) viewer.__stage.hold();
@@ -1211,8 +1235,10 @@
       raf = window.requestAnimationFrame(tick);
     }
 
-    play.addEventListener('click', function () { if (playing) stop(); else start(); });
+    play.addEventListener('click', function () { until = null; if (playing) stop(); else start(); });
     range.addEventListener('input', function () {
+      if (viewer.__explode) viewer.__explode.reset();
+      until = null;
       stop();
       idle = false;
       if (viewer.__stage) viewer.__stage.hold();
@@ -1229,8 +1255,57 @@
     }
     viewer.addEventListener('stage-reset', follow);
     viewer.__clip = {
-      assemble: function () { stop(); t = dur; idle = true; show(); }
+      assemble: function () { stop(); until = null; t = dur; idle = true; show(); }
     };
+
+    /* PLAY A PART (2026-12-10). A card of the stages under the window that names stages of
+       this clip, data-phase="Registration|Alignment", gets a play button beside its number: it
+       plays those stages in the scene, from the start of the first to the start of the stage
+       after the last, and stops there. The window is brought into view first if it is not,
+       in one jump: nothing scrolls smoothly on this site. */
+    function playPart(names) {
+      if (!ready) return;
+      var from = -1, to = dur, i;
+      for (i = 0; i < phases.length; i++) {
+        if (names.indexOf(phases[i][1]) < 0) continue;
+        if (from < 0) from = phases[i][0];
+        to = i + 1 < phases.length ? phases[i + 1][0] : dur;
+      }
+      if (from < 0) return;
+      var box = win.getBoundingClientRect();
+      if (box.top < 0 || box.bottom > window.innerHeight) {
+        win.scrollIntoView({ block: box.height > window.innerHeight ? 'start' : 'nearest' });
+      }
+      stop();
+      if (viewer.__explode) viewer.__explode.reset();
+      idle = false;
+      if (viewer.__stage) viewer.__stage.hold();
+      t = from;
+      until = to >= dur - 1e-3 ? null : to;
+      playing = true;
+      label();
+      show();
+      last = window.performance.now();
+      raf = window.requestAnimationFrame(tick);
+    }
+    var feature = win.closest ? win.closest('.feature') : null;
+    if (feature && phases.length && !win.closest('.sub')) {
+      Array.prototype.forEach.call(feature.querySelectorAll('.step[data-phase]'), function (card) {
+        var names = card.getAttribute('data-phase').split('|');
+        var known = names.filter(function (n) { return phases.some(function (row) { return row[1] === n; }); });
+        var head = card.querySelector('.step-n');
+        if (!known.length || !head || head.querySelector('.step-play')) return;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ct step-play';
+        b.innerHTML = ICON_PLAY;
+        var text = 'Play it in the scene: ' + known.join(', ');
+        b.setAttribute('aria-label', text);
+        b.title = text;
+        b.addEventListener('click', function () { playPart(known); });
+        head.appendChild(b);
+      });
+    }
 
     /* the element builds the action of the clip when the model arrives, a moment before or
        after its load event: wait for the duration to be there, then open on the last frame */
@@ -1258,6 +1333,225 @@
     }
     label();
     viewer.addEventListener('load', function () { ready = false; arm(120); });
+    if (viewer.loaded) arm(120);
+  });
+})();
+
+/* ---- 6. THE NAMES (2026-12-10, Federico: «whatever I point at must have a name»). Under
+   the pointer the part of the model it is on is named in a small pane beside it, there and
+   gone in one frame; a tap names it on touch. The part is the material model-viewer finds
+   at that pixel (materialFromPoint), and its name comes from the window's
+   <script type="application/json" class="part-names">, in either form: an object
+   {"key": "Label"}, where the longest key that is the material's name or its start wins,
+   or a list [["key", "Label"], ...], where the first that matches wins. A key with * in it
+   is a pattern (* for any run of characters) and must match the whole name. Else the chip of its group
+   (grp--GROUP-- or tool--TAGS--GROUP--), else the finish written readably: nothing that can
+   be pointed at goes unnamed. A part drawn with no alpha (a chip off, a version not chosen)
+   is not named. The raycast runs at most every 90 ms, and never while a button is down. */
+(function () {
+  function matcher(key) {
+    if (key.indexOf('*') < 0) return { test: function (n) { return n.indexOf(key) === 0; } };
+    return new RegExp('^' + key.split('*').map(function (x) {
+      return x.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+    }).join('.*') + '$', 'i');
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.stage'), function (stage) {
+    var viewer = stage.querySelector('model-viewer');
+    var host = viewer ? viewer.parentNode : null;
+    if (!viewer || !host) return;
+    var win = (stage.closest && stage.closest('.win')) || stage;
+    var map = [];
+    try {
+      var data = JSON.parse(win.querySelector('.part-names').textContent);
+      if (!Array.isArray(data)) {
+        data = Object.keys(data).sort(function (a, b) { return b.length - a.length; })
+          .map(function (k) { return [k, data[k]]; });
+      }
+      map = data.map(function (r) { return [matcher(String(r[0])), r[1]]; });
+    } catch (e) { map = []; }
+    var chips = {};
+    Array.prototype.forEach.call(win.querySelectorAll('.mv-part[data-group]'), function (c) {
+      chips[c.getAttribute('data-group')] = c.textContent.replace(/\s+/g, ' ').trim();
+    });
+    function nameOf(m) {
+      var n = (m && m.name) || '', i;
+      for (i = 0; i < map.length; i++) { if (map[i][0].test(n)) return map[i][1]; }
+      var p = n.split('--');
+      var g = p[0] === 'grp' ? p[1] : (p[0] === 'tool' ? p[2] : null);
+      if (g && chips[g]) return chips[g];
+      var tail = p[p.length - 1].replace(/^(painted as built|painted)\s*/i, '').replace(/[_\-.]+/g, ' ').trim();
+      return tail ? tail.charAt(0).toUpperCase() + tail.slice(1) : '';
+    }
+    function unseen(m) {
+      try {
+        return m.getAlphaMode() === 'BLEND' && m.pbrMetallicRoughness.baseColorFactor[3] < 0.02;
+      } catch (e) { return false; }
+    }
+    var tag = document.createElement('span');
+    tag.className = 'mv-name';
+    tag.hidden = true;
+    tag.setAttribute('aria-hidden', 'true');
+    host.appendChild(tag);
+    var x = 0, y = 0, cx = 0, cy = 0, timer = 0, last = 0, tap = null, gone = 0;
+    function hide() { window.clearTimeout(timer); timer = 0; tag.hidden = true; }
+    function place() {
+      var w = tag.offsetWidth, h = tag.offsetHeight;
+      var left = x + 14 + w > host.clientWidth ? x - 14 - w : x + 14;
+      var top = y + 18 + h > host.clientHeight ? y - 10 - h : y + 18;
+      tag.style.transform = 'translate(' + Math.max(0, left) + 'px,' + Math.max(0, top) + 'px)';
+    }
+    function pick() {
+      timer = 0;
+      last = window.performance.now();
+      var m = null;
+      if (typeof viewer.materialFromPoint === 'function') {
+        try { m = viewer.materialFromPoint(cx, cy); } catch (e) { m = null; }  /* client pixels */
+      }
+      var n = m && !unseen(m) ? nameOf(m) : '';
+      if (!n) { tag.hidden = true; return false; }
+      tag.textContent = n;
+      tag.hidden = false;
+      place();
+      return true;
+    }
+    function at(event) {
+      var r = viewer.getBoundingClientRect();
+      cx = event.clientX;
+      cy = event.clientY;
+      x = cx - r.left;
+      y = cy - r.top;
+    }
+    viewer.addEventListener('pointermove', function (event) {
+      if (event.pointerType === 'touch') return;
+      if (event.target !== viewer || event.buttons) { hide(); return; }
+      at(event);
+      if (!tag.hidden) place();
+      if (timer) return;
+      timer = window.setTimeout(pick, Math.max(0, 90 - (window.performance.now() - last)));
+    });
+    viewer.addEventListener('pointerleave', hide);
+    viewer.addEventListener('pointerdown', function (event) {
+      hide();
+      tap = event.pointerType === 'touch' ? { x: event.clientX, y: event.clientY, t: event.timeStamp } : null;
+    });
+    viewer.addEventListener('pointerup', function (event) {
+      if (!tap || event.target !== viewer) { tap = null; return; }
+      var still = Math.abs(event.clientX - tap.x) < 8 && Math.abs(event.clientY - tap.y) < 8 && event.timeStamp - tap.t < 450;
+      tap = null;
+      if (!still) return;
+      at(event);
+      window.clearTimeout(gone);
+      if (pick()) gone = window.setTimeout(hide, 1800);
+    });
+  });
+})();
+
+/* ---- 7. EXPLODE (2026-12-10, Federico: «everything must be explodable, a button to explode
+   everything»). Where the model carries an animation named Explode (data-explode names
+   another), the toolbar gets one more switch: pressed, the model is taken apart, the clip
+   played to its end; pressed again, it is put back, the clip played backwards to its start.
+   The procedure clip, if any, is put at its rest pose first and comes back when the model is
+   whole; playing it, or moving its cursor, puts the model together at once. The time is
+   written here, as for the procedure, and the pins wait while the parts are away. The
+   camera keeps the view the page opens on, wider by data-explode-k (1 if not said) at the
+   end of the clip. No Explode in the file, no button. */
+(function () {
+  var ICON_EXPLODE =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M12 9V3M9.6 5.4 12 3l2.4 2.4M12 15v6M9.6 18.6 12 21l2.4-2.4M9 12H3M5.4 9.6 3 12l2.4 2.4M15 12h6M18.6 9.6 21 12l-2.4 2.4"/></svg>';
+  Array.prototype.forEach.call(document.querySelectorAll('.stage model-viewer'), function (viewer) {
+    var win = viewer.closest ? viewer.closest('.win') : null;
+    var tools = win ? win.querySelector('.win-tools') : null;
+    if (!tools) return;
+    var NAME = viewer.getAttribute('data-explode') || 'Explode';
+    var clip = viewer.getAttribute('data-clip');
+    var K = parseFloat(viewer.getAttribute('data-explode-k')) || 1;
+    var button = null, on = false, want = false, t = 0, dur = 0, raf = 0, last = 0;
+
+    function label() {
+      if (!button) return;
+      var text = want ? 'Put the model back together' : 'Explode the model';
+      button.setAttribute('aria-pressed', want ? 'true' : 'false');
+      button.setAttribute('aria-label', text);
+      button.title = text;
+    }
+    function apart(yes) {
+      viewer.classList.toggle('is-apart', yes);
+      win.classList.toggle('is-apart', yes);
+      if (yes && viewer.__hs) viewer.__hs.select(-1);
+      if (!yes) viewer.dispatchEvent(new CustomEvent('hs-refresh'));
+    }
+    function enter() {
+      if (viewer.__clip) viewer.__clip.assemble();
+      try { viewer.animationCrossfadeDuration = 0; } catch (e) { /* older element */ }
+      viewer.animationName = NAME;
+      try { viewer.pause(); } catch (e) { /* not ready */ }
+      t = 0;
+      on = true;
+      if (viewer.__stage) viewer.__stage.hold();
+      apart(true);
+    }
+    function leave() {
+      if (raf) window.cancelAnimationFrame(raf);
+      raf = 0;
+      on = false;
+      want = false;
+      t = 0;
+      if (clip) {
+        viewer.animationName = clip;
+        try { viewer.pause(); } catch (e) { /* not ready */ }
+        if (viewer.__clip) viewer.__clip.assemble();
+      } else {
+        viewer.currentTime = 0;
+        if (viewer.__stage) viewer.__stage.frame(1);
+      }
+      apart(false);
+      label();
+    }
+    function tick(now) {
+      var step = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      t = Math.max(0, Math.min(dur, t + (want ? step : -step)));
+      viewer.currentTime = Math.max(0, Math.min(t, dur - 1e-3));
+      if (viewer.__stage) viewer.__stage.frame(1 + (K - 1) * (dur > 0 ? t / dur : 0));
+      if (want && t >= dur) { raf = 0; return; }
+      if (!want && t <= 0) { raf = 0; leave(); return; }
+      raf = window.requestAnimationFrame(tick);
+    }
+    function go() {
+      dur = viewer.duration || 0;
+      if (!(dur > 0)) { leave(); return; }
+      if (!raf) { last = window.performance.now(); raf = window.requestAnimationFrame(tick); }
+    }
+    function toggle() {
+      want = !want;
+      label();
+      /* the element takes a new animation in on its next update: its length is read then */
+      if (!on) { enter(); (viewer.updateComplete || Promise.resolve()).then(go); return; }
+      go();
+    }
+    viewer.__explode = { reset: function () { if (on) leave(); } };
+
+    function arm(tries) {
+      var list = viewer.availableAnimations || [];
+      if (!list.length && tries > 0) { window.requestAnimationFrame(function () { arm(tries - 1); }); return; }
+      var has = list.indexOf(NAME) >= 0;
+      if (has && !button) {
+        button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'ct mv-explode';
+        button.innerHTML = ICON_EXPLODE;
+        button.addEventListener('click', toggle);
+        label();
+        var set = tools.querySelector('.ct-set');
+        if (set) set.appendChild(button); else tools.appendChild(button);
+      } else if (!has && button) {
+        if (on) leave();
+        button.parentNode.removeChild(button);
+        button = null;
+      }
+    }
+    viewer.addEventListener('load', function () { on = false; want = false; arm(120); });
     if (viewer.loaded) arm(120);
   });
 })();

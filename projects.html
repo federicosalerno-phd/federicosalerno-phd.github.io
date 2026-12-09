@@ -25,7 +25,8 @@
     /* 3D assets only: four cards to a row, two under 600 px, so the group under the name
        reads whole; the group line sits under the name strip, in text-3.
        .card-meta and .card-kind are /assets/css/slant.css */
-    :root{--card-min:160px}
+    /* four to a row at every width over 600 px: the page of works is wide, so the cards grow with it */
+    .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-4)}
     .card-name + .card-kind{padding:0 var(--sp-2) var(--sp-2);color:var(--text-3)}
     @media (max-width:600px){
       .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
