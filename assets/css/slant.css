@@ -112,9 +112,15 @@
   --row-pad-l:32px;
   --dot:8px;                        /* the flat mark on the left cap */
   --ctl-h:31px;                     /* a strip of --fs text: SlantUI .btn (SPEC 4.3), a card's name */
-  --chip-w:96px;                    /* a part chip, a theme chip: one width for all, the column of
-                                       chips beside a model; the longest name, 78 px at --fs-xs, fits */
+  --chip-w:108px;                   /* a part chip, a choice chip: one width for all, the column of
+                                       chips beside a model. The longest name, "Spherical markers",
+                                       78 px at --fs-xs in Segoe UI, fits between --chip-pad-l and
+                                       the 8 px on the right */
   --chip-h:20px;                    /* its height, ends rounded by half of it */
+  --chip-dot:8px;                   /* the dot of a chip, concentric with its left cap: the accent
+                                       when on, the page's fill when off */
+  --chip-pad-l:var(--chip-h);       /* where the name starts: past the square of the left cap, whose
+                                       centre the dot sits on */
   --btn-sm-h:27px;                  /* a strip of --fs-sm text: SlantUI .btn-sm, a ghost button,
                                        a row of a legend */
   --card-min:124px;                 /* the narrowest a card gets before the grid drops a column:
@@ -1236,18 +1242,23 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   text-transform:uppercase;
   color:var(--text-4);
 }
-/* the chips are slots, all the same: one width (--chip-w), ends rounded by half the height */
+/* the chips are slots, all the same: one width (--chip-w), ends rounded by half the height.
+   A dot sits on the centre of the left cap, kin to the numbered pins on the model but with no
+   number, since a chip switches a group that has several: the accent when the chip is on
+   (aria-pressed), the page's fill, a socket in the chip, when it is off. The name starts past
+   the cap's square, aligned left, in an ellipsis if it ever outgrows the slot. */
 .mv-part,
 .surf button{
+  position:relative;
   display:block;
   width:100%;
   height:var(--chip-h);
-  padding:0 var(--sp-2);
+  padding:0 var(--sp-2) 0 var(--chip-pad-l);
   border-radius:calc(var(--chip-h) / 2);
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap;
-  text-align:center;
+  text-align:left;
   background:var(--control);
   color:var(--text-2);
   font-size:var(--fs-xs);
@@ -1255,6 +1266,27 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   line-height:var(--chip-h);
   transition:background-color var(--t),color var(--t),transform var(--t-grow) var(--ease-grow);
 }
+.mv-part::before,
+.surf button::before{
+  content:"";
+  position:absolute;
+  top:calc((var(--chip-h) - var(--chip-dot)) / 2);
+  left:calc((var(--chip-h) - var(--chip-dot)) / 2);
+  width:var(--chip-dot);
+  height:var(--chip-dot);
+  border-radius:var(--round);
+  background:var(--surface-0);
+  transition:background-color var(--t);
+}
+.mv-part[aria-pressed="true"]::before,
+.surf button[aria-pressed="true"]::before{background:var(--accent)}
+/* The four surfaces in the text of the artifact have no state of their own: a button there
+   opens the pin of its surface, so its dot lights while that pin is the one open (the legend
+   row with the same data-spot is pressed). */
+.feature:has(.legend [data-spot="1"][aria-pressed="true"]) .surf [data-spot="1"]::before,
+.feature:has(.legend [data-spot="2"][aria-pressed="true"]) .surf [data-spot="2"]::before,
+.feature:has(.legend [data-spot="3"][aria-pressed="true"]) .surf [data-spot="3"]::before,
+.feature:has(.legend [data-spot="4"][aria-pressed="true"]) .surf [data-spot="4"]::before{background:var(--accent)}
 .mv-part[aria-pressed="true"]{color:var(--accent-text)}
 .mv-part[aria-pressed="false"]{color:var(--text-3)}
 .mv-part:hover,
@@ -1495,7 +1527,9 @@ model-viewer.is-apart .hs{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   .mv-part,
+  .mv-part::before,
   .surf button,
+  .surf button::before,
   .hs-pin{transition:none}
 }
 /* a legend of few long rows: two columns instead of three */

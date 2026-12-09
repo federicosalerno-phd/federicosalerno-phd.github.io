@@ -384,14 +384,17 @@
       grid-template-columns:repeat(4,minmax(0,1fr));
       gap:var(--sp-1);
     }
+    /* the chip of slant.css (.mv-part): its dot on the centre of the left cap, the name from
+       --chip-pad-l, aligned left. Here the dot is the palette's own accent, a sample and not a
+       switch: the chosen palette is the accent tint of the whole chip */
     .pal{
       display:flex;
       align-items:center;
-      justify-content:center;
-      gap:var(--sp-2);
+      justify-content:flex-start;
+      gap:calc(var(--chip-pad-l) - (var(--chip-h) + var(--chip-dot)) / 2);
       width:100%;
       height:var(--chip-h);
-      padding:0 var(--sp-2);
+      padding:0 var(--sp-2) 0 calc((var(--chip-h) - var(--chip-dot)) / 2);
       border-radius:calc(var(--chip-h) / 2);
       overflow:hidden;
       background:var(--control);
@@ -401,7 +404,7 @@
       white-space:nowrap;
       transition:background-color var(--t),color var(--t),transform var(--t-grow) var(--ease-grow);
     }
-    .pal i{flex:none;width:var(--dot);height:var(--dot);border-radius:var(--round);background:var(--pal-dot,var(--control-hover))}
+    .pal i{flex:none;width:var(--chip-dot);height:var(--chip-dot);border-radius:var(--round);background:var(--pal-dot,var(--control-hover))}
     .pal span{min-width:0;overflow:hidden;text-overflow:ellipsis}
     .pal:hover,
     .pal:focus-visible,
