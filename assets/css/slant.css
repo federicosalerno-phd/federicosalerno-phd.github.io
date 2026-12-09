@@ -112,7 +112,9 @@
   --row-pad-l:32px;
   --dot:8px;                        /* the flat mark on the left cap */
   --ctl-h:31px;                     /* a strip of --fs text: SlantUI .btn (SPEC 4.3), a card's name */
-  --chip-w:112px;                   /* a part chip, a theme chip: the least width of a slot; a row shares its width equally */
+  --chip-w:96px;                    /* a part chip, a theme chip: one width for all, the column of
+                                       chips beside a model; the longest name, 78 px at --fs-xs, fits */
+  --chip-h:20px;                    /* its height, ends rounded by half of it */
   --btn-sm-h:27px;                  /* a strip of --fs-sm text: SlantUI .btn-sm, a ghost button,
                                        a row of a legend */
   --card-min:124px;                 /* the narrowest a card gets before the grid drops a column:
@@ -1197,14 +1199,33 @@ model-viewer{
 model-viewer.pins{--min-hotspot-opacity:0.2}
 
 /* ---------------------------------------------------------------- the parts, switched on
-   and off: a row of switches under the model. On is the accent ink on the control fill,
-   off is the same fill in text-3. .surf is the same switch inside the text of a stage. */
+   and off: a column of switches beside the model, inside its window. On is the accent ink
+   on the control fill, off is the same fill in text-3. .surf is the same switch inside the
+   text of a stage, or a second group of the column under its own .parts-t (the pointers of
+   the platform). The chips are stacked, never laid in a row: the window grows by the width
+   of the column, centred on the reading column, so the model keeps its size. */
 .mv-parts{
   display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(var(--chip-w),1fr));
+  grid-template-columns:var(--chip-w);
+  align-content:start;
   align-items:center;
   gap:var(--sp-1);
   padding:var(--sp-2) var(--sp-1) 0;
+}
+.mv-parts > .parts-t ~ .parts-t{margin-top:var(--sp-3)}
+.mv-parts > .surf{grid-column:1 / -1;grid-template-columns:subgrid;margin-top:0}
+.stage:has(> .mv-parts){
+  display:grid;
+  grid-template-columns:minmax(0,1fr) calc(var(--chip-w) + var(--sp-1));
+  align-items:start;
+}
+.stage:has(> .mv-parts) > *{grid-column:1}
+.stage:has(> .mv-parts) > .mv-parts{grid-column:2;grid-row:1 / span 2;padding:var(--sp-1) var(--sp-1) var(--sp-1) 0}
+.win:has(> .stage > .mv-parts){
+  --win-out:max(0px,min((var(--chip-w) + var(--sp-1)) / 2,(100vw - 100%) / 2 - var(--sp-4)));
+  width:calc(100% + 2 * var(--win-out));
+  margin-right:calc(-1 * var(--win-out));
+  margin-left:calc(-1 * var(--win-out));
 }
 .parts-t{
   grid-column:1 / -1;
@@ -1220,18 +1241,18 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 .surf button{
   display:block;
   width:100%;
-  height:var(--ct);
+  height:var(--chip-h);
   padding:0 var(--sp-2);
-  border-radius:calc(var(--ct) / 2);
+  border-radius:calc(var(--chip-h) / 2);
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap;
   text-align:center;
   background:var(--control);
   color:var(--text-2);
-  font-size:var(--fs-sm);
+  font-size:var(--fs-xs);
   font-weight:var(--w);
-  line-height:var(--ct);
+  line-height:var(--chip-h);
   transition:background-color var(--t),color var(--t),transform var(--t-grow) var(--ease-grow);
 }
 .mv-part[aria-pressed="true"]{color:var(--accent-text)}
@@ -1245,7 +1266,7 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 .surf button:focus-visible{color:var(--text-1)}
 .mv-part:active,
 .surf button:active{background:var(--control-active)}
-.surf{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--chip-w),1fr));gap:var(--sp-1);margin-top:var(--sp-4)}
+.surf{display:grid;grid-template-columns:var(--chip-w);gap:var(--sp-1);margin-top:var(--sp-4)}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
   .mv-part:hover,
   .surf button:hover{transform:scale(var(--grow))}
@@ -1462,6 +1483,15 @@ model-viewer.is-apart .hs{display:none}
   :root{--pin:13px}
   .hs{--hs-lw:22px;--hs-lh:15px;--hs-arm:12px}
   .sub{margin-top:var(--slot-2)}
+  /* the column of chips goes under the model, still stacked: two narrow columns */
+  .win:has(> .stage > .mv-parts){--win-out:0px}
+  .stage:has(> .mv-parts){grid-template-columns:minmax(0,1fr)}
+  .stage:has(> .mv-parts) > .mv-parts{
+    grid-column:1;
+    grid-row:auto;
+    grid-template-columns:repeat(2,var(--chip-w));
+    padding:var(--sp-2) var(--sp-1) 0;
+  }
 }
 @media (prefers-reduced-motion:reduce){
   .mv-part,

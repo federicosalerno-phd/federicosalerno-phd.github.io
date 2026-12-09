@@ -250,6 +250,8 @@
           <button type="button" class="mv-part" data-group="camera" aria-pressed="true">Camera</button>
           <button type="button" class="mv-part" data-group="spheres" aria-pressed="true">Spheres</button>
           <button type="button" class="mv-part" data-group="ar" aria-pressed="true">Overlays</button>
+          <span class="parts-t">Pointer</span>
+          <ul class="surf ptr" aria-label="Pointer on the arm"><li><button type="button" data-tool="image-target" aria-pressed="true">Image target</button></li><li><button type="button" data-tool="spherical-marker" aria-pressed="false">Spherical markers</button></li><li><button type="button" data-tool="ir-marker" aria-pressed="false">IR marker</button></li><li><button type="button" data-tool="cubic-aruco" aria-pressed="false">Cubic ArUco</button></li><li><button type="button" data-tool="planar-aruco" aria-pressed="false">Planar ArUco</button></li><li><button type="button" data-tool="multi-target" aria-pressed="false">Multi target</button></li><li><button type="button" data-tool="cylinder-target" aria-pressed="false">Cylinder target</button></li></ul>
         </div>
         <ul class="legend legend-2">
           <li data-group="camera"><button type="button" data-spot="1" aria-pressed="false"><b>1</b><span>Camera<span class="legend-s">, RealSense D435i, fixed while the arm moves</span></span></button></li>
@@ -289,7 +291,6 @@
               <h3>An arm that repeats every pose</h3>
               <p class="lead">A modular aluminium frame carries a robotic arm and a camera. The arm moves the tool through non planar, non frontal poses with the repeatability a ground truth needs.</p>
               <ul class="spec"><li><b>3</b><span>degrees of freedom</span></li><li><b>1</b><span>prismatic axis</span></li><li><b>2</b><span>revolute joints</span></li><li><b>7</b><span>pointers, one per marker type</span></li></ul>
-              <ul class="surf ptr" aria-label="Pointer on the arm"><li><button type="button" data-tool="image-target" aria-pressed="true">Image target</button></li><li><button type="button" data-tool="spherical-marker" aria-pressed="false">Spherical markers</button></li><li><button type="button" data-tool="ir-marker" aria-pressed="false">IR marker</button></li><li><button type="button" data-tool="cubic-aruco" aria-pressed="false">Cubic ArUco</button></li><li><button type="button" data-tool="planar-aruco" aria-pressed="false">Planar ArUco</button></li><li><button type="button" data-tool="multi-target" aria-pressed="false">Multi target</button></li><li><button type="button" data-tool="cylinder-target" aria-pressed="false">Cylinder target</button></li></ul>
               <ul class="step-facts"><li>Pick a pointer to mount it on the arm of the model.</li><li>Stepper and servo motors, driven by a microcontroller module commanded from a PC.</li><li>Component specifications, CAD models and control electronics are in the Supplementary Material.</li></ul>
             </li>
             <li class="step" data-flow="1"><p class="step-n">02 <span>Evaluation metrics</span></p>
