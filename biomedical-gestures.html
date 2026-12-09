@@ -244,39 +244,34 @@
           <ol class="steps">
             <li class="step" data-flow="0"><p class="step-n">01 <span>Hold</span></p>
               <h3>A task that keeps one hand busy</h3>
-              <p class="lead">The operator wears a HoloLens 2 and holds a 3D printed cutting guide on the jaw of a phantom head. The headset tracks the image target on the guide and draws the plan in place.</p>
-              <ul class="spec"><li><b>47 mm</b><span>image target on the guide</span></li><li><b>43&#176; &#215; 29&#176;</b><span>holographic field of the headset</span></li><li><b>3</b><span>commands: NERVE, GUIDE, CONFIRM</span></li><li><b>2</b><span>ways to give them: poses or holographic buttons</span></li></ul>
-              <ul class="step-facts"><li>Built with Unity 2022.3, MRTK3 on OpenXR and Vuforia Engine 11.4.</li><li>The windows of the app are drawn in <a href="/slantui.html">SlantUI</a>.</li><li>The phantom is a printed mandible under a silicone face.</li></ul>
+              <p class="step-prose">The operator wears a HoloLens 2, with a holographic field of <b>43&#176; &#215; 29&#176;</b>, and holds a 3D printed cutting guide on the jaw of a phantom head, a printed mandible under a silicone face. The headset tracks the <b>47 mm</b> image target on the guide and draws the plan in place. The <b>3</b> commands, NERVE, GUIDE and CONFIRM, can be given in <b>2</b> ways: poses of the free hand, or holographic buttons on a panel beside the jaw.</p>
+              <p class="step-note">Built with Unity 2022.3, MRTK3 on OpenXR and Vuforia Engine 11.4; the windows of the app are drawn in <a href="/slantui.html">SlantUI</a>.</p>
             </li>
             <li class="step" data-flow="1"><p class="step-n">02 <span>Pose</span></p>
               <h3>Six poses and a seventh class</h3>
-              <p class="lead">The free left hand answers with a pose, and the headset follows its joints while it closes. The vocabulary has six; a seventh class, no pose, takes everything else the hand does.</p>
-              <ul class="spec"><li><b>6</b><span>poses: CLOSE, UP, DOWN, LEFT, RIGHT, SELECT</span></li><li><b>1</b><span>class for no pose</span></li><li><b>3</b><span>poses bound to a command</span></li><li><b>UP</b><span>the pose drawn here</span></li></ul>
-              <ul class="step-facts"><li>CLOSE is a fist; UP, DOWN, LEFT and RIGHT are a fist with the thumb pointing.</li><li>SELECT is the index and the middle finger extended.</li><li>With buttons, the same commands sit on a holographic panel beside the jaw.</li></ul>
+              <p class="step-prose">The free left hand answers with a pose, and the headset follows its joints while it closes. <b>3</b> poses are bound to a command; the one drawn here is UP.</p>
+              <dl class="step-pair"><div><dt>Six poses</dt><dd>CLOSE is a fist; UP, DOWN, LEFT and RIGHT are a fist with the thumb pointing; SELECT is the index and the middle finger extended.</dd></div><div><dt>A seventh class</dt><dd>No pose: it takes everything else the hand does.</dd></div></dl>
             </li>
             <li class="step" data-flow="2"><p class="step-n">03 <span>Joints</span></p>
               <h3>The hand becomes 42 numbers</h3>
-              <p class="lead">The headset tracks the hand as 26 joints. The app keeps 21, takes them as the head camera sees them and removes position and size, so a pose gives the same numbers wherever the hand is.</p>
-              <ul class="spec"><li><b>26</b><span>joints tracked by the headset</span></li><li><b>21</b><span>kept: the wrist and four per digit</span></li><li><b>42</b><span>inputs: x and y of each joint</span></li><li><b>18</b><span>joints at least, or the frame is skipped</span></li></ul>
-              <ul class="step-facts"><li>Left out: the palm and the four metacarpals of the fingers, grey in the clip.</li><li>Wrist at the origin, palm size as the unit.</li><li>No depth: only the image plane of the camera that follows the head.</li></ul>
+              <ol class="step-seq"><li>The headset tracks the hand as <b>26</b> joints.</li><li>The app keeps <b>21</b>, the wrist and four per digit; the palm and the four metacarpals of the fingers, grey in the clip, are left out. With fewer than <b>18</b>, the frame is skipped.</li><li>It takes x and y of each joint in the image plane of the camera that follows the head, with no depth: <b>42</b> numbers.</li><li>It puts the wrist at the origin and uses the palm size as the unit, so a pose gives the same numbers wherever the hand is.</li></ol>
             </li>
             <li class="step" data-flow="3"><p class="step-n">04 <span>Network</span></p>
               <h3>A small neural network on the headset</h3>
-              <p class="lead">A multilayer perceptron turns the 42 numbers into seven probabilities, one per class. It is small enough to run on the headset for every tracked frame.</p>
-              <ul class="spec"><li><b>42 &#8594; 32 &#8594; 16 &#8594; 7</b><span>fully connected layers</span></li><li><b>2,119</b><span>trainable parameters</span></li><li><b>30</b><span>predictions per second at most</span></li><li><b>7</b><span>classes, softmax</span></li></ul>
-              <ul class="step-facts"><li>Each hidden layer has batch normalisation and ReLU.</li><li>Exported to ONNX and run with Windows ML on the HoloLens.</li><li>The panel lights the units that the network of the study activates on the hand drawn here.</li></ul>
+              <div class="step-fig"><p class="step-fig-n"><b>42 &#8594; 32 &#8594; 16 &#8594; 7</b><span>fully connected layers</span></p><p class="step-fig-t">A multilayer perceptron turns the 42 numbers into seven probabilities, one per class, with a softmax; each hidden layer has batch normalisation and ReLU. With <b>2,119</b> trainable parameters it is small enough to run on the headset for every tracked frame, at most <b>30</b> predictions per second. It is exported to ONNX and run with Windows ML on the HoloLens.</p></div>
+              <p class="step-note">The panel lights the units that the network of the study activates on the hand drawn here.</p>
             </li>
             <li class="step" data-flow="4"><p class="step-n">05 <span>Chain</span></p>
               <h3>A pose is not yet a command</h3>
-              <p class="lead">One prediction never fires a command. The pose has to be confident, win the vote of the last predictions and hold for a moment, so that a passing movement is not taken for a command.</p>
-              <ul class="spec"><li><b>0.70</b><span>confidence asked of a prediction</span></li><li><b>7</b><span>last predictions in the vote</span></li><li><b>0.75</b><span>share of the vote to enter</span></li><li><b>0.25 s</b><span>hold before the command</span></li></ul>
-              <ul class="step-facts"><li>Once in, the pose stays while its share is at least 0.55.</li><li>Three bars on the panel: confidence, vote, time.</li></ul>
+              <p class="step-prose">One prediction never fires a command, so that a passing movement is not taken for one.</p>
+              <ol class="step-seq"><li>A prediction needs a confidence of <b>0.70</b>.</li><li>The pose has to win the vote of the last <b>7</b> predictions, with a share of <b>0.75</b> to enter. Once in, it stays while its share is at least <b>0.55</b>.</li><li>It has to hold for <b>0.25 s</b> before the command.</li></ol>
+              <p class="step-note">Three bars on the panel: confidence, vote, time.</p>
             </li>
             <li class="step" data-flow="5"><p class="step-n">06 <span>Command</span></p>
               <h3>The hologram answers</h3>
-              <p class="lead">UP is bound to GUIDE: the virtual guide appears on the jaw where the plan puts it, and the line under the request reports the pose and the command.</p>
-              <ul class="spec"><li><b>UP</b><span>GUIDE: shows or hides the virtual guide</span></li><li><b>LEFT</b><span>NERVE: shows or hides the nerve</span></li><li><b>SELECT</b><span>CONFIRM: confirms the placement</span></li><li><b>30 mm</b><span>ring of the HUD, drawn on the marker</span></li></ul>
-              <ul class="step-facts"><li>The plan is drawn in translucent green.</li><li>The box round the tracked guide goes from red to green.</li><li>The request sits above the ring, the answer under it.</li></ul>
+              <p class="step-prose">After UP, the virtual guide appears on the jaw where the plan puts it, and the line under the request reports the pose and the command. The plan is drawn in translucent green.</p>
+              <ul class="spec"><li><b>UP</b><span>GUIDE: shows or hides the virtual guide</span></li><li><b>LEFT</b><span>NERVE: shows or hides the nerve</span></li><li><b>SELECT</b><span>CONFIRM: confirms the placement</span></li></ul>
+              <p class="step-prose">The HUD is a <b>30 mm</b> ring drawn on the marker, with the request above it and the answer under it; the box round the tracked guide goes from red to green.</p>
             </li>
           </ol>
           </div>

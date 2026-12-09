@@ -277,33 +277,28 @@
           <ol class="steps">
             <li class="step" data-flow="0"><p class="step-n">01 <span>Scale</span></p>
               <h3>One photograph, one known length</h3>
-              <p class="lead">In the photograph the operator clicks the two ends of something of known length, such as a ruler, so the app knows how many pixels make one millimetre.</p>
-              <ul class="spec"><li><b>1</b><span>RGB photograph, no depth sensor</span></li><li><b>2</b><span>clicks on a reference of known length</span></li><li><b><i>s</i> = <i>L</i> / <i>d</i></b><span>pixels over millimetres, equation 1</span></li><li><b>1 plane</b><span>for wound and reference, facing the camera</span></li></ul>
-              <ul class="step-facts"><li>Reference: a ruler segment or a caliper opening.</li><li>No camera calibration is needed.</li><li>Superficial ulcers only.</li></ul>
+              <div class="step-fig"><p class="step-fig-n"><b><i>s</i> = <i>L</i> / <i>d</i></b><span>pixels over millimetres, equation 1</span></p><p class="step-fig-t">In one RGB photograph, with no depth sensor, the operator clicks the two ends of a reference of known length, a ruler segment or a caliper opening, so the app knows how many pixels make one millimetre. Wound and reference lie in one plane facing the camera, and no camera calibration is needed. Superficial ulcers only.</p></div>
             </li>
             <li class="step" data-flow="1"><p class="step-n">02 <span>AI outline</span></p>
               <h3>The outline, by hand and by AI</h3>
-              <p class="lead">The operator traces the edge of the wound point by point, then an AI model (SAM, the Segment Anything Model) or a classical image method (GrabCut, watershed) refines that outline.</p>
-              <ul class="spec"><li><b>3</b><span>back-ends: SAM ViT-B, GrabCut, watershed</span></li><li><b>300</b><span>points on each resampled contour</span></li><li><b>Box + 1 point</b><span>the prompt SAM receives from the reference</span></li><li><b>2</b><span>coverage measures: wound exposed, skin covered</span></li></ul>
-              <ul class="step-facts"><li>Outlines compared by overlap, boundary distance and coverage.</li><li>The SAM point is always inside the wound.</li></ul>
+              <dl class="step-pair"><div><dt>By hand</dt><dd>The operator traces the edge of the wound point by point. This outline is the reference.</dd></div><div><dt>By AI</dt><dd>SAM ViT-B, the Segment Anything Model, refines it from a box and <b>1</b> point of the reference, the point always inside the wound. GrabCut and watershed, two classical image methods, can take its place: <b>3</b> back-ends.</dd></div></dl>
+              <p class="step-prose">Each contour is resampled to <b>300</b> points, and the outlines are compared by overlap, boundary distance and coverage, with <b>2</b> coverage measures: wound exposed, skin covered.</p>
             </li>
             <li class="step" data-flow="2"><p class="step-n">03 <span>Patch</span></p>
               <h3>From outline to solid</h3>
-              <p class="lead">The outline is smoothed, scaled to millimetres, widened by a margin and given a thickness, which makes a closed 3D shape saved as an STL file for printing.</p>
-              <ul class="spec"><li><b>3 mm</b><span>default thickness, set by the user</span></li><li><b>45&#176;</b><span>chamfer on the bottom rim, or a circular fillet</span></li><li><b>Degree 5</b><span>closed periodic B-spline through the contour</span></li><li><b>STL</b><span>watertight mesh, ready for slicing</span></li></ul>
-              <ul class="step-facts"><li>Flat top: the relief of the wound bed is not rebuilt.</li><li>On the model: 10 px/mm assumed, no margin.</li><li>The model&#8217;s ulcer is where the sole is curved and one plane fits only roughly: the patch that follows the curve is a concept.</li></ul>
+              <ol class="step-seq"><li>A closed periodic B-spline of degree <b>5</b> through the contour smooths the outline.</li><li>The outline is scaled to millimetres and widened by a margin.</li><li>It is given a thickness, <b>3 mm</b> by default and set by the user, with a flat top: the relief of the wound bed is not rebuilt.</li><li>The bottom rim gets a <b>45&#176;</b> chamfer or a circular fillet, and the closed shape is saved as an STL file, a watertight mesh ready for slicing.</li></ol>
+              <p class="step-note">On the model: 10 px/mm assumed, no margin. Its ulcer is where the sole is curved and one plane fits only roughly, so the patch that follows the curve is a concept.</p>
             </li>
             <li class="step" data-flow="3"><p class="step-n">04 <span>Budget</span></p>
               <h3>An error budget for the printed area</h3>
-              <p class="lead">Three sources of error combine in the printed area: the outline and the print were measured, the scale was simulated.</p>
-              <ul class="spec"><li><b>149</b><span>public clinical ulcer images</span></li><li><b>18</b><span>PLA phantoms, 6 shapes &#215; 3 replicates</span></li><li><b>20,000</b><span>Monte Carlo draws per back-end</span></li><li><b>3 px on 117 px</b><span>assumed click noise on the reference</span></li></ul>
-              <ul class="step-facts"><li>Segmentation against one operator&#8217;s outline.</li><li>Clinical photographs carry no reference.</li><li>Phantoms: Creality K1C, 0.2 mm layers, caliper.</li></ul>
+              <p class="step-prose">Three sources of error combine in the printed area.</p>
+              <dl class="step-pair"><div><dt>Measured: outline and print</dt><dd>Segmentation on <b>149</b> public clinical ulcer images, against one operator&#8217;s outline. The print on <b>18</b> PLA phantoms, <b>6</b> shapes &#215; <b>3</b> replicates, printed on a Creality K1C in <b>0.2 mm</b> layers and measured with a caliper.</dd></div><div><dt>Simulated: scale</dt><dd>Clinical photographs carry no reference. <b>20,000</b> Monte Carlo draws per back-end, with an assumed click noise of <b>3 px on 117 px</b> on the reference.</dd></div></dl>
             </li>
             <li class="step" data-flow="4"><p class="step-n">05 <span>Results</span></p>
               <h3>What the budget says</h3>
-              <p class="lead">On the printed test shapes (phantoms) the whole chain was accurate; on clinical photographs the median error in patch area was 3.9% to 6.0%, depending on the outline method.</p>
-              <ul class="spec"><li><b>0.32%</b><span>mean area error, photo to geometry, 18 phantoms</span></li><li><b>0.41 &#177; 0.11%</b><span>printing dimensional error against the STL</span></li><li><b>7.3% to 8.0%</b><span>median total area error, propagated estimate</span></li><li><b>14% to 21%</b><span>offset over equivalent diameter, about 94% of wounds covered</span></li></ul>
-              <ul class="step-facts"><li>Printed parts within 0.69% of their STL.</li><li>With SAM, segmentation and scale weighed about the same.</li><li>A proof of concept: one operator, uncalibrated images, PLA only.</li></ul>
+              <p class="step-prose">On the printed test shapes (phantoms) the whole chain was accurate; on clinical photographs the median error in patch area was <b>3.9% to 6.0%</b>, depending on the outline method. With SAM, segmentation and scale weighed about the same.</p>
+              <ul class="spec"><li><b>0.32%</b><span>mean area error, photo to geometry, 18 phantoms</span></li><li><b>0.41 &#177; 0.11%</b><span>printing dimensional error against the STL; every part within 0.69%</span></li><li><b>7.3% to 8.0%</b><span>median total area error, propagated estimate</span></li><li><b>14% to 21%</b><span>offset over equivalent diameter, about 94% of wounds covered</span></li></ul>
+              <p class="step-note">A proof of concept: one operator, uncalibrated images, PLA only.</p>
             </li>
           </ol>
           </div>

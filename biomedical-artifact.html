@@ -571,21 +571,19 @@
           <ol class="steps">
             <li class="step" data-flow="0"><p class="step-n">01 <span>Initialization</span></p>
               <h3>An artifact with four surfaces</h3>
-              <p class="lead">The artifact is printed and the tracked tool is chosen or built. The divots are hemispherical, so a tool with a spherical tip of the same radius sits in one and pivots.</p>
-              <ul class="spec"><li><b>200 mm</b><span>square base</span></li><li><b>36</b><span>hemispherical divots, nine per surface</span></li><li><b>2.5 mm</b><span>divot and tip radius</span></li><li><b>45&#176;</b><span>steepest wall, for extrusion printing</span></li></ul>
+              <div class="step-fig"><p class="step-fig-n"><b>36</b><span>hemispherical divots, nine per surface</span></p><p class="step-fig-t">The artifact is printed and the tracked tool is chosen or built. Each divot has a radius of <b>2.5 mm</b>, so a tool with a spherical tip of the same radius sits in one and pivots. The base is <b>200 mm</b> square and the steepest wall is <b>45&#176;</b>, for extrusion printing: white PETG on a Prusa MK3S, in layers of <b>0.15 mm</b>. A slot houses an auxiliary reference system the captured points can be aligned to.</p></div>
               <ul class="surf"><li><button type="button" data-spot="1">Planar horizontal</button></li><li><button type="button" data-spot="2">Planar tilted</button></li><li><button type="button" data-spot="3">Convex</button></li><li><button type="button" data-spot="4">Concave</button></li></ul>
-              <ul class="step-facts"><li>Pick a surface to light it on the model.</li><li>Printed in white PETG on a Prusa MK3S, in layers of 0.15 mm.</li><li>A slot in the artifact houses an auxiliary reference system the captured points can be aligned to.</li></ul>
+              <p class="step-note">Pick a surface to light it on the model.</p>
             </li>
             <li class="step" data-flow="1"><p class="step-n">02 <span>Qualification</span></p>
               <h3>Both ends are measured first</h3>
-              <p class="lead">The real divot centres of the printed artifact are measured on a coordinate measuring system, and so is the tool: the position of its tip in the frame of its marker.</p>
-              <ul class="spec"><li><b>36</b><span>divot centres, each fitted as a Gaussian sphere</span></li><li><b>ATOS ScanBox 4105</b><span>the optical measuring system, with GOM Inspect Pro</span></li><li><b>Tooltip offset</b><span>the tip in the marker frame</span></li><li><b>Scan or pivoting</b><span>measured geometry, or pivoting calibration</span></li></ul>
-              <ul class="step-facts"><li>For the ArUco tool the offset comes from its scanned mesh.</li><li>Section 3.2 of the paper.</li></ul>
+              <dl class="step-pair"><div><dt>Artifact</dt><dd>Its <b>36</b> real divot centres are measured on a coordinate measuring system, the optical ATOS ScanBox 4105 with GOM Inspect Pro, each fitted as a Gaussian sphere.</dd></div><div><dt>Tool</dt><dd>The tooltip offset, the position of its tip in the frame of its marker, is measured too: by a scan of its geometry or by pivoting calibration. For the ArUco tool it comes from its scanned mesh.</dd></div></dl>
+              <p class="step-note">Section 3.2 of the paper.</p>
             </li>
             <li class="step" data-flow="2"><p class="step-n">03 <span>Experiment</span></p>
               <h3>Thirty-nine points per replication</h3>
-              <p class="lead">Each replication takes three points first: L1 is the origin, L1 to L2 the x axis, L3 fixes the plane. Then the tip rests in the 36 divots in a fixed sequence. Four factors are crossed.</p>
-              <ul class="spec"><li><b>3 + 36</b><span>points in one replication</span></li><li><b>48</b><span>treatments, 4 &#215; 2 &#215; 2 &#215; 3</span></li><li><b>5</b><span>replications per condition</span></li><li><b>2160</b><span>errors per system, 48 &#215; 9 &#215; 5</span></li></ul>
+              <ol class="step-seq"><li>L1 is the origin.</li><li>L1 to L2 is the x axis.</li><li>L3 fixes the plane.</li><li>The tip rests in the <b>36</b> divots, in a fixed sequence.</li></ol>
+              <p class="step-prose">Four factors are crossed in <b>48</b> treatments, 4 &#215; 2 &#215; 2 &#215; 3, with <b>5</b> replications per condition: <b>2160</b> errors per system, 48 &#215; 9 &#215; 5. Two systems were tested: the HoloLens 2, where an air tap stores a point, and a stereo pair of RealSense SR305, where a key does.</p>
               <!-- The five families of the Ishikawa diagram (Fig. 7), each with its factors, the
                    names of the paper. The four factors the plan crosses (Fig. 8a) come first in
                    their family, in the accent, each with its levels; the rest follow in text-3. -->
@@ -621,18 +619,19 @@
               </div>
 
               <div class="obj"><p class="obj-t">What is actually measured</p><div class="eq"><math display="block"><mrow><msub><mi>e</mi><mi>x</mi></msub><mo>=</mo><msubsup><mi>p</mi><mi>x</mi><mi>L</mi></msubsup><mo>&#8722;</mo><msubsup><mi>q</mi><mi>x</mi><mi>L</mi></msubsup></mrow></math><span class="num">(8)</span></div><p class="key"><b>p</b> is the tracked point, <b>q</b> the qualified one, both first carried into the local frame <b>L</b> of the artifact. The error is then a subtraction per axis, written for x and identical for y and z; the paper also uses their Euclidean distance.</p></div>
-              <ul class="step-facts"><li>Two systems were tested: the HoloLens 2, where an air tap stores a point, and a stereo pair of RealSense SR305, where a key does.</li><li>Equations 2 to 9 of the paper.</li></ul>
+              <p class="step-note">Equations 2 to 9 of the paper.</p>
             </li>
             <li class="step" data-flow="3"><p class="step-n">04 <span>Evaluation</span></p>
               <h3>Accuracy with its uncertainty</h3>
-              <p class="lead">A generalized linear model, terms selected stepwise at 15 percent, says which factors matter. Accuracy, reproducibility and an expanded uncertainty at 95 percent then make two tracking systems comparable.</p>
-              <ul class="spec"><li><b>5.071 mm</b><span>expanded uncertainty of the Euclidean distance, HoloLens 2</span></li><li><b>6.800 mm</b><span>the same for the RealSense stereo pair</span></li><li><b>k = 2</b><span>coverage factor, 95 percent</span></li><li><b>3.489 mm</b><span>HoloLens 2 on the horizontal plane alone, at the maximum distance</span></li></ul>
+              <p class="step-prose">A generalized linear model, terms selected stepwise at 15 percent, says which factors matter. Accuracy, reproducibility and an expanded uncertainty at 95 percent, coverage factor <b>k = 2</b>, then make two tracking systems comparable, read against a tolerance as in ISO 14253-1.</p>
+              <dl class="step-pair"><div><dt>HoloLens 2</dt><dd>Expanded uncertainty of the Euclidean distance: <b>5.071 mm</b>, and <b>3.489 mm</b> on the horizontal plane alone, at the maximum distance. For a safe zone of <b>10 mm</b> in pelvic tumour resection it conforms.</dd></div><div><dt>RealSense stereo pair</dt><dd>The same uncertainty: <b>6.800 mm</b>. For the same safe zone it is not recommended.</dd></div></dl>
+              <p class="step-prose">For the <b>3.8 mm</b> of pedicle screw placement on L5, neither conforms.</p>
               <div class="obj"><p class="obj-t">Accuracy and reproducibility</p>
               <div class="eqs">
                 <div class="eq-r"><math display="block" class="lhs"><mrow><mi>Acc</mi><mo stretchy="false">(</mo><msubsup><mi>p</mi><mi>x</mi><mi>L</mi></msubsup><mo stretchy="false">)</mo></mrow></math><math display="block" class="rel"><mo>=</mo></math><math display="block" class="rhs"><mrow><msub><mover><mi>e</mi><mo>&#175;</mo></mover><mi>x</mi></msub><mo>=</mo><mfrac><mrow><munderover><mo>&#8721;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>e</mi><mrow><mi>x</mi><mi>i</mi></mrow></msub></mrow><mi>n</mi></mfrac></mrow></math><span class="num">(10)</span></div>
                 <div class="eq-r"><math display="block" class="lhs"><mrow><mi>Repr</mi><mo stretchy="false">(</mo><msubsup><mi>p</mi><mi>x</mi><mi>L</mi></msubsup><mo stretchy="false">)</mo></mrow></math><math display="block" class="rel"><mo>=</mo></math><math display="block" class="rhs"><mrow><mi>s</mi><mo stretchy="false">(</mo><msub><mi>e</mi><mi>x</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msqrt><mfrac><mrow><munderover><mo>&#8721;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="false">(</mo><msub><mi>e</mi><mrow><mi>x</mi><mi>i</mi></mrow></msub><mo>&#8722;</mo><msub><mover><mi>e</mi><mo>&#175;</mo></mover><mi>x</mi></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow><mrow><mi>n</mi><mo>&#8722;</mo><mn>1</mn></mrow></mfrac></msqrt></mrow></math><span class="num">(11)</span></div>
               </div><p class="key">Written for x, the same for the other axes: <b>n</b> errors, <b>&#275;</b> their mean, <b>s</b> their standard deviation. Both enter the uncertainty budget below, with the calibration of the artifact and the resolution of the device.</p></div>
-              <ul class="step-facts"><li>Read against a tolerance, as in ISO 14253-1: for a safe zone of 10 mm in pelvic tumour resection the HoloLens 2 conforms and the stereo pair is not recommended; for the 3.8 mm of pedicle screw placement on L5 neither conforms.</li><li>Equations 10 and 11, Tables 5 and 6 of the paper. The budget behind <i>u</i> is <a href="#uncertainty">animated below</a>.</li></ul>
+              <p class="step-note">Equations 10 and 11, Tables 5 and 6 of the paper. The budget behind <i>u</i> is <a href="#uncertainty">animated below</a>.</p>
             </li>
           </ol>
           </div>

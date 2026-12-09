@@ -1587,6 +1587,126 @@ model-viewer.is-apart .hs{display:none}
   background:var(--text-4);
 }
 
+/* ---- passata 6: a stage takes the shape of what it says ----
+   Five shapes, chosen by what a stage says and never by turn; two stages in a row never share
+   one. The stage keeps its .step-n, its h3 and the accent bar of passata 5, and may close on
+   one small line (.step-note): how to use the scene, or where in the paper. A number inside a
+   sentence is bold in text-1. .lead, .spec and .step-facts stay as they are for the pages that
+   still use them.
+     A .step-fig    one figure carries the stage: the figure, as large as one of a spec sheet,
+                    in the first of the four columns of .spec, the sentence across the other
+                    three; under 600 px the figure stands above the sentence
+     B .spec        three or four figures of one kind, side by side (passata 5), after a
+                    .step-prose; two stages of a page at most, never two in a row
+     C .step-seq    what happens in order: short sentences in a row that wraps, each under its
+                    small number in the accent
+     D .step-pair   two things set side by side: two short columns, each under its label
+     E .step-prose  one or two sentences; also the sentence that opens B, C or D */
+
+:root{
+  --seq-min:150px;                  /* the narrowest sentence of a .step-seq: four to a row in
+                                       the 720 px column */
+}
+.step-prose,
+.step-fig,
+.step-seq,
+.step-pair{margin-top:var(--sp-4)}
+.step h3 + .step-prose,
+.step h3 + .step-fig,
+.step h3 + .step-seq,
+.step h3 + .step-pair{margin-top:var(--sp-2)}
+.step-prose,
+.step-fig-t{max-width:var(--prose);color:var(--text-2)}
+.step-prose b,
+.step-fig-t b,
+.step-seq b,
+.step-pair b{font-weight:var(--w-strong);color:var(--text-1);white-space:nowrap}
+.step-prose a,
+.step-fig-t a,
+.step-seq a,
+.step-pair a,
+.step-note a{color:var(--accent-text)}
+
+.step-fig{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:var(--sp-2) var(--sp-4);
+  align-items:baseline;
+}
+.step-fig-n b{
+  display:block;
+  font-size:var(--fs-fig);
+  font-weight:var(--w-strong);
+  line-height:var(--lh-fig);
+  color:var(--text-1);
+  text-wrap:balance;
+}
+.step-fig-n span{
+  display:block;
+  margin-top:var(--sp-1);
+  font-size:var(--fs-sm);
+  line-height:var(--lh);
+  color:var(--text-3);
+}
+.step-fig-t{grid-column:2 / -1}
+
+.step-seq{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(var(--seq-min),1fr));
+  gap:var(--sp-4);
+  counter-reset:step-seq;
+}
+.step-seq li{
+  counter-increment:step-seq;
+  line-height:var(--lh);
+  color:var(--text-2);
+}
+.step-seq li::before{
+  content:counter(step-seq);
+  display:block;
+  margin-bottom:var(--sp-1);
+  font-size:var(--fs-xs);
+  font-weight:var(--w-strong);
+  color:var(--accent-text);
+  font-variant-numeric:tabular-nums;
+}
+
+.step-pair{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--sp-4) var(--slot);
+}
+.step-pair dt{
+  font-size:var(--fs-sm);
+  font-weight:var(--w-strong);
+  line-height:var(--lh);
+  color:var(--text-1);
+}
+.step-pair dd{
+  margin:var(--sp-1) 0 0;
+  line-height:var(--lh);
+  color:var(--text-2);
+}
+
+.step-note{
+  margin-top:var(--sp-3);
+  max-width:var(--prose);
+  font-size:var(--fs-sm);
+  line-height:var(--lh);
+  color:var(--text-3);
+}
+
+/* the phone: one column; the number of a sentence of a sequence hangs at its left */
+@media (max-width:600px){
+  .step-fig,
+  .step-pair,
+  .step-seq{grid-template-columns:minmax(0,1fr)}
+  .step-fig-t{grid-column:auto}
+  .step-seq{gap:var(--sp-2)}
+  .step-seq li{position:relative;padding-left:var(--sp-4)}
+  .step-seq li::before{position:absolute;left:0;top:0;margin:0;line-height:calc(var(--fs) * var(--lh))}
+}
+
 /* ---- a card's second and third line (Research and tools, 3D assets): the field or the
    group of the work, then the line that tells two works apart. One line each, ellipsis. */
 .card-meta{
