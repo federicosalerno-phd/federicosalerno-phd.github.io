@@ -6,15 +6,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta property="og:site_name" content="Federico Salerno" />
   <link rel="canonical" href="https://federicosalerno.phd/biomedical-guide.html" />
-  <meta name="description" content="A cutting guide for the mandible whose blade slot is set with three screws, with HoloLens 2 feedback on the planned cut. JCMS 2026." />
+  <meta name="description" content="A mandible cutting guide whose blade slot is set with three screws, with HoloLens 2 feedback (JCMS 2026), and two concept redesigns drawn after it." />
   <meta property="og:title" content="An adjustable cutting guide with Augmented Reality feedback, Federico Salerno" />
-  <meta property="og:description" content="A cutting guide for the mandible whose blade slot is set with three screws, with HoloLens 2 feedback on the planned cut. JCMS 2026." />
+  <meta property="og:description" content="A mandible cutting guide whose blade slot is set with three screws, with HoloLens 2 feedback (JCMS 2026), and two concept redesigns drawn after it." />
   <meta property="og:url" content="https://federicosalerno.phd/biomedical-guide.html" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://federicosalerno.phd/assets/biomedical/cutting-guide/photos/shot-grid.png" />
   <meta property="og:image:width" content="820" />
   <meta property="og:image:height" content="820" />
-  <meta property="og:image:alt" content="The cutting guide: marker, blade plane, three ball-head screws and anchoring support" />
+  <meta property="og:image:alt" content="The Thumbwheels concept of the cutting guide, drawn by Federico Salerno after the tests, fixed on the mandible of the printed phantom: blade plane on three numbered teal thumbwheels, four passive spheres for the stereo tracker" />
   <meta name="twitter:card" content="summary" />
   <title>An adjustable cutting guide with Augmented Reality feedback, Federico Salerno</title>
   <script type="application/ld+json">
@@ -26,7 +26,7 @@
         "@id": "https://federicosalerno.phd/biomedical-guide.html",
         "url": "https://federicosalerno.phd/biomedical-guide.html",
         "name": "An adjustable cutting guide with Augmented Reality feedback",
-        "description": "A cutting guide that sits on any part of the mandible; three screws shift and tilt its blade slot. A HoloLens 2 tracks the slot and shows how far it still is from the planned cut.",
+        "description": "A cutting guide that sits on any part of the mandible; three screws shift and tilt its blade slot. A HoloLens 2 tracks the slot and shows how far it still is from the planned cut. The page also shows two concept redesigns, neither printed nor tested.",
         "inLanguage": "en",
         "image": "https://federicosalerno.phd/assets/biomedical/cutting-guide/photos/shot-grid.png",
         "isPartOf": {
@@ -121,37 +121,43 @@
     <!-- One work per page, two windows. The first is an illustration built for the page by
          drafts/research/tools/build_guide_scene.py on the CAD parts of the study, every part in
          the frame of its assembly: face, mandible, wooden base, the tracked tool, and the guide
-         in two versions. "Updated" is the compact guide the figures of the article draw
-         (SolidWorks parts of October 2025, placed on the mandible as their assembly places
-         them, with the ArUco marker on its own peg). "First version" is the larger, earlier
-         design (assemblies of December 2024), the one used in the published tests, whose
-         marker and tool exist with ArUco markers (those of the tests) and with passive
-         spheres (not part of them). The chips
-         under "Guide" and "Markers" choose: materials are named tool-tags-group, and the
-         script at the foot of the page draws with no alpha those whose tags are not chosen and
-         moves the pins that sit on the guide and the one of the visor. The updated guide has an ArUco marker only, so
-         with it the chip of the spheres is off. Added for the page: the HoloLens 2 (the same
-         mesh as the scene of the gesture commands), a key for the screws, and what the app
-         draws, redrawn: the virtual model (face, mandible and the planned planes, one rigid
-         body), its 14 numbered landmarks and the ring on the next one, the points saved on the
-         phantom with their numbers, the target plane, the spheres on target and blade plane,
-         the window with the words of the app, the beam on the gaze of the visor.
-         The target of the first version is the first plane of the tests; the target of the
-         updated guide is the plane its own assembly plans. The order of the 14 points is the
-         one of the app, read from captures of the HoloLens. No hand is drawn, but tool, guide,
-         marker and key move as a hand would carry them (arcs, soft starts and stops, the tool
-         leaning to the operator and coming down along the axis of each divot). The visor turns
-         as a head does, about the neck, to the marker the app tracks (the tool point after
-         point, then the marker of the guide) and to what its wearer reads, and the beam lies
-         rigid on its gaze, drawn while a marker is tracked; the markers of each choice sit in
-         other places, so there is one visor for each choice. One clip, Adjustment, whose last frame is
-         the rest pose: registration, alignment of the virtual model, target plane, guide,
-         marker, adjustment of the three screws (the blade plane is a rigid fit to the three
-         ball joints at every frame); its camera closes on the face and on the guide (rows
-         with k under 1). The window gives no RMSD value, and the distances on it are those of
-         the animation: the page says so. The face is a scan of a real face: the models are
-         shown, not offered as a download. The stage of the first window, the step
-         Registration and the last fact of the step Design are written by
+         in 4 versions. "Thumbwheels" and "Kinematic" are concepts by Federico Salerno drawn after the tests
+         (drafts/research/tools/guide_<stem>.py: modern_c, modern), neither printed nor tested, each
+         built in a scene of its own (GUIDE_REDESIGN) and merged into one file by
+         glb_merge_concepts.py. In both the blade plane rides on three balls (a socket, a line, a
+         plane); Thumbwheels sets it with three wheels that click, Kinematic with three screws
+         turned from below with a ball-end hex key. Their support is carried in along its bone
+         screw, which a screwdriver then drives in with the turns its pitch and depth in the bone
+         give. With passive spheres a stereo pair of industrial infrared cameras on an arm
+         clamped to the base tracks tool and guide, a proposal (the HoloLens 2 sees passive
+         spheres poorly; it still shows the holograms): no brand, a 200 mm base, 6 mm
+         lenses, 0.42 m from the nearest sphere it tracks (a working distance chosen to keep the scene compact),
+         in the direction from which both cameras see every sphere: design choices, not results.
+         "Updated" is the compact guide the figures of the article draw (SolidWorks parts of
+         October 2025, with the ArUco marker on its own peg). "First version" is the larger,
+         earlier design (assemblies of December 2024), the one used in the published tests,
+         whose marker and tool exist with ArUco markers (those of the tests) and with passive
+         spheres (not part of them). The chips under "Guide" and "Markers" choose: materials
+         are named tool-tags-group, and the script at the foot of the page draws with no alpha
+         those whose tags are not chosen ("concept" stands for any concept), moves the pins that
+         sit on the guide, the tools and the visor, and shows a pin only for the choices that
+         have it. The updated guide has an ArUco marker only, so with it the chip of the spheres
+         is off. Added for the page: the HoloLens 2 (the same mesh as the scene of the gesture
+         commands), keys and screwdriver, the stereo pair, and what the app draws, redrawn: the
+         virtual model (face, mandible and the planned planes, one rigid body), its 14 numbered
+         landmarks, the points saved on the phantom with their numbers, the target plane, the
+         spheres on target and blade plane, the window with the words of the app, the beams of
+         what is tracked. The order of the 14 points is the one of the app, read from captures
+         of the HoloLens. No hand is drawn, but tools, guide and marker move as a hand would
+         carry them. The visor turns as a head does, about the neck, to what it tracks and to
+         what its wearer reads, and its beam lies rigid on its gaze. One clip, Adjustment, whose
+         last frame is the rest pose: registration, alignment of the virtual model, target
+         plane, guide, fixation, marker, adjustment (the blade plane is a rigid fit to its seats
+         at every frame; on the concepts the marker comes off at the end). The window gives no
+         RMSD value, and the distances and clicks on it are those of the animation: the page
+         says so. The face is a scan of a real face: the models are shown, not offered as a
+         download. The second window is Thumbwheels alone (export_redesign_alone.py). Both windows,
+         the steps and the description of the page are written by
          drafts/research/tools/make_guide_stage.py. -->
 
     <li class="work feature" id="cutting-guide">
@@ -176,86 +182,66 @@
              top view, which the default floor of 22.5 degrees would stop. -->
         <model-viewer id="mv-positioning" class="pins"
           src="/assets/biomedical/cutting-guide/model/positioning.glb"
-          alt="3D illustration of the procedure: a 3D printed face on a wooden base with the mandible inside it, 14 numbered points saved on the face, the virtual model of the app registered on it, the cutting guide with its marker on the mandible, a HoloLens 2 facing the marker, the target plane with its spheres, the window of the app, a tracked tool and a key on the table"
+          alt="3D illustration of the procedure: a 3D printed face on a wooden base with the mandible inside it, 14 numbered points saved on the face, the virtual model of the app registered on it, a cutting guide with its marker on the mandible (two concept redesigns, the updated guide or the first version), a HoloLens 2 facing what it tracks, a stereo pair of infrared cameras on an arm clamped to the base, the target plane with its spheres, the window of the app, a tracked tool, a screwdriver and a key"
           data-clip="Adjustment" data-clip-label="procedure" animation-name="Adjustment"
           camera-controls touch-action="pan-y" disable-zoom disable-pan
           auto-rotate-delay="3000" rotation-per-second="17.6deg"
           orbit-sensitivity="0.334" interpolation-decay="25"
-          camera-orbit="35deg 72deg 105%" field-of-view="30deg"
+          camera-orbit="32deg 72deg 99%" field-of-view="30deg"
           min-field-of-view="0.2deg"
           min-camera-orbit="-Infinity 0deg auto"
           max-camera-orbit="Infinity 157.5deg 3600%"
           interaction-prompt="none" shadow-intensity="1" shadow-softness="0.6" exposure="0.75" tone-mapping="neutral" environment-image="/assets/env/studio.hdr" loading="eager">
           <div class="mv-poster" slot="poster">3D preview, loading</div>
           <div class="hs hs-r" slot="hotspot-1" data-group="face" data-position="0.0706m 0.1192m 0.035m" data-normal="0.2822m 0.9407m 0.1881m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="1, Face">1</button>
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="1, Phantom">1</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Face</b><span class="hs-s">Printed, with divots on 14 landmarks</span></span>
+            <span class="hs-box"><b class="hs-t">Phantom</b><span class="hs-s">Printed face and mandible on a wooden base</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-2" data-group="ar" data-position="0.0486m 0.1338m 0.0004m" data-normal="0.6221m 0.7829m 0.0037m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="2, Saved points">2</button>
+          <div class="hs hs-l" slot="hotspot-2" data-group="guide" data-position="-0.038m 0.0762m 0.0682m" data-normal="0.5455m 0.309m 0.7791m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="2, Cutting guide">2</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Saved points</b><span class="hs-s">Numbered in the order the app asks for</span></span>
+            <span class="hs-box"><b class="hs-t">Cutting guide</b><span class="hs-s">A concept: three thumbwheels set the blade plane</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-3" data-group="virtual" data-position="0.0205m 0.1014m 0.0515m" data-normal="0m 0.3714m 0.9285m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="3, Virtual model">3</button>
+          <div class="hs hs-l" slot="hotspot-3" data-group="headset" data-position="-0.0904m 0.1384m 0.1679m" data-normal="0.2939m 0.8898m -0.349m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="3, HoloLens 2">3</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Virtual model</b><span class="hs-s">Face, mandible and planes, one rigid body</span></span>
+            <span class="hs-box"><b class="hs-t">HoloLens 2</b><span class="hs-s">Shows the holograms; the stereo pair tracks</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-4" data-group="mandible" data-position="-0.0016m 0.0733m 0.0569m" data-normal="0m 0.2873m 0.9578m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="4, Mandible">4</button>
+          <div class="hs hs-l" slot="hotspot-4" data-group="ar" data-position="-0.1879m 0.2518m -0.1123m" data-normal="0.1595m -0.0479m 0.986m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="4, App window">4</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Mandible</b><span class="hs-s">Printed, the guide rests on it</span></span>
+            <span class="hs-box"><b class="hs-t">App window</b><span class="hs-s">Distances, and the clicks each wheel has left</span></span>
           </div>
-          <div class="hs hs-l" slot="hotspot-5" data-group="guide" data-position="-0.0348m 0.0726m 0.0685m" data-normal="0.5455m 0.309m 0.7791m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="5, Blade plane">5</button>
+          <div class="hs hs-r" slot="hotspot-5" data-group="tools" data-position="0.1301m 0.0029m 0.196m" data-normal="0m 1m -0m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="5, Tool">5</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Blade plane</b><span class="hs-s">Carries the slot and the marker</span></span>
+            <span class="hs-box"><b class="hs-t">Tool</b><span class="hs-s">Tracked, it touches the 14 landmarks</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-6" data-group="guide" data-position="-0.031m 0.0607m 0.0756m" data-normal="0.4941m -0.5806m 0.6472m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="6, Adjusting screws">6</button>
+          <div class="hs hs-r" slot="hotspot-6" data-group="tools" data-only="wheels kinematic" data-position="0.14m 0.0171m 0.1318m" data-normal="0m 1m -0m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="6, Screwdriver">6</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Adjusting screws</b><span class="hs-s">Three, each moves one ball joint</span></span>
+            <span class="hs-box"><b class="hs-t">Screwdriver</b><span class="hs-s">Drives the bone screw in</span></span>
           </div>
-          <div class="hs hs-l" slot="hotspot-7" data-group="marker" data-position="-0.0666m 0.0516m 0.0816m" data-normal="-0.0632m 0.3342m 0.9404m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="7, Marker">7</button>
+          <div class="hs hs-l" slot="hotspot-7" data-group="tools" data-only="wheels.spheres kinematic.spheres" data-position="0.2165m 0.7348m 0.131m" data-normal="-0.9239m 0.3827m -0m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="7, Stereo tracker">7</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Marker</b><span class="hs-s">ArUco, 30 mm; passive spheres on the first version</span></span>
+            <span class="hs-box"><b class="hs-t">Stereo tracker</b><span class="hs-s">A proposal: two infrared cameras track the spheres</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-8" data-group="ar" data-position="-0.0713m 0.0579m 0.0852m" data-normal="0.5455m 0.309m 0.7791m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="8, Target">8</button>
-            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Target</b><span class="hs-s">Planned plane and spheres, red to green</span></span>
-          </div>
-          <div class="hs hs-l" slot="hotspot-9" data-group="ar" data-position="-0.1879m 0.2518m -0.1123m" data-normal="0.1595m -0.0479m 0.986m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="9, App window">9</button>
-            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">App window</b><span class="hs-s">Turned to the wearer, it shows the distances</span></span>
-          </div>
-          <div class="hs hs-l" slot="hotspot-10" data-group="headset" data-position="-0.0899m 0.1217m 0.1709m" data-normal="0.3505m 0.8417m -0.4106m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="10, HoloLens 2">10</button>
-            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">HoloLens 2</b><span class="hs-s">Tracks the marker in use with its own sensors</span></span>
-          </div>
-          <div class="hs hs-r" slot="hotspot-11" data-group="tools" data-position="0.095m 0.0128m 0.192m" data-normal="0m 1m -0m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="11, Tool">11</button>
-            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Tool</b><span class="hs-s">Tracked, it touches the landmarks</span></span>
-          </div>
-          <div class="hs hs-r" slot="hotspot-12" data-group="tools" data-position="0.004m 0.0056m 0.1479m" data-normal="0m 1m -0m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="12, Key">12</button>
+          <div class="hs hs-r" slot="hotspot-8" data-group="tools" data-only="old new kinematic" data-position="0.004m 0.0056m 0.1479m" data-normal="0m 1m -0m" hidden>
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="8, Key">8</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">Key</b><span class="hs-s">Turns one screw at a time</span></span>
           </div>
         </model-viewer>
         <ul class="shots">
-          <li data-orbit="60deg 50deg" data-view="view from above the mockup"><img src="/assets/biomedical/cutting-guide/photos/shot-scene-high.png" width="820" height="820" alt="The scene from above: the HoloLens 2 facing the marker of the guide, the window of the app beside it, the face with its 14 numbered points, tool and key on the table" loading="lazy" /></li>
-          <li data-orbit="0deg 0deg" data-view="top view"><img src="/assets/biomedical/cutting-guide/photos/shot-scene-top.png" width="820" height="820" alt="The scene from the top: the face on its base, the guide at the jaw and the headset in front of it" loading="lazy" /></li>
-          <li data-orbit="-40deg 46deg" data-view="view from behind the headset"><img src="/assets/biomedical/cutting-guide/photos/shot-scene-visor.png" width="820" height="820" alt="The scene from behind the HoloLens 2: the window of the app turned to the wearer, the guide and the planned plane on the mandible past the visor" loading="lazy" /></li>
+          <li data-orbit="60deg 50deg" data-view="view from above the mockup"><img src="/assets/biomedical/cutting-guide/photos/shot-scene-high.png" width="820" height="820" alt="The scene from above: the stereo tracker on its arm over the face, the HoloLens 2 and the window of the app beside it, the face with its 14 numbered points, tool, marker and screwdriver on the table" loading="lazy" /></li>
+          <li data-orbit="0deg 0deg" data-view="top view"><img src="/assets/biomedical/cutting-guide/photos/shot-scene-top.png" width="820" height="820" alt="The scene from the top: the face on its base with the guide at the jaw, the stereo tracker on its arm beside it and the headset in front of it" loading="lazy" /></li>
+          <li data-orbit="-40deg 46deg" data-view="view from behind the headset"><img src="/assets/biomedical/cutting-guide/photos/shot-scene-visor.png" width="820" height="820" alt="The scene from behind the HoloLens 2: the window of the app turned to the wearer, the guide and the planned plane on the mandible past the visor, the stereo tracker above" loading="lazy" /></li>
         </ul>
         </div>
-        <script type="application/json" class="clip-frames">[[0.0,1.1655,-0.0504,0.1243,0.0204,0.0],[0.125,1.1655,-0.0504,0.1243,0.0204,0.0],[0.25,1.1249,-0.0454,0.125,0.0182,0.061],[0.375,1.0274,-0.0329,0.127,0.0126,0.216],[0.5,0.9091,-0.0158,0.1297,0.0049,0.425],[0.625,0.7979,0.0028,0.1334,-0.0033,0.648],[0.75,0.7159,0.0156,0.1367,-0.009,0.844],[0.875,0.6612,0.0279,0.137,-0.0149,0.972],[1.0,0.65,0.0305,0.137,-0.016,1.0],[1.125,0.65,0.0305,0.137,-0.016,1.0],[1.25,0.65,0.0305,0.137,-0.016,1.0],[1.375,0.65,0.0305,0.137,-0.016,1.0],[1.5,0.65,0.0305,0.137,-0.016,1.0],[1.625,0.65,0.0305,0.137,-0.016,1.0],[1.75,0.65,0.0305,0.137,-0.016,1.0],[1.875,0.65,0.0305,0.137,-0.016,1.0],[2.0,0.65,0.0305,0.137,-0.016,1.0],[2.125,0.65,0.0305,0.137,-0.016,1.0],[2.25,0.65,0.0305,0.137,-0.016,1.0],[2.375,0.65,0.0305,0.137,-0.016,1.0],[2.5,0.65,0.0305,0.137,-0.016,1.0],[2.625,0.65,0.0305,0.137,-0.016,1.0],[2.75,0.65,0.0305,0.137,-0.016,1.0],[2.875,0.65,0.0305,0.137,-0.016,1.0],[3.0,0.65,0.0305,0.137,-0.016,1.0],[3.125,0.65,0.0305,0.137,-0.016,1.0],[3.25,0.65,0.0305,0.137,-0.016,1.0],[3.375,0.65,0.0305,0.137,-0.016,1.0],[3.5,0.65,0.0305,0.137,-0.016,1.0],[3.625,0.65,0.0305,0.137,-0.016,1.0],[3.75,0.65,0.0305,0.137,-0.016,1.0],[3.875,0.65,0.0305,0.137,-0.016,1.0],[4.0,0.65,0.0305,0.137,-0.016,1.0],[4.125,0.65,0.0305,0.137,-0.016,1.0],[4.25,0.65,0.0305,0.137,-0.016,1.0],[4.375,0.65,0.0305,0.137,-0.016,1.0],[4.5,0.65,0.0305,0.137,-0.016,1.0],[4.625,0.65,0.0305,0.137,-0.016,1.0],[4.75,0.65,0.0305,0.137,-0.016,1.0],[4.875,0.65,0.0305,0.137,-0.016,1.0],[5.0,0.65,0.0305,0.137,-0.016,1.0],[5.125,0.65,0.0305,0.137,-0.016,1.0],[5.25,0.65,0.0305,0.137,-0.016,1.0],[5.375,0.65,0.0305,0.137,-0.016,1.0],[5.5,0.65,0.0305,0.137,-0.016,1.0],[5.625,0.65,0.0305,0.137,-0.016,1.0],[5.75,0.65,0.0305,0.137,-0.016,1.0],[5.875,0.65,0.0305,0.137,-0.016,1.0],[6.0,0.65,0.0305,0.137,-0.016,1.0],[6.125,0.65,0.0305,0.137,-0.016,1.0],[6.25,0.65,0.0305,0.137,-0.016,1.0],[6.375,0.65,0.0305,0.137,-0.016,1.0],[6.5,0.65,0.0305,0.137,-0.016,1.0],[6.625,0.65,0.0305,0.137,-0.016,1.0],[6.75,0.65,0.0305,0.137,-0.016,1.0],[6.875,0.65,0.0305,0.137,-0.016,1.0],[7.0,0.65,0.0305,0.137,-0.016,1.0],[7.125,0.65,0.0305,0.137,-0.016,1.0],[7.25,0.65,0.0305,0.137,-0.016,1.0],[7.375,0.65,0.0305,0.137,-0.016,1.0],[7.5,0.65,0.0305,0.137,-0.016,1.0],[7.625,0.65,0.0305,0.137,-0.016,1.0],[7.75,0.65,0.0305,0.137,-0.016,1.0],[7.875,0.65,0.0305,0.137,-0.016,1.0],[8.0,0.65,0.0305,0.137,-0.016,1.0],[8.125,0.65,0.0305,0.137,-0.016,1.0],[8.25,0.65,0.0305,0.137,-0.016,1.0],[8.375,0.65,0.0305,0.137,-0.016,1.0],[8.5,0.65,0.0305,0.137,-0.016,1.0],[8.625,0.65,0.0305,0.137,-0.016,1.0],[8.75,0.65,0.0305,0.137,-0.016,1.0],[8.875,0.65,0.0305,0.137,-0.016,1.0],[9.0,0.65,0.0305,0.137,-0.016,1.0],[9.125,0.65,0.0305,0.137,-0.016,1.0],[9.25,0.65,0.0305,0.137,-0.016,1.0],[9.375,0.65,0.0305,0.137,-0.016,1.0],[9.5,0.65,0.0305,0.137,-0.016,1.0],[9.625,0.65,0.0305,0.137,-0.016,1.0],[9.75,0.65,0.0305,0.137,-0.016,1.0],[9.875,0.65,0.0305,0.137,-0.016,1.0],[10.0,0.65,0.0305,0.137,-0.016,1.0],[10.125,0.65,0.0305,0.137,-0.016,1.0],[10.25,0.65,0.0305,0.137,-0.016,1.0],[10.375,0.65,0.0305,0.137,-0.016,1.0],[10.5,0.65,0.0305,0.137,-0.016,1.0],[10.625,0.65,0.0305,0.137,-0.016,1.0],[10.75,0.65,0.0305,0.137,-0.016,1.0],[10.875,0.65,0.0305,0.137,-0.016,1.0],[11.0,0.65,0.0305,0.137,-0.016,1.0],[11.125,0.65,0.0305,0.137,-0.016,1.0],[11.25,0.65,0.0305,0.137,-0.016,1.0],[11.375,0.65,0.0305,0.137,-0.016,1.0],[11.5,0.65,0.0305,0.137,-0.016,1.0],[11.625,0.65,0.0305,0.137,-0.016,1.0],[11.75,0.65,0.0305,0.137,-0.016,1.0],[11.875,0.65,0.0305,0.137,-0.016,1.0],[12.0,0.65,0.0305,0.137,-0.016,1.0],[12.125,0.65,0.0305,0.137,-0.016,1.0],[12.25,0.65,0.0305,0.137,-0.016,1.0],[12.375,0.65,0.0305,0.137,-0.016,1.0],[12.5,0.65,0.0305,0.137,-0.016,1.0],[12.625,0.65,0.0305,0.137,-0.016,1.0],[12.75,0.65,0.0305,0.137,-0.016,1.0],[12.875,0.65,0.0305,0.137,-0.016,1.0],[13.0,0.65,0.0305,0.137,-0.016,1.0],[13.125,0.65,0.0305,0.137,-0.016,1.0],[13.25,0.65,0.0305,0.137,-0.016,1.0],[13.375,0.65,0.0305,0.137,-0.016,1.0],[13.5,0.65,0.0305,0.137,-0.016,1.0],[13.625,0.65,0.0305,0.137,-0.016,1.0],[13.75,0.65,0.0305,0.137,-0.016,1.0],[13.875,0.65,0.0305,0.137,-0.016,1.0],[14.0,0.65,0.0305,0.137,-0.016,1.0],[14.125,0.65,0.0305,0.137,-0.016,1.0],[14.25,0.65,0.0305,0.137,-0.016,1.0],[14.375,0.65,0.0305,0.137,-0.016,1.0],[14.5,0.65,0.0305,0.137,-0.016,1.0],[14.625,0.65,0.0305,0.137,-0.016,1.0],[14.75,0.65,0.0305,0.137,-0.016,1.0],[14.875,0.65,0.0305,0.137,-0.016,1.0],[15.0,0.65,0.0305,0.137,-0.016,1.0],[15.125,0.65,0.0305,0.137,-0.016,1.0],[15.25,0.65,0.0305,0.137,-0.016,1.0],[15.375,0.65,0.0305,0.137,-0.016,1.0],[15.5,0.65,0.0305,0.137,-0.016,1.0],[15.625,0.65,0.0305,0.137,-0.016,1.0],[15.75,0.65,0.0305,0.137,-0.016,1.0],[15.875,0.65,0.0305,0.137,-0.016,1.0],[16.0,0.65,0.0305,0.137,-0.016,1.0],[16.125,0.6477,0.0301,0.1371,-0.0156,1.0],[16.25,0.6368,0.0277,0.1375,-0.0141,1.0],[16.375,0.6188,0.0236,0.1382,-0.0116,1.0],[16.5,0.5958,0.0183,0.1391,-0.0082,1.0],[16.625,0.5701,0.0121,0.1402,-0.0043,1.0],[16.75,0.5435,0.0053,0.1414,-0.0,1.0],[16.875,0.5177,-0.0015,0.1426,0.0043,1.0],[17.0,0.4941,-0.0081,0.1437,0.0085,1.0],[17.125,0.4736,-0.0141,0.1447,0.0122,1.0],[17.25,0.4573,-0.019,0.1456,0.0154,1.0],[17.375,0.4459,-0.0226,0.1462,0.0176,1.0],[17.5,0.4404,-0.0243,0.1465,0.0187,1.0],[17.625,0.44,-0.0245,0.1465,0.0188,1.0],[17.75,0.44,-0.0245,0.1465,0.0188,1.0],[17.875,0.44,-0.0245,0.1465,0.0188,1.0],[18.0,0.44,-0.0245,0.1465,0.0188,1.0],[18.125,0.44,-0.0245,0.1465,0.0188,1.0],[18.25,0.44,-0.0245,0.1465,0.0188,1.0],[18.375,0.44,-0.0245,0.1465,0.0188,1.0],[18.5,0.4394,-0.0247,0.1466,0.019,1.0],[18.625,0.4319,-0.0284,0.1475,0.0211,1.0],[18.75,0.4188,-0.0349,0.1491,0.0251,1.0],[18.875,0.404,-0.0425,0.151,0.0296,1.0],[19.0,0.3907,-0.0495,0.1527,0.0339,1.0],[19.125,0.3819,-0.0543,0.1539,0.0368,1.0],[19.25,0.38,-0.0554,0.1541,0.0374,1.0],[19.375,0.38,-0.0554,0.1541,0.0374,1.0],[19.5,0.38,-0.0554,0.1541,0.0374,1.0],[19.625,0.38,-0.0554,0.1541,0.0374,1.0],[19.75,0.38,-0.0554,0.1541,0.0374,1.0],[19.875,0.3805,-0.0553,0.1518,0.0387,1.0],[20.0,0.3831,-0.0552,0.1409,0.0445,1.0],[20.125,0.3869,-0.055,0.1243,0.0534,1.0],[20.25,0.3914,-0.0548,0.1054,0.0635,1.0],[20.375,0.3956,-0.0545,0.0876,0.0731,1.0],[20.5,0.3988,-0.0544,0.0745,0.0801,1.0],[20.625,0.4,-0.0543,0.0693,0.0829,1.0],[20.75,0.4,-0.0543,0.0693,0.0829,1.0],[20.875,0.4,-0.0543,0.0693,0.0829,1.0],[21.0,0.4,-0.0543,0.0693,0.0829,1.0],[21.125,0.4,-0.0543,0.0693,0.0829,1.0],[21.25,0.4,-0.0543,0.0693,0.0829,1.0],[21.375,0.4,-0.0543,0.0693,0.0829,1.0],[21.5,0.4,-0.0543,0.0693,0.0829,1.0],[21.625,0.4,-0.0543,0.0693,0.0829,1.0],[21.75,0.4,-0.0543,0.0693,0.0829,1.0],[21.875,0.4,-0.0543,0.0693,0.0829,1.0],[22.0,0.4,-0.0543,0.0693,0.0829,1.0],[22.125,0.4,-0.0543,0.0693,0.0829,1.0],[22.25,0.4,-0.0543,0.0693,0.0829,1.0],[22.375,0.4,-0.0543,0.0693,0.0829,1.0],[22.5,0.4,-0.0543,0.0693,0.0829,1.0],[22.625,0.4,-0.0543,0.0693,0.0829,1.0],[22.75,0.4,-0.0543,0.0693,0.0829,1.0],[22.875,0.4,-0.0543,0.0693,0.0829,1.0],[23.0,0.4,-0.0543,0.0693,0.0829,1.0],[23.125,0.4,-0.0543,0.0693,0.0829,1.0],[23.25,0.4,-0.0543,0.0693,0.0829,1.0],[23.375,0.4,-0.0543,0.0693,0.0829,1.0],[23.5,0.4,-0.0543,0.0693,0.0829,1.0],[23.625,0.4,-0.0543,0.0693,0.0829,1.0],[23.75,0.4,-0.0543,0.0693,0.0829,1.0],[23.875,0.4,-0.0543,0.0693,0.0829,1.0],[24.0,0.4,-0.0543,0.0693,0.0829,1.0],[24.125,0.4,-0.0543,0.0693,0.0829,1.0],[24.25,0.4,-0.0543,0.0693,0.0829,1.0],[24.375,0.4,-0.0543,0.0693,0.0829,1.0],[24.5,0.4,-0.0543,0.0693,0.0829,1.0],[24.625,0.4,-0.0543,0.0693,0.0829,1.0],[24.75,0.4,-0.0543,0.0693,0.0829,1.0],[24.875,0.3995,-0.0543,0.0713,0.0818,1.0],[25.0,0.3973,-0.0545,0.0805,0.0769,1.0],[25.125,0.3939,-0.0546,0.0948,0.0692,1.0],[25.25,0.3899,-0.0548,0.1117,0.0601,1.0],[25.375,0.3859,-0.0551,0.1286,0.0511,1.0],[25.5,0.3826,-0.0552,0.143,0.0434,1.0],[25.625,0.3805,-0.0554,0.1522,0.0385,1.0],[25.75,0.38,-0.0554,0.1541,0.0374,1.0],[25.875,0.38,-0.0554,0.1541,0.0374,1.0],[26.0,0.38,-0.0554,0.1541,0.0374,1.0],[26.125,0.38,-0.0554,0.1541,0.0374,1.0],[26.25,0.38,-0.0554,0.1541,0.0374,1.0],[26.375,0.38,-0.0554,0.1541,0.0374,1.0],[26.5,0.38,-0.0554,0.1541,0.0374,1.0],[26.625,0.38,-0.0554,0.1541,0.0374,1.0],[26.75,0.38,-0.0554,0.1541,0.0374,1.0],[26.875,0.38,-0.0554,0.1541,0.0374,1.0],[27.0,0.38,-0.0554,0.1541,0.0374,1.0],[27.125,0.38,-0.0554,0.1541,0.0374,1.0],[27.25,0.38,-0.0554,0.1541,0.0374,1.0],[27.375,0.38,-0.0554,0.1541,0.0374,1.0],[27.5,0.38,-0.0554,0.1541,0.0374,1.0],[27.625,0.38,-0.0554,0.1541,0.0374,1.0],[27.75,0.38,-0.0554,0.1541,0.0374,1.0],[27.875,0.38,-0.0554,0.1541,0.0374,1.0],[28.0,0.38,-0.0554,0.1541,0.0374,1.0],[28.125,0.38,-0.0554,0.1541,0.0374,1.0],[28.25,0.38,-0.0554,0.1541,0.0374,1.0],[28.375,0.38,-0.0554,0.1541,0.0374,1.0],[28.5,0.38,-0.0554,0.1541,0.0374,1.0],[28.625,0.38,-0.0554,0.1541,0.0374,1.0],[28.75,0.38,-0.0554,0.1541,0.0374,1.0],[28.875,0.38,-0.0554,0.1541,0.0374,1.0],[29.0,0.38,-0.0554,0.1541,0.0374,1.0],[29.125,0.38,-0.0554,0.1541,0.0374,1.0],[29.25,0.38,-0.0554,0.1541,0.0374,1.0],[29.375,0.38,-0.0554,0.1541,0.0374,1.0],[29.5,0.38,-0.0554,0.1541,0.0374,1.0],[29.625,0.38,-0.0554,0.1541,0.0374,1.0],[29.75,0.38,-0.0554,0.1541,0.0374,1.0],[29.875,0.38,-0.0554,0.1541,0.0374,1.0],[30.0,0.38,-0.0554,0.1541,0.0374,1.0],[30.125,0.38,-0.0554,0.1541,0.0374,1.0],[30.25,0.38,-0.0554,0.1541,0.0374,1.0],[30.375,0.38,-0.0554,0.1541,0.0374,1.0],[30.5,0.38,-0.0554,0.1541,0.0374,1.0],[30.625,0.38,-0.0554,0.1541,0.0374,1.0],[30.75,0.38,-0.0554,0.1541,0.0374,1.0],[30.875,0.38,-0.0554,0.1541,0.0374,1.0],[31.0,0.38,-0.0554,0.1541,0.0374,1.0],[31.125,0.38,-0.0554,0.1541,0.0374,1.0],[31.25,0.38,-0.0554,0.1541,0.0374,1.0],[31.375,0.38,-0.0554,0.1541,0.0374,1.0],[31.5,0.38,-0.0554,0.1541,0.0374,1.0],[31.625,0.38,-0.0554,0.1541,0.0374,1.0],[31.75,0.38,-0.0554,0.1541,0.0374,1.0],[31.875,0.38,-0.0554,0.1541,0.0374,1.0],[32.0,0.38,-0.0554,0.1541,0.0374,1.0],[32.125,0.38,-0.0554,0.1541,0.0374,1.0],[32.25,0.38,-0.0554,0.1541,0.0374,1.0],[32.375,0.38,-0.0554,0.1541,0.0374,1.0],[32.5,0.38,-0.0554,0.1541,0.0374,1.0],[32.625,0.38,-0.0554,0.1541,0.0374,1.0],[32.75,0.38,-0.0554,0.1541,0.0374,1.0],[32.875,0.38,-0.0554,0.1541,0.0374,1.0],[33.0,0.38,-0.0554,0.1541,0.0374,1.0],[33.125,0.38,-0.0554,0.1541,0.0374,1.0],[33.25,0.38,-0.0554,0.1541,0.0374,1.0],[33.375,0.38,-0.0554,0.1541,0.0374,1.0],[33.5,0.38,-0.0554,0.1541,0.0374,1.0],[33.625,0.38,-0.0554,0.1541,0.0374,1.0],[33.75,0.38,-0.0554,0.1541,0.0374,1.0],[33.875,0.38,-0.0554,0.1541,0.0374,1.0],[34.0,0.38,-0.0554,0.1541,0.0374,1.0],[34.125,0.38,-0.0554,0.1541,0.0374,1.0],[34.25,0.38,-0.0554,0.1541,0.0374,1.0],[34.375,0.38,-0.0554,0.1541,0.0374,1.0],[34.5,0.38,-0.0554,0.1541,0.0374,1.0],[34.625,0.38,-0.0554,0.1541,0.0374,1.0],[34.75,0.38,-0.0554,0.1541,0.0374,1.0],[34.875,0.38,-0.0554,0.1541,0.0374,1.0],[35.0,0.38,-0.0554,0.1541,0.0374,1.0],[35.125,0.38,-0.0554,0.1541,0.0374,1.0],[35.25,0.38,-0.0554,0.1541,0.0374,1.0],[35.375,0.38,-0.0554,0.1541,0.0374,1.0],[35.5,0.38,-0.0554,0.1541,0.0374,1.0],[35.625,0.38,-0.0554,0.1541,0.0374,1.0],[35.75,0.38,-0.0554,0.1541,0.0374,1.0],[35.875,0.38,-0.0554,0.1541,0.0374,1.0],[36.0,0.38,-0.0554,0.1541,0.0374,1.0],[36.125,0.38,-0.0554,0.1541,0.0374,1.0],[36.25,0.38,-0.0554,0.1541,0.0374,1.0],[36.375,0.38,-0.0554,0.1541,0.0374,1.0],[36.5,0.38,-0.0554,0.1541,0.0374,1.0],[36.625,0.38,-0.0554,0.1541,0.0374,1.0],[36.75,0.3833,-0.0553,0.1539,0.0383,0.991],[36.875,0.4294,-0.0547,0.1514,0.0506,0.874],[37.0,0.526,-0.053,0.1479,0.072,0.664],[37.125,0.668,-0.057,0.1479,0.102,0.417],[37.25,0.8337,-0.0634,0.1492,0.1276,0.189],[37.375,0.9674,-0.0652,0.1487,0.1437,0.034],[37.5,1.0,-0.0655,0.1486,0.1475,0.0],[37.542,1.0,-0.0655,0.1485,0.1475,0.0]]</script>
-        <script type="application/json" class="clip-phases">[[0,"Registration"],[15.71,"Alignment"],[18.54,"Target plane"],[19.79,"Guide"],[22.79,"Marker"],[25.62,"Adjustment"]]</script>
+        <script type="application/json" class="clip-frames">[[0.0,1.0457,0.0592,0.3742,0.0204,0.0],[0.125,1.0457,0.0592,0.3742,0.0204,0.0],[0.25,0.9989,0.0575,0.3598,0.0182,0.061],[0.375,0.8885,0.0531,0.323,0.0126,0.216],[0.5,0.7587,0.0472,0.2733,0.0049,0.425],[0.625,0.6411,0.0413,0.2205,-0.0032,0.648],[0.75,0.5551,0.0327,0.1741,-0.0091,0.844],[0.875,0.5026,0.0309,0.1437,-0.0149,0.972],[1.0,0.4919,0.0305,0.137,-0.016,1.0],[1.125,0.4919,0.0305,0.137,-0.016,1.0],[1.25,0.4919,0.0305,0.137,-0.016,1.0],[1.375,0.4919,0.0305,0.137,-0.016,1.0],[1.5,0.4919,0.0305,0.137,-0.016,1.0],[1.625,0.4919,0.0305,0.137,-0.016,1.0],[1.75,0.4919,0.0305,0.137,-0.016,1.0],[1.875,0.4919,0.0305,0.137,-0.016,1.0],[2.0,0.4919,0.0305,0.137,-0.016,1.0],[2.125,0.4919,0.0305,0.137,-0.016,1.0],[2.25,0.4919,0.0305,0.137,-0.016,1.0],[2.375,0.4919,0.0305,0.137,-0.016,1.0],[2.5,0.4919,0.0305,0.137,-0.016,1.0],[2.625,0.4919,0.0305,0.137,-0.016,1.0],[2.75,0.4919,0.0305,0.137,-0.016,1.0],[2.875,0.4919,0.0305,0.137,-0.016,1.0],[3.0,0.4919,0.0305,0.137,-0.016,1.0],[3.125,0.4919,0.0305,0.137,-0.016,1.0],[3.25,0.4919,0.0305,0.137,-0.016,1.0],[3.375,0.4919,0.0305,0.137,-0.016,1.0],[3.5,0.4919,0.0305,0.137,-0.016,1.0],[3.625,0.4919,0.0305,0.137,-0.016,1.0],[3.75,0.4919,0.0305,0.137,-0.016,1.0],[3.875,0.4919,0.0305,0.137,-0.016,1.0],[4.0,0.4919,0.0305,0.137,-0.016,1.0],[4.125,0.4919,0.0305,0.137,-0.016,1.0],[4.25,0.4919,0.0305,0.137,-0.016,1.0],[4.375,0.4919,0.0305,0.137,-0.016,1.0],[4.5,0.4919,0.0305,0.137,-0.016,1.0],[4.625,0.4919,0.0305,0.137,-0.016,1.0],[4.75,0.4919,0.0305,0.137,-0.016,1.0],[4.875,0.4919,0.0305,0.137,-0.016,1.0],[5.0,0.4919,0.0305,0.137,-0.016,1.0],[5.125,0.4919,0.0305,0.137,-0.016,1.0],[5.25,0.4919,0.0305,0.137,-0.016,1.0],[5.375,0.4919,0.0305,0.137,-0.016,1.0],[5.5,0.4919,0.0305,0.137,-0.016,1.0],[5.625,0.4919,0.0305,0.137,-0.016,1.0],[5.75,0.4919,0.0305,0.137,-0.016,1.0],[5.875,0.4919,0.0305,0.137,-0.016,1.0],[6.0,0.4919,0.0305,0.137,-0.016,1.0],[6.125,0.4919,0.0305,0.137,-0.016,1.0],[6.25,0.4919,0.0305,0.137,-0.016,1.0],[6.375,0.4919,0.0305,0.137,-0.016,1.0],[6.5,0.4919,0.0305,0.137,-0.016,1.0],[6.625,0.4919,0.0305,0.137,-0.016,1.0],[6.75,0.4919,0.0305,0.137,-0.016,1.0],[6.875,0.4919,0.0305,0.137,-0.016,1.0],[7.0,0.4919,0.0305,0.137,-0.016,1.0],[7.125,0.4919,0.0305,0.137,-0.016,1.0],[7.25,0.4919,0.0305,0.137,-0.016,1.0],[7.375,0.4919,0.0305,0.137,-0.016,1.0],[7.5,0.4919,0.0305,0.137,-0.016,1.0],[7.625,0.4919,0.0305,0.137,-0.016,1.0],[7.75,0.4919,0.0305,0.137,-0.016,1.0],[7.875,0.4919,0.0305,0.137,-0.016,1.0],[8.0,0.4919,0.0305,0.137,-0.016,1.0],[8.125,0.4919,0.0305,0.137,-0.016,1.0],[8.25,0.4919,0.0305,0.137,-0.016,1.0],[8.375,0.4919,0.0305,0.137,-0.016,1.0],[8.5,0.4919,0.0305,0.137,-0.016,1.0],[8.625,0.4919,0.0305,0.137,-0.016,1.0],[8.75,0.4919,0.0305,0.137,-0.016,1.0],[8.875,0.4919,0.0305,0.137,-0.016,1.0],[9.0,0.4919,0.0305,0.137,-0.016,1.0],[9.125,0.4919,0.0305,0.137,-0.016,1.0],[9.25,0.4919,0.0305,0.137,-0.016,1.0],[9.375,0.4919,0.0305,0.137,-0.016,1.0],[9.5,0.4919,0.0305,0.137,-0.016,1.0],[9.625,0.4919,0.0305,0.137,-0.016,1.0],[9.75,0.4919,0.0305,0.137,-0.016,1.0],[9.875,0.4919,0.0305,0.137,-0.016,1.0],[10.0,0.4919,0.0305,0.137,-0.016,1.0],[10.125,0.4919,0.0305,0.137,-0.016,1.0],[10.25,0.4919,0.0305,0.137,-0.016,1.0],[10.375,0.4919,0.0305,0.137,-0.016,1.0],[10.5,0.4919,0.0305,0.137,-0.016,1.0],[10.625,0.4919,0.0305,0.137,-0.016,1.0],[10.75,0.4919,0.0305,0.137,-0.016,1.0],[10.875,0.4919,0.0305,0.137,-0.016,1.0],[11.0,0.4919,0.0305,0.137,-0.016,1.0],[11.125,0.4919,0.0305,0.137,-0.016,1.0],[11.25,0.4919,0.0305,0.137,-0.016,1.0],[11.375,0.4919,0.0305,0.137,-0.016,1.0],[11.5,0.4919,0.0305,0.137,-0.016,1.0],[11.625,0.4919,0.0305,0.137,-0.016,1.0],[11.75,0.4919,0.0305,0.137,-0.016,1.0],[11.875,0.4919,0.0305,0.137,-0.016,1.0],[12.0,0.4919,0.0305,0.137,-0.016,1.0],[12.125,0.4919,0.0305,0.137,-0.016,1.0],[12.25,0.4919,0.0305,0.137,-0.016,1.0],[12.375,0.4919,0.0305,0.137,-0.016,1.0],[12.5,0.4919,0.0305,0.137,-0.016,1.0],[12.625,0.4919,0.0305,0.137,-0.016,1.0],[12.75,0.4919,0.0305,0.137,-0.016,1.0],[12.875,0.4919,0.0305,0.137,-0.016,1.0],[13.0,0.4919,0.0305,0.137,-0.016,1.0],[13.125,0.4919,0.0305,0.137,-0.016,1.0],[13.25,0.4919,0.0305,0.137,-0.016,1.0],[13.375,0.4919,0.0305,0.137,-0.016,1.0],[13.5,0.4919,0.0305,0.137,-0.016,1.0],[13.625,0.4919,0.0305,0.137,-0.016,1.0],[13.75,0.4919,0.0305,0.137,-0.016,1.0],[13.875,0.4919,0.0305,0.137,-0.016,1.0],[14.0,0.4919,0.0305,0.137,-0.016,1.0],[14.125,0.4919,0.0305,0.137,-0.016,1.0],[14.25,0.4919,0.0305,0.137,-0.016,1.0],[14.375,0.4919,0.0305,0.137,-0.016,1.0],[14.5,0.4919,0.0305,0.137,-0.016,1.0],[14.625,0.4919,0.0305,0.137,-0.016,1.0],[14.75,0.4919,0.0305,0.137,-0.016,1.0],[14.875,0.4919,0.0305,0.137,-0.016,1.0],[15.0,0.4919,0.0305,0.137,-0.016,1.0],[15.125,0.4919,0.0305,0.137,-0.016,1.0],[15.25,0.4919,0.0305,0.137,-0.016,1.0],[15.375,0.4919,0.0305,0.137,-0.016,1.0],[15.5,0.4919,0.0305,0.137,-0.016,1.0],[15.625,0.4919,0.0305,0.137,-0.016,1.0],[15.75,0.4919,0.0305,0.137,-0.016,1.0],[15.875,0.4919,0.0305,0.137,-0.016,1.0],[16.0,0.4919,0.0305,0.137,-0.016,1.0],[16.125,0.4902,0.0301,0.1371,-0.0156,1.0],[16.25,0.4819,0.0277,0.1375,-0.0141,1.0],[16.375,0.4682,0.0236,0.1382,-0.0116,1.0],[16.5,0.4509,0.0183,0.1391,-0.0082,1.0],[16.625,0.4314,0.0121,0.1402,-0.0043,1.0],[16.75,0.4113,0.0053,0.1414,-0.0,1.0],[16.875,0.3918,-0.0015,0.1426,0.0043,1.0],[17.0,0.3739,-0.0081,0.1437,0.0085,1.0],[17.125,0.3584,-0.0141,0.1447,0.0122,1.0],[17.25,0.346,-0.019,0.1456,0.0154,1.0],[17.375,0.3374,-0.0226,0.1462,0.0176,1.0],[17.5,0.3333,-0.0243,0.1465,0.0187,1.0],[17.625,0.333,-0.0245,0.1465,0.0188,1.0],[17.75,0.333,-0.0245,0.1465,0.0188,1.0],[17.875,0.333,-0.0245,0.1465,0.0188,1.0],[18.0,0.333,-0.0245,0.1465,0.0188,1.0],[18.125,0.333,-0.0245,0.1465,0.0188,1.0],[18.25,0.333,-0.0245,0.1465,0.0188,1.0],[18.375,0.333,-0.0245,0.1465,0.0188,1.0],[18.5,0.3325,-0.0247,0.1466,0.019,1.0],[18.625,0.3269,-0.0284,0.1475,0.0211,1.0],[18.75,0.317,-0.0349,0.1491,0.0251,1.0],[18.875,0.3057,-0.0425,0.151,0.0296,1.0],[19.0,0.2956,-0.0495,0.1527,0.0339,1.0],[19.125,0.289,-0.0543,0.1539,0.0368,1.0],[19.25,0.2876,-0.0554,0.1541,0.0374,1.0],[19.375,0.2876,-0.0554,0.1541,0.0374,1.0],[19.5,0.2876,-0.0554,0.1541,0.0374,1.0],[19.625,0.2876,-0.0554,0.1541,0.0374,1.0],[19.75,0.2876,-0.0554,0.1541,0.0374,1.0],[19.875,0.288,-0.0553,0.1518,0.0387,1.0],[20.0,0.2899,-0.0552,0.1409,0.0444,1.0],[20.125,0.2928,-0.055,0.1243,0.0532,1.0],[20.25,0.2962,-0.0547,0.1054,0.0632,1.0],[20.375,0.2994,-0.0545,0.0876,0.0726,1.0],[20.5,0.3018,-0.0543,0.0744,0.0795,1.0],[20.625,0.3027,-0.0542,0.0693,0.0822,1.0],[20.75,0.3027,-0.0542,0.0693,0.0822,1.0],[20.875,0.3027,-0.0542,0.0693,0.0822,1.0],[21.0,0.3027,-0.0542,0.0693,0.0822,1.0],[21.125,0.3027,-0.0542,0.0693,0.0822,1.0],[21.25,0.3027,-0.0542,0.0693,0.0822,1.0],[21.375,0.3027,-0.0542,0.0693,0.0822,1.0],[21.5,0.3027,-0.0542,0.0693,0.0822,1.0],[21.625,0.3027,-0.0542,0.0693,0.0822,1.0],[21.75,0.3027,-0.0542,0.0693,0.0822,1.0],[21.875,0.3027,-0.0542,0.0693,0.0822,1.0],[22.0,0.3027,-0.0542,0.0693,0.0822,1.0],[22.125,0.3027,-0.0542,0.0693,0.0822,1.0],[22.25,0.3027,-0.0542,0.0693,0.0822,1.0],[22.375,0.3027,-0.0542,0.0693,0.0822,1.0],[22.5,0.3027,-0.0542,0.0693,0.0822,1.0],[22.625,0.3027,-0.0542,0.0693,0.0822,1.0],[22.75,0.3027,-0.0542,0.0693,0.0822,1.0],[22.875,0.3027,-0.0542,0.0693,0.0822,1.0],[23.0,0.3027,-0.0542,0.0693,0.0822,1.0],[23.125,0.3027,-0.0542,0.0693,0.0822,1.0],[23.25,0.2945,-0.0537,0.069,0.0819,1.0],[23.375,0.2736,-0.0523,0.0683,0.0809,1.0],[23.5,0.2458,-0.0503,0.0673,0.0794,1.0],[23.625,0.2161,-0.0479,0.0661,0.0777,1.0],[23.75,0.1885,-0.0453,0.0648,0.0758,1.0],[23.875,0.1651,-0.0428,0.0635,0.074,1.0],[24.0,0.147,-0.0406,0.0624,0.0725,1.0],[24.125,0.1349,-0.0389,0.0616,0.0713,1.0],[24.25,0.1291,-0.0381,0.0612,0.0707,1.0],[24.375,0.1286,-0.0381,0.0611,0.0707,1.0],[24.5,0.1286,-0.0381,0.0611,0.0707,1.0],[24.625,0.1286,-0.0381,0.0611,0.0707,1.0],[24.75,0.1286,-0.0381,0.0611,0.0707,1.0],[24.875,0.1286,-0.0381,0.0611,0.0707,1.0],[25.0,0.1286,-0.0381,0.0611,0.0707,1.0],[25.125,0.1286,-0.0381,0.0611,0.0707,1.0],[25.25,0.1286,-0.0381,0.0611,0.0707,1.0],[25.375,0.1286,-0.0381,0.0611,0.0707,1.0],[25.5,0.1286,-0.0381,0.0611,0.0707,1.0],[25.625,0.1286,-0.0381,0.0611,0.0707,1.0],[25.75,0.1286,-0.0381,0.0611,0.0707,1.0],[25.875,0.1286,-0.0381,0.0611,0.0707,1.0],[26.0,0.1286,-0.0381,0.0611,0.0707,1.0],[26.125,0.1286,-0.0381,0.0611,0.0707,1.0],[26.25,0.1286,-0.0381,0.0611,0.0707,1.0],[26.375,0.1286,-0.0381,0.0611,0.0707,1.0],[26.5,0.1286,-0.0381,0.0611,0.0707,1.0],[26.625,0.1286,-0.0381,0.0611,0.0707,1.0],[26.75,0.1286,-0.0381,0.0611,0.0707,1.0],[26.875,0.1286,-0.0381,0.0611,0.0707,1.0],[27.0,0.1286,-0.0381,0.0611,0.0707,1.0],[27.125,0.1286,-0.0381,0.0611,0.0707,1.0],[27.25,0.1286,-0.0381,0.0611,0.0707,1.0],[27.375,0.1286,-0.0381,0.0611,0.0707,1.0],[27.5,0.1286,-0.0381,0.0611,0.0707,1.0],[27.625,0.1286,-0.0381,0.0611,0.0707,1.0],[27.75,0.1286,-0.0381,0.0611,0.0707,1.0],[27.875,0.1286,-0.0381,0.0611,0.0707,1.0],[28.0,0.1286,-0.0381,0.0611,0.0707,1.0],[28.125,0.1286,-0.0381,0.0611,0.0707,1.0],[28.25,0.1286,-0.0381,0.0611,0.0707,1.0],[28.375,0.1286,-0.0381,0.0611,0.0707,1.0],[28.5,0.1286,-0.0381,0.0611,0.0707,1.0],[28.625,0.1286,-0.0381,0.0611,0.0707,1.0],[28.75,0.1286,-0.0381,0.0611,0.0707,1.0],[28.875,0.1286,-0.0381,0.0611,0.0707,1.0],[29.0,0.1286,-0.0381,0.0611,0.0707,1.0],[29.125,0.1286,-0.0381,0.0611,0.0707,1.0],[29.25,0.1286,-0.0381,0.0611,0.0707,1.0],[29.375,0.1286,-0.0381,0.0611,0.0707,1.0],[29.5,0.1303,-0.0383,0.0612,0.0708,1.0],[29.625,0.1524,-0.0413,0.0627,0.073,1.0],[29.75,0.1973,-0.0461,0.0652,0.0765,1.0],[29.875,0.2555,-0.051,0.0677,0.0799,1.0],[30.0,0.2989,-0.054,0.0692,0.0821,1.0],[30.125,0.3027,-0.0542,0.0693,0.0822,1.0],[30.25,0.3027,-0.0542,0.0693,0.0822,1.0],[30.375,0.3027,-0.0542,0.0693,0.0822,1.0],[30.5,0.3027,-0.0542,0.0693,0.0822,1.0],[30.625,0.3027,-0.0542,0.0693,0.0822,1.0],[30.75,0.3027,-0.0542,0.0693,0.0822,1.0],[30.875,0.3027,-0.0542,0.0693,0.0822,1.0],[31.0,0.3027,-0.0542,0.0693,0.0822,1.0],[31.125,0.3027,-0.0542,0.0693,0.0822,1.0],[31.25,0.3027,-0.0542,0.0693,0.0822,1.0],[31.375,0.3027,-0.0542,0.0693,0.0822,1.0],[31.5,0.3027,-0.0542,0.0693,0.0822,1.0],[31.625,0.3027,-0.0542,0.0693,0.0822,1.0],[31.75,0.3027,-0.0542,0.0693,0.0822,1.0],[31.875,0.3027,-0.0542,0.0693,0.0822,1.0],[32.0,0.3027,-0.0542,0.0693,0.0822,1.0],[32.125,0.3023,-0.0542,0.0712,0.0812,1.0],[32.25,0.3007,-0.0544,0.0804,0.0764,1.0],[32.375,0.2981,-0.0546,0.0948,0.0688,1.0],[32.5,0.295,-0.0548,0.1117,0.0598,1.0],[32.625,0.292,-0.055,0.1286,0.0509,1.0],[32.75,0.2895,-0.0552,0.143,0.0433,1.0],[32.875,0.2879,-0.0554,0.1522,0.0385,1.0],[33.0,0.2876,-0.0554,0.1541,0.0374,1.0],[33.125,0.2876,-0.0554,0.1541,0.0374,1.0],[33.25,0.2876,-0.0554,0.1541,0.0374,1.0],[33.375,0.2876,-0.0554,0.1541,0.0374,1.0],[33.5,0.2876,-0.0554,0.1541,0.0374,1.0],[33.625,0.2876,-0.0554,0.1541,0.0374,1.0],[33.75,0.2876,-0.0554,0.1541,0.0374,1.0],[33.875,0.2876,-0.0554,0.1541,0.0374,1.0],[34.0,0.2892,-0.0529,0.1569,0.0393,0.981],[34.125,0.2871,-0.0317,0.176,0.0593,0.808],[34.25,0.2157,-0.0262,0.1536,0.0754,0.765],[34.375,0.1325,-0.04,0.0879,0.0739,0.931],[34.5,0.1135,-0.0461,0.0652,0.0716,1.0],[34.625,0.1135,-0.0461,0.0652,0.0716,1.0],[34.75,0.1135,-0.0461,0.0652,0.0716,1.0],[34.875,0.1135,-0.0461,0.0652,0.0716,1.0],[35.0,0.1135,-0.0461,0.0652,0.0716,1.0],[35.125,0.1135,-0.0461,0.0652,0.0716,1.0],[35.25,0.1135,-0.0461,0.0652,0.0716,1.0],[35.375,0.1135,-0.0461,0.0652,0.0716,1.0],[35.5,0.1135,-0.0461,0.0652,0.0716,1.0],[35.625,0.1135,-0.0461,0.0652,0.0716,1.0],[35.75,0.1135,-0.0461,0.0652,0.0716,1.0],[35.875,0.1135,-0.0461,0.0652,0.0716,1.0],[36.0,0.1135,-0.0461,0.0652,0.0716,1.0],[36.125,0.1135,-0.0461,0.0652,0.0716,1.0],[36.25,0.1135,-0.0461,0.0652,0.0716,1.0],[36.375,0.1135,-0.0461,0.0652,0.0716,1.0],[36.5,0.1135,-0.0461,0.0652,0.0716,1.0],[36.625,0.1135,-0.0461,0.0652,0.0716,1.0],[36.75,0.1135,-0.0461,0.0652,0.0716,1.0],[36.875,0.1135,-0.0461,0.0652,0.0716,1.0],[37.0,0.1135,-0.0461,0.0652,0.0716,1.0],[37.125,0.1135,-0.0461,0.0652,0.0716,1.0],[37.25,0.1135,-0.0461,0.0652,0.0716,1.0],[37.375,0.1135,-0.0461,0.0652,0.0716,1.0],[37.5,0.1135,-0.0461,0.0652,0.0716,1.0],[37.625,0.1135,-0.0461,0.0652,0.0716,1.0],[37.75,0.1135,-0.0461,0.0652,0.0716,1.0],[37.875,0.1135,-0.0461,0.0652,0.0716,1.0],[38.0,0.1135,-0.0461,0.0652,0.0716,1.0],[38.125,0.1135,-0.0461,0.0652,0.0716,1.0],[38.25,0.1135,-0.0461,0.0652,0.0716,1.0],[38.375,0.1135,-0.0461,0.0652,0.0716,1.0],[38.5,0.1135,-0.0461,0.0652,0.0716,1.0],[38.625,0.1135,-0.0461,0.0652,0.0716,1.0],[38.75,0.1135,-0.0461,0.0652,0.0716,1.0],[38.875,0.1135,-0.0461,0.0652,0.0716,1.0],[39.0,0.1135,-0.0461,0.0652,0.0716,1.0],[39.125,0.1135,-0.0461,0.0652,0.0716,1.0],[39.25,0.1135,-0.0461,0.0652,0.0716,1.0],[39.375,0.1135,-0.0461,0.0652,0.0716,1.0],[39.5,0.1135,-0.0461,0.0652,0.0716,1.0],[39.625,0.1135,-0.0461,0.0652,0.0716,1.0],[39.75,0.1135,-0.0461,0.0652,0.0716,1.0],[39.875,0.1135,-0.0461,0.0652,0.0716,1.0],[40.0,0.1135,-0.0461,0.0652,0.0716,1.0],[40.125,0.1135,-0.0461,0.0652,0.0716,1.0],[40.25,0.1135,-0.0461,0.0652,0.0716,1.0],[40.375,0.1135,-0.0461,0.0652,0.0716,1.0],[40.5,0.1135,-0.0461,0.0652,0.0716,1.0],[40.625,0.1135,-0.0461,0.0652,0.0716,1.0],[40.75,0.1135,-0.0461,0.0652,0.0716,1.0],[40.875,0.1135,-0.0461,0.0652,0.0716,1.0],[41.0,0.1135,-0.0461,0.0652,0.0716,1.0],[41.125,0.1135,-0.0461,0.0652,0.0716,1.0],[41.25,0.1135,-0.0461,0.0652,0.0716,1.0],[41.375,0.1135,-0.0461,0.0652,0.0716,1.0],[41.5,0.1135,-0.0461,0.0652,0.0716,1.0],[41.625,0.1135,-0.0461,0.0652,0.0716,1.0],[41.75,0.1135,-0.0461,0.0652,0.0716,1.0],[41.875,0.1135,-0.0461,0.0652,0.0716,1.0],[42.0,0.1135,-0.0461,0.0652,0.0716,1.0],[42.125,0.1135,-0.0461,0.0652,0.0716,1.0],[42.25,0.1206,-0.0446,0.0732,0.0717,0.981],[42.375,0.2194,-0.0314,0.1503,0.0699,0.808],[42.5,0.3378,-0.0309,0.1965,0.0587,0.765],[42.625,0.3116,-0.0486,0.1697,0.0424,0.931],[42.75,0.2876,-0.0554,0.1541,0.0374,1.0],[42.875,0.2876,-0.0554,0.1541,0.0374,1.0],[43.0,0.2876,-0.0554,0.1541,0.0374,1.0],[43.125,0.2876,-0.0554,0.1541,0.0374,1.0],[43.25,0.2876,-0.0554,0.1541,0.0374,1.0],[43.375,0.2876,-0.0554,0.1541,0.0374,1.0],[43.5,0.2876,-0.0554,0.1541,0.0374,1.0],[43.625,0.2876,-0.0554,0.1541,0.0374,1.0],[43.75,0.2876,-0.0554,0.1541,0.0374,1.0],[43.875,0.2876,-0.0554,0.1541,0.0374,1.0],[44.0,0.2876,-0.0554,0.1541,0.0374,1.0],[44.125,0.2876,-0.0554,0.1541,0.0374,1.0],[44.25,0.2876,-0.0554,0.1541,0.0374,1.0],[44.375,0.2876,-0.0554,0.1541,0.0374,1.0],[44.5,0.2876,-0.0554,0.1541,0.0374,1.0],[44.625,0.3001,-0.052,0.1622,0.0398,0.966],[44.75,0.3638,-0.0367,0.1983,0.0506,0.811],[44.875,0.4836,-0.0141,0.2511,0.0664,0.583],[45.0,0.6578,0.0103,0.3028,0.085,0.336],[45.125,0.8545,0.0308,0.3467,0.0986,0.126],[45.25,0.989,0.0423,0.3722,0.1064,0.009],[45.375,1.0,0.0432,0.3742,0.107,0.0]]</script>
+        <script type="application/json" class="clip-phases">[[0,"Registration"],[15.71,"Alignment"],[18.54,"Target plane"],[19.79,"Guide"],[22.79,"Fixation"],[30.04,"Marker"],[32.88,"Adjustment"]]</script>
         <div class="mv-parts">
           <span class="parts-t">Parts</span>
           <button type="button" class="mv-part" data-group="face" aria-pressed="true">Face</button>
@@ -268,28 +254,24 @@
           <button type="button" class="mv-part" data-group="virtual" aria-pressed="true">Virtual model</button>
           <button type="button" class="mv-part" data-group="ar" aria-pressed="true">Holograms</button>
           <span class="parts-t">Guide</span>
-          <ul class="surf ptr" aria-label="Version of the guide"><li><button type="button" data-guide="new" aria-pressed="true">Updated</button></li><li><button type="button" data-guide="old" aria-pressed="false">First version</button></li></ul>
+          <ul class="surf ptr" aria-label="Version of the guide"><li><button type="button" data-guide="wheels" aria-pressed="true">Thumbwheels</button></li><li><button type="button" data-guide="kinematic" aria-pressed="false">Kinematic</button></li><li><button type="button" data-guide="new" aria-pressed="false">Updated</button></li><li><button type="button" data-guide="old" aria-pressed="false">First version</button></li></ul>
           <span class="parts-t">Markers</span>
-          <ul class="surf ptr" aria-label="Version of the markers"><li><button type="button" data-tool="aruco" aria-pressed="true">ArUco</button></li><li><button type="button" data-tool="spheres" aria-pressed="false" disabled title="The updated guide has an ArUco marker only">Passive spheres</button></li></ul>
+          <ul class="surf ptr" aria-label="Version of the markers"><li><button type="button" data-tool="spheres" aria-pressed="true" title="The updated guide has an ArUco marker only">Passive spheres</button></li><li><button type="button" data-tool="aruco" aria-pressed="false">ArUco</button></li></ul>
         </div>
         <ul class="legend legend-2">
-          <li data-group="face"><button type="button" data-spot="1" aria-pressed="false"><b>1</b><span>Face<span class="legend-s">, Printed, with divots on 14 landmarks</span></span></button></li>
-          <li data-group="ar"><button type="button" data-spot="2" aria-pressed="false"><b>2</b><span>Saved points<span class="legend-s">, Numbered in the order the app asks for</span></span></button></li>
-          <li data-group="virtual"><button type="button" data-spot="3" aria-pressed="false"><b>3</b><span>Virtual model<span class="legend-s">, Face, mandible and planes, one rigid body</span></span></button></li>
-          <li data-group="mandible"><button type="button" data-spot="4" aria-pressed="false"><b>4</b><span>Mandible<span class="legend-s">, Printed, the guide rests on it</span></span></button></li>
-          <li data-group="guide"><button type="button" data-spot="5" aria-pressed="false"><b>5</b><span>Blade plane<span class="legend-s">, Carries the slot and the marker</span></span></button></li>
-          <li data-group="guide"><button type="button" data-spot="6" aria-pressed="false"><b>6</b><span>Adjusting screws<span class="legend-s">, Three, each moves one ball joint</span></span></button></li>
-          <li data-group="marker"><button type="button" data-spot="7" aria-pressed="false"><b>7</b><span>Marker<span class="legend-s">, ArUco, 30 mm; passive spheres on the first version</span></span></button></li>
-          <li data-group="ar"><button type="button" data-spot="8" aria-pressed="false"><b>8</b><span>Target<span class="legend-s">, Planned plane and spheres, red to green</span></span></button></li>
-          <li data-group="ar"><button type="button" data-spot="9" aria-pressed="false"><b>9</b><span>App window<span class="legend-s">, Turned to the wearer, it shows the distances</span></span></button></li>
-          <li data-group="headset"><button type="button" data-spot="10" aria-pressed="false"><b>10</b><span>HoloLens 2<span class="legend-s">, Tracks the marker in use with its own sensors</span></span></button></li>
-          <li data-group="tools"><button type="button" data-spot="11" aria-pressed="false"><b>11</b><span>Tool<span class="legend-s">, Tracked, it touches the landmarks</span></span></button></li>
-          <li data-group="tools"><button type="button" data-spot="12" aria-pressed="false"><b>12</b><span>Key<span class="legend-s">, Turns one screw at a time</span></span></button></li>
+          <li data-group="face"><button type="button" data-spot="1" aria-pressed="false"><b>1</b><span>Phantom<span class="legend-s">, Printed face and mandible on a wooden base</span></span></button></li>
+          <li data-group="guide"><button type="button" data-spot="2" aria-pressed="false"><b>2</b><span>Cutting guide<span class="legend-s">, A concept: three thumbwheels set the blade plane</span></span></button></li>
+          <li data-group="headset"><button type="button" data-spot="3" aria-pressed="false"><b>3</b><span>HoloLens 2<span class="legend-s">, Shows the holograms; the stereo pair tracks</span></span></button></li>
+          <li data-group="ar"><button type="button" data-spot="4" aria-pressed="false"><b>4</b><span>App window<span class="legend-s">, Distances, and the clicks each wheel has left</span></span></button></li>
+          <li data-group="tools"><button type="button" data-spot="5" aria-pressed="false"><b>5</b><span>Tool<span class="legend-s">, Tracked, it touches the 14 landmarks</span></span></button></li>
+          <li data-group="tools"><button type="button" data-spot="6" aria-pressed="false"><b>6</b><span>Screwdriver<span class="legend-s">, Drives the bone screw in</span></span></button></li>
+          <li data-group="tools"><button type="button" data-spot="7" aria-pressed="false"><b>7</b><span>Stereo tracker<span class="legend-s">, A proposal: two infrared cameras track the spheres</span></span></button></li>
+          <li data-group="tools" hidden><button type="button" data-spot="8" aria-pressed="false"><b>8</b><span>Key<span class="legend-s">, Turns one screw at a time</span></span></button></li>
         </ul>
         <noscript><div class="mv-poster">The 3D preview requires JavaScript</div></noscript>
         </div>
         <div class="win-status">
-          <p class="status-text">An illustration on the CAD parts of the study: mockup, guides, markers and tool are the real ones. The chips under Guide choose between the updated guide, the one in the figures of the article, and the first version, the one used in the published tests. No operator is drawn, so tool, guide and key move on their own, and the key stands for the tool that turns the screws. Virtual model, numbers and window are redrawn from the app; the window gives no RMSD value, and its distances are those of this animation, not measurements. The tests used ArUco markers: the passive spheres, made for the first version, are not part of them and are shown without results.</p>
+          <p class="status-text">An illustration on the CAD parts of the study: mockup, the two tested guides, markers and tool are the real ones. Thumbwheels and Kinematic, shown first, are concepts by Federico Salerno drawn after the tests, neither printed nor tested. With their passive spheres a stereo pair of industrial infrared cameras tracks tool and guide, a proposal: the HoloLens 2 sees passive spheres poorly, so here it only shows the holograms. The pair stands 0.6 m from the nearest sphere, its cameras 200 mm apart with 6 mm lenses: design choices, not results. No operator is drawn, so tools and guide move on their own. Virtual model, numbers and window are redrawn from the app; the window gives no RMSD value, and its distances and clicks come from this animation, not from measurements. The published tests used the first version with ArUco markers.</p>
         </div>
         </div>
         </div>
@@ -306,33 +288,31 @@
           <ol class="steps">
             <li class="step" data-flow="0"><p class="step-n">01 <span>Design</span></p>
               <h3>A slot that can move</h3>
-              <p class="lead">The guide keeps what ten published guides for the jaw share, a seat on the bone, a fixing screw and a slot for the saw blade, but lets the slot move.</p>
-              <ul class="spec"><li><b>10</b><span>published guides analysed</span></li><li><b>3</b><span>conical pins on the anchoring support</span></li><li><b>3</b><span>adjusting screws that move the blade plane</span></li><li><b>1</b><span>fixation screw into the bone</span></li></ul>
-              <ul class="step-facts"><li>No anatomical fit is needed.</li><li>Drawn in SolidWorks, printed in PLA on a Prusa MK3S.</li><li>The scene opens on the updated guide, the one in the figures of the article. The chip First version shows the first version, the one used in the published tests, also shown alone below.</li></ul>
+              <p class="step-prose">The guide keeps what <b>10</b> published guides for the jaw share, a seat on the bone, a fixing screw and a slot for the saw blade, but lets the slot move, so it needs no anatomical fit. Drawn in SolidWorks, printed in PLA on a Prusa MK3S.</p>
+              <dl class="step-pair"><div><dt>Published guide</dt><dd><b>3</b> conical pins and <b>1</b> fixation screw hold the support; <b>3</b> adjusting screws move the blade plane. The tests used the first version; the updated one is the guide in the figures of the article.</dd></div><div><dt>Two concepts</dt><dd>Drawn by Federico Salerno after the tests, neither printed nor tested. In both the blade plane rides on <b>3</b> balls, in a socket, along a line and on a plane, and a bone screw fixes the support. <b>Thumbwheels</b>: <b>3</b> wheels set the plane by hand, <b>50 mm</b> a click, and the marker drops onto <b>3</b> balls held by a magnet. <b>Kinematic</b>: a ball-end hex key turns <b>3</b> screws from below, a spring holds the plane down, and the marker slides onto a dovetail.</dd></div></dl>
+              <p class="step-note">The scene opens on Thumbwheels; the chips under Guide show Kinematic, the updated guide and the first version. Thumbwheels is also shown alone below.</p>
             </li>
             <li class="step" data-flow="1"><p class="step-n">02 <span>Registration</span></p>
               <h3>Holograms on the patient</h3>
-              <p class="lead">The app shows a virtual face with 14 numbered landmarks. The operator touches the same points on the head with a tracked tool, always in the same order, from between the eyes down to the chin. Matching the two sets moves the virtual face, the mandible and the planned cutting planes onto the patient as one rigid body.</p>
+              <p class="step-prose">The app shows a virtual face with <b>14</b> numbered landmarks. The operator touches the same points on the head with a tracked tool, always in the same order, from between the eyes down to the chin, and the virtual face, the mandible and the planned cutting planes move onto the patient as one rigid body. In the published tests the tool and the guide carry ArUco markers, tracked by the HoloLens 2.</p>
               <ul class="spec"><li><b>14</b><span>cephalometric landmarks, taken in a fixed order</span></li><li><b>1</b><span>registration per feedback mode, reused for all targets</span></li><li><b>HoloLens 2</b><span>inside-out tracking, no external cameras</span></li><li><b>RMSD</b><span>fit of the registration, equation 2</span></li></ul>
-              <ul class="step-facts"><li>In the published tests the tool and the guide carry ArUco markers.</li><li>The scene also shows passive spherical markers, designed for the same tool and for the first version of the guide. They are not part of the published tests and are shown without results.</li></ul>
+              <p class="step-note">With the concepts the scene proposes passive spheres on tool and guide, tracked by a stereo pair of industrial infrared cameras on an arm clamped to the base, because the HoloLens 2 sees passive spheres poorly; the headset still shows the holograms. Neither the pair nor the spheres were part of the tests.</p>
             </li>
             <li class="step" data-flow="2"><p class="step-n">03 <span>Guidance</span></p>
               <h3>Setting the screws with feedback</h3>
-              <p class="lead">The app shows the face, the jaw and the planned cutting planes, and follows the marker on the blade plane in real time while the screws are turned.</p>
-              <ul class="spec"><li><b>F0</b><span>the target plane on a standard monitor, no AR</span></li><li><b>F1</b><span>the target plane as a hologram over the mockup</span></li><li><b>F2</b><span>F1 plus spheres on target and blade plane, red to green</span></li><li><b>mm</b><span>distances between sphere centres, shown in F2</span></li></ul>
-              <ul class="step-facts"><li>Built in Unity with MRTK 3 and the OpenCV plugin.</li><li>Anatomical models prepared in Blender.</li></ul>
+              <p class="step-prose">The app shows the face, the jaw and the planned cutting planes, and follows the marker on the blade plane in real time while the screws are turned, in one of three modes.</p>
+              <ol class="step-seq"><li><b>F0</b>: the target plane on a standard monitor, no AR.</li><li><b>F1</b>: the target plane as a hologram over the mockup.</li><li><b>F2</b>: F1 plus spheres on target and blade plane, red to green, and the distances between their centres in mm.</li></ol>
+              <p class="step-note">Built in Unity with MRTK 3 and the OpenCV plugin; anatomical models prepared in Blender. The distances in the window of the scene come from the animation.</p>
             </li>
             <li class="step" data-flow="3"><p class="step-n">04 <span>Experiment</span></p>
               <h3>Four operators, three targets</h3>
-              <p class="lead">Two cranio-maxillofacial surgeons and two residents at Molinette University Hospital, Turin, set the guide to three target planes with each type of feedback.</p>
-              <ul class="spec"><li><b>4</b><span>operators, 2 experts and 2 residents</span></li><li><b>3 &#215; 3</b><span>feedback modes by target planes</span></li><li><b>5</b><span>repetitions of each combination</span></li><li><b><i>E</i><sub>1</sub> to <i>E</i><sub>3</sub>, <i>d</i>, <i>&#945;</i></b><span>screw errors, plane distance, plane angle</span></li></ul>
-              <ul class="step-facts"><li>Target order randomized.</li><li>Errors are read on the device itself.</li></ul>
+              <div class="step-fig"><p class="step-fig-n"><b>4</b><span>operators, 2 experts and 2 residents</span></p><p class="step-fig-t">Two cranio-maxillofacial surgeons and two residents at Molinette University Hospital, Turin, set the guide to <b>3</b> target planes with each of the <b>3</b> feedback modes, <b>5</b> times each, the targets in random order. The device itself reads the screw errors <i>E</i><sub>1</sub> to <i>E</i><sub>3</sub>, the plane distance <i>d</i> and the plane angle <i>&#945;</i>.</p></div>
             </li>
             <li class="step" data-flow="4"><p class="step-n">05 <span>Results</span></p>
               <h3>Closer to the planned plane</h3>
-              <p class="lead">With AR feedback the guide ended closer to the planned plane than without it; the two AR modes, F1 and F2, did not differ significantly in distance or angle.</p>
+              <p class="step-prose">With AR feedback the guide ended closer to the planned plane than without it; the two AR modes, F1 and F2, did not differ significantly in distance or angle. With F1 the means were <b>1.48 mm</b> and <b>4.16&#176;</b>; the angle without AR, <b>7.71&#176;</b>. Experts made smaller errors than residents.</p>
               <ul class="spec"><li><b>1.27 &#177; 0.71 mm</b><span>plane distance with F2</span></li><li><b>4.46 &#177; 3.27&#176;</b><span>plane angle with F2</span></li><li><b>2.15 &#177; 1.01 mm</b><span>plane distance without AR</span></li><li><b><i>p</i> &lt; 0.0001</b><span>effect of feedback on distance and angle</span></li></ul>
-              <ul class="step-facts"><li>Means with F1: 1.48 mm and 4.16&#176;; angle without AR, 7.71&#176;.</li><li>Experts made smaller errors than residents.</li><li>The study measured alignment only, on a rigid mockup.</li></ul>
+              <p class="step-note">The study measured alignment only, on a rigid mockup. The concepts have no results.</p>
             </li>
           </ol>
           </div>
@@ -344,11 +324,10 @@
       </div>
 
       <section class="sub" id="guide">
-        <h3>The first version alone</h3>
-        <p class="lead">The first version of the guide, the one used in the published tests, without the mockup: turn it to see
-          the three pins that rest on the bone and the ball joints that carry the blade plane.</p>
+        <h3>Thumbwheels alone</h3>
+        <p class="lead">The concept without the mockup, with its marker of passive spheres: turn it to see the ball joints under the blade plane, the three thumbwheels and the magnetic mount of the marker.</p>
         <div class="win">
-        <div class="win-bar"><div class="win-head"><p class="win-name">Cutting guide</p></div></div>
+        <div class="win-bar"><div class="win-head"><p class="win-name">Thumbwheels, concept</p></div></div>
         <div class="win-tools"></div>
         <div class="win-stage stage">
         <div class="mv-split">
@@ -356,68 +335,91 @@
              zoom and pan belong to model-stage.js. min-camera-orbit lets the camera reach the
              top view, which the default floor of 22.5 degrees would stop. -->
         <model-viewer id="mv-guide" class="pins"
-          src="/assets/biomedical/cutting-guide/model/guide.glb"
-          alt="3D model of the adjustable cutting guide: a green blade plane, a yellow anchoring support with three conical pins, three steel screws with ball heads and a white marker plate"
+          src="/assets/biomedical/cutting-guide/model/redesign.glb"
+          alt="3D model of the Thumbwheels concept of the cutting guide: a blade plane with its slot on three captured ball joints, three thumbwheels under it, a support with three pins and a bone screw, and a marker of four passive spheres on a magnetic mount"
           camera-controls touch-action="pan-y" disable-zoom disable-pan
           auto-rotate-delay="3000" rotation-per-second="17.6deg"
           orbit-sensitivity="0.334" interpolation-decay="25"
-          camera-orbit="55deg 68deg 105%" field-of-view="30deg"
+          camera-orbit="120deg 70deg 105%" field-of-view="30deg"
           min-field-of-view="0.2deg"
           min-camera-orbit="-Infinity 0deg auto"
           max-camera-orbit="Infinity 157.5deg 3600%"
           interaction-prompt="none" shadow-intensity="1" shadow-softness="0.6" exposure="0.75" tone-mapping="neutral" environment-image="/assets/env/studio.hdr" loading="lazy">
           <div class="mv-poster" slot="poster">3D preview, loading</div>
-          <div class="hs hs-r" slot="hotspot-1" data-group="blade" data-position="-0.0453m 0.0824m 0.0683m" data-normal="0.053m 0.896m 0.441m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="1, Blade plane">1</button>
+          <div class="hs hs-r" slot="hotspot-1" data-group="screws" data-position="-0.0108m -0.0099m -0.0027m" data-normal="-0.7914m 0.0431m -0.6097m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="1, Wheel 1">1</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Blade plane</b><span class="hs-s">Slot as thick as the blade</span></span>
+            <span class="hs-box"><b class="hs-t">Wheel 1</b><span class="hs-s">Its strut ends in the fixed socket</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-2" data-group="screws" data-position="-0.0525m 0.0682m 0.0665m" data-normal="0.758m 0.281m 0.589m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="2, Spherical joint">2</button>
+          <div class="hs hs-r" slot="hotspot-2" data-group="screws" data-position="0.01m -0.0105m -0.0004m" data-normal="0.9577m 0.1792m -0.2253m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="2, Wheel 2">2</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Spherical joint</b><span class="hs-s">Lets the plane shift and tilt</span></span>
+            <span class="hs-box"><b class="hs-t">Wheel 2</b><span class="hs-s">Its socket slides along a line</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-3" data-group="screws" data-position="-0.0360m 0.0645m 0.0806m" data-normal="0.850m -0.301m 0.432m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="3, Adjusting screws">3</button>
+          <div class="hs hs-r" slot="hotspot-3" data-group="screws" data-position="-0.0033m -0.0107m 0.0086m" data-normal="0.6631m -0.0528m 0.7466m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="3, Wheel 3">3</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Adjusting screws</b><span class="hs-s">Three, they set the cutting plane</span></span>
+            <span class="hs-box"><b class="hs-t">Wheel 3</b><span class="hs-s">Its socket slides on a plane</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-4" data-group="support" data-position="-0.0357m 0.0564m 0.0611m" data-normal="0.014m 0.282m 0.959m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="4, Anchoring support">4</button>
+          <div class="hs hs-l" slot="hotspot-4" data-group="blade" data-position="-0.0038m -0.0046m -0.0029m" data-normal="0.8973m -0.2181m -0.3839m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="4, Ball joints">4</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Anchoring support</b><span class="hs-s">Three pins and one fixation screw</span></span>
+            <span class="hs-box"><b class="hs-t">Ball joints</b><span class="hs-s">Captured under the plane</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-5" data-group="marker" data-position="-0.0565m 0.0931m 0.0814m" data-normal="0.026m 0.268m 0.963m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="5, ArUco marker">5</button>
+          <div class="hs hs-l" slot="hotspot-5" data-group="blade" data-position="-0.0008m 0.0021m -0.0057m" data-normal="0.4967m 0.8192m -0.2868m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="5, Slot">5</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">ArUco marker</b><span class="hs-s">30 mm, tracked by HoloLens 2</span></span>
+            <span class="hs-box"><b class="hs-t">Slot</b><span class="hs-s">Takes the saw blade</span></span>
+          </div>
+          <div class="hs hs-l" slot="hotspot-6" data-group="blade" data-position="0.004m 0.0031m -0.0001m" data-normal="0.4967m 0.8192m -0.2868m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="6, Marker mount">6</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Marker mount</b><span class="hs-s">Three balls in V grooves, a magnet</span></span>
+          </div>
+          <div class="hs hs-r" slot="hotspot-7" data-group="support" data-position="-0.0098m -0.0105m -0.0117m" data-normal="0.4858m 0.1907m -0.853m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="7, Pins">7</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Pins</b><span class="hs-s">Three, they rest on the bone</span></span>
+          </div>
+          <div class="hs hs-r" slot="hotspot-8" data-group="support" data-position="0.0017m -0.0137m -0.0089m" data-normal="0.6067m 0.7603m -0.2323m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="8, Bone screw">8</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Bone screw</b><span class="hs-s">Fixes the support</span></span>
+          </div>
+          <div class="hs hs-l" slot="hotspot-9" data-group="marker" data-position="0.0003m 0.0097m -0.0009m" data-normal="0.5004m 0.2318m -0.8342m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="9, Passive spheres">9</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Passive spheres</b><span class="hs-s">Four, for the stereo tracker</span></span>
           </div>
         </model-viewer>
         <ul class="shots">
-          <li data-orbit="-120deg 55deg" data-view="view of the blade plane"><img src="/assets/biomedical/cutting-guide/photos/shot-front.png" width="820" height="820" alt="The guide seen from the blade plane" loading="lazy" /></li>
-          <li data-orbit="90deg 80deg" data-view="view of the screws"><img src="/assets/biomedical/cutting-guide/photos/shot-side.png" width="820" height="820" alt="The guide seen from the heads of the screws" loading="lazy" /></li>
-          <li data-orbit="150deg 95deg" data-view="view of the pins"><img src="/assets/biomedical/cutting-guide/photos/shot-iso.png" width="820" height="820" alt="The guide seen from the pins that rest on the bone" loading="lazy" /></li>
+          <li data-orbit="160deg 45deg" data-view="view of the blade plane"><img src="/assets/biomedical/cutting-guide/photos/shot-redesign-front.png" width="820" height="820" alt="Thumbwheels seen from the blade plane" loading="lazy" /></li>
+          <li data-orbit="75deg 95deg" data-view="view of the thumbwheels"><img src="/assets/biomedical/cutting-guide/photos/shot-redesign-side.png" width="820" height="820" alt="Thumbwheels seen from its thumbwheels" loading="lazy" /></li>
+          <li data-orbit="-20deg 110deg" data-view="view of the pins"><img src="/assets/biomedical/cutting-guide/photos/shot-redesign-iso.png" width="820" height="820" alt="Thumbwheels seen from the pins that rest on the bone" loading="lazy" /></li>
         </ul>
         </div>
         <div class="mv-parts">
           <span class="parts-t">Parts</span>
           <button type="button" class="mv-part" data-group="blade" aria-pressed="true">Blade plane</button>
           <button type="button" class="mv-part" data-group="support" aria-pressed="true">Support</button>
-          <button type="button" class="mv-part" data-group="screws" aria-pressed="true">Screws</button>
+          <button type="button" class="mv-part" data-group="screws" aria-pressed="true">Wheels</button>
           <button type="button" class="mv-part" data-group="marker" aria-pressed="true">Marker</button>
         </div>
         <ul class="legend legend-2">
-          <li data-group="blade"><button type="button" data-spot="1" aria-pressed="false"><b>1</b><span>Blade plane<span class="legend-s">, Slot as thick as the blade</span></span></button></li>
-          <li data-group="screws"><button type="button" data-spot="2" aria-pressed="false"><b>2</b><span>Spherical joint<span class="legend-s">, Lets the plane shift and tilt</span></span></button></li>
-          <li data-group="screws"><button type="button" data-spot="3" aria-pressed="false"><b>3</b><span>Adjusting screws<span class="legend-s">, Three, they set the cutting plane</span></span></button></li>
-          <li data-group="support"><button type="button" data-spot="4" aria-pressed="false"><b>4</b><span>Anchoring support<span class="legend-s">, Three pins and one fixation screw</span></span></button></li>
-          <li data-group="marker"><button type="button" data-spot="5" aria-pressed="false"><b>5</b><span>ArUco marker<span class="legend-s">, 30 mm, tracked by HoloLens 2</span></span></button></li>
+          <li data-group="screws"><button type="button" data-spot="1" aria-pressed="false"><b>1</b><span>Wheel 1<span class="legend-s">, Its strut ends in the fixed socket</span></span></button></li>
+          <li data-group="screws"><button type="button" data-spot="2" aria-pressed="false"><b>2</b><span>Wheel 2<span class="legend-s">, Its socket slides along a line</span></span></button></li>
+          <li data-group="screws"><button type="button" data-spot="3" aria-pressed="false"><b>3</b><span>Wheel 3<span class="legend-s">, Its socket slides on a plane</span></span></button></li>
+          <li data-group="blade"><button type="button" data-spot="4" aria-pressed="false"><b>4</b><span>Ball joints<span class="legend-s">, Captured under the plane</span></span></button></li>
+          <li data-group="blade"><button type="button" data-spot="5" aria-pressed="false"><b>5</b><span>Slot<span class="legend-s">, Takes the saw blade</span></span></button></li>
+          <li data-group="blade"><button type="button" data-spot="6" aria-pressed="false"><b>6</b><span>Marker mount<span class="legend-s">, Three balls in V grooves, a magnet</span></span></button></li>
+          <li data-group="support"><button type="button" data-spot="7" aria-pressed="false"><b>7</b><span>Pins<span class="legend-s">, Three, they rest on the bone</span></span></button></li>
+          <li data-group="support"><button type="button" data-spot="8" aria-pressed="false"><b>8</b><span>Bone screw<span class="legend-s">, Fixes the support</span></span></button></li>
+          <li data-group="marker"><button type="button" data-spot="9" aria-pressed="false"><b>9</b><span>Passive spheres<span class="legend-s">, Four, for the stereo tracker</span></span></button></li>
         </ul>
         <noscript><div class="mv-poster">The 3D preview requires JavaScript</div></noscript>
         </div>
         <div class="win-status">
-          <p class="status-text">The first version of the adjustable guide: the blade
-            plane hangs from three ball-head screws threaded into the anchoring support.</p>
+          <p class="status-text">The blade plane rides on three balls, in a fixed socket, in one that slides along a line and in one that slides on a plane; the thumbwheels set it, 50 mm a click, and three balls held by a magnet seat the marker. Unpublished work in progress. &#169; 2026 Federico Salerno, all rights reserved.</p>
         </div>
         </div>
       </section>
@@ -443,23 +445,25 @@
 </footer>
 
 <script>
-/* The guide and its markers. The scene holds two guides (new: the updated one; old: the first version) and the
-   markers of tool and guide twice (aruco, spheres), and shows one of each: every material that belongs to a
-   choice is named tool--tags--group--..., tags joined by a dot, and it is drawn only if each tag is one of
-   the two values chosen; the others are drawn with no alpha. The group is the one of the part chips (guide,
-   marker, tools, ar, virtual), which model-stage.js does not see under this prefix: so a material is drawn
-   when its tags are chosen and the chip of its group is on. The updated guide has an ArUco marker only: with
-   it the chip of the spheres is off. The pins that sit on the guide move with the choice, and so does the one of
-   the visor: each choice has its own visor, turned to its own marker. model-tone.js has already corrected the
-   colours when this runs, so what is remembered here is the corrected colour. */
+/* The guide and its markers. The scene holds the guides (the concepts, wheels: Thumbwheels, kinematic: Kinematic; new: the updated one; old:
+   the first version) and the markers of tool and guide in two kinds (spheres, aruco), and shows one of each: every
+   material that belongs to a choice is named tool--tags--group--..., tags joined by a dot, and it is drawn only if
+   each tag is one of the two values chosen, or "concept" with any concept chosen (the stereo pair they share); the
+   others are drawn with no alpha. The group is the one of the part
+   chips (guide, marker, tools, ar, virtual, headset), which model-stage.js does not see under this prefix: so a
+   material is drawn when its tags are chosen and the chip of its group is on. The updated guide has an ArUco
+   marker only: with it the chip of the spheres is off. The pins on the guides, the tools and the visor move with
+   the choice (PINS), a pin that only some choices have (data-only) is hidden with its row of the legend, and a
+   choice can change the words of a pin (TEXT). model-tone.js has already corrected the colours when this runs,
+   so what is remembered here is the corrected colour. */
 (function () {
   var viewer = document.getElementById('mv-positioning');
   var picks = Array.prototype.slice.call(document.querySelectorAll('.ptr button'));
   if (!viewer || !picks.length) return;
   var win = viewer.closest ? viewer.closest('.win') : null;
   var chips = win ? Array.prototype.slice.call(win.querySelectorAll('.mv-part')) : [];
-  var PINS = {"old":{"5":["-0.0547m 0.0658m 0.0792m","0.6595m -0.7202m 0.2153m"],"6":["-0.0338m 0.0412m 0.0708m","0.6482m -0.7329m 0.2068m"],"7":["-0.0469m 0.0781m 0.0857m","0.0057m 0.2913m 0.9566m"],"8":["-0.0322m 0.0934m 0.0575m","0.5455m 0.309m 0.7791m"],"10":["-0.0871m 0.1407m 0.1694m","0.2895m 0.8968m -0.3346m"]},"new":{"5":["-0.0348m 0.0726m 0.0685m","0.5455m 0.309m 0.7791m"],"6":["-0.031m 0.0607m 0.0756m","0.4941m -0.5806m 0.6472m"],"7":["-0.0666m 0.0516m 0.0816m","-0.0632m 0.3342m 0.9404m"],"8":["-0.0713m 0.0579m 0.0852m","0.5455m 0.309m 0.7791m"],"10":["-0.0899m 0.1217m 0.1709m","0.3505m 0.8417m -0.4106m"]},"old.spheres":{"10":["-0.0827m 0.1371m 0.1759m","0.317m 0.8873m -0.335m"]}};
-  var saved = {}, choice = { guide: 'new', marker: 'aruco' };
+  var PINS = {"old":{"2":["-0.0547m 0.0658m 0.0792m","0.6595m -0.7202m 0.2153m"],"3":["-0.0882m 0.1411m 0.1701m","0.2906m 0.8971m -0.3328m"],"5":["0.095m 0.0128m 0.192m","0m 1m -0m"],"6":["0.14m 0.0171m 0.1318m","0m 1m -0m"],"7":["0.2165m 0.7348m 0.131m","-0.9239m 0.3827m -0m"],"8":["0.004m 0.0056m 0.1479m","0m 1m -0m"]},"new":{"2":["-0.0348m 0.0726m 0.0685m","0.5455m 0.309m 0.7791m"],"3":["-0.091m 0.1222m 0.1715m","0.3518m 0.8424m -0.4083m"],"5":["0.095m 0.0128m 0.192m","0m 1m -0m"],"6":["0.14m 0.0171m 0.1318m","0m 1m -0m"],"7":["0.2165m 0.7348m 0.131m","-0.9239m 0.3827m -0m"],"8":["0.004m 0.0056m 0.1479m","0m 1m -0m"]},"wheels":{"2":["-0.038m 0.0762m 0.0682m","0.5455m 0.309m 0.7791m"],"3":["-0.0904m 0.1384m 0.1679m","0.2939m 0.8898m -0.349m"],"5":["0.1301m 0.0029m 0.196m","0m 1m -0m"],"6":["0.14m 0.0171m 0.1318m","0m 1m -0m"],"7":["0.2165m 0.7348m 0.131m","-0.9239m 0.3827m -0m"],"8":["0.004m 0.0056m 0.1479m","0m 1m -0m"]},"kinematic":{"2":["-0.0376m 0.0752m 0.0689m","0.5455m 0.309m 0.7791m"],"3":["-0.0903m 0.1384m 0.1681m","0.2944m 0.8898m -0.3487m"],"5":["0.1301m 0.0079m 0.196m","0m 1m -0m"],"6":["0.14m 0.0171m 0.1318m","0m 1m -0m"],"7":["0.2165m 0.7348m 0.131m","-0.9239m 0.3827m -0m"],"8":["0.0178m 0.0084m 0.152m","0m 1m -0m"]},"old.spheres":{"3":["-0.0839m 0.1376m 0.1765m","0.3179m 0.8877m -0.333m"]},"wheels.aruco":{"3":["-0.0904m 0.1384m 0.1679m","0.2937m 0.89m -0.3488m"],"5":["0.095m 0.0128m 0.192m","0m 1m -0m"]},"kinematic.aruco":{"3":["-0.0903m 0.1383m 0.1681m","0.2945m 0.8897m -0.3488m"],"5":["0.095m 0.0128m 0.192m","0m 1m -0m"]}}, TEXT = {"new":{"2":["Cutting guide","Updated version, as the figures of the article draw it"],"4":["App window","Turned to the wearer, it shows the distances"],"3":["HoloLens 2","Tracks the marker in use with its own sensors"],"8":["Key","Turns one screw at a time"]},"old":{"2":["Cutting guide","First version, the one of the published tests"],"4":["App window","Turned to the wearer, it shows the distances"],"3":["HoloLens 2","Tracks the marker in use with its own sensors"],"8":["Key","Turns one screw at a time"]},"wheels":{"2":["Cutting guide","A concept: three thumbwheels set the blade plane"],"4":["App window","Distances, and the clicks each wheel has left"],"3":["HoloLens 2","Tracks the marker in use with its own sensors"],"8":["Key","Turns one screw at a time"]},"wheels.spheres":{"3":["HoloLens 2","Shows the holograms; the stereo pair tracks"]},"kinematic":{"2":["Cutting guide","A concept: three screws, turned from below, set the blade plane"],"8":["Key","Ball-end hex key, from below"],"4":["App window","Turned to the wearer, it shows the distances"],"3":["HoloLens 2","Tracks the marker in use with its own sensors"]},"kinematic.spheres":{"3":["HoloLens 2","Shows the holograms; the stereo pair tracks"]}}, CONCEPTS = ["wheels", "kinematic"];
+  var saved = {}, words = {}, choice = { guide: 'wheels', marker: 'spheres' };
   function kind(b) { return b.hasAttribute('data-guide') ? 'guide' : 'marker'; }
   function value(b) { return b.getAttribute('data-guide') || b.getAttribute('data-tool'); }
   function groupOn(group) {
@@ -476,39 +480,74 @@
     }
     return saved[m.name];
   }
+  function spot(n) {
+    var el = viewer.querySelector('[slot="hotspot-' + n + '"]');
+    var li = win ? win.querySelector('.legend [data-spot="' + n + '"]') : null;
+    return { el: el, li: li, pin: el && el.querySelector('.hs-pin'), t: el && el.querySelector('.hs-t'), s: el && el.querySelector('.hs-s'),
+             lt: li && li.querySelector('span'), ls: li && li.querySelector('.legend-s') };
+  }
+  function words0(n) {
+    if (!words[n]) {
+      var x = spot(n);
+      words[n] = [x.t ? x.t.textContent : '', x.s ? x.s.textContent : ''];
+    }
+    return words[n];
+  }
+  function setWords(n, w) {
+    var x = spot(n);
+    if (x.t) x.t.textContent = w[0];
+    if (x.s) x.s.textContent = w[1];
+    if (x.pin) x.pin.setAttribute('aria-label', n + ', ' + w[0]);
+    if (x.lt && x.ls) { x.lt.firstChild.nodeValue = w[0]; x.ls.textContent = ', ' + w[1]; }
+  }
   function apply() {
     if (choice.guide === 'new') choice.marker = 'aruco';
+    var both = choice.guide + '.' + choice.marker;
     picks.forEach(function (b) {
       b.setAttribute('aria-pressed', choice[kind(b)] === value(b) ? 'true' : 'false');
       if (b.getAttribute('data-tool') === 'spheres') b.disabled = choice.guide === 'new';
     });
     var model = viewer.model;
-    if (!model || !model.materials) return;
-    model.materials.forEach(function (m) {
-      if (!m.name || m.name.lastIndexOf('tool--', 0) !== 0) return;
-      var part = m.name.split('--'), tags = part[1].split('.');
-      var was = remember(m);
-      if (!was) return;
-      var on = groupOn(part[2]);
-      for (var i = 0; i < tags.length; i++) {
-        if (tags[i] !== choice.guide && tags[i] !== choice.marker) on = false;
-      }
-      if (on) {
-        m.setAlphaMode(was.mode);
-        m.pbrMetallicRoughness.setBaseColorFactor(was.factor);
-      } else {
-        m.setAlphaMode('BLEND');
-        m.pbrMetallicRoughness.setBaseColorFactor([was.factor[0], was.factor[1], was.factor[2], 0]);
-      }
-    });
-    var pins = {}, base = PINS[choice.guide], over = PINS[choice.guide + '.' + choice.marker] || {};
+    if (model && model.materials) {
+      model.materials.forEach(function (m) {
+        if (!m.name || m.name.lastIndexOf('tool--', 0) !== 0) return;
+        var part = m.name.split('--'), tags = part[1].split('.');
+        var was = remember(m);
+        if (!was) return;
+        var on = groupOn(part[2]), any = CONCEPTS.indexOf(choice.guide) >= 0;
+        for (var i = 0; i < tags.length; i++) {
+          if (tags[i] !== choice.guide && tags[i] !== choice.marker && !(any && tags[i] === 'concept')) on = false;
+        }
+        if (on) {
+          m.setAlphaMode(was.mode);
+          m.pbrMetallicRoughness.setBaseColorFactor(was.factor);
+        } else {
+          m.setAlphaMode('BLEND');
+          m.pbrMetallicRoughness.setBaseColorFactor([was.factor[0], was.factor[1], was.factor[2], 0]);
+        }
+      });
+    }
+    var pins = {}, base = PINS[choice.guide] || {}, over = PINS[both] || {};
     Object.keys(base).forEach(function (n) { pins[n] = over[n] || base[n]; });
     Object.keys(pins).forEach(function (n) {
       var el = viewer.querySelector('[slot="hotspot-' + n + '"]');
       if (el) { el.setAttribute('data-position', pins[n][0]); el.setAttribute('data-normal', pins[n][1]); }
       if (viewer.updateHotspot) viewer.updateHotspot({ name: 'hotspot-' + n, position: pins[n][0], normal: pins[n][1] });
     });
+    Array.prototype.forEach.call(viewer.querySelectorAll('.hs[data-only]'), function (el) {
+      var only = el.getAttribute('data-only').split(' '), has = only.indexOf(choice.guide) >= 0 || only.indexOf(both) >= 0;
+      var x = spot(el.getAttribute('slot').replace('hotspot-', ''));
+      el.hidden = !has || !groupOn(el.getAttribute('data-group'));
+      if (x.li && x.li.parentNode) x.li.parentNode.hidden = !has;
+    });
+    var t = {}, tg = TEXT[choice.guide] || {}, tb = TEXT[both] || {};
+    Object.keys(tg).forEach(function (n) { t[n] = tg[n]; });
+    Object.keys(tb).forEach(function (n) { t[n] = tb[n]; });
+    Object.keys(TEXT).forEach(function (k) {
+      Object.keys(TEXT[k]).forEach(function (n) { setWords(n, t[n] || words0(n)); });
+    });
   }
+  Object.keys(TEXT).forEach(function (k) { Object.keys(TEXT[k]).forEach(function (n) { words0(n); }); });
   picks.forEach(function (b) {
     b.addEventListener('click', function () { if (!b.disabled) { choice[kind(b)] = value(b); apply(); } });
   });
@@ -516,8 +555,9 @@
   chips.forEach(function (c) {
     c.addEventListener('click', function () { window.setTimeout(apply, 0); });
   });
-  viewer.addEventListener('load', function () { saved = {}; apply(); });
-  if (viewer.loaded) apply();
+  /* model-stage.js shows the pins of every chip that is on when the model loads, data-only ones too: apply after it */
+  viewer.addEventListener('load', function () { saved = {}; apply(); window.setTimeout(apply, 0); });
+  if (viewer.loaded) { apply(); window.setTimeout(apply, 0); }
 })();
 </script>
 <script src="/assets/js/mesh-field.js" defer></script>
