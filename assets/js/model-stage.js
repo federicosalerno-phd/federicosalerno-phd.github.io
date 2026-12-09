@@ -993,7 +993,9 @@
    off, the whole scene stays in the frame, centred, and nothing moves the look. The rows
    are the same: with the switch off a row is read without its close-up, k never under 1
    and the target back on the centre of the scene. The choice is kept for the visit of the
-   site (sessionStorage), so it holds from one page to the next. */
+   site (sessionStorage), so it holds from one page to the next.
+   THE WHOLE SCENE COMES FIRST (Federico, 2026-12-10): a clip opens still and centred, and
+   the camera follows the steps only once the switch has been pressed. */
 (function () {
   var ICON_GUIDE =
     '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
@@ -1053,8 +1055,8 @@
     set.appendChild(range);
     /* the switch of the look: only where the clip has a close-up to give up */
     var directed = frames.some(function (row) { return row[1] < 0.999 || (row[5] || 0) > 0; });
-    var guided = true, guide = null;
-    try { guided = window.sessionStorage.getItem(VIEW_KEY) !== 'whole'; } catch (e) { guided = true; }
+    var guided = false, guide = null;
+    try { guided = window.sessionStorage.getItem(VIEW_KEY) === 'guided'; } catch (e) { guided = false; }
     function guideLabel() {
       var text = guided ? 'The camera follows each step, switch to the whole scene'
                         : 'The whole scene stays in view, let the camera follow each step';
