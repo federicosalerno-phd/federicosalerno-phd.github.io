@@ -79,9 +79,14 @@
   <link rel="stylesheet" href="/assets/css/slant.css">
   <style>
     /* This page only. Everything else is slant.css. */
-    /* the version of the markers: the chips of .surf, one pressed at a time */
+    /* the guide and its markers: the chips of .surf, one pressed at a time in each list */
     .ptr button[aria-pressed="true"]{color:var(--accent-text)}
     .ptr button[aria-pressed="false"]{color:var(--text-3)}
+    .ptr + .parts-t{margin-top:var(--sp-4)}
+    /* a choice the guide in view does not have stays in its place, dimmed and still */
+    .ptr button:disabled{color:var(--text-4);cursor:default}
+    .ptr button:disabled:hover,
+    .ptr button:disabled:active{background:var(--control);color:var(--text-4);transform:none}
   </style>
   <!-- preload:start (add_preload.py) -->
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*.html"},{"href_matches":"/"}]},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>
@@ -114,27 +119,35 @@
   <ol class="works" id="works">
 
     <!-- One work per page, two windows. The first is an illustration built for the page by
-         drafts/research/tools/build_guide_scene.py on the CAD parts of the study (SolidWorks
-         assemblies of December 2024, every part in the frame of the assembly): face, mandible,
-         wooden base, the guide with its three screws, and the tracked tool and the marker of
-         the guide in two versions, with ArUco markers (the published tests) and with passive
-         spheres (not part of them). The chips under "Markers" show one version: its materials
-         are named tool-version-group, and the script at the foot of the page draws the other
-         version with no alpha. Added for the page: the HoloLens 2 (the same mesh as the scene
-         of the gesture commands), a key for the screws, and what the app draws, redrawn: the
-         virtual model (face, mandible and the three planned planes of the tests, one rigid
+         drafts/research/tools/build_guide_scene.py on the CAD parts of the study, every part in
+         the frame of its assembly: face, mandible, wooden base, the tracked tool, and the guide
+         in two versions. "Updated" is the compact guide the figures of the article draw
+         (SolidWorks parts of October 2025, placed on the mandible as their assembly places
+         them, with the ArUco marker on its own peg). "First version" is the larger, earlier
+         design (assemblies of December 2024), whose marker and tool exist with ArUco
+         markers (the published tests) and with passive spheres (not part of them). The chips
+         under "Guide" and "Markers" choose: materials are named tool-tags-group, and the
+         script at the foot of the page draws with no alpha those whose tags are not chosen and
+         moves the pins that sit on the guide. The updated guide has an ArUco marker only, so
+         with it the chip of the spheres is off. Added for the page: the HoloLens 2 (the same
+         mesh as the scene of the gesture commands), a key for the screws, and what the app
+         draws, redrawn: the virtual model (face, mandible and the planned planes, one rigid
          body), its 14 numbered landmarks and the ring on the next one, the points saved on the
          phantom with their numbers, the target plane, the spheres on target and blade plane,
          the window with the words of the app, the beam from the visor to the marker in use.
-         The order of the 14 points is the one of the app, read from captures of the HoloLens.
-         No hand is drawn: tool, guide, marker and key leave the table and go back to it on
-         their own. One clip, Adjustment, whose last frame is the rest pose: registration,
-         alignment of the virtual model, target plane, guide, marker, adjustment of the three
-         screws (the blade plane is a rigid fit to the three ball joints at every frame); its
-         camera closes on the face and on the guide (rows with k under 1). The window gives no
-         RMSD value, and the distances on it are those of the animation: the page says so. The
-         face is a scan of a real face: the models are shown, not offered as a download. The
-         stage of the first window and the step Registration are written by
+         The target of the first version is the first plane of the tests; the target of the
+         updated guide is the plane its own assembly plans. The order of the 14 points is the
+         one of the app, read from captures of the HoloLens. No hand is drawn, but tool, guide,
+         marker and key move as a hand would carry them (arcs, soft starts and stops, the tool
+         leaning to the operator and coming down along the axis of each divot), and the visor
+         turns a little to what its wearer looks at. One clip, Adjustment, whose last frame is
+         the rest pose: registration, alignment of the virtual model, target plane, guide,
+         marker, adjustment of the three screws (the blade plane is a rigid fit to the three
+         ball joints at every frame); its camera closes on the face and on the guide (rows
+         with k under 1). The window gives no RMSD value, and the distances on it are those of
+         the animation: the page says so. The face is a scan of a real face: the models are
+         shown, not offered as a download. The stage of the first window, the step
+         Registration and the last fact of the step Design are written by
          drafts/research/tools/make_guide_stage.py. -->
 
     <li class="work feature" id="cutting-guide">
@@ -190,22 +203,22 @@
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">Mandible</b><span class="hs-s">Printed, the guide rests on it</span></span>
           </div>
-          <div class="hs hs-l" slot="hotspot-5" data-group="guide" data-position="-0.0547m 0.0658m 0.0792m" data-normal="0.6595m -0.7202m 0.2153m">
+          <div class="hs hs-l" slot="hotspot-5" data-group="guide" data-position="-0.0348m 0.0726m 0.0685m" data-normal="0.5455m 0.309m 0.7791m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="5, Blade plane">5</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">Blade plane</b><span class="hs-s">Carries the slot and the marker</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-6" data-group="guide" data-position="-0.0338m 0.0412m 0.0708m" data-normal="0.6482m -0.7329m 0.2068m">
+          <div class="hs hs-r" slot="hotspot-6" data-group="guide" data-position="-0.031m 0.0607m 0.0756m" data-normal="0.4941m -0.5806m 0.6472m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="6, Adjusting screws">6</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">Adjusting screws</b><span class="hs-s">Three, each moves one ball joint</span></span>
           </div>
-          <div class="hs hs-l" slot="hotspot-7" data-group="marker" data-position="-0.0469m 0.0781m 0.0857m" data-normal="0.0057m 0.2913m 0.9566m">
+          <div class="hs hs-l" slot="hotspot-7" data-group="marker" data-position="-0.0666m 0.0516m 0.0816m" data-normal="-0.0632m 0.3342m 0.9404m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="7, Marker">7</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Marker</b><span class="hs-s">ArUco, 30 mm, or four passive spheres</span></span>
+            <span class="hs-box"><b class="hs-t">Marker</b><span class="hs-s">ArUco, 30 mm; passive spheres on the first version</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-8" data-group="ar" data-position="-0.0322m 0.0934m 0.0575m" data-normal="0.5455m 0.309m 0.7791m">
+          <div class="hs hs-r" slot="hotspot-8" data-group="ar" data-position="-0.0713m 0.0579m 0.0852m" data-normal="0.5455m 0.309m 0.7791m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="8, Target">8</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">Target</b><span class="hs-s">Planned plane and spheres, red to green</span></span>
@@ -215,7 +228,7 @@
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">App window</b><span class="hs-s">Turned to the wearer, it shows the distances</span></span>
           </div>
-          <div class="hs hs-l" slot="hotspot-10" data-group="headset" data-position="-0.0892m 0.1522m 0.1667m" data-normal="0.2469m 0.9234m -0.2939m">
+          <div class="hs hs-l" slot="hotspot-10" data-group="headset" data-position="-0.0904m 0.1454m 0.166m" data-normal="0.2675m 0.9055m -0.3293m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="10, HoloLens 2">10</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">HoloLens 2</b><span class="hs-s">Tracks the marker in use with its own sensors</span></span>
@@ -237,8 +250,8 @@
           <li data-orbit="-40deg 46deg" data-view="view from behind the headset"><img src="/assets/biomedical/cutting-guide/photos/shot-scene-visor.png" width="820" height="820" alt="The scene from behind the HoloLens 2: the window of the app turned to the wearer, the guide and the planned plane on the mandible past the visor" loading="lazy" /></li>
         </ul>
         </div>
-        <script type="application/json" class="clip-frames">[[0.0,1.2044,-0.067,0.1405,0.0271,0.0],[0.125,1.2044,-0.067,0.1405,0.0271,0.0],[0.25,1.1601,-0.0611,0.1403,0.0245,0.061],[0.375,1.0542,-0.0459,0.1398,0.0178,0.216],[0.5,0.9266,-0.0255,0.139,0.0088,0.425],[0.625,0.8076,-0.0038,0.1383,-0.0008,0.648],[0.75,0.716,0.0157,0.1376,-0.0092,0.844],[0.875,0.6612,0.0276,0.1371,-0.0148,0.972],[1.0,0.65,0.0305,0.137,-0.016,1.0],[1.125,0.65,0.0305,0.137,-0.016,1.0],[1.25,0.65,0.0305,0.137,-0.016,1.0],[1.375,0.65,0.0305,0.137,-0.016,1.0],[1.5,0.65,0.0305,0.137,-0.016,1.0],[1.625,0.65,0.0305,0.137,-0.016,1.0],[1.75,0.65,0.0305,0.137,-0.016,1.0],[1.875,0.65,0.0305,0.137,-0.016,1.0],[2.0,0.65,0.0305,0.137,-0.016,1.0],[2.125,0.65,0.0305,0.137,-0.016,1.0],[2.25,0.65,0.0305,0.137,-0.016,1.0],[2.375,0.65,0.0305,0.137,-0.016,1.0],[2.5,0.65,0.0305,0.137,-0.016,1.0],[2.625,0.65,0.0305,0.137,-0.016,1.0],[2.75,0.65,0.0305,0.137,-0.016,1.0],[2.875,0.65,0.0305,0.137,-0.016,1.0],[3.0,0.65,0.0305,0.137,-0.016,1.0],[3.125,0.65,0.0305,0.137,-0.016,1.0],[3.25,0.65,0.0305,0.137,-0.016,1.0],[3.375,0.65,0.0305,0.137,-0.016,1.0],[3.5,0.65,0.0305,0.137,-0.016,1.0],[3.625,0.65,0.0305,0.137,-0.016,1.0],[3.75,0.65,0.0305,0.137,-0.016,1.0],[3.875,0.65,0.0305,0.137,-0.016,1.0],[4.0,0.65,0.0305,0.137,-0.016,1.0],[4.125,0.65,0.0305,0.137,-0.016,1.0],[4.25,0.65,0.0305,0.137,-0.016,1.0],[4.375,0.65,0.0305,0.137,-0.016,1.0],[4.5,0.65,0.0305,0.137,-0.016,1.0],[4.625,0.65,0.0305,0.137,-0.016,1.0],[4.75,0.65,0.0305,0.137,-0.016,1.0],[4.875,0.65,0.0305,0.137,-0.016,1.0],[5.0,0.65,0.0305,0.137,-0.016,1.0],[5.125,0.65,0.0305,0.137,-0.016,1.0],[5.25,0.65,0.0305,0.137,-0.016,1.0],[5.375,0.65,0.0305,0.137,-0.016,1.0],[5.5,0.65,0.0305,0.137,-0.016,1.0],[5.625,0.65,0.0305,0.137,-0.016,1.0],[5.75,0.65,0.0305,0.137,-0.016,1.0],[5.875,0.65,0.0305,0.137,-0.016,1.0],[6.0,0.65,0.0305,0.137,-0.016,1.0],[6.125,0.65,0.0305,0.137,-0.016,1.0],[6.25,0.65,0.0305,0.137,-0.016,1.0],[6.375,0.65,0.0305,0.137,-0.016,1.0],[6.5,0.65,0.0305,0.137,-0.016,1.0],[6.625,0.65,0.0305,0.137,-0.016,1.0],[6.75,0.65,0.0305,0.137,-0.016,1.0],[6.875,0.65,0.0305,0.137,-0.016,1.0],[7.0,0.65,0.0305,0.137,-0.016,1.0],[7.125,0.65,0.0305,0.137,-0.016,1.0],[7.25,0.65,0.0305,0.137,-0.016,1.0],[7.375,0.65,0.0305,0.137,-0.016,1.0],[7.5,0.65,0.0305,0.137,-0.016,1.0],[7.625,0.65,0.0305,0.137,-0.016,1.0],[7.75,0.65,0.0305,0.137,-0.016,1.0],[7.875,0.65,0.0305,0.137,-0.016,1.0],[8.0,0.65,0.0305,0.137,-0.016,1.0],[8.125,0.65,0.0305,0.137,-0.016,1.0],[8.25,0.65,0.0305,0.137,-0.016,1.0],[8.375,0.65,0.0305,0.137,-0.016,1.0],[8.5,0.65,0.0305,0.137,-0.016,1.0],[8.625,0.65,0.0305,0.137,-0.016,1.0],[8.75,0.65,0.0305,0.137,-0.016,1.0],[8.875,0.65,0.0305,0.137,-0.016,1.0],[9.0,0.65,0.0305,0.137,-0.016,1.0],[9.125,0.65,0.0305,0.137,-0.016,1.0],[9.25,0.65,0.0305,0.137,-0.016,1.0],[9.375,0.65,0.0305,0.137,-0.016,1.0],[9.5,0.65,0.0305,0.137,-0.016,1.0],[9.625,0.65,0.0305,0.137,-0.016,1.0],[9.75,0.65,0.0305,0.137,-0.016,1.0],[9.875,0.65,0.0305,0.137,-0.016,1.0],[10.0,0.65,0.0305,0.137,-0.016,1.0],[10.125,0.65,0.0305,0.137,-0.016,1.0],[10.25,0.65,0.0305,0.137,-0.016,1.0],[10.375,0.65,0.0305,0.137,-0.016,1.0],[10.5,0.65,0.0305,0.137,-0.016,1.0],[10.625,0.65,0.0305,0.137,-0.016,1.0],[10.75,0.65,0.0305,0.137,-0.016,1.0],[10.875,0.65,0.0305,0.137,-0.016,1.0],[11.0,0.6477,0.0301,0.1371,-0.0156,1.0],[11.125,0.6368,0.0277,0.1375,-0.0141,1.0],[11.25,0.6188,0.0236,0.1382,-0.0116,1.0],[11.375,0.5958,0.0183,0.1391,-0.0082,1.0],[11.5,0.5701,0.0121,0.1402,-0.0043,1.0],[11.625,0.5435,0.0053,0.1414,-0.0,1.0],[11.75,0.5177,-0.0015,0.1426,0.0043,1.0],[11.875,0.4941,-0.0081,0.1437,0.0085,1.0],[12.0,0.4736,-0.0141,0.1447,0.0122,1.0],[12.125,0.4573,-0.019,0.1456,0.0154,1.0],[12.25,0.4459,-0.0226,0.1462,0.0176,1.0],[12.375,0.4404,-0.0243,0.1465,0.0187,1.0],[12.5,0.44,-0.0245,0.1465,0.0188,1.0],[12.625,0.44,-0.0245,0.1465,0.0188,1.0],[12.75,0.44,-0.0245,0.1465,0.0188,1.0],[12.875,0.44,-0.0245,0.1465,0.0188,1.0],[13.0,0.44,-0.0245,0.1465,0.0188,1.0],[13.125,0.44,-0.0245,0.1465,0.0188,1.0],[13.25,0.44,-0.0245,0.1465,0.0188,1.0],[13.375,0.4394,-0.0247,0.1466,0.019,1.0],[13.5,0.4319,-0.0284,0.1475,0.0211,1.0],[13.625,0.4188,-0.0349,0.1491,0.0251,1.0],[13.75,0.404,-0.0425,0.151,0.0296,1.0],[13.875,0.3907,-0.0495,0.1527,0.0339,1.0],[14.0,0.3819,-0.0543,0.1539,0.0368,1.0],[14.125,0.38,-0.0554,0.1541,0.0374,1.0],[14.25,0.38,-0.0554,0.1541,0.0374,1.0],[14.375,0.38,-0.0554,0.1541,0.0374,1.0],[14.5,0.38,-0.0554,0.1541,0.0374,1.0],[14.625,0.38,-0.0554,0.1541,0.0374,1.0],[14.75,0.3805,-0.0554,0.152,0.0387,1.0],[14.875,0.3831,-0.0553,0.1423,0.0445,1.0],[15.0,0.3869,-0.0551,0.1275,0.0533,1.0],[15.125,0.3914,-0.055,0.1107,0.0633,1.0],[15.25,0.3956,-0.0548,0.0949,0.0728,1.0],[15.375,0.3988,-0.0547,0.0831,0.0798,1.0],[15.5,0.4,-0.0547,0.0785,0.0825,1.0],[15.625,0.4,-0.0547,0.0785,0.0825,1.0],[15.75,0.4,-0.0547,0.0785,0.0825,1.0],[15.875,0.4,-0.0547,0.0785,0.0825,1.0],[16.0,0.4,-0.0547,0.0785,0.0825,1.0],[16.125,0.4,-0.0547,0.0785,0.0825,1.0],[16.25,0.4,-0.0547,0.0785,0.0825,1.0],[16.375,0.4,-0.0547,0.0785,0.0825,1.0],[16.5,0.4,-0.0547,0.0785,0.0825,1.0],[16.625,0.4,-0.0547,0.0785,0.0825,1.0],[16.75,0.4,-0.0547,0.0785,0.0825,1.0],[16.875,0.4,-0.0547,0.0785,0.0825,1.0],[17.0,0.4,-0.0547,0.0785,0.0825,1.0],[17.125,0.4,-0.0547,0.0785,0.0825,1.0],[17.25,0.4,-0.0547,0.0785,0.0825,1.0],[17.375,0.4,-0.0547,0.0785,0.0825,1.0],[17.5,0.4,-0.0547,0.0785,0.0825,1.0],[17.625,0.4,-0.0547,0.0785,0.0825,1.0],[17.75,0.4,-0.0547,0.0785,0.0825,1.0],[17.875,0.4,-0.0547,0.0785,0.0825,1.0],[18.0,0.4,-0.0547,0.0785,0.0825,1.0],[18.125,0.4,-0.0547,0.0785,0.0825,1.0],[18.25,0.4,-0.0547,0.0785,0.0825,1.0],[18.375,0.4,-0.0547,0.0785,0.0825,1.0],[18.5,0.4,-0.0547,0.0785,0.0825,1.0],[18.625,0.4,-0.0547,0.0785,0.0825,1.0],[18.75,0.4,-0.0547,0.0785,0.0825,1.0],[18.875,0.4,-0.0547,0.0785,0.0825,1.0],[19.0,0.4,-0.0547,0.0785,0.0825,1.0],[19.125,0.4,-0.0547,0.0785,0.0825,1.0],[19.25,0.4,-0.0547,0.0785,0.0825,1.0],[19.375,0.4,-0.0547,0.0785,0.0825,1.0],[19.5,0.4,-0.0547,0.0785,0.0825,1.0],[19.625,0.4,-0.0547,0.0785,0.0825,1.0],[19.75,0.3995,-0.0547,0.0803,0.0814,1.0],[19.875,0.3973,-0.0548,0.0885,0.0766,1.0],[20.0,0.3939,-0.0549,0.1013,0.0689,1.0],[20.125,0.3899,-0.055,0.1163,0.06,1.0],[20.25,0.3859,-0.0552,0.1314,0.051,1.0],[20.375,0.3826,-0.0553,0.1442,0.0433,1.0],[20.5,0.3805,-0.0554,0.1524,0.0385,1.0],[20.625,0.38,-0.0554,0.1541,0.0374,1.0],[20.75,0.38,-0.0554,0.1541,0.0374,1.0],[20.875,0.38,-0.0554,0.1541,0.0374,1.0],[21.0,0.38,-0.0554,0.1541,0.0374,1.0],[21.125,0.38,-0.0554,0.1541,0.0374,1.0],[21.25,0.38,-0.0554,0.1541,0.0374,1.0],[21.375,0.38,-0.0554,0.1541,0.0374,1.0],[21.5,0.38,-0.0554,0.1541,0.0374,1.0],[21.625,0.38,-0.0554,0.1541,0.0374,1.0],[21.75,0.38,-0.0554,0.1541,0.0374,1.0],[21.875,0.38,-0.0554,0.1541,0.0374,1.0],[22.0,0.38,-0.0554,0.1541,0.0374,1.0],[22.125,0.38,-0.0554,0.1541,0.0374,1.0],[22.25,0.38,-0.0554,0.1541,0.0374,1.0],[22.375,0.38,-0.0554,0.1541,0.0374,1.0],[22.5,0.38,-0.0554,0.1541,0.0374,1.0],[22.625,0.38,-0.0554,0.1541,0.0374,1.0],[22.75,0.38,-0.0554,0.1541,0.0374,1.0],[22.875,0.38,-0.0554,0.1541,0.0374,1.0],[23.0,0.38,-0.0554,0.1541,0.0374,1.0],[23.125,0.38,-0.0554,0.1541,0.0374,1.0],[23.25,0.38,-0.0554,0.1541,0.0374,1.0],[23.375,0.38,-0.0554,0.1541,0.0374,1.0],[23.5,0.38,-0.0554,0.1541,0.0374,1.0],[23.625,0.38,-0.0554,0.1541,0.0374,1.0],[23.75,0.38,-0.0554,0.1541,0.0374,1.0],[23.875,0.38,-0.0554,0.1541,0.0374,1.0],[24.0,0.38,-0.0554,0.1541,0.0374,1.0],[24.125,0.38,-0.0554,0.1541,0.0374,1.0],[24.25,0.38,-0.0554,0.1541,0.0374,1.0],[24.375,0.38,-0.0554,0.1541,0.0374,1.0],[24.5,0.38,-0.0554,0.1541,0.0374,1.0],[24.625,0.38,-0.0554,0.1541,0.0374,1.0],[24.75,0.38,-0.0554,0.1541,0.0374,1.0],[24.875,0.38,-0.0554,0.1541,0.0374,1.0],[25.0,0.38,-0.0554,0.1541,0.0374,1.0],[25.125,0.38,-0.0554,0.1541,0.0374,1.0],[25.25,0.38,-0.0554,0.1541,0.0374,1.0],[25.375,0.38,-0.0554,0.1541,0.0374,1.0],[25.5,0.38,-0.0554,0.1541,0.0374,1.0],[25.625,0.38,-0.0554,0.1541,0.0374,1.0],[25.75,0.38,-0.0554,0.1541,0.0374,1.0],[25.875,0.38,-0.0554,0.1541,0.0374,1.0],[26.0,0.38,-0.0554,0.1541,0.0374,1.0],[26.125,0.38,-0.0554,0.1541,0.0374,1.0],[26.25,0.38,-0.0554,0.1541,0.0374,1.0],[26.375,0.38,-0.0554,0.1541,0.0374,1.0],[26.5,0.38,-0.0554,0.1541,0.0374,1.0],[26.625,0.38,-0.0554,0.1541,0.0374,1.0],[26.75,0.38,-0.0554,0.1541,0.0374,1.0],[26.875,0.38,-0.0554,0.1541,0.0374,1.0],[27.0,0.38,-0.0554,0.1541,0.0374,1.0],[27.125,0.38,-0.0554,0.1541,0.0374,1.0],[27.25,0.38,-0.0554,0.1541,0.0374,1.0],[27.375,0.38,-0.0554,0.1541,0.0374,1.0],[27.5,0.38,-0.0554,0.1541,0.0374,1.0],[27.625,0.38,-0.0554,0.1541,0.0374,1.0],[27.75,0.38,-0.0554,0.1541,0.0374,1.0],[27.875,0.38,-0.0554,0.1541,0.0374,1.0],[28.0,0.38,-0.0554,0.1541,0.0374,1.0],[28.125,0.38,-0.0554,0.1541,0.0374,1.0],[28.25,0.38,-0.0554,0.1541,0.0374,1.0],[28.375,0.38,-0.0554,0.1541,0.0374,1.0],[28.5,0.38,-0.0554,0.1541,0.0374,1.0],[28.625,0.38,-0.0554,0.1541,0.0374,1.0],[28.75,0.38,-0.0554,0.1541,0.0374,1.0],[28.875,0.38,-0.0554,0.1541,0.0374,1.0],[29.0,0.38,-0.0554,0.1541,0.0374,1.0],[29.125,0.38,-0.0554,0.1541,0.0374,1.0],[29.25,0.38,-0.0554,0.1541,0.0374,1.0],[29.375,0.38,-0.0554,0.1541,0.0374,1.0],[29.5,0.38,-0.0554,0.1541,0.0374,1.0],[29.625,0.38,-0.0554,0.1541,0.0374,1.0],[29.75,0.38,-0.0554,0.1541,0.0374,1.0],[29.875,0.38,-0.0554,0.1541,0.0374,1.0],[30.0,0.3928,-0.0558,0.1538,0.0412,0.966],[30.125,0.4561,-0.0576,0.1525,0.0584,0.811],[30.25,0.5689,-0.0602,0.1506,0.0837,0.583],[30.375,0.7224,-0.0631,0.1485,0.1111,0.336],[30.5,0.8851,-0.0655,0.1467,0.1344,0.126],[30.625,0.9914,-0.0669,0.1457,0.1474,0.009],[30.75,1.0,-0.067,0.1456,0.1484,0.0]]</script>
-        <script type="application/json" class="clip-phases">[[0,"Registration"],[10.58,"Alignment"],[13.42,"Target plane"],[14.67,"Guide"],[17.67,"Marker"],[20.5,"Adjustment"]]</script>
+        <script type="application/json" class="clip-frames">[[0.0,1.2054,-0.064,0.1355,0.0284,0.0],[0.125,1.2053,-0.0639,0.1354,0.0285,0.0],[0.25,1.1609,-0.0582,0.1355,0.0258,0.061],[0.375,1.0548,-0.0435,0.1357,0.0189,0.216],[0.5,0.9269,-0.0237,0.136,0.0096,0.425],[0.625,0.8078,-0.0027,0.1364,-0.0003,0.648],[0.75,0.7158,0.0158,0.1367,-0.009,0.844],[0.875,0.6614,0.0279,0.137,-0.0147,0.972],[1.0,0.65,0.0305,0.137,-0.016,1.0],[1.125,0.65,0.0305,0.137,-0.016,1.0],[1.25,0.65,0.0305,0.137,-0.016,1.0],[1.375,0.65,0.0305,0.137,-0.016,1.0],[1.5,0.65,0.0305,0.137,-0.016,1.0],[1.625,0.65,0.0305,0.137,-0.016,1.0],[1.75,0.65,0.0305,0.137,-0.016,1.0],[1.875,0.65,0.0305,0.137,-0.016,1.0],[2.0,0.65,0.0305,0.137,-0.016,1.0],[2.125,0.65,0.0305,0.137,-0.016,1.0],[2.25,0.65,0.0305,0.137,-0.016,1.0],[2.375,0.65,0.0305,0.137,-0.016,1.0],[2.5,0.65,0.0305,0.137,-0.016,1.0],[2.625,0.65,0.0305,0.137,-0.016,1.0],[2.75,0.65,0.0305,0.137,-0.016,1.0],[2.875,0.65,0.0305,0.137,-0.016,1.0],[3.0,0.65,0.0305,0.137,-0.016,1.0],[3.125,0.65,0.0305,0.137,-0.016,1.0],[3.25,0.65,0.0305,0.137,-0.016,1.0],[3.375,0.65,0.0305,0.137,-0.016,1.0],[3.5,0.65,0.0305,0.137,-0.016,1.0],[3.625,0.65,0.0305,0.137,-0.016,1.0],[3.75,0.65,0.0305,0.137,-0.016,1.0],[3.875,0.65,0.0305,0.137,-0.016,1.0],[4.0,0.65,0.0305,0.137,-0.016,1.0],[4.125,0.65,0.0305,0.137,-0.016,1.0],[4.25,0.65,0.0305,0.137,-0.016,1.0],[4.375,0.65,0.0305,0.137,-0.016,1.0],[4.5,0.65,0.0305,0.137,-0.016,1.0],[4.625,0.65,0.0305,0.137,-0.016,1.0],[4.75,0.65,0.0305,0.137,-0.016,1.0],[4.875,0.65,0.0305,0.137,-0.016,1.0],[5.0,0.65,0.0305,0.137,-0.016,1.0],[5.125,0.65,0.0305,0.137,-0.016,1.0],[5.25,0.65,0.0305,0.137,-0.016,1.0],[5.375,0.65,0.0305,0.137,-0.016,1.0],[5.5,0.65,0.0305,0.137,-0.016,1.0],[5.625,0.65,0.0305,0.137,-0.016,1.0],[5.75,0.65,0.0305,0.137,-0.016,1.0],[5.875,0.65,0.0305,0.137,-0.016,1.0],[6.0,0.65,0.0305,0.137,-0.016,1.0],[6.125,0.65,0.0305,0.137,-0.016,1.0],[6.25,0.65,0.0305,0.137,-0.016,1.0],[6.375,0.65,0.0305,0.137,-0.016,1.0],[6.5,0.65,0.0305,0.137,-0.016,1.0],[6.625,0.65,0.0305,0.137,-0.016,1.0],[6.75,0.65,0.0305,0.137,-0.016,1.0],[6.875,0.65,0.0305,0.137,-0.016,1.0],[7.0,0.65,0.0305,0.137,-0.016,1.0],[7.125,0.65,0.0305,0.137,-0.016,1.0],[7.25,0.65,0.0305,0.137,-0.016,1.0],[7.375,0.65,0.0305,0.137,-0.016,1.0],[7.5,0.65,0.0305,0.137,-0.016,1.0],[7.625,0.65,0.0305,0.137,-0.016,1.0],[7.75,0.65,0.0305,0.137,-0.016,1.0],[7.875,0.65,0.0305,0.137,-0.016,1.0],[8.0,0.65,0.0305,0.137,-0.016,1.0],[8.125,0.65,0.0305,0.137,-0.016,1.0],[8.25,0.65,0.0305,0.137,-0.016,1.0],[8.375,0.65,0.0305,0.137,-0.016,1.0],[8.5,0.65,0.0305,0.137,-0.016,1.0],[8.625,0.65,0.0305,0.137,-0.016,1.0],[8.75,0.65,0.0305,0.137,-0.016,1.0],[8.875,0.65,0.0305,0.137,-0.016,1.0],[9.0,0.65,0.0305,0.137,-0.016,1.0],[9.125,0.65,0.0305,0.137,-0.016,1.0],[9.25,0.65,0.0305,0.137,-0.016,1.0],[9.375,0.65,0.0305,0.137,-0.016,1.0],[9.5,0.65,0.0305,0.137,-0.016,1.0],[9.625,0.65,0.0305,0.137,-0.016,1.0],[9.75,0.65,0.0305,0.137,-0.016,1.0],[9.875,0.65,0.0305,0.137,-0.016,1.0],[10.0,0.65,0.0305,0.137,-0.016,1.0],[10.125,0.65,0.0305,0.137,-0.016,1.0],[10.25,0.65,0.0305,0.137,-0.016,1.0],[10.375,0.65,0.0305,0.137,-0.016,1.0],[10.5,0.65,0.0305,0.137,-0.016,1.0],[10.625,0.65,0.0305,0.137,-0.016,1.0],[10.75,0.65,0.0305,0.137,-0.016,1.0],[10.875,0.65,0.0305,0.137,-0.016,1.0],[11.0,0.65,0.0305,0.137,-0.016,1.0],[11.125,0.65,0.0305,0.137,-0.016,1.0],[11.25,0.65,0.0305,0.137,-0.016,1.0],[11.375,0.65,0.0305,0.137,-0.016,1.0],[11.5,0.65,0.0305,0.137,-0.016,1.0],[11.625,0.65,0.0305,0.137,-0.016,1.0],[11.75,0.65,0.0305,0.137,-0.016,1.0],[11.875,0.65,0.0305,0.137,-0.016,1.0],[12.0,0.65,0.0305,0.137,-0.016,1.0],[12.125,0.65,0.0305,0.137,-0.016,1.0],[12.25,0.65,0.0305,0.137,-0.016,1.0],[12.375,0.65,0.0305,0.137,-0.016,1.0],[12.5,0.65,0.0305,0.137,-0.016,1.0],[12.625,0.65,0.0305,0.137,-0.016,1.0],[12.75,0.65,0.0305,0.137,-0.016,1.0],[12.875,0.65,0.0305,0.137,-0.016,1.0],[13.0,0.65,0.0305,0.137,-0.016,1.0],[13.125,0.65,0.0305,0.137,-0.016,1.0],[13.25,0.65,0.0305,0.137,-0.016,1.0],[13.375,0.65,0.0305,0.137,-0.016,1.0],[13.5,0.65,0.0305,0.137,-0.016,1.0],[13.625,0.65,0.0305,0.137,-0.016,1.0],[13.75,0.65,0.0305,0.137,-0.016,1.0],[13.875,0.65,0.0305,0.137,-0.016,1.0],[14.0,0.65,0.0305,0.137,-0.016,1.0],[14.125,0.65,0.0305,0.137,-0.016,1.0],[14.25,0.65,0.0305,0.137,-0.016,1.0],[14.375,0.65,0.0305,0.137,-0.016,1.0],[14.5,0.65,0.0305,0.137,-0.016,1.0],[14.625,0.65,0.0305,0.137,-0.016,1.0],[14.75,0.65,0.0305,0.137,-0.016,1.0],[14.875,0.65,0.0305,0.137,-0.016,1.0],[15.0,0.65,0.0305,0.137,-0.016,1.0],[15.125,0.65,0.0305,0.137,-0.016,1.0],[15.25,0.65,0.0305,0.137,-0.016,1.0],[15.375,0.65,0.0305,0.137,-0.016,1.0],[15.5,0.65,0.0305,0.137,-0.016,1.0],[15.625,0.65,0.0305,0.137,-0.016,1.0],[15.75,0.65,0.0305,0.137,-0.016,1.0],[15.875,0.65,0.0305,0.137,-0.016,1.0],[16.0,0.65,0.0305,0.137,-0.016,1.0],[16.125,0.6477,0.0301,0.1371,-0.0156,1.0],[16.25,0.6368,0.0277,0.1375,-0.0141,1.0],[16.375,0.6188,0.0236,0.1382,-0.0116,1.0],[16.5,0.5958,0.0183,0.1391,-0.0082,1.0],[16.625,0.5701,0.0121,0.1402,-0.0043,1.0],[16.75,0.5435,0.0053,0.1414,-0.0,1.0],[16.875,0.5177,-0.0015,0.1426,0.0043,1.0],[17.0,0.4941,-0.0081,0.1437,0.0085,1.0],[17.125,0.4736,-0.0141,0.1447,0.0122,1.0],[17.25,0.4573,-0.019,0.1456,0.0154,1.0],[17.375,0.4459,-0.0226,0.1462,0.0176,1.0],[17.5,0.4404,-0.0243,0.1465,0.0187,1.0],[17.625,0.44,-0.0245,0.1465,0.0188,1.0],[17.75,0.44,-0.0245,0.1465,0.0188,1.0],[17.875,0.44,-0.0245,0.1465,0.0188,1.0],[18.0,0.44,-0.0245,0.1465,0.0188,1.0],[18.125,0.44,-0.0245,0.1465,0.0188,1.0],[18.25,0.44,-0.0245,0.1465,0.0188,1.0],[18.375,0.44,-0.0245,0.1465,0.0188,1.0],[18.5,0.4394,-0.0247,0.1466,0.019,1.0],[18.625,0.4319,-0.0284,0.1475,0.0211,1.0],[18.75,0.4188,-0.0349,0.1491,0.0251,1.0],[18.875,0.404,-0.0425,0.151,0.0296,1.0],[19.0,0.3907,-0.0495,0.1527,0.0339,1.0],[19.125,0.3819,-0.0543,0.1539,0.0368,1.0],[19.25,0.38,-0.0554,0.1541,0.0374,1.0],[19.375,0.38,-0.0554,0.1541,0.0374,1.0],[19.5,0.38,-0.0554,0.1541,0.0374,1.0],[19.625,0.38,-0.0554,0.1541,0.0374,1.0],[19.75,0.38,-0.0554,0.1541,0.0374,1.0],[19.875,0.3805,-0.0553,0.1518,0.0387,1.0],[20.0,0.3831,-0.0552,0.1409,0.0445,1.0],[20.125,0.3869,-0.055,0.1243,0.0534,1.0],[20.25,0.3914,-0.0548,0.1054,0.0635,1.0],[20.375,0.3956,-0.0545,0.0876,0.0731,1.0],[20.5,0.3988,-0.0544,0.0745,0.0801,1.0],[20.625,0.4,-0.0543,0.0693,0.0829,1.0],[20.75,0.4,-0.0543,0.0693,0.0829,1.0],[20.875,0.4,-0.0543,0.0693,0.0829,1.0],[21.0,0.4,-0.0543,0.0693,0.0829,1.0],[21.125,0.4,-0.0543,0.0693,0.0829,1.0],[21.25,0.4,-0.0543,0.0693,0.0829,1.0],[21.375,0.4,-0.0543,0.0693,0.0829,1.0],[21.5,0.4,-0.0543,0.0693,0.0829,1.0],[21.625,0.4,-0.0543,0.0693,0.0829,1.0],[21.75,0.4,-0.0543,0.0693,0.0829,1.0],[21.875,0.4,-0.0543,0.0693,0.0829,1.0],[22.0,0.4,-0.0543,0.0693,0.0829,1.0],[22.125,0.4,-0.0543,0.0693,0.0829,1.0],[22.25,0.4,-0.0543,0.0693,0.0829,1.0],[22.375,0.4,-0.0543,0.0693,0.0829,1.0],[22.5,0.4,-0.0543,0.0693,0.0829,1.0],[22.625,0.4,-0.0543,0.0693,0.0829,1.0],[22.75,0.4,-0.0543,0.0693,0.0829,1.0],[22.875,0.4,-0.0543,0.0693,0.0829,1.0],[23.0,0.4,-0.0543,0.0693,0.0829,1.0],[23.125,0.4,-0.0543,0.0693,0.0829,1.0],[23.25,0.4,-0.0543,0.0693,0.0829,1.0],[23.375,0.4,-0.0543,0.0693,0.0829,1.0],[23.5,0.4,-0.0543,0.0693,0.0829,1.0],[23.625,0.4,-0.0543,0.0693,0.0829,1.0],[23.75,0.4,-0.0543,0.0693,0.0829,1.0],[23.875,0.4,-0.0543,0.0693,0.0829,1.0],[24.0,0.4,-0.0543,0.0693,0.0829,1.0],[24.125,0.4,-0.0543,0.0693,0.0829,1.0],[24.25,0.4,-0.0543,0.0693,0.0829,1.0],[24.375,0.4,-0.0543,0.0693,0.0829,1.0],[24.5,0.4,-0.0543,0.0693,0.0829,1.0],[24.625,0.4,-0.0543,0.0693,0.0829,1.0],[24.75,0.4,-0.0543,0.0693,0.0829,1.0],[24.875,0.3995,-0.0543,0.0713,0.0818,1.0],[25.0,0.3973,-0.0545,0.0805,0.0769,1.0],[25.125,0.3939,-0.0546,0.0948,0.0692,1.0],[25.25,0.3899,-0.0548,0.1117,0.0601,1.0],[25.375,0.3859,-0.0551,0.1286,0.0511,1.0],[25.5,0.3826,-0.0552,0.143,0.0434,1.0],[25.625,0.3805,-0.0554,0.1522,0.0385,1.0],[25.75,0.38,-0.0554,0.1541,0.0374,1.0],[25.875,0.38,-0.0554,0.1541,0.0374,1.0],[26.0,0.38,-0.0554,0.1541,0.0374,1.0],[26.125,0.38,-0.0554,0.1541,0.0374,1.0],[26.25,0.38,-0.0554,0.1541,0.0374,1.0],[26.375,0.38,-0.0554,0.1541,0.0374,1.0],[26.5,0.38,-0.0554,0.1541,0.0374,1.0],[26.625,0.38,-0.0554,0.1541,0.0374,1.0],[26.75,0.38,-0.0554,0.1541,0.0374,1.0],[26.875,0.38,-0.0554,0.1541,0.0374,1.0],[27.0,0.38,-0.0554,0.1541,0.0374,1.0],[27.125,0.38,-0.0554,0.1541,0.0374,1.0],[27.25,0.38,-0.0554,0.1541,0.0374,1.0],[27.375,0.38,-0.0554,0.1541,0.0374,1.0],[27.5,0.38,-0.0554,0.1541,0.0374,1.0],[27.625,0.38,-0.0554,0.1541,0.0374,1.0],[27.75,0.38,-0.0554,0.1541,0.0374,1.0],[27.875,0.38,-0.0554,0.1541,0.0374,1.0],[28.0,0.38,-0.0554,0.1541,0.0374,1.0],[28.125,0.38,-0.0554,0.1541,0.0374,1.0],[28.25,0.38,-0.0554,0.1541,0.0374,1.0],[28.375,0.38,-0.0554,0.1541,0.0374,1.0],[28.5,0.38,-0.0554,0.1541,0.0374,1.0],[28.625,0.38,-0.0554,0.1541,0.0374,1.0],[28.75,0.38,-0.0554,0.1541,0.0374,1.0],[28.875,0.38,-0.0554,0.1541,0.0374,1.0],[29.0,0.38,-0.0554,0.1541,0.0374,1.0],[29.125,0.38,-0.0554,0.1541,0.0374,1.0],[29.25,0.38,-0.0554,0.1541,0.0374,1.0],[29.375,0.38,-0.0554,0.1541,0.0374,1.0],[29.5,0.38,-0.0554,0.1541,0.0374,1.0],[29.625,0.38,-0.0554,0.1541,0.0374,1.0],[29.75,0.38,-0.0554,0.1541,0.0374,1.0],[29.875,0.38,-0.0554,0.1541,0.0374,1.0],[30.0,0.38,-0.0554,0.1541,0.0374,1.0],[30.125,0.38,-0.0554,0.1541,0.0374,1.0],[30.25,0.38,-0.0554,0.1541,0.0374,1.0],[30.375,0.38,-0.0554,0.1541,0.0374,1.0],[30.5,0.38,-0.0554,0.1541,0.0374,1.0],[30.625,0.38,-0.0554,0.1541,0.0374,1.0],[30.75,0.38,-0.0554,0.1541,0.0374,1.0],[30.875,0.38,-0.0554,0.1541,0.0374,1.0],[31.0,0.38,-0.0554,0.1541,0.0374,1.0],[31.125,0.38,-0.0554,0.1541,0.0374,1.0],[31.25,0.38,-0.0554,0.1541,0.0374,1.0],[31.375,0.38,-0.0554,0.1541,0.0374,1.0],[31.5,0.38,-0.0554,0.1541,0.0374,1.0],[31.625,0.38,-0.0554,0.1541,0.0374,1.0],[31.75,0.38,-0.0554,0.1541,0.0374,1.0],[31.875,0.38,-0.0554,0.1541,0.0374,1.0],[32.0,0.38,-0.0554,0.1541,0.0374,1.0],[32.125,0.38,-0.0554,0.1541,0.0374,1.0],[32.25,0.38,-0.0554,0.1541,0.0374,1.0],[32.375,0.38,-0.0554,0.1541,0.0374,1.0],[32.5,0.38,-0.0554,0.1541,0.0374,1.0],[32.625,0.38,-0.0554,0.1541,0.0374,1.0],[32.75,0.38,-0.0554,0.1541,0.0374,1.0],[32.875,0.38,-0.0554,0.1541,0.0374,1.0],[33.0,0.38,-0.0554,0.1541,0.0374,1.0],[33.125,0.38,-0.0554,0.1541,0.0374,1.0],[33.25,0.38,-0.0554,0.1541,0.0374,1.0],[33.375,0.38,-0.0554,0.1541,0.0374,1.0],[33.5,0.38,-0.0554,0.1541,0.0374,1.0],[33.625,0.38,-0.0554,0.1541,0.0374,1.0],[33.75,0.38,-0.0554,0.1541,0.0374,1.0],[33.875,0.38,-0.0554,0.1541,0.0374,1.0],[34.0,0.38,-0.0554,0.1541,0.0374,1.0],[34.125,0.38,-0.0554,0.1541,0.0374,1.0],[34.25,0.38,-0.0554,0.1541,0.0374,1.0],[34.375,0.38,-0.0554,0.1541,0.0374,1.0],[34.5,0.38,-0.0554,0.1541,0.0374,1.0],[34.625,0.38,-0.0554,0.1541,0.0374,1.0],[34.75,0.38,-0.0554,0.1541,0.0374,1.0],[34.875,0.38,-0.0554,0.1541,0.0374,1.0],[35.0,0.38,-0.0554,0.1541,0.0374,1.0],[35.125,0.38,-0.0554,0.1541,0.0374,1.0],[35.25,0.38,-0.0554,0.1541,0.0374,1.0],[35.375,0.38,-0.0554,0.1541,0.0374,1.0],[35.5,0.38,-0.0554,0.1541,0.0374,1.0],[35.625,0.38,-0.0554,0.1541,0.0374,1.0],[35.75,0.38,-0.0554,0.1541,0.0374,1.0],[35.875,0.38,-0.0554,0.1541,0.0374,1.0],[36.0,0.38,-0.0554,0.1541,0.0374,1.0],[36.125,0.38,-0.0554,0.1541,0.0374,1.0],[36.25,0.38,-0.0554,0.1541,0.0374,1.0],[36.375,0.38,-0.0554,0.1541,0.0374,1.0],[36.5,0.38,-0.0554,0.1541,0.0374,1.0],[36.625,0.38,-0.0554,0.1541,0.0374,1.0],[36.75,0.3833,-0.0555,0.154,0.0384,0.991],[36.875,0.4294,-0.0564,0.1529,0.0516,0.874],[37.0,0.526,-0.0584,0.151,0.0752,0.664],[37.125,0.668,-0.0609,0.1491,0.1028,0.417],[37.25,0.8332,-0.0633,0.1477,0.1281,0.189],[37.375,0.9674,-0.0651,0.1469,0.145,0.034],[37.5,1.0,-0.0656,0.1469,0.1486,0.0],[37.542,1.0,-0.0656,0.147,0.1486,0.0]]</script>
+        <script type="application/json" class="clip-phases">[[0,"Registration"],[15.71,"Alignment"],[18.54,"Target plane"],[19.79,"Guide"],[22.79,"Marker"],[25.62,"Adjustment"]]</script>
         <div class="mv-parts">
           <span class="parts-t">Parts</span>
           <button type="button" class="mv-part" data-group="face" aria-pressed="true">Face</button>
@@ -250,8 +263,10 @@
           <button type="button" class="mv-part" data-group="headset" aria-pressed="true">HoloLens 2</button>
           <button type="button" class="mv-part" data-group="virtual" aria-pressed="true">Virtual model</button>
           <button type="button" class="mv-part" data-group="ar" aria-pressed="true">Holograms</button>
+          <span class="parts-t">Guide</span>
+          <ul class="surf ptr" aria-label="Version of the guide"><li><button type="button" data-guide="new" aria-pressed="true">Updated</button></li><li><button type="button" data-guide="old" aria-pressed="false">First version</button></li></ul>
           <span class="parts-t">Markers</span>
-          <ul class="surf ptr" aria-label="Version of the markers"><li><button type="button" data-tool="aruco" aria-pressed="true">ArUco</button></li><li><button type="button" data-tool="spheres" aria-pressed="false">Passive spheres</button></li></ul>
+          <ul class="surf ptr" aria-label="Version of the markers"><li><button type="button" data-tool="aruco" aria-pressed="true">ArUco</button></li><li><button type="button" data-tool="spheres" aria-pressed="false" disabled title="The updated guide has an ArUco marker only">Passive spheres</button></li></ul>
         </div>
         <ul class="legend legend-2">
           <li data-group="face"><button type="button" data-spot="1" aria-pressed="false"><b>1</b><span>Face<span class="legend-s">, Printed, with divots on 14 landmarks</span></span></button></li>
@@ -260,7 +275,7 @@
           <li data-group="mandible"><button type="button" data-spot="4" aria-pressed="false"><b>4</b><span>Mandible<span class="legend-s">, Printed, the guide rests on it</span></span></button></li>
           <li data-group="guide"><button type="button" data-spot="5" aria-pressed="false"><b>5</b><span>Blade plane<span class="legend-s">, Carries the slot and the marker</span></span></button></li>
           <li data-group="guide"><button type="button" data-spot="6" aria-pressed="false"><b>6</b><span>Adjusting screws<span class="legend-s">, Three, each moves one ball joint</span></span></button></li>
-          <li data-group="marker"><button type="button" data-spot="7" aria-pressed="false"><b>7</b><span>Marker<span class="legend-s">, ArUco, 30 mm, or four passive spheres</span></span></button></li>
+          <li data-group="marker"><button type="button" data-spot="7" aria-pressed="false"><b>7</b><span>Marker<span class="legend-s">, ArUco, 30 mm; passive spheres on the first version</span></span></button></li>
           <li data-group="ar"><button type="button" data-spot="8" aria-pressed="false"><b>8</b><span>Target<span class="legend-s">, Planned plane and spheres, red to green</span></span></button></li>
           <li data-group="ar"><button type="button" data-spot="9" aria-pressed="false"><b>9</b><span>App window<span class="legend-s">, Turned to the wearer, it shows the distances</span></span></button></li>
           <li data-group="headset"><button type="button" data-spot="10" aria-pressed="false"><b>10</b><span>HoloLens 2<span class="legend-s">, Tracks the marker in use with its own sensors</span></span></button></li>
@@ -270,7 +285,7 @@
         <noscript><div class="mv-poster">The 3D preview requires JavaScript</div></noscript>
         </div>
         <div class="win-status">
-          <p class="status-text">An illustration on the CAD parts of the study: mockup, guide, markers and tool are the real ones. No operator is drawn, so tool, guide and key move on their own, and the key stands for the tool that turns the screws. Virtual model, numbers and window are redrawn from the app, and the 14 points are taken in the order the app asks for. The window gives no RMSD value; the distances on it are those of this animation, not measurements. The published tests used ArUco markers: the version with passive spheres is not part of them and is shown without results.</p>
+          <p class="status-text">An illustration on the CAD parts of the study: mockup, guides, markers and tool are the real ones. The chips under Guide choose between the updated guide, the one in the figures of the article, and the first version, an earlier and larger design. No operator is drawn, so tool, guide and key move on their own, and the key stands for the tool that turns the screws. Virtual model, numbers and window are redrawn from the app; the window gives no RMSD value, and its distances are those of this animation, not measurements. The tests used ArUco markers: the passive spheres, made for the first version, are not part of them and are shown without results.</p>
         </div>
         </div>
         </div>
@@ -289,13 +304,13 @@
               <h3>A slot that can move</h3>
               <p class="lead">The guide keeps what ten published guides for the jaw share, a seat on the bone, a fixing screw and a slot for the saw blade, but lets the slot move.</p>
               <ul class="spec"><li><b>10</b><span>published guides analysed</span></li><li><b>3</b><span>conical pins on the anchoring support</span></li><li><b>3</b><span>adjusting screws that move the blade plane</span></li><li><b>1</b><span>fixation screw into the bone</span></li></ul>
-              <ul class="step-facts"><li>No anatomical fit is needed.</li><li>Drawn in SolidWorks, printed in PLA on a Prusa MK3S.</li></ul>
+              <ul class="step-facts"><li>No anatomical fit is needed.</li><li>Drawn in SolidWorks, printed in PLA on a Prusa MK3S.</li><li>The scene opens on the updated guide, the one in the figures of the article. The chip First version shows the earlier, larger design, also shown alone below.</li></ul>
             </li>
             <li class="step" data-flow="1"><p class="step-n">02 <span>Registration</span></p>
               <h3>Holograms on the patient</h3>
               <p class="lead">The app shows a virtual face with 14 numbered landmarks. The operator touches the same points on the head with a tracked tool, always in the same order, from between the eyes down to the chin. Matching the two sets moves the virtual face, the mandible and the planned cutting planes onto the patient as one rigid body.</p>
               <ul class="spec"><li><b>14</b><span>cephalometric landmarks, taken in a fixed order</span></li><li><b>1</b><span>registration per feedback mode, reused for all targets</span></li><li><b>HoloLens 2</b><span>inside-out tracking, no external cameras</span></li><li><b>RMSD</b><span>fit of the registration, equation 2</span></li></ul>
-              <ul class="step-facts"><li>In the published tests the tool and the guide carry ArUco markers.</li><li>The scene also shows the version with passive spherical markers, designed for the same tool and guide. It is not part of the published tests and is shown without results.</li></ul>
+              <ul class="step-facts"><li>In the published tests the tool and the guide carry ArUco markers.</li><li>The scene also shows passive spherical markers, designed for the same tool and for the first version of the guide. They are not part of the published tests and are shown without results.</li></ul>
             </li>
             <li class="step" data-flow="2"><p class="step-n">03 <span>Guidance</span></p>
               <h3>Setting the screws with feedback</h3>
@@ -325,9 +340,9 @@
       </div>
 
       <section class="sub" id="guide">
-        <h3>The guide alone</h3>
-        <p class="lead">The guide as printed for the tests, without the mockup: turn it to see the
-          three pins that rest on the bone and the ball joints that carry the blade plane.</p>
+        <h3>The first version alone</h3>
+        <p class="lead">The first version of the guide, without the mockup: turn it to see
+          the three pins that rest on the bone and the ball joints that carry the blade plane.</p>
         <div class="win">
         <div class="win-bar"><div class="win-head"><p class="win-name">Cutting guide</p></div></div>
         <div class="win-tools"></div>
@@ -397,8 +412,8 @@
         <noscript><div class="mv-poster">The 3D preview requires JavaScript</div></noscript>
         </div>
         <div class="win-status">
-          <p class="status-text">The adjustable guide as printed for the tests: the blade plane
-            hangs from three ball-head screws threaded into the anchoring support.</p>
+          <p class="status-text">The first version of the adjustable guide: the blade
+            plane hangs from three ball-head screws threaded into the anchoring support.</p>
         </div>
         </div>
       </section>
@@ -424,20 +439,24 @@
 </footer>
 
 <script>
-/* The two versions of the markers. The tool and the marker of the guide are in the file twice, with ArUco
-   markers and with passive spheres, and the scene shows one version at a time: every material of a version
-   is named tool--version--group--..., and those of the version that is not chosen are drawn with no alpha.
-   The group is the one of the part chips (marker, tools, ar), which model-stage.js does not see under this
-   prefix: so a material is drawn when its version is the chosen one and the chip of its group is on.
-   model-tone.js has already corrected the colours when this runs, so what is remembered here is the
-   corrected colour. */
+/* The guide and its markers. The scene holds two guides (new: the updated one; old: the first version) and the
+   markers of tool and guide twice (aruco, spheres), and shows one of each: every material that belongs to a
+   choice is named tool--tags--group--..., tags joined by a dot, and it is drawn only if each tag is one of
+   the two values chosen; the others are drawn with no alpha. The group is the one of the part chips (guide,
+   marker, tools, ar, virtual), which model-stage.js does not see under this prefix: so a material is drawn
+   when its tags are chosen and the chip of its group is on. The updated guide has an ArUco marker only: with
+   it the chip of the spheres is off. The pins that sit on the guide move with the choice. model-tone.js has
+   already corrected the colours when this runs, so what is remembered here is the corrected colour. */
 (function () {
   var viewer = document.getElementById('mv-positioning');
   var picks = Array.prototype.slice.call(document.querySelectorAll('.ptr button'));
   if (!viewer || !picks.length) return;
   var win = viewer.closest ? viewer.closest('.win') : null;
   var chips = win ? Array.prototype.slice.call(win.querySelectorAll('.mv-part')) : [];
-  var saved = {}, chosen = picks[0].getAttribute('data-tool');
+  var PINS = {"old":{"5":["-0.0547m 0.0658m 0.0792m","0.6595m -0.7202m 0.2153m"],"6":["-0.0338m 0.0412m 0.0708m","0.6482m -0.7329m 0.2068m"],"7":["-0.0469m 0.0781m 0.0857m","0.0057m 0.2913m 0.9566m"],"8":["-0.0322m 0.0934m 0.0575m","0.5455m 0.309m 0.7791m"]},"new":{"5":["-0.0348m 0.0726m 0.0685m","0.5455m 0.309m 0.7791m"],"6":["-0.031m 0.0607m 0.0756m","0.4941m -0.5806m 0.6472m"],"7":["-0.0666m 0.0516m 0.0816m","-0.0632m 0.3342m 0.9404m"],"8":["-0.0713m 0.0579m 0.0852m","0.5455m 0.309m 0.7791m"]}};
+  var saved = {}, choice = { guide: 'new', marker: 'aruco' };
+  function kind(b) { return b.hasAttribute('data-guide') ? 'guide' : 'marker'; }
+  function value(b) { return b.getAttribute('data-guide') || b.getAttribute('data-tool'); }
   function groupOn(group) {
     for (var i = 0; i < chips.length; i++) {
       if (chips[i].getAttribute('data-group') === group) return chips[i].getAttribute('aria-pressed') === 'true';
@@ -453,17 +472,23 @@
     return saved[m.name];
   }
   function apply() {
+    if (choice.guide === 'new') choice.marker = 'aruco';
     picks.forEach(function (b) {
-      b.setAttribute('aria-pressed', b.getAttribute('data-tool') === chosen ? 'true' : 'false');
+      b.setAttribute('aria-pressed', choice[kind(b)] === value(b) ? 'true' : 'false');
+      if (b.getAttribute('data-tool') === 'spheres') b.disabled = choice.guide === 'new';
     });
     var model = viewer.model;
     if (!model || !model.materials) return;
     model.materials.forEach(function (m) {
       if (!m.name || m.name.lastIndexOf('tool--', 0) !== 0) return;
-      var part = m.name.split('--');
+      var part = m.name.split('--'), tags = part[1].split('.');
       var was = remember(m);
       if (!was) return;
-      if (part[1] === chosen && groupOn(part[2])) {
+      var on = groupOn(part[2]);
+      for (var i = 0; i < tags.length; i++) {
+        if (tags[i] !== choice.guide && tags[i] !== choice.marker) on = false;
+      }
+      if (on) {
         m.setAlphaMode(was.mode);
         m.pbrMetallicRoughness.setBaseColorFactor(was.factor);
       } else {
@@ -471,9 +496,15 @@
         m.pbrMetallicRoughness.setBaseColorFactor([was.factor[0], was.factor[1], was.factor[2], 0]);
       }
     });
+    var pins = PINS[choice.guide];
+    Object.keys(pins).forEach(function (n) {
+      var el = viewer.querySelector('[slot="hotspot-' + n + '"]');
+      if (el) { el.setAttribute('data-position', pins[n][0]); el.setAttribute('data-normal', pins[n][1]); }
+      if (viewer.updateHotspot) viewer.updateHotspot({ name: 'hotspot-' + n, position: pins[n][0], normal: pins[n][1] });
+    });
   }
   picks.forEach(function (b) {
-    b.addEventListener('click', function () { chosen = b.getAttribute('data-tool'); apply(); });
+    b.addEventListener('click', function () { if (!b.disabled) { choice[kind(b)] = value(b); apply(); } });
   });
   /* a part chip changes its own state in the listener of model-stage.js, which runs after this one */
   chips.forEach(function (c) {
