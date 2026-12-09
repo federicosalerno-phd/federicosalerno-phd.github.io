@@ -1121,38 +1121,14 @@
                     a[3] + (b[3] - a[3]) * f + shift[1] * box,
                     a[4] + (b[4] - a[4]) * f + shift[2] * box];
       if (!guided) {
-        /* THE STILL LOOK (Federico, 2026-12-10: the scene «shakes, as in an earthquake»).
-           One target for the whole clip, the centre the page opens on, whatever the rows
-           aim at; and the distance changes only where the scene itself grows (parts that
-           fly in, a model that floats beside the bench), never for a close-up */
+        /* THE STILL LOOK (Federico, 2026-12-09: the scene «shakes, as in an earthquake», then
+           «no camera that zooms, a still camera as in the other files»). One target and one
+           distance for the whole clip: the view the page opens on. A clip that is watched in
+           this look keeps its parts inside that view */
         var end = frames[frames.length - 1];
-        return { k: wholeK(time),
-                 centre: [end[2] + shift[0], end[3] + shift[1], end[4] + shift[2]] };
+        return { k: 1, centre: [end[2] + shift[0], end[3] + shift[1], end[4] + shift[2]] };
       }
       return { k: k, centre: centre };
-    }
-
-    /* how far the still look stands: read from the rows that frame the whole scene, linear
-       between two of them. A scene that grows by a hair is left where it is */
-    var wide = null;
-    function wholeK(time) {
-      var a, b, i, f;
-      if (!wide) {
-        wide = frames.filter(function (row) { return row[1] >= 0.999 && !(row[5] > 0); })
-                     .map(function (row) { return [row[0], row[1] < 1.03 ? 1 : row[1]]; });
-      }
-      if (!wide.length) return 1;
-      a = wide[0];
-      b = wide[wide.length - 1];
-      if (time <= a[0]) b = a;
-      else if (time >= b[0]) a = b;
-      else {
-        for (i = 1; i < wide.length; i++) {
-          if (wide[i][0] >= time) { a = wide[i - 1]; b = wide[i]; break; }
-        }
-      }
-      f = b[0] > a[0] ? (time - a[0]) / (b[0] - a[0]) : 0;
-      return Math.max(1, a[1] + (b[1] - a[1]) * f);
     }
 
     function parse(target) {
@@ -1272,7 +1248,6 @@
       frames.forEach(function (row) { row[0] *= scale; });
       phases.forEach(function (row) { row[0] *= scale; });
       dur = d;
-      wide = null;
       var c = null;
       try { c = viewer.getBoundingBoxCenter(); } catch (e) { c = null; }
       var end = frames[frames.length - 1];
