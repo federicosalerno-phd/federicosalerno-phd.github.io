@@ -911,6 +911,10 @@ model-viewer{
    line with the journal and the year and the links to the paper */
 header > .kind{margin-bottom:var(--sp-3);color:var(--accent-text)}
 header > .meta{margin-top:var(--sp-4)}
+/* the ORCID mark after the name of a co-author, as tall as a letter of its line */
+.orcid{line-height:0;margin-left:2px}
+.orcid a{display:inline-block}
+.orcid svg{display:inline-block;width:1em;height:1em;vertical-align:-.125em}
 header > .links{margin-top:var(--sp-4)}
 .feature h2{
   margin-top:var(--sp-2);
@@ -1836,6 +1840,16 @@ model-viewer.is-apart .hs{display:none}
 .steps-grid .step-fig{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
 .steps-grid .step-fig-t{grid-column:2}
 .steps-grid .step::before{height:100%}
+/* a card that holds a figure of its own (the factors, the equations) takes the whole row, and
+   its figures stand side by side as far as the row allows */
+.steps-grid .step-wide{grid-column:1 / -1}
+.steps-grid .step-objs{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,28em),1fr));
+  gap:var(--slot);
+  align-items:start;
+}
+.steps-grid .step-objs > .obj{margin:0}
 .feature-text > .dek-q + .steps-wrap{margin-top:var(--slot-2)}
 @media (max-width:1000px){
   .steps-grid .steps{grid-template-columns:repeat(2,minmax(0,1fr))}

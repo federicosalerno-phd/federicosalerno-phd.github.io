@@ -1360,21 +1360,24 @@
     var host = viewer ? viewer.parentNode : null;
     if (!viewer || !host) return;
     var win = (stage.closest && stage.closest('.win')) || stage;
-    var map = [];
-    try {
-      var data = JSON.parse(win.querySelector('.part-names').textContent);
+    function build(data) {
+      if (!data) return [];
       if (!Array.isArray(data)) {
         data = Object.keys(data).sort(function (a, b) { return b.length - a.length; })
           .map(function (k) { return [k, data[k]]; });
       }
-      map = data.map(function (r) { return [matcher(String(r[0])), r[1]]; });
-    } catch (e) { map = []; }
+      return data.map(function (r) { return [matcher(String(r[0])), r[1]]; });
+    }
+    var map = [];
+    try { map = build(JSON.parse(win.querySelector('.part-names').textContent)); } catch (e) { map = []; }
     var chips = {};
     Array.prototype.forEach.call(win.querySelectorAll('.mv-part[data-group]'), function (c) {
       chips[c.getAttribute('data-group')] = c.textContent.replace(/\s+/g, ' ').trim();
     });
     function nameOf(m) {
       var n = (m && m.name) || '', i;
+      /* no map in the page: the one of the parts file of the model, when block 7 has read it */
+      if (!map.length && viewer.__partNames) map = build(viewer.__partNames);
       for (i = 0; i < map.length; i++) { if (map[i][0].test(n)) return map[i][1]; }
       var p = n.split('--');
       var g = p[0] === 'grp' ? p[1] : (p[0] === 'tool' ? p[2] : null);
@@ -1453,8 +1456,15 @@
    The procedure clip, if any, is put at its rest pose first and comes back when the model is
    whole; playing it, or moving its cursor, puts the model together at once. The time is
    written here, as for the procedure, and the pins wait while the parts are away. The
-   camera keeps the view the page opens on, wider by data-explode-k (1 if not said) at the
-   end of the clip. No Explode in the file, no button. */
+   camera keeps the view the page opens on, wider at the end of the clip by data-explode-k,
+   or else by what the parts file of the model says (below), or 1. No Explode in the file,
+   no button.
+   THE PARTS FILE. A model with an Explode clip has MODEL.parts.json beside MODEL.glb
+   (data-parts="URL" names another, or asks for one where there is no Explode): its
+   part_names, {material prefix: name}, name the parts under the pointer when the page has
+   no map of its own (block 6), and explode.box against explode.rest_box, the boxes of the
+   exploded and of the assembled pose, gives how much wider the view has to be for the
+   parts that fly out to stay in it. */
 (function () {
   var ICON_EXPLODE =
     '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
@@ -1466,6 +1476,33 @@
     var NAME = viewer.getAttribute('data-explode') || 'Explode';
     var clip = viewer.getAttribute('data-clip');
     var K = parseFloat(viewer.getAttribute('data-explode-k')) || 1;
+    var fixedK = viewer.hasAttribute('data-explode-k'), partsUrl = '';
+    /* the radius of the exploded box seen from the centre of the assembled one, over the
+       radius of the assembled one: the camera keeps its target, so this is how much wider */
+    function boxK(e) {
+      if (!e || !e.box || !e.rest_box) return 0;
+      var r0 = 0, r1 = 0, i, c, h;
+      for (i = 0; i < 3; i++) {
+        c = (e.rest_box[0][i] + e.rest_box[1][i]) / 2;
+        h = (e.rest_box[1][i] - e.rest_box[0][i]) / 2;
+        r0 += h * h;
+        h = Math.max(Math.abs(e.box[0][i] - c), Math.abs(e.box[1][i] - c));
+        r1 += h * h;
+      }
+      return r0 > 0 ? Math.max(1, 1.05 * Math.sqrt(r1 / r0)) : 0;
+    }
+    function readParts(has) {
+      var url = viewer.getAttribute('data-parts');
+      if (!url && has) url = (viewer.getAttribute('src') || '').replace(/\.glb(\?.*)?$/i, '.parts.json');
+      if (!url || url === partsUrl || !/\.json$/i.test(url) || !window.fetch) return;
+      partsUrl = url;
+      window.fetch(url).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (!d) return;
+        if (d.part_names) viewer.__partNames = d.part_names;
+        var k = boxK(d.explode);
+        if (k && !fixedK) K = k;
+      }).catch(function () { /* no parts file: the chips name the parts */ });
+    }
     var button = null, on = false, want = false, t = 0, dur = 0, raf = 0, last = 0;
 
     function label() {
@@ -1536,6 +1573,7 @@
       var list = viewer.availableAnimations || [];
       if (!list.length && tries > 0) { window.requestAnimationFrame(function () { arm(tries - 1); }); return; }
       var has = list.indexOf(NAME) >= 0;
+      readParts(has);
       if (has && !button) {
         button = document.createElement('button');
         button.type = 'button';
