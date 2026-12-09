@@ -101,8 +101,16 @@
 
 <main class="wrap">
   <header>
+    <p class="kind">AI segmentation &#183; Image to print</p>
     <h1>From one calibrated photograph to a printable wound patch</h1>
-    <p class="lede">Published work, Computers 2026: an AI segmenter outlines the wound in one photograph and the open-source app turns the outline into a printable patch. The 3D scene plays the pipeline on a foot model and adds a concept: a hand unit, a patch curved like the sole and a hydrogel print.</p>
+    <p class="lede">IMTOP turns one photograph of a diabetic foot ulcer, with a reference of known length in view, into a patient-specific patch ready to print.</p>
+    <p class="meta">Computers, 2026</p>
+    <ul class="links">
+            <li><a href="/assets/papers/computers2026-imtop.pdf" target="_blank" rel="noopener">Paper PDF</a></li>
+            <li><a href="/cv.html#pub-imtop">Citation, CV</a></li>
+            <li><a href="https://github.com/federicosalerno-phd/IMTOP" target="_blank" rel="noopener">Code, GitHub</a></li>
+            <li><a href="https://github.com/federicosalerno-phd/IMTOP/releases/latest/download/IMTOP-Setup.zip" target="_blank" rel="noopener">Installer, Windows</a></li>
+          </ul>
   </header>
 
   <ol class="works" id="works">
@@ -130,18 +138,7 @@
          says so: the paper takes wound and reference on one plane facing the camera, builds a
          flat patch and prints PLA phantoms.
          This block is written by drafts/research/tools/make_imtop_stage.py. -->
-
     <li class="work feature" id="wound-patch">
-      <div class="feature-head">
-        <p class="kind">AI segmentation, image to print</p>
-        <h2>From one calibrated photograph to a printable wound patch</h2>
-        <p class="dek">IMTOP turns one RGB photograph of a diabetic foot ulcer, with a reference of
-          known length in view, into a patient-specific patch ready to print. An AI segmenter
-          (SAM) refines the outline of the wound, and the paper measures the area error each
-          step adds.</p>
-        <p class="meta">Computers 2026</p>
-      </div>
-
       <div class="feature-grid">
         <div class="feature-media">
         <div class="win">
@@ -226,11 +223,6 @@
             <span class="hs-box"><b class="hs-t">Dish</b><span class="hs-s">Printed flat in three layers, set by light, bent when laid</span></span>
           </div>
         </model-viewer>
-        <ul class="shots">
-          <li data-orbit="10deg 84deg" data-view="view of the sole"><img src="/assets/biomedical/wound-patch/photos/shot-sole.png" width="820" height="820" alt="The sole of the foot with the patch on the ulcer, the paper scale and the neural network diagram beside it" loading="lazy" /></li>
-          <li data-orbit="-90deg 88deg" data-view="side view"><img src="/assets/biomedical/wound-patch/photos/shot-side.png" width="820" height="820" alt="The scene from the side: the leg on its cushion, the hand unit and the bioprinter" loading="lazy" /></li>
-          <li><img src="/assets/biomedical/wound-patch/photos/shot-iso.png" width="820" height="820" alt="Isometric view of the foot, the hand unit and the bench bioprinter" loading="lazy" /></li>
-        </ul>
         </div>
         <script type="application/json" class="clip-frames">[[0.0,1.0,0.0464,0.1434,0.0158,0.0],[0.167,1.0,0.0473,0.1446,0.0167,0.0],[0.333,1.0,0.0499,0.1479,0.0189,0.0],[0.5,0.9614,0.0509,0.1548,0.0241,0.043],[0.667,0.8283,0.0441,0.1669,0.0348,0.206],[0.833,0.6696,0.0307,0.1767,0.0474,0.438],[1.0,0.5345,0.0139,0.187,0.0587,0.684],[1.167,0.4433,-0.002,0.1956,0.0669,0.888],[1.333,0.4019,-0.011,0.2001,0.0708,0.995],[1.5,0.4,-0.0115,0.2003,0.071,1.0],[1.667,0.4,-0.0115,0.2003,0.071,1.0],[1.833,0.4,-0.0115,0.2003,0.071,1.0],[2.0,0.4,-0.0115,0.2003,0.071,1.0],[2.167,0.4,-0.0115,0.2003,0.071,1.0],[2.333,0.4,-0.0115,0.2003,0.071,1.0],[2.5,0.4,-0.0115,0.2003,0.071,1.0],[2.667,0.4,-0.0115,0.2003,0.071,1.0],[2.833,0.4,-0.0115,0.2003,0.071,1.0],[3.0,0.4,-0.0115,0.2003,0.071,1.0],[3.167,0.4,-0.0115,0.2003,0.071,1.0],[3.333,0.4,-0.0115,0.2003,0.071,1.0],[3.5,0.4,-0.0115,0.2003,0.071,1.0],[3.667,0.4,-0.0115,0.2003,0.071,1.0],[3.833,0.4087,-0.0106,0.2012,0.0677,0.967],[4.0,0.4465,-0.01,0.2095,0.048,0.808],[4.167,0.4308,-0.0276,0.2298,0.0257,0.757],[4.333,0.3542,-0.0558,0.2542,0.0117,0.89],[4.5,0.31,-0.0723,0.2667,0.0075,1.0],[4.667,0.31,-0.0723,0.2667,0.0075,1.0],[4.833,0.31,-0.0723,0.2667,0.0075,1.0],[5.0,0.31,-0.0723,0.2667,0.0075,1.0],[5.167,0.31,-0.0723,0.2667,0.0075,1.0],[5.333,0.31,-0.0723,0.2667,0.0075,1.0],[5.5,0.31,-0.0723,0.2667,0.0075,1.0],[5.667,0.31,-0.0723,0.2667,0.0075,1.0],[5.833,0.31,-0.0723,0.2667,0.0075,1.0],[6.0,0.31,-0.0723,0.2667,0.0075,1.0],[6.167,0.31,-0.0723,0.2667,0.0075,1.0],[6.333,0.31,-0.0723,0.2667,0.0075,1.0],[6.5,0.31,-0.0723,0.2667,0.0075,1.0],[6.667,0.31,-0.0723,0.2667,0.0075,1.0],[6.833,0.31,-0.0723,0.2667,0.0075,1.0],[7.0,0.31,-0.0723,0.2667,0.0075,1.0],[7.167,0.31,-0.0723,0.2667,0.0075,1.0],[7.333,0.31,-0.0723,0.2667,0.0075,1.0],[7.5,0.31,-0.0723,0.2667,0.0075,1.0],[7.667,0.31,-0.0723,0.2667,0.0075,1.0],[7.833,0.31,-0.0723,0.2667,0.0075,1.0],[8.0,0.31,-0.0723,0.2667,0.0075,1.0],[8.167,0.31,-0.0723,0.2667,0.0075,1.0],[8.333,0.31,-0.0723,0.2667,0.0075,1.0],[8.5,0.31,-0.0723,0.2667,0.0075,1.0],[8.667,0.31,-0.0723,0.2667,0.0075,1.0],[8.833,0.3163,-0.0663,0.2617,0.008,0.967],[9.0,0.3372,-0.034,0.2355,0.0107,0.808],[9.167,0.3002,-0.0086,0.2191,0.0132,0.757],[9.333,0.2194,-0.007,0.2256,0.014,0.89],[9.5,0.18,-0.0125,0.2347,0.0139,1.0],[9.667,0.18,-0.0125,0.2347,0.0139,1.0],[9.833,0.18,-0.0125,0.2347,0.0139,1.0],[10.0,0.18,-0.0125,0.2347,0.0139,1.0],[10.167,0.18,-0.0125,0.2347,0.0139,1.0],[10.333,0.18,-0.0125,0.2347,0.0139,1.0],[10.5,0.18,-0.0125,0.2347,0.0139,1.0],[10.667,0.18,-0.0125,0.2347,0.0139,1.0],[10.833,0.18,-0.0125,0.2347,0.0139,1.0],[11.0,0.1766,-0.0174,0.2335,0.0133,1.0],[11.167,0.1688,-0.029,0.2305,0.012,1.0],[11.333,0.1599,-0.0428,0.2269,0.0103,1.0],[11.5,0.1529,-0.0544,0.224,0.009,1.0],[11.667,0.15,-0.0593,0.2227,0.0084,1.0],[11.833,0.15,-0.0593,0.2227,0.0084,1.0],[12.0,0.15,-0.0593,0.2227,0.0084,1.0],[12.167,0.15,-0.0593,0.2227,0.0084,1.0],[12.333,0.15,-0.0593,0.2227,0.0084,1.0],[12.5,0.15,-0.0593,0.2227,0.0084,1.0],[12.667,0.15,-0.0593,0.2227,0.0084,1.0],[12.833,0.15,-0.0593,0.2227,0.0084,1.0],[13.0,0.15,-0.0593,0.2227,0.0084,1.0],[13.167,0.15,-0.0593,0.2227,0.0084,1.0],[13.333,0.15,-0.0593,0.2227,0.0084,1.0],[13.5,0.15,-0.0593,0.2227,0.0084,1.0],[13.667,0.1609,-0.0505,0.2225,0.0093,0.976],[13.833,0.2523,-0.0212,0.2069,0.0116,0.75],[14.0,0.593,0.0221,0.1707,0.0144,0.288],[14.167,1.0,0.0464,0.1474,0.0158,0.0],[14.333,0.8823,0.0629,0.1382,0.0236,0.104],[14.5,0.6546,0.1022,0.1161,0.0423,0.352],[14.667,0.4583,0.1492,0.0898,0.0645,0.648],[14.833,0.34,0.1885,0.0677,0.0832,0.896],[15.0,0.3,0.205,0.0585,0.091,1.0],[15.167,0.3,0.205,0.0585,0.091,1.0],[15.333,0.3,0.205,0.0585,0.091,1.0],[15.5,0.3,0.205,0.0585,0.091,1.0],[15.667,0.3,0.205,0.0585,0.091,1.0],[15.833,0.3,0.205,0.0585,0.091,1.0],[16.0,0.3,0.205,0.0585,0.091,1.0],[16.167,0.3,0.205,0.0585,0.091,1.0],[16.333,0.3,0.205,0.0585,0.091,1.0],[16.5,0.3,0.205,0.0585,0.091,1.0],[16.667,0.3,0.205,0.0585,0.091,1.0],[16.833,0.3,0.205,0.0585,0.091,1.0],[17.0,0.3,0.205,0.0585,0.091,1.0],[17.167,0.3,0.205,0.0585,0.091,1.0],[17.333,0.3,0.205,0.0585,0.091,1.0],[17.5,0.3,0.205,0.0585,0.091,1.0],[17.667,0.3,0.205,0.0585,0.091,1.0],[17.833,0.3,0.205,0.0585,0.091,1.0],[18.0,0.3,0.205,0.0585,0.091,1.0],[18.167,0.3,0.205,0.0585,0.091,1.0],[18.333,0.3,0.205,0.0585,0.091,1.0],[18.5,0.3,0.205,0.0585,0.091,1.0],[18.667,0.3,0.205,0.0585,0.091,1.0],[18.833,0.3,0.205,0.0585,0.091,1.0],[19.0,0.3,0.205,0.0585,0.091,1.0],[19.167,0.3,0.205,0.0585,0.091,1.0],[19.333,0.3,0.205,0.0585,0.091,1.0],[19.5,0.3,0.205,0.0585,0.091,1.0],[19.667,0.3,0.205,0.0585,0.091,1.0],[19.833,0.3,0.205,0.0585,0.091,1.0],[20.0,0.3,0.205,0.0585,0.091,1.0],[20.167,0.3,0.205,0.0585,0.091,1.0],[20.333,0.3,0.205,0.0585,0.091,1.0],[20.5,0.3,0.205,0.0585,0.091,1.0],[20.667,0.3,0.205,0.0585,0.091,1.0],[20.833,0.3,0.205,0.0585,0.091,1.0],[21.0,0.3,0.205,0.0585,0.091,1.0],[21.167,0.3,0.205,0.0585,0.091,1.0],[21.333,0.3,0.205,0.0585,0.091,1.0],[21.5,0.3,0.205,0.0585,0.091,1.0],[21.667,0.3,0.205,0.0585,0.091,1.0],[21.833,0.3,0.205,0.0585,0.091,1.0],[22.0,0.3,0.205,0.0585,0.091,1.0],[22.167,0.3,0.205,0.0585,0.091,1.0],[22.333,0.3,0.205,0.0585,0.091,1.0],[22.5,0.3,0.205,0.0585,0.091,1.0],[22.667,0.3,0.205,0.0585,0.091,1.0],[22.833,0.3159,0.1982,0.0623,0.0878,0.957],[23.0,0.4391,0.1548,0.0866,0.0672,0.684],[23.167,0.6832,0.0966,0.1193,0.0396,0.316],[23.333,0.9017,0.05,0.1465,0.0186,0.076],[23.5,0.6672,0.0235,0.1683,0.013,0.259],[23.667,0.4026,-0.005,0.1945,0.0094,0.583],[23.833,0.2557,-0.0306,0.218,0.0063,0.874],[24.0,0.21,-0.0417,0.2282,0.0049,1.0],[24.167,0.21,-0.0417,0.2282,0.0049,1.0],[24.333,0.21,-0.0417,0.2282,0.0049,1.0],[24.5,0.21,-0.0417,0.2282,0.0049,1.0],[24.667,0.21,-0.0417,0.2282,0.0049,1.0],[24.833,0.21,-0.0417,0.2282,0.0049,1.0],[25.0,0.21,-0.0417,0.2282,0.0049,1.0],[25.167,0.21,-0.0417,0.2282,0.0049,1.0],[25.333,0.21,-0.0417,0.2282,0.0049,1.0],[25.5,0.21,-0.0417,0.2282,0.0049,1.0],[25.667,0.21,-0.0417,0.2282,0.0049,1.0],[25.833,0.21,-0.0417,0.2282,0.0049,1.0],[26.0,0.21,-0.0417,0.2282,0.0049,1.0],[26.167,0.21,-0.0417,0.2282,0.0049,1.0],[26.333,0.21,-0.0417,0.2282,0.0049,1.0],[26.5,0.2987,-0.0218,0.2099,0.0074,0.774],[26.667,0.5975,0.0173,0.1741,0.0122,0.33],[26.833,0.9741,0.0449,0.1488,0.0156,0.017],[26.917,1.0,0.0464,0.1474,0.0158,0.0]]</script>
         <script type="application/json" class="clip-phases">[[0,"Photograph"],[5.17,"AI outline"],[7.5,"3D patch"],[15.58,"Print"],[22.58,"Fit"]]</script>
@@ -260,54 +252,44 @@
         <noscript><div class="mv-poster">The 3D preview requires JavaScript</div></noscript>
         </div>
         <div class="win-status">
-          <p class="status-text">An illustration on a generic foot model. The outline and the patch are the ones the app built from the photograph of the example; the networks are drawn as a diagram. The paper takes wound and reference on one plane facing the camera, builds a flat patch and prints PLA phantoms. Here the ulcer is drawn where the sole is curved, and three things are a concept: the hand unit, the surface estimate that curves the patch like the sole, and the hydrogel print.</p>
+          <p class="status-text">An illustration on a generic foot. A concept, not in the paper: the hand unit, the patch curved like the sole and the hydrogel print.</p>
         </div>
         </div>
         </div>
 
         <div class="feature-text">
 
-          <p class="dek-q">Existing image-to-print pipelines for wound dressings need a depth
-            camera and report accuracy on the segmentation mask. IMTOP uses one ordinary photograph
-            and reports the error on the patch itself.</p>
+          <p class="dek-q">Existing image-to-print pipelines for wound dressings need a depth camera and report accuracy on the segmentation mask. IMTOP uses one ordinary photograph and reports the error on the patch itself.</p>
 
-          <p class="phases" aria-hidden="true"><span data-flow="0"><b>01</b>Scale</span> <i>&#183;</i> <span data-flow="1"><b>02</b>AI outline</span> <i>&#183;</i> <span data-flow="2"><b>03</b>Patch</span> <i>&#183;</i> <span data-flow="3"><b>04</b>Budget</span> <i>&#183;</i> <span data-flow="4"><b>05</b>Results</span></p>
-
-          <div class="steps-wrap steps-open">
+          <div class="steps-wrap steps-open steps-grid">
           <ol class="steps">
-            <li class="step" data-flow="0"><p class="step-n">01 <span>Scale</span></p>
+            <li class="step" data-flow="0" data-phase="Photograph"><p class="step-n">01 <span>Scale</span></p>
               <h3>One photograph, one known length</h3>
-              <div class="step-fig"><p class="step-fig-n"><b><i>s</i> = <i>L</i> / <i>d</i></b><span>pixels over millimetres, equation 1</span></p><p class="step-fig-t">In one RGB photograph, with no depth sensor, the operator clicks the two ends of a reference of known length, a ruler segment or a caliper opening, so the app knows how many pixels make one millimetre. Wound and reference lie in one plane facing the camera, and no camera calibration is needed. Superficial ulcers only.</p></div>
+              <div class="step-fig"><p class="step-fig-n"><b><i>s</i> = <i>L</i> / <i>d</i></b><span>pixels over millimetres, equation 1</span></p><p class="step-fig-t">The operator clicks the two ends of a ruler segment or a caliper opening in one RGB photograph: no depth sensor, no camera calibration.</p></div>
+              <p class="step-note">Wound and reference lie in one plane facing the camera: superficial ulcers only.</p>
             </li>
-            <li class="step" data-flow="1"><p class="step-n">02 <span>AI outline</span></p>
+            <li class="step" data-flow="1" data-phase="AI outline"><p class="step-n">02 <span>AI outline</span></p>
               <h3>The outline, by hand and by AI</h3>
-              <dl class="step-pair"><div><dt>By hand</dt><dd>The operator traces the edge of the wound point by point. This outline is the reference.</dd></div><div><dt>By AI</dt><dd>SAM ViT-B, the Segment Anything Model, refines it from a box and <b>1</b> point of the reference, the point always inside the wound. GrabCut and watershed, two classical image methods, can take its place: <b>3</b> back-ends.</dd></div></dl>
-              <p class="step-prose">Each contour is resampled to <b>300</b> points, and the outlines are compared by overlap, boundary distance and coverage, with <b>2</b> coverage measures: wound exposed, skin covered.</p>
+              <dl class="step-pair"><div><dt>By hand</dt><dd>The operator traces the edge point by point: the reference.</dd></div><div><dt>By AI</dt><dd>SAM ViT-B refines it from a box and <b>1</b> point; GrabCut or watershed can take its place: <b>3</b> back-ends.</dd></div></dl>
+              <p class="step-note">Contours of <b>300</b> points, compared by overlap, boundary distance and <b>2</b> coverage measures.</p>
             </li>
-            <li class="step" data-flow="2"><p class="step-n">03 <span>Patch</span></p>
+            <li class="step" data-flow="2" data-phase="3D patch"><p class="step-n">03 <span>Patch</span></p>
               <h3>From outline to solid</h3>
-              <ol class="step-seq"><li>A closed periodic B-spline of degree <b>5</b> through the contour smooths the outline.</li><li>The outline is scaled to millimetres and widened by a margin.</li><li>It is given a thickness, <b>3 mm</b> by default and set by the user, with a flat top: the relief of the wound bed is not rebuilt.</li><li>The bottom rim gets a <b>45&#176;</b> chamfer or a circular fillet, and the closed shape is saved as an STL file, a watertight mesh ready for slicing.</li></ol>
-              <p class="step-note">On the model: 10 px/mm assumed, no margin. Its ulcer is where the sole is curved and one plane fits only roughly, so the patch that follows the curve is a concept.</p>
+              <ol class="step-seq"><li>A B-spline of degree <b>5</b> smooths the outline.</li><li>Scaled to millimetres, widened by a margin.</li><li><b>3 mm</b> thick by default, with a flat top.</li><li>A <b>45&#176;</b> chamfer or a fillet, then a watertight STL.</li></ol>
+              <p class="step-note">On the model the patch follows the curved sole: a concept.</p>
             </li>
             <li class="step" data-flow="3"><p class="step-n">04 <span>Budget</span></p>
               <h3>An error budget for the printed area</h3>
-              <p class="step-prose">Three sources of error combine in the printed area.</p>
-              <dl class="step-pair"><div><dt>Measured: outline and print</dt><dd>Segmentation on <b>149</b> public clinical ulcer images, against one operator&#8217;s outline. The print on <b>18</b> PLA phantoms, <b>6</b> shapes &#215; <b>3</b> replicates, printed on a Creality K1C in <b>0.2 mm</b> layers and measured with a caliper.</dd></div><div><dt>Simulated: scale</dt><dd>Clinical photographs carry no reference. <b>20,000</b> Monte Carlo draws per back-end, with an assumed click noise of <b>3 px on 117 px</b> on the reference.</dd></div></dl>
+              <dl class="step-pair"><div><dt>Measured</dt><dd>Outline on <b>149</b> clinical images; print on <b>18</b> PLA phantoms, <b>6</b> shapes &#215; <b>3</b>, <b>0.2 mm</b> layers on a Creality K1C.</dd></div><div><dt>Simulated: scale</dt><dd><b>20,000</b> Monte Carlo draws per back-end, click noise <b>3 px</b> on 117 px.</dd></div></dl>
             </li>
             <li class="step" data-flow="4"><p class="step-n">05 <span>Results</span></p>
               <h3>What the budget says</h3>
-              <p class="step-prose">On the printed test shapes (phantoms) the whole chain was accurate; on clinical photographs the median error in patch area was <b>3.9% to 6.0%</b>, depending on the outline method. With SAM, segmentation and scale weighed about the same.</p>
-              <ul class="spec"><li><b>0.32%</b><span>mean area error, photo to geometry, 18 phantoms</span></li><li><b>0.41 &#177; 0.11%</b><span>printing dimensional error against the STL; every part within 0.69%</span></li><li><b>7.3% to 8.0%</b><span>median total area error, propagated estimate</span></li><li><b>14% to 21%</b><span>offset over equivalent diameter, about 94% of wounds covered</span></li></ul>
+              <p class="step-prose">Accurate on the phantoms; on clinical photographs the median area error was <b>3.9% to 6.0%</b>, by outline method.</p>
+              <ul class="spec"><li><b>0.32%</b><span>mean area error, photo to geometry, 18 phantoms</span></li><li><b>0.41 &#177; 0.11%</b><span>printing error against the STL</span></li><li><b>7.3% to 8.0%</b><span>median total area error, propagated</span></li><li><b>14% to 21%</b><span>offset over equivalent diameter, about 94% covered</span></li></ul>
               <p class="step-note">A proof of concept: one operator, uncalibrated images, PLA only.</p>
             </li>
           </ol>
           </div>
-          <ul class="links">
-            <li><a href="/assets/papers/computers2026-imtop.pdf" target="_blank" rel="noopener">Paper PDF</a></li>
-            <li><a href="/cv.html#pub-imtop">Citation, CV</a></li>
-            <li><a href="https://github.com/federicosalerno-phd/IMTOP" target="_blank" rel="noopener">Code, GitHub</a></li>
-            <li><a href="https://github.com/federicosalerno-phd/IMTOP/releases/latest/download/IMTOP-Setup.zip" target="_blank" rel="noopener">Installer, Windows</a></li>
-          </ul>
         </div>
       </div>
     </li>

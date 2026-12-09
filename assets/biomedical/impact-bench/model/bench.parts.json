@@ -1,0 +1,41 @@
+{
+ "clips": [
+  "Trial",
+  "Explode"
+ ],
+ "explode": {
+  "clip": "Explode",
+  "duration": 2.0,
+  "rest_box": [
+   [
+    -0.3475,
+    -0.0618,
+    -0.2821
+   ],
+   [
+    0.361,
+    0.7276,
+    0.4626
+   ]
+  ],
+  "box": [
+   [
+    -0.4735,
+    -0.2917,
+    -0.444
+   ],
+   [
+    0.4811,
+    0.9541,
+    0.5209
+   ]
+  ]
+ },
+ "part_names": {
+  "grp--base--": "Base",
+  "grp--arm--": "Arm",
+  "grp--head--": "Head",
+  "grp--pendulum--": "Pendulum"
+ },
+ "match": "the longest key that starts the material name"
+}

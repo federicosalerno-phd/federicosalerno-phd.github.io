@@ -1,0 +1,52 @@
+{
+ "clips": [
+  "Benchmark",
+  "Explode"
+ ],
+ "explode": {
+  "clip": "Explode",
+  "duration": 2.0,
+  "rest_box": [
+   [
+    -0.182,
+    -0.033,
+    -0.35
+   ],
+   [
+    0.182,
+    0.51,
+    0.35
+   ]
+  ],
+  "box": [
+   [
+    -0.1949,
+    -0.1507,
+    -0.4815
+   ],
+   [
+    0.2097,
+    0.5788,
+    0.4815
+   ]
+  ]
+ },
+ "part_names": {
+  "grp--frame--": "Aluminium frame",
+  "grp--zaxis--": "Z axis",
+  "grp--carriage--": "Carriage",
+  "grp--arm--": "Arm",
+  "grp--wrist--": "Wrist",
+  "grp--camera--": "Camera",
+  "grp--spheres--": "Reflective spheres",
+  "grp--ar--": "Drawn overlay",
+  "tool--cubic-aruco--": "Cubic ArUco pointer",
+  "tool--cylinder-target--": "Cylinder target pointer",
+  "tool--image-target--": "Image target pointer",
+  "tool--ir-marker--": "Infrared marker pointer",
+  "tool--multi-target--": "Multi target pointer",
+  "tool--planar-aruco--": "Planar ArUco pointer",
+  "tool--spherical-marker--": "Spherical marker pointer"
+ },
+ "match": "the longest key that starts the material name"
+}

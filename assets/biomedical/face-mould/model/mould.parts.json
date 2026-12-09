@@ -1,0 +1,44 @@
+{
+ "clips": [
+  "Cycle",
+  "Explode"
+ ],
+ "explode": {
+  "clip": "Explode",
+  "duration": 2.0,
+  "rest_box": [
+   [
+    -0.3512,
+    -0.0135,
+    -0.139
+   ],
+   [
+    0.2115,
+    0.5075,
+    0.1999
+   ]
+  ],
+  "box": [
+   [
+    -0.474,
+    -0.1358,
+    -0.2105
+   ],
+   [
+    0.3329,
+    0.6342,
+    0.269
+   ]
+  ]
+ },
+ "part_names": {
+  "grp--face--": "Face",
+  "grp--core--": "Core",
+  "grp--outer--": "Outer mould",
+  "grp--covers--": "Covers",
+  "grp--hardware--": "Hardware",
+  "grp--stand--": "Stand",
+  "grp--tools--": "Tools"
+ },
+ "match": "the longest key that starts the material name"
+}

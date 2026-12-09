@@ -1,0 +1,43 @@
+{
+ "clips": [
+  "Build",
+  "Explode"
+ ],
+ "explode": {
+  "clip": "Explode",
+  "duration": 2.0,
+  "rest_box": [
+   [
+    -0.2187,
+    -0.0297,
+    -0.325
+   ],
+   [
+    0.3115,
+    0.3245,
+    0.3566
+   ]
+  ],
+  "box": [
+   [
+    -0.2931,
+    -0.0586,
+    -0.4266
+   ],
+   [
+    0.3913,
+    0.3844,
+    0.4445
+   ]
+  ]
+ },
+ "part_names": {
+  "grp--foot--": "Foot",
+  "grp--patch--": "Patch",
+  "grp--ai--": "AI: segmentation and surface estimate",
+  "grp--printer--": "Bioprinter",
+  "grp--scanner--": "Handheld unit",
+  "grp--scale--": "Ruler"
+ },
+ "match": "the longest key that starts the material name"
+}

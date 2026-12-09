@@ -91,8 +91,13 @@
 
 <main class="wrap">
   <header>
+    <p class="kind">Casting mould &#183; Phantom making</p>
     <h1>A mould for the silicone face of a phantom head</h1>
-    <p class="lede">Work in progress, shown as designed: the mould that casts the soft face of the phantom head for the marker impact bench.</p>
+    <p class="lede">A 3D printed mould that casts the silicone face of the bench phantom in one pour: two shells, three covers and four knobs.</p>
+    <p class="meta">Unpublished work in progress. &#169; 2026 Federico Salerno, all rights reserved.</p>
+    <ul class="links">
+            <li><a href="/biomedical-bench.html">Impact bench</a></li>
+          </ul>
   </header>
 
   <ol class="works" id="works">
@@ -101,16 +106,7 @@
          drafts/research/tools/export_mould.py and glb_anim_finish.py: one clip, Assembly,
          whose last frame is the rest pose. The rows of .clip-frames come from the same
          export. Unpublished work: no results on this page and no download of the model. -->
-
     <li class="work feature" id="face-mould">
-      <div class="feature-head">
-        <p class="kind">Casting mould</p>
-        <h2>A mould for the silicone face of a phantom head</h2>
-        <p class="dek">A 3D printed mould that casts the silicone face of the bench phantom in one
-          pour: two shells, three covers and four knobs.</p>
-        <p class="meta">Unpublished work in progress. &#169; 2026 Federico Salerno, all rights reserved.</p>
-      </div>
-
       <div class="feature-grid">
         <div class="feature-media">
         <div class="win">
@@ -184,11 +180,6 @@
             <span class="hs-box"><b class="hs-t">Face</b><span class="hs-s">The cast, out of the mould</span></span>
           </div>
         </model-viewer>
-        <ul class="shots">
-          <li><img src="/assets/biomedical/face-mould/photos/shot-front.png" width="820" height="820" alt="Front view of the mould" loading="lazy" /></li>
-          <li><img src="/assets/biomedical/face-mould/photos/shot-side.png" width="820" height="820" alt="Side view of the mould" loading="lazy" /></li>
-          <li><img src="/assets/biomedical/face-mould/photos/shot-iso.png" width="820" height="820" alt="Isometric view of the mould" loading="lazy" /></li>
-        </ul>
         </div>
         <script type="application/json" class="clip-frames">[[0.0,1,-0.0698,0.247,0.0305],[38.58,1,-0.0698,0.247,0.0305]]</script>
         <script type="application/json" class="clip-phases">[[0,"Assembly"],[14.0,"Casting"],[23.4,"Release"],[26.8,"Air"],[31.4,"Demould"]]</script>
@@ -216,49 +207,42 @@
         <noscript><div class="mv-poster">The 3D preview requires JavaScript</div></noscript>
         </div>
         <div class="win-status">
-          <p class="status-text">The mould as designed, with every screw, insert and seal. Play
-            runs one cycle: assembly, casting from the syringe, release, air, demoulding; the cursor moves through it.</p>
+          <p class="status-text">The mould as designed, with every screw, insert and seal; play runs one cycle, from assembly to demoulding.</p>
         </div>
         </div>
         </div>
 
         <div class="feature-text">
 
-          <p class="dek-q">The impact bench needs a soft face that sits on the printed skull and
-            jaw like skin. The mould has to print on a desktop printer, seal well and let the face
-            come out with no undercuts.</p>
+          <p class="dek-q">The impact bench needs a soft face that sits on the printed skull and jaw like skin, from a mould that prints on a desktop printer, seals well and has no undercuts.</p>
 
-          <p class="phases" aria-hidden="true"><span data-flow="0"><b>01</b>Face</span> <i>&#183;</i> <span data-flow="1"><b>02</b>Shells</span> <i>&#183;</i> <span data-flow="2"><b>03</b>Covers</span> <i>&#183;</i> <span data-flow="3"><b>04</b>Pour</span> <i>&#183;</i> <span data-flow="4"><b>05</b>Stand</span></p>
-
-          <div class="steps-wrap steps-open">
+          <div class="steps-wrap steps-open steps-grid">
           <ol class="steps">
             <li class="step" data-flow="0"><p class="step-n">01 <span>Face</span></p>
               <h3>A silicone face with an even wall</h3>
-              <div class="step-fig"><p class="step-fig-n"><b>4.4 mm</b><span>wall, offset from the outer skin</span></p><p class="step-fig-t">The cast copies the outer surface of the face model exactly; its inner surface follows at a fixed distance, so the wall is equally thick everywhere. It takes <b>234 cm&#179;</b> of silicone, measures <b>152 &#215; 111 &#215; 208 mm</b> overall and has <b>4</b> fixing holes, <b>3 mm</b> across. Eye and mouth openings are cut along the pull direction.</p></div>
+              <div class="step-fig"><p class="step-fig-n"><b>4.4 mm</b><span>wall, offset from the outer skin</span></p><p class="step-fig-t"><b>234 cm&#179;</b> of silicone, <b>152 &#215; 111 &#215; 208 mm</b>, with <b>4</b> fixing holes of <b>3 mm</b>; eye and mouth openings follow the pull direction.</p></div>
               <p class="step-note">To see the cast alone: Face on, shells off.</p>
             </li>
-            <li class="step" data-flow="1"><p class="step-n">02 <span>Shells</span></p>
+            <li class="step" data-flow="1" data-phase="Assembly"><p class="step-n">02 <span>Shells</span></p>
               <h3>A mould in two halves</h3>
-              <p class="step-prose">The mould opens along a vertical plane, in one pull direction with no undercuts: the white shell forms the outside of the face, and the blue core, hollow and open at the back, slides out backward. <b>10</b> M5 &#215; 16 bolts, with their nuts pressed into hex pockets, close a <b>4 &#215; 15 mm</b> flat flange that carries <b>613 mm</b> of NBR cord, <b>2 mm</b> across, in round grooves.</p>
+              <p class="step-prose">One pull direction, no undercuts: the white shell forms the face, the hollow blue core slides out backward.</p>
+              <ul class="spec"><li><b>10</b><span>M5 &#215; 16 bolts, nuts in hex pockets</span></li><li><b>4 &#215; 15 mm</b><span>flat flange</span></li><li><b>613 mm</b><span>NBR cord, 2 mm, in round grooves</span></li></ul>
             </li>
             <li class="step" data-flow="2"><p class="step-n">03 <span>Covers</span></p>
               <h3>Covers and knobs</h3>
-              <dl class="step-pair"><div><dt>Covers</dt><dd><b>3</b> covers close the eyes and the mouth, one screw each. Cord seals them: <b>134 mm</b> on the mouth cover, <b>77 mm</b> on each eye cover.</dd></div><div><dt>Knobs</dt><dd><b>4</b> knobs, <b>14 mm</b> across, carry M3 &#215; 25 screws through the fixing holes of the face. They come out before the mould opens.</dd></div></dl>
-              <p class="step-prose">Every seal is a <b>2 mm</b> NBR cord or an O-ring. The mould has <b>14</b> heat-set inserts, ten M3 and four M4, and a separate insert forms the round hole.</p>
+              <dl class="step-pair"><div><dt>Covers</dt><dd><b>3</b>, one screw each, sealed by cord: <b>134 mm</b> on the mouth, <b>77 mm</b> per eye.</dd></div><div><dt>Knobs</dt><dd><b>4</b>, <b>14 mm</b> across, on M3 &#215; 25 screws through the face; out before the mould opens.</dd></div></dl>
+              <p class="step-note"><b>14</b> heat-set inserts, ten M3 and four M4; every seal a 2 mm NBR cord or an O-ring.</p>
             </li>
-            <li class="step" data-flow="3"><p class="step-n">04 <span>Pour</span></p>
+            <li class="step" data-flow="3" data-phase="Casting|Release|Air|Demould"><p class="step-n">04 <span>Pour</span></p>
               <h3>Pour and release</h3>
-              <ol class="step-seq"><li>Silicone goes in at the highest point, from a <b>100 ml</b> syringe with its cannula seated in the spout. <b>2</b> vents, <b>3 mm</b> across, sit beside the spout.</li><li>During the pour, <b>2</b> air plugs close the air holes at the forehead and the chin: each fills the <b>9 &#215; 4 mm</b> seat of the air gun nozzle and is held by an M3 &#215; 12 screw.</li><li>To release, everything that holds the mould shut can come off together: the air plugs, the knobs, the covers and all the screws, flange bolts included.</li><li>Compressed air in the two holes lifts the face off the core, and the core slides out backward.</li><li>The face then comes out of the outer shell.</li></ol>
+              <ol class="step-seq"><li>Silicone in at the top from a <b>100 ml</b> syringe; <b>2</b> vents of <b>3 mm</b> by the spout.</li><li><b>2</b> air plugs, M3 &#215; 12, close the air holes during the pour.</li><li>Plugs, knobs, covers and screws come off together.</li><li>Air lifts the face off the core; the core slides out, then the face.</li></ol>
             </li>
             <li class="step" data-flow="4"><p class="step-n">05 <span>Stand</span></p>
               <h3>Stand and printing</h3>
-              <p class="step-prose">The outer shell stands on a <b>26 &#215; 60 mm</b> foot block in a four-armed base of <b>130 &#215; 130 &#215; 8 mm</b>, with <b>0.15 mm</b> of clearance in the pocket, upright for the pour. Everything is PLA, in <b>0.16 mm</b> layers with four walls and <b>15%</b> gyroid infill; each shell prints whole, with no cuts and no glue, and supports never touch a surface the silicone touches.</p>
+              <p class="step-prose">The shell stands upright on a <b>26 &#215; 60 mm</b> foot in a <b>130 &#215; 130 &#215; 8 mm</b> base. All PLA, <b>0.16 mm</b> layers, four walls, <b>15%</b> gyroid; no cuts, no glue, no supports on a silicone face.</p>
             </li>
           </ol>
           </div>
-          <ul class="links">
-            <li><a href="/biomedical-bench.html">Impact bench</a></li>
-          </ul>
         </div>
       </div>
     </li>
