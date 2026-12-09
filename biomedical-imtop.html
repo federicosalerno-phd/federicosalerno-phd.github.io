@@ -102,7 +102,7 @@
 <main class="wrap">
   <header>
     <h1>From one calibrated photograph to a printable wound patch</h1>
-    <p class="lede">Published work, Computers 2026: an AI segmenter outlines the wound in one photograph and the open-source app turns the outline into a printable patch. The 3D scene plays the pipeline on a foot model and adds a concept, a hand unit and a hydrogel print.</p>
+    <p class="lede">Published work, Computers 2026: an AI segmenter outlines the wound in one photograph and the open-source app turns the outline into a printable patch. The 3D scene plays the pipeline on a foot model and adds a concept: a hand unit, a patch curved like the sole and a hydrogel print.</p>
   </header>
 
   <ol class="works" id="works">
@@ -110,14 +110,18 @@
     <!-- One work per page. The model is an illustration built for the page by
          drafts/research/tools/build_imtop_scene.py: a generic foot (MakeHuman base mesh, CC0) on a
          cushion, with an ulcer drawn on the outline the IMTOP app found in the example of its
-         README (case 015, 10 px/mm), a paper scale, a hand unit held by a glass hand, the overlays
-         of the AI segmentation and a black box with the neural network drawn in it (photograph in,
-         outline out: it stays at rest, so the AI is in sight), a bench bioprinter (shell with a display, column, arm, a syringe
-         cartridge fed by air, a plate with a Petri dish) and the patch the app exported for that
-         outline (3 mm, no margin), bent to the sole. One clip, Build: acquisition, AI outline,
-         3D model, hydrogel print in three layers of rows, fit; its camera closes on the wound
-         and on the dish (rows with k under 1). The hand unit and the hydrogel print are a
-         concept, and the page says so: the paper uses one photograph and PLA phantoms.
+         README (case 015, 10 px/mm), a paper scale, a hand unit held by a glass hand that takes one
+         photograph square to the sole (a soft field, a frame, the picture as a card: no flash),
+         and a black box with the AI drawn in it as a diagram: the photograph in its slot, the
+         network that segments (SAM) and its outline, a second network that reads the surface of
+         the sole and its level curves, the curved 3D patch (it stays at rest, so the AI is in
+         sight), a bench bioprinter (shell with a display, column, arm, a syringe cartridge fed by
+         air, a plate with a Petri dish) and the patch the app exported for that outline (3 mm, no
+         margin), bent to the sole. One clip, Build: photograph, AI outline, 3D patch, print in
+         three flat layers of rows, fit; its camera closes on the unit, on the black box, on the
+         wound and on the dish (rows with k under 1). The hand unit, the surface estimate that
+         curves the patch and the hydrogel print are a concept, and the page says so: the paper
+         uses one photograph, a flat patch and PLA phantoms.
          This block is written by drafts/research/tools/make_imtop_stage.py. -->
 
     <li class="work feature" id="wound-patch">
@@ -143,7 +147,7 @@
              top view, which the default floor of 22.5 degrees would stop. -->
         <model-viewer id="mv-patch" class="pins"
           src="/assets/biomedical/wound-patch/model/foot.glb"
-          alt="3D illustration of the pipeline: a foot on a cushion seen from the sole, an ulcer on the ball with a hydrogel patch inside it and the AI outline around it, a panel with the neural network that found the outline, a 30 mm paper scale, a hand unit held by a glass hand and a bench bioprinter with a Petri dish"
+          alt="3D illustration of the pipeline: a foot on a cushion seen from the sole, an ulcer on the ball with a hydrogel patch inside it and the AI outline around it, a panel with the photograph, two neural networks, the outline, the surface of the sole and the curved 3D patch, a 30 mm paper scale, a hand unit held by a glass hand and a bench bioprinter with a Petri dish"
           data-clip="Build" data-clip-label="pipeline" animation-name="Build"
           camera-controls touch-action="pan-y" disable-zoom disable-pan
           auto-rotate-delay="3000" rotation-per-second="17.6deg"
@@ -177,32 +181,42 @@
           <div class="hs hs-l" slot="hotspot-5" data-group="scanner" data-position="-0.0551m 0.1731m 0.1234m" data-normal="0.4494m 0.376m -0.8104m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="5, Camera">5</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Camera</b><span class="hs-s">Lens and light ring facing the wound</span></span>
+            <span class="hs-box"><b class="hs-t">Camera</b><span class="hs-s">Held square to the sole, wound and reference in view</span></span>
           </div>
-          <div class="hs hs-l" slot="hotspot-6" data-group="ai" data-position="-0.0815m 0.2978m 0.0205m" data-normal="0.0337m -0.1046m 0.9939m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="6, Neural network">6</button>
+          <div class="hs hs-l" slot="hotspot-6" data-group="ai" data-position="-0.1442m 0.2836m 0.0216m" data-normal="0.0337m -0.1046m 0.9939m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="6, Photograph">6</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Photograph</b><span class="hs-s">The only input: wound and reference in one picture</span></span>
+          </div>
+          <div class="hs hs-l" slot="hotspot-7" data-group="ai" data-position="-0.0943m 0.3037m 0.0215m" data-normal="0.0337m -0.1046m 0.9939m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="7, Neural network">7</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">Neural network</b><span class="hs-s">SAM segments the wound in the photograph</span></span>
           </div>
-          <div class="hs hs-l" slot="hotspot-7" data-group="ai" data-position="-0.0045m 0.2352m -0.0012m" data-normal="0.0337m -0.1046m 0.9939m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="7, AI outline">7</button>
+          <div class="hs hs-l" slot="hotspot-8" data-group="ai" data-position="-0.0668m 0.2681m 0.017m" data-normal="0.0337m -0.1046m 0.9939m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="8, Surface estimate">8</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">AI outline</b><span class="hs-s">The wound edge that comes out of it</span></span>
+            <span class="hs-box"><b class="hs-t">Surface estimate</b><span class="hs-s">Concept: a second network reads the curve of the sole</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-8" data-group="patch" data-position="0.0187m 0.2425m -0.0017m" data-normal="0.0337m -0.1046m 0.9939m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="8, Hydrogel patch">8</button>
+          <div class="hs hs-l" slot="hotspot-9" data-group="ai" data-position="0.0123m 0.2213m -0.0035m" data-normal="0.0337m -0.1046m 0.9939m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="9, AI outline">9</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Hydrogel patch</b><span class="hs-s">3 mm thick, inside the wound edge</span></span>
+            <span class="hs-box"><b class="hs-t">AI outline</b><span class="hs-s">The wound edge that comes out of the network</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-9" data-group="printer" data-position="0.167m 0.1155m 0.1036m" data-normal="0m 0m 1m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="9, Print head">9</button>
+          <div class="hs hs-r" slot="hotspot-10" data-group="patch" data-position="0.0187m 0.2425m -0.0017m" data-normal="0.0337m -0.1046m 0.9939m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="10, Hydrogel patch">10</button>
+            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
+            <span class="hs-box"><b class="hs-t">Hydrogel patch</b><span class="hs-s">3 mm thick, curved like the sole (a concept)</span></span>
+          </div>
+          <div class="hs hs-r" slot="hotspot-11" data-group="printer" data-position="0.167m 0.1155m 0.1036m" data-normal="0m 0m 1m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="11, Print head">11</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">Print head</b><span class="hs-s">Concept: a hydrogel cartridge driven by air</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-10" data-group="printer" data-position="0.205m 0.052m 0.1403m" data-normal="0m 0m 1m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="10, Dish">10</button>
+          <div class="hs hs-r" slot="hotspot-12" data-group="printer" data-position="0.205m 0.052m 0.1403m" data-normal="0m 0m 1m">
+            <button type="button" class="hs-pin" aria-expanded="false" aria-label="12, Dish">12</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Dish</b><span class="hs-s">The patch is printed here in three layers, then set by light</span></span>
+            <span class="hs-box"><b class="hs-t">Dish</b><span class="hs-s">Printed flat in three layers, set by light, bent when laid</span></span>
           </div>
         </model-viewer>
         <ul class="shots">
@@ -211,8 +225,8 @@
           <li><img src="/assets/biomedical/wound-patch/photos/shot-iso.png" width="820" height="820" alt="Isometric view of the foot, the hand unit and the bench bioprinter" loading="lazy" /></li>
         </ul>
         </div>
-        <script type="application/json" class="clip-frames">[[0.0,1.0,0.0329,0.1451,0.0122,0.0],[0.167,1.0,0.034,0.1465,0.0132,0.0],[0.333,1.0,0.037,0.1504,0.0159,0.0],[0.5,1.0,0.0415,0.1562,0.0196,0.0],[0.667,1.0,0.0473,0.1582,0.0239,0.0],[0.833,1.0,0.0537,0.1582,0.0281,0.0],[1.0,1.0,0.0604,0.1582,0.0318,0.0],[1.167,1.0,0.0666,0.1582,0.0348,0.0],[1.333,1.0,0.0718,0.1582,0.037,0.0],[1.5,1.0,0.075,0.1582,0.0382,0.0],[1.667,1.0,0.0758,0.1582,0.0385,0.0],[1.833,1.0,0.0758,0.1582,0.0385,0.0],[2.0,1.0,0.0758,0.1582,0.0385,0.0],[2.167,1.0,0.0758,0.1582,0.0385,0.0],[2.333,1.0,0.0768,0.1582,0.0386,0.0],[2.5,1.0,0.0951,0.1582,0.0396,0.0],[2.667,1.0,0.1134,0.1582,0.0393,0.0],[2.833,1.0,0.1134,0.1582,0.0408,0.0],[3.0,1.0,0.1134,0.1582,0.0408,0.0],[3.167,1.0,0.1134,0.1582,0.0408,0.0],[3.333,1.0,0.1134,0.1582,0.0408,0.0],[3.5,1.0,0.1134,0.1582,0.0417,0.0],[3.667,1.0,0.1134,0.1582,0.0431,0.0],[3.833,1.0,0.1134,0.1582,0.0428,0.0],[4.0,1.0,0.1134,0.1582,0.0428,0.0],[4.167,1.0,0.1134,0.1582,0.0428,0.0],[4.333,1.0,0.1134,0.1582,0.0428,0.0],[4.5,0.9169,0.1036,0.1656,0.0397,0.074],[4.667,0.6746,0.0688,0.1915,0.0291,0.336],[4.833,0.4595,0.0253,0.2239,0.0149,0.664],[5.0,0.3381,-0.0094,0.2499,0.0043,0.926],[5.167,0.31,-0.0193,0.2572,0.0014,1.0],[5.333,0.31,-0.0193,0.2572,0.0014,1.0],[5.5,0.31,-0.0193,0.2572,0.0014,1.0],[5.667,0.31,-0.0193,0.2572,0.0014,1.0],[5.833,0.31,-0.0193,0.2572,0.0014,1.0],[6.0,0.31,-0.0193,0.2572,0.0014,1.0],[6.167,0.31,-0.0193,0.2572,0.0014,1.0],[6.333,0.31,-0.0193,0.2572,0.0014,1.0],[6.5,0.31,-0.0193,0.2572,0.0014,1.0],[6.667,0.31,-0.0193,0.2572,0.0014,1.0],[6.833,0.31,-0.0193,0.2572,0.0014,1.0],[7.0,0.31,-0.0193,0.2572,0.0014,1.0],[7.167,0.31,-0.0193,0.2572,0.0014,1.0],[7.333,0.31,-0.0193,0.2572,0.0014,1.0],[7.5,0.31,-0.0193,0.2572,0.0014,1.0],[7.667,0.31,-0.0193,0.2572,0.0014,1.0],[7.833,0.31,-0.0193,0.2572,0.0014,1.0],[8.0,0.31,-0.0193,0.2572,0.0014,1.0],[8.167,0.31,-0.0193,0.2572,0.0014,1.0],[8.333,0.31,-0.0193,0.2572,0.0014,1.0],[8.5,0.3381,-0.0128,0.2502,0.0034,0.926],[8.667,0.4595,0.0065,0.2255,0.0091,0.664],[8.833,0.6746,0.0254,0.1916,0.0138,0.336],[9.0,0.9169,0.036,0.1618,0.0153,0.074],[9.167,1.0,0.0353,0.1512,0.0136,0.0],[9.333,1.0,0.033,0.1498,0.0122,0.0],[9.5,0.9295,0.0433,0.1442,0.017,0.061],[9.667,0.7123,0.0814,0.1241,0.0344,0.282],[9.833,0.5006,0.1318,0.0973,0.0575,0.575],[10.0,0.3621,0.1781,0.0728,0.0787,0.844],[10.167,0.3026,0.2038,0.0592,0.0904,0.993],[10.333,0.3,0.205,0.0585,0.091,1.0],[10.5,0.3,0.205,0.0585,0.091,1.0],[10.667,0.3,0.205,0.0585,0.091,1.0],[10.833,0.3,0.205,0.0585,0.091,1.0],[11.0,0.3,0.205,0.0585,0.091,1.0],[11.167,0.3,0.205,0.0585,0.091,1.0],[11.333,0.3,0.205,0.0585,0.091,1.0],[11.5,0.3,0.205,0.0585,0.091,1.0],[11.667,0.3,0.205,0.0585,0.091,1.0],[11.833,0.3,0.205,0.0585,0.091,1.0],[12.0,0.3,0.205,0.0585,0.091,1.0],[12.167,0.3,0.205,0.0585,0.091,1.0],[12.333,0.3,0.205,0.0585,0.091,1.0],[12.5,0.3,0.205,0.0585,0.091,1.0],[12.667,0.3,0.205,0.0585,0.091,1.0],[12.833,0.3,0.205,0.0585,0.091,1.0],[13.0,0.3,0.205,0.0585,0.091,1.0],[13.167,0.3,0.205,0.0585,0.091,1.0],[13.333,0.3,0.205,0.0585,0.091,1.0],[13.5,0.3,0.205,0.0585,0.091,1.0],[13.667,0.3,0.205,0.0585,0.091,1.0],[13.833,0.3,0.205,0.0585,0.091,1.0],[14.0,0.3,0.205,0.0585,0.091,1.0],[14.167,0.3,0.205,0.0585,0.091,1.0],[14.333,0.3,0.205,0.0585,0.091,1.0],[14.5,0.3,0.205,0.0585,0.091,1.0],[14.667,0.3,0.205,0.0585,0.091,1.0],[14.833,0.3,0.205,0.0585,0.091,1.0],[15.0,0.3,0.205,0.0585,0.091,1.0],[15.167,0.3,0.205,0.0585,0.091,1.0],[15.333,0.3,0.205,0.0585,0.091,1.0],[15.5,0.3,0.205,0.0585,0.091,1.0],[15.667,0.3,0.205,0.0585,0.091,1.0],[15.833,0.3,0.205,0.0585,0.091,1.0],[16.0,0.3,0.205,0.0585,0.091,1.0],[16.167,0.3,0.205,0.0585,0.091,1.0],[16.333,0.3,0.205,0.0585,0.091,1.0],[16.5,0.3,0.205,0.0585,0.091,1.0],[16.667,0.3,0.205,0.0585,0.091,1.0],[16.833,0.3,0.205,0.0585,0.091,1.0],[17.0,0.3,0.205,0.0585,0.091,1.0],[17.167,0.3,0.205,0.0585,0.091,1.0],[17.333,0.3,0.205,0.0585,0.091,1.0],[17.5,0.3,0.205,0.0585,0.091,1.0],[17.667,0.3,0.205,0.0585,0.091,1.0],[17.833,0.3,0.205,0.0585,0.091,1.0],[18.0,0.3,0.205,0.0585,0.091,1.0],[18.167,0.3353,0.1891,0.0669,0.0837,0.908],[18.333,0.4895,0.135,0.0956,0.0589,0.593],[18.5,0.7564,0.0728,0.1286,0.0305,0.232],[18.667,0.9752,0.0346,0.1496,0.0129,0.02],[18.833,0.7812,0.0294,0.1663,0.0095,0.189],[19.0,0.5196,0.0238,0.1936,0.0052,0.5],[19.167,0.3456,0.0181,0.2209,0.0008,0.811],[19.333,0.2732,0.0149,0.2367,-0.0017,0.991],[19.5,0.27,0.0147,0.2374,-0.0019,1.0],[19.667,0.27,0.0147,0.2374,-0.0019,1.0],[19.833,0.27,0.0147,0.2374,-0.0019,1.0],[20.0,0.3223,0.0172,0.2256,0.0,0.865],[20.167,0.5603,0.0248,0.1886,0.006,0.442],[20.333,0.92,0.0317,0.1554,0.0113,0.064],[20.458,1.0,0.0329,0.1498,0.0122,0.0]]</script>
-        <script type="application/json" class="clip-phases">[[0,"Acquisition"],[5.04,"AI outline"],[7.29,"3D model"],[10.88,"Hydrogel print"],[17.88,"Fit"]]</script>
+        <script type="application/json" class="clip-frames">[[0.0,1.0,0.0329,0.1451,0.0122,0.0],[0.167,1.0,0.0355,0.1467,0.0137,0.0],[0.333,1.0,0.0428,0.1509,0.0176,0.0],[0.5,0.9614,0.0524,0.1593,0.0249,0.043],[0.667,0.8283,0.0576,0.168,0.0373,0.206],[0.833,0.6696,0.0548,0.179,0.0503,0.438],[1.0,0.5345,0.0436,0.1906,0.0613,0.684],[1.167,0.4433,0.0286,0.2003,0.0692,0.888],[1.333,0.4019,0.0185,0.2054,0.073,0.995],[1.5,0.4,0.018,0.2056,0.0732,1.0],[1.667,0.4,0.018,0.2056,0.0732,1.0],[1.833,0.4,0.018,0.2056,0.0732,1.0],[2.0,0.4,0.018,0.2056,0.0732,1.0],[2.167,0.4,0.018,0.2056,0.0732,1.0],[2.333,0.4,0.018,0.2056,0.0732,1.0],[2.5,0.4,0.018,0.2056,0.0732,1.0],[2.667,0.4,0.018,0.2056,0.0732,1.0],[2.833,0.4,0.018,0.2056,0.0732,1.0],[3.0,0.4,0.018,0.2056,0.0732,1.0],[3.167,0.4,0.018,0.2056,0.0732,1.0],[3.333,0.4,0.018,0.2056,0.0732,1.0],[3.5,0.4,0.018,0.2056,0.0732,1.0],[3.667,0.4,0.018,0.2056,0.0732,1.0],[3.833,0.4087,0.0188,0.2061,0.0698,0.967],[4.0,0.4465,0.0163,0.2123,0.0499,0.808],[4.167,0.4308,-0.0076,0.2306,0.0269,0.757],[4.333,0.3542,-0.0357,0.2541,0.012,0.89],[4.5,0.31,-0.0511,0.2666,0.0075,1.0],[4.667,0.31,-0.0511,0.2666,0.0075,1.0],[4.833,0.31,-0.0511,0.2666,0.0075,1.0],[5.0,0.31,-0.0511,0.2666,0.0075,1.0],[5.167,0.31,-0.0511,0.2666,0.0075,1.0],[5.333,0.31,-0.0511,0.2666,0.0075,1.0],[5.5,0.31,-0.0511,0.2666,0.0075,1.0],[5.667,0.31,-0.0511,0.2666,0.0075,1.0],[5.833,0.31,-0.0511,0.2666,0.0075,1.0],[6.0,0.31,-0.0511,0.2666,0.0075,1.0],[6.167,0.31,-0.0511,0.2666,0.0075,1.0],[6.333,0.31,-0.0511,0.2666,0.0075,1.0],[6.5,0.31,-0.0511,0.2666,0.0075,1.0],[6.667,0.31,-0.0511,0.2666,0.0075,1.0],[6.833,0.31,-0.0511,0.2666,0.0075,1.0],[7.0,0.31,-0.0511,0.2666,0.0075,1.0],[7.167,0.31,-0.0511,0.2666,0.0075,1.0],[7.333,0.31,-0.0511,0.2666,0.0075,1.0],[7.5,0.31,-0.0511,0.2666,0.0075,1.0],[7.667,0.31,-0.0511,0.2666,0.0075,1.0],[7.833,0.31,-0.0511,0.2666,0.0075,1.0],[8.0,0.31,-0.0511,0.2666,0.0075,1.0],[8.167,0.31,-0.0511,0.2666,0.0075,1.0],[8.333,0.31,-0.0511,0.2666,0.0075,1.0],[8.5,0.31,-0.0511,0.2666,0.0075,1.0],[8.667,0.31,-0.0511,0.2666,0.0075,1.0],[8.833,0.3163,-0.0462,0.2617,0.0079,0.967],[9.0,0.3372,-0.0185,0.236,0.0104,0.808],[9.167,0.3002,0.0063,0.22,0.0131,0.757],[9.333,0.2194,0.0136,0.2266,0.0147,0.89],[9.5,0.18,0.0123,0.2357,0.0151,1.0],[9.667,0.18,0.0123,0.2357,0.0151,1.0],[9.833,0.18,0.0123,0.2357,0.0151,1.0],[10.0,0.18,0.0123,0.2357,0.0151,1.0],[10.167,0.18,0.0123,0.2357,0.0151,1.0],[10.333,0.18,0.0123,0.2357,0.0151,1.0],[10.5,0.18,0.0123,0.2357,0.0151,1.0],[10.667,0.18,0.0123,0.2357,0.0151,1.0],[10.833,0.18,0.0123,0.2357,0.0151,1.0],[11.0,0.18,0.0123,0.2357,0.0151,1.0],[11.167,0.18,0.0123,0.2357,0.0151,1.0],[11.333,0.2353,0.0155,0.2221,0.0147,0.844],[11.5,0.4243,0.0226,0.1924,0.0137,0.5],[11.667,0.765,0.0297,0.1626,0.0126,0.156],[11.833,1.0,0.0329,0.1491,0.0122,0.0],[12.0,0.8823,0.0508,0.1397,0.0204,0.104],[12.167,0.6546,0.0935,0.1172,0.0399,0.352],[12.333,0.4583,0.1444,0.0904,0.0633,0.648],[12.5,0.34,0.1871,0.0679,0.0828,0.896],[12.667,0.3,0.205,0.0585,0.091,1.0],[12.833,0.3,0.205,0.0585,0.091,1.0],[13.0,0.3,0.205,0.0585,0.091,1.0],[13.167,0.3,0.205,0.0585,0.091,1.0],[13.333,0.3,0.205,0.0585,0.091,1.0],[13.5,0.3,0.205,0.0585,0.091,1.0],[13.667,0.3,0.205,0.0585,0.091,1.0],[13.833,0.3,0.205,0.0585,0.091,1.0],[14.0,0.3,0.205,0.0585,0.091,1.0],[14.167,0.3,0.205,0.0585,0.091,1.0],[14.333,0.3,0.205,0.0585,0.091,1.0],[14.5,0.3,0.205,0.0585,0.091,1.0],[14.667,0.3,0.205,0.0585,0.091,1.0],[14.833,0.3,0.205,0.0585,0.091,1.0],[15.0,0.3,0.205,0.0585,0.091,1.0],[15.167,0.3,0.205,0.0585,0.091,1.0],[15.333,0.3,0.205,0.0585,0.091,1.0],[15.5,0.3,0.205,0.0585,0.091,1.0],[15.667,0.3,0.205,0.0585,0.091,1.0],[15.833,0.3,0.205,0.0585,0.091,1.0],[16.0,0.3,0.205,0.0585,0.091,1.0],[16.167,0.3,0.205,0.0585,0.091,1.0],[16.333,0.3,0.205,0.0585,0.091,1.0],[16.5,0.3,0.205,0.0585,0.091,1.0],[16.667,0.3,0.205,0.0585,0.091,1.0],[16.833,0.3,0.205,0.0585,0.091,1.0],[17.0,0.3,0.205,0.0585,0.091,1.0],[17.167,0.3,0.205,0.0585,0.091,1.0],[17.333,0.3,0.205,0.0585,0.091,1.0],[17.5,0.3,0.205,0.0585,0.091,1.0],[17.667,0.3,0.205,0.0585,0.091,1.0],[17.833,0.3,0.205,0.0585,0.091,1.0],[18.0,0.3,0.205,0.0585,0.091,1.0],[18.167,0.3,0.205,0.0585,0.091,1.0],[18.333,0.3,0.205,0.0585,0.091,1.0],[18.5,0.3,0.205,0.0585,0.091,1.0],[18.667,0.3,0.205,0.0585,0.091,1.0],[18.833,0.3,0.205,0.0585,0.091,1.0],[19.0,0.3,0.205,0.0585,0.091,1.0],[19.167,0.3,0.205,0.0585,0.091,1.0],[19.333,0.3,0.205,0.0585,0.091,1.0],[19.5,0.3,0.205,0.0585,0.091,1.0],[19.667,0.3,0.205,0.0585,0.091,1.0],[19.833,0.3,0.205,0.0585,0.091,1.0],[20.0,0.3,0.205,0.0585,0.091,1.0],[20.167,0.3,0.205,0.0585,0.091,1.0],[20.333,0.3,0.205,0.0585,0.091,1.0],[20.5,0.3159,0.1976,0.0624,0.0876,0.957],[20.667,0.4391,0.1505,0.0872,0.0661,0.684],[20.833,0.6832,0.0873,0.1204,0.0371,0.316],[21.0,0.8952,0.0394,0.1483,0.015,0.076],[21.167,0.6317,0.0282,0.172,0.0085,0.259],[21.333,0.3559,0.0223,0.2006,0.004,0.583],[21.5,0.2126,0.017,0.2263,-0.0001,0.874],[21.667,0.17,0.0147,0.2374,-0.0019,1.0],[21.833,0.17,0.0147,0.2374,-0.0019,1.0],[22.0,0.17,0.0147,0.2374,-0.0019,1.0],[22.167,0.17,0.0147,0.2374,-0.0019,1.0],[22.333,0.17,0.0147,0.2374,-0.0019,1.0],[22.5,0.2536,0.0188,0.2175,0.0013,0.774],[22.667,0.5573,0.0269,0.1782,0.0075,0.33],[22.833,0.9706,0.0326,0.1506,0.0119,0.017],[22.917,1.0,0.0329,0.1491,0.0122,0.0]]</script>
+        <script type="application/json" class="clip-phases">[[0,"Photograph"],[5.17,"AI outline"],[7.5,"3D patch"],[13.25,"Print"],[20.25,"Fit"]]</script>
         <div class="mv-parts">
           <span class="parts-t">Parts</span>
           <button type="button" class="mv-part" data-group="foot" aria-pressed="true">Foot</button>
@@ -227,17 +241,19 @@
           <li data-group="scale"><button type="button" data-spot="2" aria-pressed="false"><b>2</b><span>Reference<span class="legend-s">, 30 mm of known length set the scale</span></span></button></li>
           <li data-group="scanner"><button type="button" data-spot="3" aria-pressed="false"><b>3</b><span>Hand unit<span class="legend-s">, Concept: printed shell, rubber grip</span></span></button></li>
           <li data-group="scanner"><button type="button" data-spot="4" aria-pressed="false"><b>4</b><span>Trigger<span class="legend-s">, One press, one photograph</span></span></button></li>
-          <li data-group="scanner"><button type="button" data-spot="5" aria-pressed="false"><b>5</b><span>Camera<span class="legend-s">, Lens and light ring facing the wound</span></span></button></li>
-          <li data-group="ai"><button type="button" data-spot="6" aria-pressed="false"><b>6</b><span>Neural network<span class="legend-s">, SAM segments the wound in the photograph</span></span></button></li>
-          <li data-group="ai"><button type="button" data-spot="7" aria-pressed="false"><b>7</b><span>AI outline<span class="legend-s">, The wound edge that comes out of it</span></span></button></li>
-          <li data-group="patch"><button type="button" data-spot="8" aria-pressed="false"><b>8</b><span>Hydrogel patch<span class="legend-s">, 3 mm thick, inside the wound edge</span></span></button></li>
-          <li data-group="printer"><button type="button" data-spot="9" aria-pressed="false"><b>9</b><span>Print head<span class="legend-s">, Concept: a hydrogel cartridge driven by air</span></span></button></li>
-          <li data-group="printer"><button type="button" data-spot="10" aria-pressed="false"><b>10</b><span>Dish<span class="legend-s">, The patch is printed here in three layers, then set by light</span></span></button></li>
+          <li data-group="scanner"><button type="button" data-spot="5" aria-pressed="false"><b>5</b><span>Camera<span class="legend-s">, Held square to the sole, wound and reference in view</span></span></button></li>
+          <li data-group="ai"><button type="button" data-spot="6" aria-pressed="false"><b>6</b><span>Photograph<span class="legend-s">, The only input: wound and reference in one picture</span></span></button></li>
+          <li data-group="ai"><button type="button" data-spot="7" aria-pressed="false"><b>7</b><span>Neural network<span class="legend-s">, SAM segments the wound in the photograph</span></span></button></li>
+          <li data-group="ai"><button type="button" data-spot="8" aria-pressed="false"><b>8</b><span>Surface estimate<span class="legend-s">, Concept: a second network reads the curve of the sole</span></span></button></li>
+          <li data-group="ai"><button type="button" data-spot="9" aria-pressed="false"><b>9</b><span>AI outline<span class="legend-s">, The wound edge that comes out of the network</span></span></button></li>
+          <li data-group="patch"><button type="button" data-spot="10" aria-pressed="false"><b>10</b><span>Hydrogel patch<span class="legend-s">, 3 mm thick, curved like the sole (a concept)</span></span></button></li>
+          <li data-group="printer"><button type="button" data-spot="11" aria-pressed="false"><b>11</b><span>Print head<span class="legend-s">, Concept: a hydrogel cartridge driven by air</span></span></button></li>
+          <li data-group="printer"><button type="button" data-spot="12" aria-pressed="false"><b>12</b><span>Dish<span class="legend-s">, Printed flat in three layers, set by light, bent when laid</span></span></button></li>
         </ul>
         <noscript><div class="mv-poster">The 3D preview requires JavaScript</div></noscript>
         </div>
         <div class="win-status">
-          <p class="status-text">An illustration on a generic foot model. The outline and the patch are the ones the app built from the photograph of the example; the network is drawn as a diagram. The hand unit and the hydrogel print are a concept: the paper uses one photograph and PLA phantoms.</p>
+          <p class="status-text">An illustration on a generic foot model. The outline and the patch are the ones the app built from the photograph of the example; the networks are drawn as a diagram. Three things are a concept: the hand unit, the surface estimate that curves the patch like the sole, and the hydrogel print. The paper uses one photograph, a flat patch and PLA phantoms.</p>
         </div>
         </div>
         </div>
@@ -268,7 +284,7 @@
               <h3>From outline to solid</h3>
               <p class="lead">The outline is smoothed, scaled to millimetres, widened by a margin and given a thickness, which makes a closed 3D shape saved as an STL file for printing.</p>
               <ul class="spec"><li><b>3 mm</b><span>default thickness, set by the user</span></li><li><b>45&#176;</b><span>chamfer on the bottom rim, or a circular fillet</span></li><li><b>Degree 5</b><span>closed periodic B-spline through the contour</span></li><li><b>STL</b><span>watertight mesh, ready for slicing</span></li></ul>
-              <ul class="step-facts"><li>Flat top: the relief of the wound bed is not rebuilt.</li><li>On the model: 10 px/mm assumed, no margin, bent to the sole.</li></ul>
+              <ul class="step-facts"><li>Flat top: the relief of the wound bed is not rebuilt.</li><li>On the model: 10 px/mm assumed, no margin; the curve of the sole is a concept.</li></ul>
             </li>
             <li class="step" data-flow="3"><p class="step-n">04 <span>Budget</span></p>
               <h3>An error budget for the printed area</h3>
