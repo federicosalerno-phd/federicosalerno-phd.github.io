@@ -67,6 +67,14 @@
   <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/css/slant.css">
+  <!-- preload:start (add_preload.py) -->
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*.html"},{"href_matches":"/"}]},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+  <link rel="modulepreload" href="https://unpkg.com/@google/model-viewer@4.0.0/dist/model-viewer.min.js" crossorigin />
+  <link rel="preload" as="fetch" crossorigin href="/assets/biomedical/impactguide/model/live.glb" />
+  <link rel="preload" as="fetch" crossorigin href="/assets/env/studio.hdr" />
+  <!-- preload:end -->
   <script type="module" src="https://unpkg.com/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
   <script src="/assets/js/model-tone.js" defer></script>
   <script src="/assets/js/model-stage.js" defer></script>
@@ -165,7 +173,7 @@
           camera-orbit="80deg 62deg 96%" field-of-view="30deg"
           min-field-of-view="0.2deg"
           max-camera-orbit="Infinity 157.5deg 3600%"
-          interaction-prompt="none" shadow-intensity="0" exposure="0.75" tone-mapping="neutral" environment-image="/assets/env/studio.hdr" loading="lazy">
+          interaction-prompt="none" shadow-intensity="0" exposure="0.75" tone-mapping="neutral" environment-image="/assets/env/studio.hdr" loading="eager">
           <div class="mv-poster" slot="poster">3D preview, loading</div>
           <div class="hs hs-l" slot="hotspot-1" data-group="phone" data-position="0.2288m 0.3178m 0.1628m" data-normal="0.8209m 0.2295m 0.523m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="1, Phone screen">1</button>
