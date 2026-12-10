@@ -1,7 +1,7 @@
 /* The model of a work page: /biomedical-mould.html, -guide, -bench, -imtop. One file for
    the four of them because it is the same on each, like mesh-field.js and model-tone.js;
    the two older work pages (artifact, platform) still carry their own copy inline.
-   Nine blocks, each working on what it finds in the page and silent when it finds nothing:
+   Eleven blocks, each working on what it finds in the page and silent when it finds nothing:
      1. the stage: click a render to orient, zoom, projection, turntable, the hand (every
         drag: turn on the left or the middle button, carry on the right);
      2. the parts: a chip per group of the model, .mv-part[data-group];
@@ -13,7 +13,11 @@
      5. the reading: the rail of the stages and the stage being read;
      8. facing the view: the nodes named bb-- always face the camera;
      9. the selection: a click, a tap or a chip selects an element, which glows and is
-        what a turn goes round (2026-12-10).
+        what a turn goes round (2026-12-10);
+    10. the live coordinates: what a clip tracks, labelled with its coordinates in the
+        frame of the system tracking it, script.clip-tracks;
+    11. try it: the visitor works a mechanism of the model (wheels, screws) with steps,
+        a field or a drag, script.try-controls.
    Markup of a window:
      <div class="win"> .win-bar  .win-tools (filled here)
        <div class="win-stage stage"><div class="mv-split"><model-viewer>..hotspots..</model-viewer>
@@ -1474,7 +1478,10 @@
     }
     viewer.addEventListener('stage-reset', follow);
     viewer.__clip = {
-      assemble: function () { stop(); until = null; t = dur; idle = true; show(); }
+      assemble: function () { stop(); until = null; t = dur; idle = true; show(); },
+      /* (block 10 asks: nothing tracked is labelled while the clip is put together) */
+      idle: function () { return idle; },
+      playing: function () { return playing; }
     };
 
     /* PLAY A PART (2026-12-10). A card of the stages under the window that names stages of
@@ -2463,4 +2470,672 @@
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('.stage model-viewer'), selectable);
+})();
+
+/* ---- 10. THE LIVE COORDINATES (2026-12-10, Federico: wherever something is tracked, its
+   coordinates as they change, in the frame of the system that tracks it). A window whose
+   model plays a clip (block 4) can carry
+       <script type="application/json" class="clip-tracks">
+         {"axes": [[1,0,0],[0,0,1],[0,-1,0]], "digits": 1,
+          "groups": [{"system": "stereo pair", "frame": NODE, "on": NODE,
+                      "spans": [[t0, t1], ...],
+                      "points": [{"node": NODE, "name": "1", "at": [x, y, z]}, ...]}, ...]}
+       </script>
+   written by drafts/research/tools/glb_clip_tracks.py, which checks every name against the
+   glb and samples the clip for the ranges (its header has the format in full). A group is
+   live while the time of the clip is inside one of its spans (seconds) and its "on" node is
+   drawn (scaled above nothing and its material not cleared by a chip: the beam, or the
+   frame of a tracked marker, so a choice that hides the tracker hides its figures). Each
+   point is a node of the model, plus "at" (metres, in the node's own axes): a sphere centre,
+   a tool tip, the centre of an ArUco; a point whose node is not drawn is not shown either.
+   The figures are computed here at every frame from the scene behind the element (block 8
+   reaches it): the point in the axes of the "frame" node, turned by "axes" (rows: the
+   displayed x, y, z from the glTF axes of the node; the default makes a frame built as a
+   camera, x right, y up and looking along -z, read x right, y down, z forward, the way a
+   vision system reports), in millimetres. So they are the scene's own, not a sampled copy.
+   THE LABELS: one small dark panel per point, no border, a bar of the accent on its left,
+   the name and three lines of tabular figures. They stand in one column beside the points
+   they belong to (right of them, or left when there is no room), never over each other,
+   each tied to its point by a hairline ending on a dot; once, at the foot of the stage, the
+   system and the unit. Nothing is drawn while the clip is idle (put together, not played)
+   or another animation (Explode) is in, or away from the spans, nor without the scene symbol. */
+(function () {
+  var CSS =
+    '.trk-layer{position:absolute;pointer-events:none;overflow:hidden;z-index:2}' +
+    '.trk-layer svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}' +
+    '.trk-layer line{stroke:var(--text-3,#8a8f98);stroke-width:1}' +
+    '.trk-layer circle{fill:var(--accent,#2bb3a0)}' +
+    '.trk-box{position:absolute;left:0;top:0;box-sizing:border-box;padding:2px 6px 3px 5px;' +
+    'background:var(--surface-1,#141518);border-left:2px solid var(--accent,#2bb3a0);color:var(--text-2,#c9ccd2);' +
+    'font:500 10px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;' +
+    'font-variant-numeric:tabular-nums;white-space:pre}' +
+    '.trk-box b{font-weight:700;color:var(--accent-text,#5fd4c2)}' +
+    '.trk-cap{position:absolute;left:8px;bottom:6px;font:500 10px/1.2 var(--font,inherit);color:var(--text-3,#8a8f98)}' +
+    '@media (max-width:599px){.trk-box{font-size:9px;padding:1px 4px 2px 4px}.trk-cap{font-size:9px}}';
+  var styled = false;
+  function style() {
+    if (styled) return;
+    styled = true;
+    var s = document.createElement('style');
+    s.textContent = CSS;
+    document.head.appendChild(s);
+  }
+  function sceneOf(viewer) {
+    var syms = Object.getOwnPropertySymbols(viewer);
+    for (var i = 0; i < syms.length; i++) {
+      if (syms[i].description === 'scene') return viewer[syms[i]];
+    }
+    return null;
+  }
+  /* the name three.js gives a glTF node (GLTFLoader: blanks to _, no [ ] . : /) */
+  function clean(name) { return String(name).replace(/\s/g, '_').replace(/[\[\]\.:\/]/g, ''); }
+  /* drawn: scaled above nothing all the way up, and some material of it not cleared */
+  function drawn(node) {
+    if (!node) return false;
+    var o = node, mats = 0, seen = 0;
+    while (o) {
+      if (o.visible === false) return false;
+      if (o.scale && Math.min(Math.abs(o.scale.x), Math.abs(o.scale.y), Math.abs(o.scale.z)) < 1e-3) return false;
+      o = o.parent;
+    }
+    node.traverse(function (m) {
+      if (!m.isMesh || !m.material) return;
+      (Array.isArray(m.material) ? m.material : [m.material]).forEach(function (mt) {
+        mats++;
+        if (mt.visible !== false && (mt.opacity === undefined || mt.opacity > 1e-3)) seen++;
+      });
+    });
+    return mats === 0 || seen > 0;
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('script.clip-tracks'), function (el) {
+    var spec;
+    try { spec = JSON.parse(el.textContent); } catch (e) { return; }
+    var win = el.closest ? el.closest('.win') : null;
+    var viewer = win ? win.querySelector('model-viewer') : null;
+    if (!viewer || !spec || !spec.groups || !spec.groups.length) return;
+    var AX = spec.axes || [[1, 0, 0], [0, 0, 1], [0, -1, 0]];
+    var DIG = spec.digits === undefined ? 1 : spec.digits;
+    style();
+    var host = viewer.parentNode;
+    if (window.getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    var layer = document.createElement('div');
+    layer.className = 'trk-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    layer.hidden = true;
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    layer.appendChild(svg);
+    var cap = document.createElement('div');
+    cap.className = 'trk-cap';
+    layer.appendChild(cap);
+    host.appendChild(layer);
+
+    var labels = [];
+    spec.groups.forEach(function (g) {
+      var w = 0;
+      g.points.forEach(function (p) { w = Math.max(w, p.name.length); });
+      g.points.forEach(function (p) {
+        var box = document.createElement('div');
+        box.className = 'trk-box';
+        box.style.display = 'none';
+        var head = document.createElement('b');
+        head.textContent = (p.name + '        ').slice(0, w);
+        var body = document.createTextNode('');
+        box.appendChild(head);
+        box.appendChild(body);
+        layer.appendChild(box);
+        var line = document.createElementNS(NS, 'line');
+        var dot = document.createElementNS(NS, 'circle');
+        dot.setAttribute('r', '2.2');
+        line.style.display = 'none';
+        dot.style.display = 'none';
+        svg.appendChild(line);
+        svg.appendChild(dot);
+        labels.push({ g: g, p: p, pad: new Array(w + 1).join(' '), box: box, body: body, line: line, dot: dot, text: '', y: null });
+      });
+    });
+
+    var nodes = {}, sc = null, V = null, M4 = null, raf = 0, timer = 0, visible = true, side = 1, shown = false, colX = null;
+    function arm() {
+      sc = sceneOf(viewer);
+      nodes = {};
+      if (!sc || typeof sc.getObjectByName !== 'function') { sc = null; return; }
+      var any = null;
+      function find(name) {
+        if (!name) return;
+        var o = sc.getObjectByName(clean(name)) || null;
+        nodes[name] = o;
+        if (o) any = o;
+      }
+      spec.groups.forEach(function (g) {
+        find(g.frame); find(g.on);
+        g.points.forEach(function (p) { find(p.node); });
+      });
+      if (!any) { sc = null; return; }
+      V = any.position.constructor;
+      M4 = any.matrixWorld.constructor;
+    }
+    function inSpan(g, t) {
+      if (!g.spans) return true;
+      for (var i = 0; i < g.spans.length; i++) {
+        if (t >= g.spans[i][0] - 1e-4 && t <= g.spans[i][1] + 1e-4) return true;
+      }
+      return false;
+    }
+    function fmt(v) {
+      var s = Math.abs(v).toFixed(DIG);
+      s = (v < 0 && Number(s) !== 0 ? '−' : ' ') + s;
+      return ('        ' + s).slice(-7);
+    }
+    function hide() {
+      if (!shown) return;
+      shown = false;
+      layer.hidden = true;
+      colX = null;
+      labels.forEach(function (L) { L.y = null; });
+    }
+    /* (.is-apart is no test: block 4 sets it whenever the clip is away from its end) */
+    function idle() {
+      var clip = viewer.getAttribute('data-clip');
+      return !viewer.__clip || (viewer.__clip.idle && viewer.__clip.idle()) ||
+        (clip && viewer.animationName && viewer.animationName !== clip);
+    }
+    var wv, inv;
+    function frame() {
+      raf = 0;
+      if (!sc || !viewer.isConnected) return;
+      var t = viewer.currentTime || 0;
+      var camera = typeof sc.getCamera === 'function' ? sc.getCamera() : sc.camera;
+      var live = [];
+      if (!idle() && camera) {
+        if (!wv) { wv = new V(); inv = new M4(); }
+        var rect = viewer.getBoundingClientRect(), W = rect.width, H = rect.height;
+        labels.forEach(function (L) {
+          var g = L.g, fr = nodes[g.frame], nd = nodes[L.p.node];
+          if (!fr || !nd || !inSpan(g, t) || (g.on && !drawn(nodes[g.on])) || !drawn(nd)) return;
+          nd.updateWorldMatrix(true, false);
+          fr.updateWorldMatrix(true, false);
+          var at = L.p.at || [0, 0, 0];
+          wv.set(at[0], at[1], at[2]).applyMatrix4(nd.matrixWorld);
+          var pw = wv.clone();
+          wv.applyMatrix4(inv.copy(fr.matrixWorld).invert());
+          var c = [0, 1, 2].map(function (i) { return 1000 * (AX[i][0] * wv.x + AX[i][1] * wv.y + AX[i][2] * wv.z); });
+          var text = ' x' + fmt(c[0]) + '\n' + L.pad + ' y' + fmt(c[1]) + '\n' + L.pad + ' z' + fmt(c[2]);
+          if (text !== L.text) { L.body.nodeValue = text; L.text = text; }
+          pw.project(camera);
+          if (pw.z > 1 || pw.z < -1) return;
+          L.sx = (pw.x + 1) / 2 * W;
+          L.sy = (1 - pw.y) / 2 * H;
+          live.push(L);
+        });
+        if (live.length) place(live, rect);
+      }
+      if (!live.length) hide();
+      loop(live.length > 0);
+    }
+    function place(live, rect) {
+      var hr = viewer.parentNode.getBoundingClientRect(), W = rect.width, H = rect.height;
+      layer.style.left = (rect.left - hr.left) + 'px';
+      layer.style.top = (rect.top - hr.top) + 'px';
+      layer.style.width = W + 'px';
+      layer.style.height = H + 'px';
+      var systems = [];
+      labels.forEach(function (L) {
+        var on = live.indexOf(L) >= 0;
+        L.box.style.display = on ? '' : 'none';
+        L.line.style.display = on ? '' : 'none';
+        L.dot.style.display = on ? '' : 'none';
+        if (!on) L.y = null;
+        else if (systems.indexOf(L.g.system) < 0) systems.push(L.g.system);
+      });
+      cap.textContent = 'Live coordinates in the ' + systems.join(' and ') + ' frame, mm';
+      var bw = 0, bh = 0, gap = 3, reach = 22;
+      live.forEach(function (L) { bw = Math.max(bw, L.box.offsetWidth); bh = Math.max(bh, L.box.offsetHeight); });
+      var minX = Infinity, maxX = -Infinity;
+      live.forEach(function (L) { minX = Math.min(minX, L.sx); maxX = Math.max(maxX, L.sx); });
+      /* the column opens on the outer side of what it labels, away from the middle of the
+         scene, so it covers the empty margin and not the model */
+      if (!shown) { shown = true; layer.hidden = false; side = (minX + maxX) / 2 < W / 2 ? -1 : 1; }
+      /* the column keeps its side and is held inside the frame; it changes side only when,
+         held there, it would cover half the points it labels or more, and it glides across */
+      var hold = function (sd) { return sd > 0 ? Math.min(W - 4 - bw, maxX + reach) : Math.max(4, minX - reach - bw); };
+      var covers = function (sd) {
+        var x0 = hold(sd), n = 0;
+        live.forEach(function (L) { if (L.sx > x0 - 2 && L.sx < x0 + bw + 2) n++; });
+        return n * 2 >= live.length;
+      };
+      if (covers(side) && !covers(-side)) side = -side;
+      var x = hold(side);
+      colX = colX === null ? x : colX + (x - colX) * 0.25;
+      if (Math.abs(colX - x) < 0.25) colX = x;
+      x = colX;
+      live.sort(function (a, b) { return a.sy - b.sy; });
+      var ys = live.map(function (L) { return L.sy - bh / 2; });
+      var i;
+      for (i = 1; i < ys.length; i++) ys[i] = Math.max(ys[i], ys[i - 1] + bh + gap);
+      var over = ys[ys.length - 1] + bh - (H - 24);
+      if (over > 0) for (i = 0; i < ys.length; i++) ys[i] -= over;
+      if (ys[0] < 4) { var d = 4 - ys[0]; for (i = 0; i < ys.length; i++) ys[i] += d; }
+      live.forEach(function (L, k) {
+        /* the boxes glide to their place, so the column never jumps when a point joins it */
+        var y = L.y === null ? ys[k] : L.y + (ys[k] - L.y) * 0.3;
+        if (Math.abs(y - ys[k]) < 0.25) y = ys[k];
+        L.y = y;
+        L.box.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+        var ex = side > 0 ? x : x + bw, ey = y + bh / 2;
+        L.line.setAttribute('x1', L.sx.toFixed(1));
+        L.line.setAttribute('y1', L.sy.toFixed(1));
+        L.line.setAttribute('x2', ex.toFixed(1));
+        L.line.setAttribute('y2', ey.toFixed(1));
+        L.dot.setAttribute('cx', L.sx.toFixed(1));
+        L.dot.setAttribute('cy', L.sy.toFixed(1));
+      });
+    }
+    /* every frame while something is live, else a look four times a second */
+    function loop(fast) {
+      if (raf || timer || !visible || !sc) return;
+      if (fast || (viewer.__clip && viewer.__clip.playing && viewer.__clip.playing())) {
+        raf = window.requestAnimationFrame(frame);
+      } else {
+        timer = window.setTimeout(function () { timer = 0; raf = window.requestAnimationFrame(frame); }, 250);
+      }
+    }
+    if ('IntersectionObserver' in window) {
+      new window.IntersectionObserver(function (es) {
+        visible = es[es.length - 1].isIntersecting;
+        if (visible) loop(false);
+      }).observe(viewer);
+    }
+    function start() { arm(); loop(true); }
+    viewer.addEventListener('load', function () { window.requestAnimationFrame(start); });
+    if (viewer.loaded) start();
+    /* for the checks of the build (drafts/research): the state, and a frame on demand */
+    viewer.__tracks = {
+      state: function () { return { scene: !!sc, visible: visible, raf: !!raf, timer: !!timer, shown: shown, idle: idle(), side: side, x: colX }; },
+      frame: function () { if (raf) window.cancelAnimationFrame(raf); raf = 0; if (timer) window.clearTimeout(timer); timer = 0; frame(); }
+    };
+  });
+})();
+
+/* ---- 11. TRY IT (2026-12-10, Federico: «devo provare, devo girare le rotelle ... qualcuno
+   deve provarla virtualmente ... l'animazione non deve andare a scatti»). A window lets the
+   visitor work a mechanism of its model with
+       <script type="application/json" class="try-controls">
+         {"key": "guide", "title": "Try it", "hint": "...", "sets": {SET: {...}, ...}}
+       </script>
+   written by the generator of the page from what the build of the model computed. The set in
+   use is the one the page has chosen: the page sends "stage-choice" on the element with the
+   choice in detail[key] (and keeps it in viewer.__choice). A set:
+     "inputs": [{"name": "Wheel 1", "min_mm": a, "max_mm": b}, ...]   the adjusters, their travel
+     "unit": {"name": "click" | "deg", "mm": stroke per unit, "zero_mm": [stroke at unit 0],
+              "start": [units where the file has them], "deg": degrees of turn per unit}
+     "rest_mm": [strokes where the file has them]
+     "nodes": [{"node": NAME, "rule": "helix", "input": i, "axis": [..], "point": [..],
+                "rad": rad per mm, "move": [m per mm]} | {"node": NAME, "rule": "body"}]
+     "body": {"powers": [[a, b, c], ...], "coef": [[...] x 6]}
+     "readout": {"points": [3 points at rest], "plane_point": [..], "plane_normal": [..]}
+   All in the axes of the glb and in metres; a stroke is in mm. Unit 0 is the planned setting.
+   A "helix" node turns about its axis through its point by rad per mm of its input and moves
+   by "move" per mm (a wheel turns in place, a strut slides, a screw does both); a "body" node
+   moves with the pose the three strokes give: a cubic in the strokes whose six outputs are the
+   rotation vector and the translation of that move from the pose of the file, fitted by the
+   build to its own solver (three balls in a socket, a groove and a flat; or three balls along
+   their screws). The pose is recomputed from the three strokes at every frame and written
+   into the nodes just before the scene is drawn, on top of what the element's own animation
+   wrote (an Explode moves the parts by translation only, so the two add up).
+   THE CONTROLS go in the chip column of the window (.mv-parts), under their own .parts-t: for
+   each input its name, a step down, the value (a field: clicks, or degrees of turn), a step
+   up; then the readout (each stroke from the planned setting, then the slot against the
+   planned plane: offset along its normal in mm, tilt in degrees) and Reset, which goes back
+   to the planned setting. A drag up or down on a part that turns works its input, the camera
+   stays; a press without a drag is a click as usual. Every change is eased (a critically
+   damped spring, at most one turn a second of the part, so a value changed in flight goes
+   on from the speed it has), never a jump; asked for reduced motion, it is set at once.
+   Without the scene symbol, or without the nodes, the controls are not shown. */
+(function () {
+  var CSS =
+    '.try{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr);gap:3px}' +
+    '.try[hidden]{display:none}' +
+    '.try-hint{font-size:var(--fs-xs,11px);line-height:1.3;color:var(--text-4,#6b7079);margin-bottom:2px}' +
+    '.try-n{font-size:var(--fs-xs,11px);line-height:1.3;color:var(--text-3,#8a8f98);margin-top:3px}' +
+    '.try-row{display:grid;grid-template-columns:var(--chip-h,20px) minmax(0,1fr) var(--chip-h,20px);gap:3px;align-items:center}' +
+    '.try-step{display:block;height:var(--chip-h,20px);width:100%;padding:0;border-radius:calc(var(--chip-h,20px) / 2);' +
+    'background:var(--control,#24262b);color:var(--text-2,#c9ccd2);font:600 13px/var(--chip-h,20px) var(--font,inherit);' +
+    'text-align:center;transition:background-color var(--t,120ms),color var(--t,120ms)}' +
+    '.try-step:hover,.try-step:focus-visible{background:var(--control-hover,#2c2f35);color:var(--text-1,#fff)}' +
+    '.try-step:active{background:var(--control-active,#33363d)}' +
+    '.try-step:disabled{color:var(--text-4,#6b7079);background:var(--control,#24262b)}' +
+    '.try-v{box-sizing:border-box;width:100%;min-width:0;height:var(--chip-h,20px);margin:0;padding:0 2px;border:0;' +
+    'border-radius:calc(var(--chip-h,20px) / 2);background:var(--surface-0,#0b0c0e);color:var(--text-1,#fff);text-align:center;' +
+    'font:500 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}' +
+    '.try-v::-webkit-outer-spin-button,.try-v::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}' +
+    '.try-v:focus{outline:none}' +
+    '.try-v:focus-visible{box-shadow:inset 0 0 0 var(--ring,2px) var(--accent-text,#5fd4c2)}' +
+    '.try-out{margin-top:6px;font:500 10px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;' +
+    'font-variant-numeric:tabular-nums;color:var(--text-2,#c9ccd2);white-space:pre}' +
+    '.try-out b{font-weight:600;color:var(--accent-text,#5fd4c2)}' +
+    '.try .mv-part{margin-top:4px}' +
+    '@media (pointer:coarse){.try-row{grid-template-columns:28px minmax(0,1fr) 28px}.try-step,.try-v{height:28px;line-height:28px}.try-step{border-radius:14px}.try-v{border-radius:14px}}';
+  var styled = false;
+  function style() {
+    if (styled) return;
+    styled = true;
+    var s = document.createElement('style');
+    s.textContent = CSS;
+    document.head.appendChild(s);
+  }
+  function sceneOf(viewer) {
+    var syms = Object.getOwnPropertySymbols(viewer);
+    for (var i = 0; i < syms.length; i++) {
+      if (syms[i].description === 'scene') return viewer[syms[i]];
+    }
+    return null;
+  }
+  function clean(name) { return String(name).replace(/\s/g, '_').replace(/[\[\]\.:\/]/g, ''); }
+  var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var W0 = 14;            /* the spring, rad/s: about a third of a second to settle */
+  var DRAG_PX = 10;       /* a drag of this many pixels is one step */
+
+  Array.prototype.forEach.call(document.querySelectorAll('script.try-controls'), function (el) {
+    var spec;
+    try { spec = JSON.parse(el.textContent); } catch (e) { return; }
+    var win = el.closest ? el.closest('.win') : null;
+    var viewer = win ? win.querySelector('model-viewer') : null;
+    var col = win ? win.querySelector('.mv-parts') : null;
+    if (!viewer || !col || !spec || !spec.sets) return;
+    style();
+    var KEY = spec.key || 'guide';
+    var title = document.createElement('span');
+    title.className = 'parts-t';
+    title.textContent = spec.title || 'Try it';
+    var box = document.createElement('div');
+    box.className = 'try';
+    title.hidden = box.hidden = true;
+    col.appendChild(title);
+    col.appendChild(box);
+
+    var sc = null, V = null, Q = null, setName = null, raf = 0, last = 0, rows = [], out = null;
+    var base = {};          /* node name -> {node, p, q: as loaded, mix: what the animation last wrote, w: what we wrote} */
+    var state = {};         /* set name -> {u: units now, v: units/s, goal: units} */
+    var hooked = false;
+
+    function units(set, i, mm) { return (mm - set.unit.zero_mm[i]) / set.unit.mm; }
+    function stroke(set, i, u) { return set.unit.zero_mm[i] + u * set.unit.mm; }
+    function limits(set, i) {
+      var a = units(set, i, set.inputs[i].min_mm), b = units(set, i, set.inputs[i].max_mm);
+      var lo = Math.min(a, b), hi = Math.max(a, b);
+      return set.unit.name === 'click' ? [Math.ceil(lo - 1e-6), Math.floor(hi + 1e-6)] : [Math.ceil(lo), Math.floor(hi)];
+    }
+    function stepOf(set) { return set.unit.name === 'click' ? 1 : 30; }
+    function vmax(set) { return 360 / (set.unit.deg || 1); }      /* one turn a second */
+    function stateOf(name) {
+      if (!state[name]) {
+        var s0 = spec.sets[name].unit.start.slice();
+        state[name] = { u: s0.slice(), v: [0, 0, 0], goal: s0.slice() };
+      }
+      return state[name];
+    }
+    /* the move of the body for the strokes e (mm): rotation and translation from the file */
+    function bodyPose(set, e) {
+      var P = set.body.powers, C = set.body.coef, y = [0, 0, 0, 0, 0, 0], k, j, m;
+      for (k = 0; k < P.length; k++) {
+        m = Math.pow(e[0], P[k][0]) * Math.pow(e[1], P[k][1]) * Math.pow(e[2], P[k][2]);
+        for (j = 0; j < 6; j++) y[j] += C[j][k] * m;
+      }
+      var a = Math.sqrt(y[0] * y[0] + y[1] * y[1] + y[2] * y[2]), q = new Q();
+      if (a > 1e-12) q.setFromAxisAngle(new V(y[0] / a, y[1] / a, y[2] / a), a);
+      return { q: q, t: new V(y[3], y[4], y[5]) };
+    }
+    function strokes() {
+      var set = spec.sets[setName], st = stateOf(setName);
+      return [0, 1, 2].map(function (i) { return stroke(set, i, st.u[i]); });
+    }
+    /* write the pose into the nodes, on top of the translation the animation last wrote */
+    function write() {
+      if (!sc || !setName) return;
+      var set = spec.sets[setName], e = strokes(), B = bodyPose(set, e);
+      set.nodes.forEach(function (n) {
+        var b = base[n.node];
+        if (!b) return;
+        var o = b.node;
+        if (!b.w || !o.position.equals(b.w)) b.mix.copy(o.position);
+        var p = new V(), q = new Q();
+        if (n.rule === 'body') {
+          q.copy(B.q).multiply(b.q);
+          p.copy(b.p).applyQuaternion(B.q).add(B.t);
+        } else if (n.rule === 'helix') {
+          var de = e[n.input] - set.rest_mm[n.input];
+          var r = new Q().setFromAxisAngle(new V(n.axis[0], n.axis[1], n.axis[2]).normalize(), n.rad * de);
+          var c = new V(n.point[0], n.point[1], n.point[2]);
+          q.copy(r).multiply(b.q);
+          p.copy(b.p).sub(c).applyQuaternion(r).add(c).add(new V(n.move[0] * de, n.move[1] * de, n.move[2] * de));
+        } else {
+          return;
+        }
+        o.quaternion.copy(q);
+        o.position.copy(p).sub(b.p).add(b.mix);
+        b.w = (b.w || new V()).copy(o.position);
+        o.updateMatrixWorld(true);
+      });
+    }
+    function readout() {
+      if (!out || !setName) return;
+      var set = spec.sets[setName], e = strokes(), B = bodyPose(set, e), R = set.readout;
+      var N = new V().fromArray(R.plane_normal).normalize(), P0 = new V().fromArray(R.plane_point);
+      var p = R.points.map(function (a) { return new V().fromArray(a).applyQuaternion(B.q).add(B.t); });
+      var n = new V().subVectors(p[1], p[0]).cross(new V().subVectors(p[2], p[0])).normalize();
+      var off = 0;
+      p.forEach(function (x) { off += new V().subVectors(x, P0).dot(N) / 3; });
+      off *= 1000;
+      var tilt = Math.acos(Math.min(1, Math.abs(n.dot(N)))) * 180 / Math.PI;
+      function sg(v, d) { var s = Math.abs(v).toFixed(d); return (Number(s) === 0 ? ' ' : v < 0 ? '−' : '+') + s; }
+      var lines = set.inputs.map(function (inp, i) {
+        return (inp.name.charAt(0) + inp.name.replace(/\D/g, '')) + '   ' + sg(e[i] - stroke(set, i, 0), 2) + ' mm';
+      });
+      out.textContent = lines.join('\n') + '\n';
+      var a = document.createElement('b');
+      a.textContent = 'Slot ' + sg(off, 3) + ' mm\nTilt  ' + tilt.toFixed(2) + '°';
+      out.appendChild(a);
+      out.setAttribute('aria-label', 'Slot ' + off.toFixed(3) + ' millimetres from the planned plane, tilt ' + tilt.toFixed(2) + ' degrees');
+    }
+    function draw() {
+      write();
+      if (sc && sc.queueRender) sc.queueRender();
+      readout();
+    }
+    function tick(now) {
+      raf = 0;
+      if (!setName) return;
+      var set = spec.sets[setName], st = stateOf(setName), VM = vmax(set);
+      var dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60, moving = false;
+      last = now;
+      for (var i = 0; i < 3; i++) {
+        var d = st.goal[i] - st.u[i];
+        if (REDUCED || (Math.abs(d) < 2e-3 && Math.abs(st.v[i]) < 2e-2)) { st.u[i] = st.goal[i]; st.v[i] = 0; continue; }
+        st.v[i] += (W0 * W0 * d - 2 * W0 * st.v[i]) * dt;
+        st.v[i] = Math.max(-VM, Math.min(VM, st.v[i]));
+        st.u[i] += st.v[i] * dt;
+        moving = true;
+      }
+      draw();
+      if (moving) raf = window.requestAnimationFrame(tick);
+      else last = 0;
+    }
+    function run() { if (!raf) { last = 0; raf = window.requestAnimationFrame(tick); } }
+    function setGoal(i, u) {
+      if (!setName) return;
+      var set = spec.sets[setName], st = stateOf(setName), lim = limits(set, i);
+      st.goal[i] = Math.max(lim[0], Math.min(lim[1], u));
+      fields();
+      run();
+    }
+    function fields() {
+      if (!setName) return;
+      var set = spec.sets[setName], st = stateOf(setName);
+      rows.forEach(function (r, i) {
+        var g = Math.round(st.goal[i]), lim = limits(set, i), txt = String(g);
+        if (document.activeElement !== r.field) r.field.value = txt;
+        r.down.disabled = g <= lim[0];
+        r.up.disabled = g >= lim[1];
+      });
+    }
+    function build() {
+      box.innerHTML = '';
+      rows = [];
+      out = null;
+      if (!setName) return;
+      var set = spec.sets[setName], click = set.unit.name === 'click';
+      var word = click ? 'clicks' : 'degrees';
+      if (spec.hint) {
+        var h = document.createElement('span');
+        h.className = 'try-hint';
+        h.textContent = spec.hint;
+        box.appendChild(h);
+      }
+      set.inputs.forEach(function (inp, i) {
+        var lim = limits(set, i);
+        var name = document.createElement('span');
+        name.className = 'try-n';
+        name.textContent = inp.name + ', ' + word;
+        var row = document.createElement('div');
+        row.className = 'try-row';
+        function stepper(sign) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'try-step';
+          b.textContent = sign < 0 ? '−' : '+';
+          b.setAttribute('aria-label', inp.name + (sign < 0 ? ', back ' : ', on ') + (click ? 'one click' : stepOf(set) + ' degrees'));
+          b.addEventListener('click', function () { setGoal(i, Math.round(stateOf(setName).goal[i]) + sign * stepOf(set)); });
+          return b;
+        }
+        var down = stepper(-1), up = stepper(1);
+        var field = document.createElement('input');
+        field.type = 'number';
+        field.className = 'try-v';
+        field.step = click ? '1' : 'any';
+        field.min = String(lim[0]);
+        field.max = String(lim[1]);
+        field.setAttribute('inputmode', click ? 'numeric' : 'decimal');
+        field.setAttribute('aria-label', inp.name + ', ' + word + ' from the planned setting, ' + lim[0] + ' to ' + lim[1]);
+        field.addEventListener('change', function () {
+          var v = parseFloat(field.value);
+          if (isFinite(v)) setGoal(i, Math.round(v));
+          else fields();
+        });
+        field.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') field.blur(); });
+        field.addEventListener('blur', fields);
+        row.appendChild(down);
+        row.appendChild(field);
+        row.appendChild(up);
+        box.appendChild(name);
+        box.appendChild(row);
+        rows.push({ field: field, down: down, up: up });
+      });
+      out = document.createElement('div');
+      out.className = 'try-out';
+      out.setAttribute('role', 'status');
+      box.appendChild(out);
+      var reset = document.createElement('button');
+      reset.type = 'button';
+      reset.className = 'mv-part';
+      reset.textContent = 'Reset';
+      reset.setAttribute('aria-pressed', 'false');
+      reset.setAttribute('aria-label', 'Back to the planned setting');
+      reset.addEventListener('click', function () {
+        for (var i = 0; i < 3; i++) stateOf(setName).goal[i] = 0;
+        fields();
+        run();
+      });
+      box.appendChild(reset);
+      fields();
+      readout();
+    }
+    function choose(name) {
+      if (!spec.sets[name]) name = null;
+      if (name === setName && (rows.length || !name)) return;
+      setName = name;
+      title.hidden = box.hidden = !name || !sc;
+      build();
+      if (name && sc) draw();
+    }
+    function arm() {
+      sc = sceneOf(viewer);
+      base = {};
+      if (!sc || typeof sc.getObjectByName !== 'function') { sc = null; title.hidden = box.hidden = true; return; }
+      var any = null;
+      Object.keys(spec.sets).forEach(function (k) {
+        spec.sets[k].nodes.forEach(function (n) {
+          var o = sc.getObjectByName(clean(n.node));
+          if (o && !base[n.node]) { base[n.node] = { node: o, p: o.position.clone(), q: o.quaternion.clone(), mix: o.position.clone(), w: null }; any = o; }
+        });
+      });
+      if (!any) { sc = null; title.hidden = box.hidden = true; return; }
+      V = any.position.constructor;
+      Q = any.quaternion.constructor;
+      /* the pose goes in after the element's animation has written its frame, before the draw */
+      if (!hooked) {
+        hooked = true;
+        var before = sc.onBeforeRender;
+        sc.onBeforeRender = function () {
+          if (typeof before === 'function') before.apply(this, arguments);
+          try { write(); } catch (e) { /* a node gone with its model */ }
+        };
+      }
+      var c = viewer.__choice;
+      setName = null;
+      choose(c && c[KEY] !== undefined ? c[KEY] : spec.initial);
+    }
+    viewer.addEventListener('stage-choice', function (ev) { if (ev.detail) choose(ev.detail[KEY]); });
+
+    /* a drag up or down on a part that turns works its input; a press with no drag stays a click */
+    var drag = null, eat = false;
+    function turningAt(x, y) {
+      if (!sc || !sc._model || typeof sc.hitFromPoint !== 'function' || !setName) return null;
+      var hit = null;
+      try { hit = sc.hitFromPoint(sc.getNDC(x, y), sc._model); } catch (e) { hit = null; }
+      var set = spec.sets[setName];
+      for (var o = hit && hit.object; o; o = o.parent) {
+        for (var k = 0; k < set.nodes.length; k++) {
+          var n = set.nodes[k];
+          if (n.rule === 'helix' && n.rad && base[n.node] && base[n.node].node === o) return n;
+        }
+      }
+      return null;
+    }
+    var stage = viewer.parentNode;
+    stage.addEventListener('pointerdown', function (ev) {
+      if (ev.button !== 0 || box.hidden || ev.target !== viewer || ev.pointerType === 'touch') return;
+      var n = turningAt(ev.clientX, ev.clientY);
+      if (!n) return;
+      ev.stopPropagation();
+      ev.preventDefault();
+      drag = { n: n, x: ev.clientX, y: ev.clientY, u: Math.round(stateOf(setName).goal[n.input]), id: ev.pointerId, moved: false };
+      try { stage.setPointerCapture(ev.pointerId); } catch (e) { /* not capturable */ }
+      viewer.style.cursor = 'ns-resize';
+    }, true);
+    stage.addEventListener('pointermove', function (ev) {
+      if (!drag || ev.pointerId !== drag.id) return;
+      ev.stopPropagation();
+      var k = Math.round((drag.y - ev.clientY) / DRAG_PX);
+      if (k) drag.moved = true;
+      if (drag.moved) setGoal(drag.n.input, drag.u + k * stepOf(spec.sets[setName]));
+    }, true);
+    function end(ev) {
+      if (!drag || ev.pointerId !== drag.id) return;
+      ev.stopPropagation();
+      try { stage.releasePointerCapture(ev.pointerId); } catch (e) { /* gone */ }
+      if (!drag.moved && ev.type === 'pointerup' && viewer.__pick) viewer.__pick.click(drag.x, drag.y, false);
+      eat = true;
+      window.setTimeout(function () { eat = false; }, 0);
+      drag = null;
+      viewer.style.cursor = '';
+    }
+    stage.addEventListener('pointerup', end, true);
+    stage.addEventListener('pointercancel', end, true);
+    stage.addEventListener('click', function (ev) { if (eat) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+
+    viewer.addEventListener('load', function () { hooked = false; window.requestAnimationFrame(arm); });
+    if (viewer.loaded) arm();
+  });
 })();
