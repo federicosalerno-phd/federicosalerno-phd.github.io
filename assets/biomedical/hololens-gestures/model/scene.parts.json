@@ -1,0 +1,46 @@
+{
+ "clips": [
+  "Trial",
+  "Explode"
+ ],
+ "explode": {
+  "clip": "Explode",
+  "duration": 2.0,
+  "rest_box": [
+   [
+    -1.202,
+    0.0,
+    -0.7361
+   ],
+   [
+    0.7,
+    1.6912,
+    0.8311
+   ]
+  ],
+  "box": [
+   [
+    -1.202,
+    0.0,
+    -0.7361
+   ],
+   [
+    0.7,
+    1.7226,
+    0.8311
+   ]
+  ]
+ },
+ "part_names": {
+  "grp--operator--": "Operator",
+  "grp--headset--": "HoloLens 2",
+  "grp--phantom--": "Phantom",
+  "grp--guide--": "Cutting guide",
+  "grp--room--": "Table",
+  "grp--holo--": "Holograms of the app",
+  "grp--joints--": "Hand joints",
+  "grp--ai--": "Gesture recogniser",
+  "grp--labels--": "Labels"
+ },
+ "match": "the longest key that starts the material name"
+}

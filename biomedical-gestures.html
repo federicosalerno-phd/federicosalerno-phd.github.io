@@ -6,15 +6,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta property="og:site_name" content="Federico Salerno" />
   <link rel="canonical" href="https://federicosalerno.phd/biomedical-gestures.html" />
-  <meta name="description" content="How an augmented reality app on HoloLens 2 reads commands from the free hand, with a small neural network on the headset. Unpublished work in progress." />
+  <meta name="description" content="How an augmented reality app on HoloLens 2 reads commands from the free hand with a small neural network, and one trial of the study, phase by phase." />
   <meta property="og:title" content="Commands by hand gesture on HoloLens 2, Federico Salerno" />
-  <meta property="og:description" content="How an augmented reality app on HoloLens 2 reads commands from the free hand, with a small neural network on the headset. Unpublished work in progress." />
+  <meta property="og:description" content="How an augmented reality app on HoloLens 2 reads commands from the free hand with a small neural network, and one trial of the study, phase by phase." />
   <meta property="og:url" content="https://federicosalerno.phd/biomedical-gestures.html" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://federicosalerno.phd/assets/biomedical/hololens-gestures/photos/shot-iso.png" />
   <meta property="og:image:width" content="820" />
   <meta property="og:image:height" content="820" />
-  <meta property="og:image:alt" content="A seated operator with a HoloLens 2 holds a cutting guide on a phantom head; a panel shows the neural network that reads the pose of the free hand" />
+  <meta property="og:image:alt" content="A seated operator with a HoloLens 2 holds a cutting guide on a phantom head; a board shows the neural network that reads the pose of the free hand" />
   <meta name="twitter:card" content="summary" />
   <title>Commands by hand gesture on HoloLens 2, Federico Salerno</title>
   <script type="application/ld+json">
@@ -26,7 +26,7 @@
         "@id": "https://federicosalerno.phd/biomedical-gestures.html",
         "url": "https://federicosalerno.phd/biomedical-gestures.html",
         "name": "Commands by hand gesture on HoloLens 2",
-        "description": "How an augmented reality app on HoloLens 2 reads commands from the free hand, with a small neural network on the headset. Unpublished work in progress.",
+        "description": "How an augmented reality app on HoloLens 2 reads commands from the free hand with a small neural network, and one trial of the study, phase by phase.",
         "inLanguage": "en",
         "image": "https://federicosalerno.phd/assets/biomedical/hololens-gestures/photos/shot-iso.png",
         "isPartOf": {
@@ -78,6 +78,37 @@
   <script type="module" src="https://unpkg.com/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
   <script src="/assets/js/model-tone.js" defer></script>
   <script src="/assets/js/model-stage.js" defer></script>
+  <style>
+    /* Gestures only: the schematic of each phase of the trial, drawn with the site's tokens; the three colours of
+       the error and the yellow of the requests are the app's own. Everything else is /assets/css/slant.css. */
+    .proto-fig{margin:var(--sp-3) 0 var(--sp-3);--app-far:#ff5c7a;--app-amb:#ffb547;--app-opt:#00e5a0;--app-req:#ffd54f}
+    .proto-fig svg{display:block;width:100%;max-width:360px;height:auto;overflow:visible}
+    .proto-fig text{font-family:var(--font)}
+    .pf-box{fill:var(--control)}
+    .pf-box2{fill:var(--control-hover)}
+    .pf-head{fill:var(--control-hover)}
+    .pf-op{fill:var(--text-4)}
+    .pf-sq{fill:none;stroke:var(--text-3);stroke-width:1.2;stroke-dasharray:3 2}
+    .pf-ln{stroke:var(--text-4);stroke-width:1.2;fill:none}
+    .pf-lnf{fill:var(--text-4)}
+    .pf-tick{stroke:var(--text-1);stroke-width:1.4}
+    .pf-al{stroke:var(--accent);stroke-width:1.6;fill:none}
+    .pf-dash{stroke-dasharray:4 3}
+    .pf-acc{fill:var(--accent)}
+    .pf-ring{fill:none;stroke:var(--text-3);stroke-width:1.6}
+    .pf-arc{fill:none;stroke:var(--app-opt);stroke-width:2.4}
+    .pf-far{fill:var(--app-far)}
+    .pf-amb{fill:var(--app-amb)}
+    .pf-opt{fill:var(--app-opt)}
+    .pf-req{fill:var(--app-req)}
+    .pf-t{fill:var(--text-1);font-size:12.5px;font-weight:var(--w-strong)}
+    .pf-s{fill:var(--text-3);font-size:11px}
+    .pf-a{fill:var(--accent-text);font-size:12px;font-weight:var(--w-strong)}
+    .pf-on{fill:var(--on-accent);font-size:11px;font-weight:var(--w-strong)}
+    .pf-rq{fill:var(--app-req);font-size:17px;font-weight:700}
+    .pf-rq2{fill:var(--app-req);font-size:10.5px;font-weight:700}
+    .pf-hint{fill:var(--app-opt);font-size:11px}
+  </style>
 </head>
 <body>
 <a class="skip" href="#works">Skip to the work</a>
@@ -105,19 +136,19 @@
 
     <!-- One work per page. The model is an illustration built for the page by
          drafts/research/tools/build_gestures_scene.py from a copy of the scene of the figures of
-         the manuscript: operator (MakeHuman, CC0), HoloLens 2, table, phantom, held guide, the
-         windows and the reticle of the app where the app draws them (the reticle on the image
-         target of the guide, turned to the headset). The left hand is one mesh with two shape
-         keys. The board shows the classifier of the study: the units lit are those the real
-         network activates on the drawn hand (gs_net.py reads the ONNX file). Two clips: Command,
-         whose last frame is the rest pose, and Explode (gs_explode.py). Work under review:
-         method only, no result on this page and no download. Written by make_gestures_page.py. -->
+         the manuscript: operator (MakeHuman, CC0) on his rig, HoloLens 2, table, phantom, the guide
+         in the right hand, the windows and the reticle of the app where the app draws them. One
+         clip, Trial, is one trial of E1 in the modality G and the task GP, phase by phase; the
+         board shows the classifier of the study, lit with the units the real network activates on
+         the hand as drawn (net_weights.npz from the ONNX file). Explode is added by gs_explode.py.
+         Work under review: method only, no result on this page and no download. Written by
+         make_gestures_page.py. -->
 
     <li class="work feature" id="gesture-commands">
       <div class="feature-grid">
         <div class="feature-media">
         <div class="win">
-        <div class="win-bar"><div class="win-head"><p class="win-name">Gesture command</p></div></div>
+        <div class="win-bar"><div class="win-head"><p class="win-name">One trial</p></div></div>
         <div class="win-tools"></div>
         <div class="win-stage stage">
         <div class="mv-split">
@@ -125,8 +156,8 @@
              zoom and pan belong to model-stage.js. -->
         <model-viewer id="mv-gestures" class="pins"
           src="/assets/biomedical/hololens-gestures/model/scene.glb"
-          alt="3D illustration of a command by gesture on HoloLens 2: a seated operator with the headset holds a cutting guide on the jaw of a phantom head with the right hand and makes a thumb-up pose with the left; the reticle of the app stands on the marker of the guide, the joints of the hand are drawn on it, and a panel shows the neural network that classifies the pose and the chain that turns it into a command"
-          data-clip="Command" data-clip-label="command" data-clip-speed="1" animation-name="Command"
+          alt="3D illustration of one trial with commands by gesture on HoloLens 2: a seated operator places a cutting guide on the jaw of a phantom head with the right hand and answers four requests with poses of the left hand, then confirms; the reticle of the app stands on the marker of the guide, the joints of the hand are drawn inside it, and a board shows the neural network that classifies the pose and the chain that turns it into a command"
+          data-clip="Trial" data-clip-label="trial" data-clip-speed="1" animation-name="Trial"
           data-explode-k="1.4"
           camera-controls touch-action="pan-y" disable-zoom disable-pan
           auto-rotate-delay="3000" rotation-per-second="17.6deg"
@@ -136,70 +167,70 @@
           max-camera-orbit="Infinity 110deg 3600%"
           interaction-prompt="none" shadow-intensity="1" shadow-softness="0.6" exposure="0.75" tone-mapping="neutral" environment-image="/assets/env/studio.hdr" loading="eager">
           <div class="mv-poster" slot="poster">3D preview, loading</div>
-          <div class="hs hs-r" slot="hotspot-1" data-group="headset" data-position="-0.0831m 1.2804m 0.4973m" data-normal="-0.6244m 0.4384m 0.6465m">
+          <div class="hs hs-r" slot="hotspot-1" data-group="headset" data-position="-0.0916m 1.2308m 0.5789m" data-normal="-0.6244m 0.4384m 0.6465m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="1, HoloLens 2">1</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">HoloLens 2</b><span class="hs-s">Tracks the free hand and the guide</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-2" data-group="operator" data-position="-0.1663m 0.99m 0.6374m" data-normal="-0.6244m 0.4384m 0.6465m">
+          <div class="hs hs-r" slot="hotspot-2" data-group="operator" data-position="-0.1658m 0.9898m 0.6442m" data-normal="-0.6244m 0.4384m 0.6465m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="2, Operator">2</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Operator</b><span class="hs-s">One hand on the guide, one free</span></span>
+            <span class="hs-box"><b class="hs-t">Operator</b><span class="hs-s">Guide in the right hand, the left free</span></span>
           </div>
-          <div class="hs hs-l" slot="hotspot-3" data-group="operator" data-position="-0.17m 0.8955m -0.1157m" data-normal="-0.6244m 0.4384m 0.6465m">
+          <div class="hs hs-l" slot="hotspot-3" data-group="operator" data-position="-0.1727m 0.8959m -0.1075m" data-normal="-0.6244m 0.4384m 0.6465m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="3, Free hand">3</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Free hand</b><span class="hs-s">Makes the pose UP</span></span>
+            <span class="hs-box"><b class="hs-t">Free hand</b><span class="hs-s">Waits on the rest square</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-4" data-group="guide" data-position="-0.058m 0.839m 0.004m" data-normal="-0.6244m 0.4384m 0.6465m">
+          <div class="hs hs-r" slot="hotspot-4" data-group="guide" data-position="-0.0904m 0.9502m 0.0447m" data-normal="-0.6244m 0.4384m 0.6465m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="4, Cutting guide">4</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">Cutting guide</b><span class="hs-s">Tracked by its image target</span></span>
           </div>
-          <div class="hs hs-l" slot="hotspot-5" data-group="holo" data-position="-0.0587m 0.8642m -0.0103m" data-normal="0.0309m 0.8007m 0.5983m">
+          <div class="hs hs-l" slot="hotspot-5" data-group="holo" data-position="-0.1172m 0.9511m 0.0639m" data-normal="0.125m 0.7975m 0.5902m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="5, App reticle">5</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">App reticle</b><span class="hs-s">On the guide marker, turned to the wearer</span></span>
+            <span class="hs-box"><b class="hs-t">App reticle</b><span class="hs-s">On the marker, turned to the wearer</span></span>
           </div>
-          <div class="hs hs-l" slot="hotspot-6" data-group="holo" data-position="-0.0692m 0.9456m -0.0556m" data-normal="-0.6244m 0.4384m 0.6465m">
+          <div class="hs hs-l" slot="hotspot-6" data-group="holo" data-position="-0.0692m 0.9156m -0.0556m" data-normal="-0.6244m 0.4384m 0.6465m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="6, Virtual guide">6</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Virtual guide</b><span class="hs-s">Shown or hidden by UP</span></span>
+            <span class="hs-box"><b class="hs-t">Virtual guide</b><span class="hs-s">Where the guide has to go</span></span>
           </div>
           <div class="hs hs-r" slot="hotspot-7" data-group="holo" data-position="0.1684m 1.0048m -0.3771m" data-normal="-0.2778m 0.1934m 0.941m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="7, App windows">7</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">App windows</b><span class="hs-s">Components, guide, gesture commands</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-8" data-group="phantom" data-position="0.024m 1.057m -0.074m" data-normal="-0.6244m 0.4384m 0.6465m">
+          <div class="hs hs-r" slot="hotspot-8" data-group="phantom" data-position="-0.0153m 1.0467m -0.0374m" data-normal="-0.6244m 0.4384m 0.6465m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="8, Phantom head">8</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Phantom head</b><span class="hs-s">Printed jaw under a silicone face</span></span>
+            <span class="hs-box"><b class="hs-t">Phantom head</b><span class="hs-s">Printed skull under a silicone face</span></span>
           </div>
-          <div class="hs hs-l" slot="hotspot-9" data-group="room" data-position="-0.284m 0.7496m -0.155m" data-normal="0m 1m 0m">
+          <div class="hs hs-l" slot="hotspot-9" data-group="room" data-position="-0.2678m 0.75m -0.0191m" data-normal="0m 1m 0m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="9, Rest square">9</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Rest square</b><span class="hs-s">Where the free hand waits</span></span>
+            <span class="hs-box"><b class="hs-t">Rest square</b><span class="hs-s">14 cm, left of the phantom</span></span>
           </div>
-          <div class="hs hs-l" slot="hotspot-10" data-group="ai" data-position="-0.3673m 1.4596m -0.6805m" data-normal="-0.6841m 0.1736m 0.7084m">
+          <div class="hs hs-l" slot="hotspot-10" data-group="ai" data-position="-1.0052m 1.5104m -0.6255m" data-normal="-0.3793m 0.1014m 0.9197m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="10, Hand joints">10</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">Hand joints</b><span class="hs-s">21 joints as 42 numbers</span></span>
           </div>
-          <div class="hs hs-l" slot="hotspot-11" data-group="ai" data-position="-0.2472m 1.463m -0.5655m" data-normal="-0.6841m 0.1736m 0.7084m">
+          <div class="hs hs-l" slot="hotspot-11" data-group="ai" data-position="-0.7924m 1.5751m -0.5448m" data-normal="-0.3793m 0.1014m 0.9197m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="11, Neural network">11</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">Neural network</b><span class="hs-s">42, 32, 16, 7</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-12" data-group="ai" data-position="-0.0412m 1.4078m -0.353m" data-normal="-0.6841m 0.1736m 0.7084m">
+          <div class="hs hs-r" slot="hotspot-12" data-group="ai" data-position="-0.2606m 1.5203m -0.3195m" data-normal="-0.3793m 0.1014m 0.9197m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="12, Chain">12</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">Chain</b><span class="hs-s">Confidence, vote, hold</span></span>
           </div>
         </model-viewer>
-        <script type="application/json" class="clip-frames">[[0.0,1.0,0.0,0.765,0.0179,0.0],[0.167,1.0,0.0,0.765,0.0179,0.0],[0.333,0.7777,-0.0084,0.785,0.0133,0.156],[0.5,0.3664,-0.0335,0.8452,-0.0004,0.624],[0.667,0.2064,-0.0526,0.891,-0.0109,0.98],[0.833,0.2,-0.0536,0.8935,-0.0115,1.0],[1.0,0.2,-0.0536,0.8935,-0.0115,1.0],[1.167,0.2,-0.0536,0.8935,-0.0115,1.0],[1.333,0.2,-0.0536,0.8935,-0.0115,1.0],[1.5,0.1994,-0.0559,0.8938,-0.011,1.0],[1.667,0.227,-0.0938,0.8837,0.0011,0.88],[1.833,0.2537,-0.1592,0.8752,0.0192,0.746],[2.0,0.1782,-0.2311,0.9038,0.0267,0.91],[2.167,0.15,-0.2545,0.9176,0.0276,1.0],[2.333,0.15,-0.2545,0.9176,0.0276,1.0],[2.5,0.15,-0.2545,0.9176,0.0276,1.0],[2.667,0.15,-0.2545,0.9176,0.0276,1.0],[2.833,0.15,-0.2545,0.9176,0.0276,1.0],[3.0,0.15,-0.2545,0.9176,0.0276,1.0],[3.167,0.15,-0.2545,0.9176,0.0276,1.0],[3.333,0.15,-0.2545,0.9176,0.0276,1.0],[3.5,0.15,-0.2545,0.9176,0.0276,1.0],[3.667,0.15,-0.2545,0.9176,0.0276,1.0],[3.833,0.15,-0.2545,0.9176,0.0276,1.0],[4.0,0.15,-0.2545,0.9176,0.0276,1.0],[4.167,0.15,-0.2545,0.9176,0.0276,1.0],[4.333,0.15,-0.2545,0.9176,0.0276,1.0],[4.5,0.15,-0.2545,0.9176,0.0276,1.0],[4.667,0.15,-0.2545,0.9176,0.0276,1.0],[4.833,0.15,-0.2545,0.9176,0.0276,1.0],[5.0,0.15,-0.2545,0.9176,0.0276,1.0],[5.167,0.15,-0.2545,0.9176,0.0276,1.0],[5.333,0.15,-0.2545,0.9176,0.0276,1.0],[5.5,0.15,-0.2545,0.9176,0.0276,1.0],[5.667,0.15,-0.2545,0.9176,0.0276,1.0],[5.833,0.1787,-0.231,0.9036,0.0267,0.908],[6.0,0.3378,-0.1778,0.8941,-0.0031,0.657],[6.167,0.4933,-0.2236,0.9886,-0.0845,0.711],[6.333,0.4271,-0.3166,1.0955,-0.1443,0.981],[6.5,0.42,-0.3229,1.1021,-0.1476,1.0],[6.667,0.42,-0.3229,1.1021,-0.1476,1.0],[6.833,0.42,-0.3229,1.1021,-0.1476,1.0],[7.0,0.42,-0.3229,1.1021,-0.1476,1.0],[7.167,0.42,-0.3229,1.1021,-0.1476,1.0],[7.333,0.42,-0.3229,1.1021,-0.1476,1.0],[7.5,0.459,-0.2737,1.0799,-0.1645,0.858],[7.667,0.498,-0.1885,1.0904,-0.2643,0.63],[7.833,0.3849,-0.2213,1.2389,-0.4459,0.773],[8.0,0.2941,-0.283,1.3731,-0.5782,0.989],[8.167,0.29,-0.2863,1.38,-0.585,1.0],[8.333,0.29,-0.2863,1.38,-0.585,1.0],[8.5,0.29,-0.2863,1.38,-0.585,1.0],[8.667,0.29,-0.2863,1.38,-0.585,1.0],[8.833,0.29,-0.2863,1.38,-0.585,1.0],[9.0,0.29,-0.2863,1.38,-0.585,1.0],[9.167,0.29,-0.2863,1.38,-0.585,1.0],[9.333,0.29,-0.2863,1.38,-0.585,1.0],[9.5,0.29,-0.2863,1.38,-0.585,1.0],[9.667,0.29,-0.2863,1.38,-0.585,1.0],[9.833,0.29,-0.2863,1.38,-0.585,1.0],[10.0,0.29,-0.2863,1.38,-0.585,1.0],[10.167,0.29,-0.2863,1.38,-0.585,1.0],[10.333,0.2898,-0.2849,1.38,-0.5837,1.0],[10.5,0.2852,-0.2589,1.38,-0.5586,1.0],[10.667,0.2912,-0.2056,1.3569,-0.4949,0.962],[10.833,0.2847,-0.1686,1.3569,-0.4591,0.962],[11.0,0.27,-0.1684,1.38,-0.4712,1.0],[11.167,0.27,-0.1684,1.38,-0.4712,1.0],[11.333,0.27,-0.1684,1.38,-0.4712,1.0],[11.5,0.27,-0.1684,1.38,-0.4712,1.0],[11.667,0.27,-0.1684,1.38,-0.4712,1.0],[11.833,0.27,-0.1684,1.38,-0.4712,1.0],[12.0,0.27,-0.1684,1.38,-0.4712,1.0],[12.167,0.27,-0.1684,1.38,-0.4712,1.0],[12.333,0.27,-0.1684,1.38,-0.4712,1.0],[12.5,0.27,-0.1684,1.38,-0.4712,1.0],[12.667,0.27,-0.1684,1.38,-0.4712,1.0],[12.833,0.27,-0.1684,1.38,-0.4712,1.0],[13.0,0.27,-0.1684,1.38,-0.4712,1.0],[13.167,0.27,-0.1684,1.38,-0.4712,1.0],[13.333,0.27,-0.1684,1.38,-0.4712,1.0],[13.5,0.27,-0.1684,1.38,-0.4712,1.0],[13.667,0.2691,-0.1671,1.3745,-0.4661,1.0],[13.833,0.2547,-0.1404,1.2619,-0.3604,0.991],[14.0,0.2557,-0.0844,1.0334,-0.1523,0.906],[14.167,0.2209,-0.055,0.9047,-0.0271,0.945],[14.333,0.2,-0.0536,0.8935,-0.0115,1.0],[14.5,0.2,-0.0536,0.8935,-0.0115,1.0],[14.667,0.2,-0.0536,0.8935,-0.0115,1.0],[14.833,0.2,-0.0536,0.8935,-0.0115,1.0],[15.0,0.2,-0.0536,0.8935,-0.0115,1.0],[15.167,0.2,-0.0536,0.8935,-0.0115,1.0],[15.333,0.2,-0.0536,0.8935,-0.0115,1.0],[15.5,0.2036,-0.053,0.8921,-0.0112,0.989],[15.667,0.2905,-0.0412,0.8637,-0.0047,0.768],[15.833,0.5196,-0.0218,0.8172,0.0059,0.407],[16.0,0.862,-0.005,0.7768,0.0152,0.092],[16.167,1.0,0.0,0.765,0.0179,0.0],[16.333,1.0,0.0,0.765,0.0179,0.0],[16.458,1.0,0.0,0.765,0.0179,0.0]]</script>
-        <script type="application/json" class="clip-phases">[[0,"Hold"],[1.96,"Pose"],[5.29,"Joints"],[7.96,"Network"],[10.79,"Chain"],[14.12,"Command"]]</script>
-        <script type="application/json" class="part-names">[["*--headset--*tracking beam","Tracking, drawn"],["*--headset--*visor","HoloLens 2 visor"],["*--headset--*sensors","HoloLens 2 sensors"],["*--headset--*","HoloLens 2"],["*--holo--*hud hold","App reticle"],["*--holo--*hud request","Request GUIDE"],["*--holo--*hud command","Answer to UP"],["*--holo--*virtual guide","Virtual guide"],["*--holo--*hologram line","Guide outline"],["*--holo--*w_components","Components window"],["*--holo--*w_guide","Guide placement window"],["*--holo--*w_legend","Gesture commands window"],["*--guide--*image target","Image target"],["*--guide--*marker plate","Marker plate"],["*--guide--*","Cutting guide"],["*--joints--*left out","Joint left out"],["*--joints--*bone","Hand skeleton"],["*--joints--*","Tracked joint"],["*--operator--*tracked hand","Tracked hand"],["*--operator--*","Operator"],["*--ai--*recogniser","Gesture recogniser"],["*--ai--*bar","Chain"],["*--ai--*black box","Recogniser board"],["*--ai--*link","Headset to recogniser"],["*--phantom--*silicone","Silicone face"],["*--phantom--*printed bone","Printed skull and jaw"],["*--phantom--*splint*","Splint"],["*--phantom--*plasticine","Plasticine"],["*--phantom--*screw","Screw"],["*--phantom--*window frame","Window frame"],["*--phantom--*rubber foot*","Rubber foot"],["*--phantom--*","Phantom bench"],["*--room--*tape","Rest square"],["*--room--*table*","Table"],["*--room--*","Stool"]]</script>
+        <script type="application/json" class="clip-frames">[[0.0,1.0,-0.251,0.8456,0.0475,0.0],[0.167,1.0,-0.251,0.8456,0.0475,0.0],[0.333,1.0,-0.251,0.8456,0.0475,0.0],[0.5,1.0,-0.251,0.8456,0.0475,0.0],[0.667,1.0,-0.251,0.8456,0.0475,0.0],[0.833,1.0,-0.251,0.8456,0.0475,0.0],[1.0,1.0,-0.251,0.8456,0.0475,0.0],[1.167,1.0,-0.251,0.8456,0.0475,0.0],[1.333,1.0,-0.251,0.8456,0.0475,0.0],[1.5,1.0,-0.251,0.8456,0.0475,0.0],[1.667,1.0,-0.251,0.8456,0.0475,0.0],[1.833,1.0,-0.251,0.8456,0.0475,0.0],[2.0,1.0,-0.251,0.8456,0.0475,0.0],[2.167,1.0,-0.251,0.8456,0.0475,0.0],[2.333,0.8831,-0.2328,0.8509,0.0421,0.092],[2.5,0.5782,-0.1708,0.8688,0.0237,0.407],[2.667,0.3554,-0.0995,0.8895,0.0025,0.768],[2.833,0.264,-0.056,0.9021,-0.0104,0.989],[3.0,0.26,-0.0538,0.9027,-0.011,1.0],[3.167,0.26,-0.0538,0.9027,-0.011,1.0],[3.333,0.26,-0.0538,0.9027,-0.011,1.0],[3.5,0.26,-0.0538,0.9027,-0.011,1.0],[3.667,0.26,-0.0538,0.9027,-0.011,1.0],[3.833,0.26,-0.0538,0.9027,-0.011,1.0],[4.0,0.26,-0.0538,0.9027,-0.011,1.0],[4.167,0.26,-0.0538,0.9027,-0.011,1.0],[4.333,0.26,-0.0538,0.9027,-0.011,1.0],[4.5,0.26,-0.0538,0.9027,-0.011,1.0],[4.667,0.26,-0.0538,0.9027,-0.011,1.0],[4.833,0.26,-0.0538,0.9027,-0.011,1.0],[5.0,0.26,-0.0538,0.9027,-0.011,1.0],[5.167,0.26,-0.0538,0.9027,-0.011,1.0],[5.333,0.26,-0.0538,0.9027,-0.011,1.0],[5.5,0.26,-0.0538,0.9027,-0.011,1.0],[5.667,0.26,-0.0538,0.9027,-0.011,1.0],[5.833,0.26,-0.0538,0.9027,-0.011,1.0],[6.0,0.26,-0.0538,0.9027,-0.011,1.0],[6.167,0.26,-0.0538,0.9027,-0.011,1.0],[6.333,0.2944,-0.072,0.8974,-0.0056,0.908],[6.5,0.4497,-0.134,0.8795,0.0128,0.593],[6.667,0.7317,-0.2052,0.8588,0.0339,0.232],[6.833,0.985,-0.2488,0.8462,0.0468,0.011],[7.0,1.0,-0.251,0.8456,0.0475,0.0],[7.167,1.0,-0.251,0.8456,0.0475,0.0],[7.333,1.0,-0.251,0.8456,0.0475,0.0],[7.5,1.0,-0.251,0.8456,0.0475,0.0],[7.667,1.0,-0.251,0.8456,0.0475,0.0],[7.833,1.0,-0.251,0.8456,0.0475,0.0],[8.0,1.0,-0.251,0.8456,0.0475,0.0],[8.167,1.0,-0.251,0.8456,0.0475,0.0],[8.333,1.0,-0.251,0.8456,0.0475,0.0],[8.5,1.0,-0.251,0.8456,0.0475,0.0],[8.667,1.0,-0.251,0.8456,0.0475,0.0],[8.833,1.0,-0.251,0.8456,0.0475,0.0],[9.0,1.0,-0.251,0.8456,0.0475,0.0],[9.167,1.0,-0.251,0.8456,0.0475,0.0],[9.333,0.8696,-0.2516,0.8529,0.0456,0.092],[9.5,0.5402,-0.2536,0.8776,0.0393,0.407],[9.667,0.3126,-0.256,0.9061,0.032,0.768],[9.833,0.2238,-0.2574,0.9235,0.0275,0.989],[10.0,0.22,-0.2575,0.9244,0.0273,1.0],[10.167,0.22,-0.2575,0.9244,0.0273,1.0],[10.333,0.22,-0.2575,0.9244,0.0273,1.0],[10.5,0.22,-0.2575,0.9244,0.0273,1.0],[10.667,0.22,-0.2575,0.9244,0.0273,1.0],[10.833,0.22,-0.2575,0.9244,0.0273,1.0],[11.0,0.22,-0.2575,0.9244,0.0273,1.0],[11.167,0.22,-0.2575,0.9244,0.0273,1.0],[11.333,0.22,-0.2575,0.9244,0.0273,1.0],[11.5,0.22,-0.2575,0.9244,0.0273,1.0],[11.667,0.2434,-0.3342,1.0049,-0.0582,1.0],[11.833,0.304,-0.503,1.1822,-0.2464,1.0],[12.0,0.3939,-0.6716,1.3575,-0.434,0.976],[12.167,0.42,-0.7485,1.44,-0.52,1.0],[12.333,0.42,-0.7485,1.44,-0.52,1.0],[12.5,0.42,-0.7485,1.44,-0.52,1.0],[12.667,0.42,-0.7485,1.44,-0.52,1.0],[12.833,0.42,-0.7485,1.44,-0.52,1.0],[13.0,0.42,-0.7485,1.44,-0.52,1.0],[13.167,0.42,-0.7485,1.44,-0.52,1.0],[13.333,0.42,-0.7485,1.44,-0.52,1.0],[13.5,0.42,-0.7485,1.44,-0.52,1.0],[13.667,0.41,-0.7076,1.44,-0.5031,1.0],[13.833,0.3888,-0.6175,1.44,-0.466,1.0],[14.0,0.3767,-0.5152,1.4255,-0.415,0.976],[14.167,0.36,-0.4864,1.44,-0.4119,1.0],[14.333,0.36,-0.4864,1.44,-0.4119,1.0],[14.5,0.36,-0.4864,1.44,-0.4119,1.0],[14.667,0.36,-0.4864,1.44,-0.4119,1.0],[14.833,0.36,-0.4864,1.44,-0.4119,1.0],[15.0,0.36,-0.4864,1.44,-0.4119,1.0],[15.167,0.36,-0.4864,1.44,-0.4119,1.0],[15.333,0.36,-0.4864,1.44,-0.4119,1.0],[15.5,0.36,-0.4864,1.44,-0.4119,1.0],[15.667,0.36,-0.4864,1.44,-0.4119,1.0],[15.833,0.36,-0.4864,1.44,-0.4119,1.0],[16.0,0.355,-0.4679,1.4169,-0.3947,1.0],[16.167,0.3273,-0.3477,1.2654,-0.2816,0.992],[16.333,0.3106,-0.1734,1.0291,-0.1042,0.927],[16.5,0.2706,-0.0664,0.9107,-0.0165,0.975],[16.667,0.26,-0.0538,0.9027,-0.011,1.0],[16.833,0.26,-0.0538,0.9027,-0.011,1.0],[17.0,0.26,-0.0538,0.9027,-0.011,1.0],[17.167,0.26,-0.0538,0.9027,-0.011,1.0],[17.333,0.26,-0.0538,0.9027,-0.011,1.0],[17.5,0.26,-0.0538,0.9027,-0.011,1.0],[17.667,0.26,-0.0538,0.9027,-0.011,1.0],[17.833,0.26,-0.0538,0.9027,-0.011,1.0],[18.0,0.26,-0.0538,0.9027,-0.011,1.0],[18.167,0.2613,-0.0549,0.9028,-0.0108,1.0],[18.333,0.3161,-0.0914,0.9012,-0.0024,0.929],[18.5,0.4195,-0.1468,0.8997,0.01,0.835],[18.667,0.4229,-0.1602,0.9085,0.0105,0.929],[18.833,0.4,-0.1556,0.9135,0.0081,1.0],[19.0,0.4,-0.1556,0.9135,0.0081,1.0],[19.167,0.4,-0.1556,0.9135,0.0081,1.0],[19.333,0.4,-0.1556,0.9135,0.0081,1.0],[19.5,0.4,-0.1556,0.9135,0.0081,1.0],[19.667,0.4,-0.1556,0.9135,0.0081,1.0],[19.833,0.4,-0.1556,0.9135,0.0081,1.0],[20.0,0.4,-0.1556,0.9135,0.0081,1.0],[20.167,0.4,-0.1556,0.9135,0.0081,1.0],[20.333,0.4,-0.1556,0.9135,0.0081,1.0],[20.5,0.4,-0.1556,0.9135,0.0081,1.0],[20.667,0.4,-0.1556,0.9135,0.0081,1.0],[20.833,0.4,-0.1556,0.9135,0.0081,1.0],[21.0,0.4,-0.1556,0.9135,0.0081,1.0],[21.167,0.4,-0.1556,0.9135,0.0081,1.0],[21.333,0.4,-0.1556,0.9135,0.0081,1.0],[21.5,0.4,-0.1556,0.9135,0.0081,1.0],[21.667,0.4,-0.1556,0.9135,0.0081,1.0],[21.833,0.4,-0.1556,0.9135,0.0081,1.0],[22.0,0.4,-0.1556,0.9135,0.0081,1.0],[22.167,0.4,-0.1556,0.9135,0.0081,1.0],[22.333,0.4,-0.1556,0.9135,0.0081,1.0],[22.5,0.4,-0.1556,0.9135,0.0081,1.0],[22.667,0.4,-0.1556,0.9135,0.0081,1.0],[22.833,0.4,-0.1556,0.9135,0.0081,1.0],[23.0,0.4,-0.1556,0.9135,0.0081,1.0],[23.167,0.4,-0.1556,0.9135,0.0081,1.0],[23.333,0.4,-0.1556,0.9135,0.0081,1.0],[23.5,0.4,-0.1556,0.9135,0.0081,1.0],[23.667,0.4,-0.1556,0.9135,0.0081,1.0],[23.833,0.4,-0.1556,0.9135,0.0081,1.0],[24.0,0.4,-0.1556,0.9135,0.0081,1.0],[24.167,0.4,-0.1556,0.9135,0.0081,1.0],[24.333,0.4,-0.1556,0.9135,0.0081,1.0],[24.5,0.4,-0.1556,0.9135,0.0081,1.0],[24.667,0.4,-0.1556,0.9135,0.0081,1.0],[24.833,0.4,-0.1556,0.9135,0.0081,1.0],[25.0,0.4,-0.1556,0.9135,0.0081,1.0],[25.167,0.4,-0.1556,0.9135,0.0081,1.0],[25.333,0.4,-0.1556,0.9135,0.0081,1.0],[25.5,0.4,-0.1556,0.9135,0.0081,1.0],[25.667,0.4,-0.1556,0.9135,0.0081,1.0],[25.833,0.4,-0.1556,0.9135,0.0081,1.0],[26.0,0.4,-0.1556,0.9135,0.0081,1.0],[26.167,0.4,-0.1556,0.9135,0.0081,1.0],[26.333,0.4,-0.1556,0.9135,0.0081,1.0],[26.5,0.4,-0.1556,0.9135,0.0081,1.0],[26.667,0.4,-0.1556,0.9135,0.0081,1.0],[26.833,0.4,-0.1556,0.9135,0.0081,1.0],[27.0,0.4,-0.1556,0.9135,0.0081,1.0],[27.167,0.4,-0.1556,0.9135,0.0081,1.0],[27.333,0.4,-0.1556,0.9135,0.0081,1.0],[27.5,0.4,-0.1556,0.9135,0.0081,1.0],[27.667,0.4,-0.1556,0.9135,0.0081,1.0],[27.833,0.394,-0.1556,0.9135,0.0081,1.0],[28.0,0.4076,-0.1645,0.9072,0.0118,0.907],[28.167,0.3926,-0.1667,0.9057,0.0127,0.884],[28.333,0.3436,-0.1565,0.9129,0.0085,0.991],[28.5,0.34,-0.1556,0.9135,0.0081,1.0],[28.667,0.34,-0.1556,0.9135,0.0081,1.0],[28.833,0.34,-0.1556,0.9135,0.0081,1.0],[29.0,0.34,-0.1556,0.9135,0.0081,1.0],[29.167,0.34,-0.1556,0.9135,0.0081,1.0],[29.333,0.34,-0.1556,0.9135,0.0081,1.0],[29.5,0.34,-0.1556,0.9135,0.0081,1.0],[29.667,0.34,-0.1556,0.9135,0.0081,1.0],[29.833,0.34,-0.1556,0.9135,0.0081,1.0],[30.0,0.34,-0.1556,0.9135,0.0081,1.0],[30.167,0.34,-0.1556,0.9135,0.0081,1.0],[30.333,0.34,-0.1556,0.9135,0.0081,1.0],[30.5,0.34,-0.1556,0.9135,0.0081,1.0],[30.667,0.34,-0.1556,0.9135,0.0081,1.0],[30.833,0.34,-0.1556,0.9135,0.0081,1.0],[31.0,0.34,-0.1556,0.9135,0.0081,1.0],[31.167,0.34,-0.1556,0.9135,0.0081,1.0],[31.333,0.34,-0.1556,0.9135,0.0081,1.0],[31.5,0.34,-0.1556,0.9135,0.0081,1.0],[31.667,0.34,-0.1556,0.9135,0.0081,1.0],[31.833,0.34,-0.1556,0.9135,0.0081,1.0],[32.0,0.34,-0.1556,0.9135,0.0081,1.0],[32.167,0.34,-0.1556,0.9135,0.0081,1.0],[32.333,0.3756,-0.1644,0.9073,0.0118,0.908],[32.5,0.5273,-0.1944,0.8859,0.0241,0.593],[32.667,0.7786,-0.2289,0.8613,0.0384,0.232],[32.833,0.988,-0.2499,0.8463,0.047,0.011],[33.0,1.0,-0.251,0.8456,0.0475,0.0],[33.167,1.0,-0.251,0.8456,0.0475,0.0],[33.333,1.0,-0.251,0.8456,0.0475,0.0],[33.5,1.0,-0.251,0.8456,0.0475,0.0],[33.667,1.0,-0.251,0.8456,0.0475,0.0],[33.833,1.0,-0.251,0.8456,0.0475,0.0],[34.0,1.0,-0.251,0.8456,0.0475,0.0],[34.167,1.0,-0.251,0.8456,0.0475,0.0],[34.333,1.0,-0.251,0.8456,0.0475,0.0],[34.5,1.0,-0.251,0.8456,0.0475,0.0],[34.667,1.0,-0.251,0.8456,0.0475,0.0],[34.833,1.0,-0.251,0.8456,0.0475,0.0],[35.0,1.0,-0.251,0.8456,0.0475,0.0],[35.167,1.0,-0.251,0.8456,0.0475,0.0],[35.333,1.0,-0.251,0.8456,0.0475,0.0],[35.5,1.0,-0.251,0.8456,0.0475,0.0]]</script>
+        <script type="application/json" class="clip-phases">[[0.0,"Setup"],[2.5,"Place"],[6.21,"Hold"],[8.5,"Request"],[9.6,"Pose"],[12.0,"Recognise"],[16.4,"Command"],[18.5,"Repeat"],[28.1,"Confirm"],[32.4,"Next"]]</script>
+        <script type="application/json" class="part-names">[["*--headset--*tracking beam","Tracking, drawn"],["*--headset--*visor","HoloLens 2 visor"],["*--headset--*sensors","HoloLens 2 sensors"],["*--headset--*","HoloLens 2"],["*--holo--*hud ring","App reticle"],["*--holo--*hud dot","Error of the guide, ten times"],["*--holo--*hud arc","One second in tolerance"],["*--holo--*hud w_align","Align the guide"],["*--holo--*hud w_guide","Request GUIDE"],["*--holo--*hud w_nerve","Request NERVE"],["*--holo--*hud w_confirm","Request CONFIRM"],["*--holo--*hud w_hint","Hint: SELECT to confirm"],["*--holo--*hud w_done","Trial done"],["*--holo--*hud l_","Answer to the gesture"],["*--holo--*tracked box","Tracked guide"],["*--holo--*virtual guide","Virtual guide"],["*--holo--*hologram line","Virtual guide"],["*--holo--*window back","Back of a window"],["*--holo--*w_components","Components window"],["*--holo--*w_guide","Guide placement window"],["*--holo--*w_legend","Gesture commands window"],["*--guide--*image target","Image target"],["*--guide--*marker plate","Marker plate"],["*--guide--*","Cutting guide"],["*--joints--*left out","Joint left out"],["*--joints--*bone","Hand skeleton"],["*--joints--*","Tracked joint"],["*--operator--*tracked hand","Tracked hand"],["*--operator--*","Operator"],["*--ai--*recogniser","Gesture recogniser"],["*--ai--*unit firing","Unit that fires"],["*--ai--*connection","Connection that weighs most"],["*--ai--*bar other","Probability"],["*--ai--*joint on the board","Joint, as the network gets it"],["*--ai--*bone on the board","Hand, as the network gets it"],["*--ai--*black box","Recogniser board"],["*--ai--*link","Headset to recogniser"],["*--labels--*","Label of the page"],["*--phantom--*silicone","Silicone face"],["*--phantom--*printed bone","Printed skull and jaw"],["*--phantom--*splint*","Splint"],["*--phantom--*plasticine","Plasticine"],["*--phantom--*screw","Screw"],["*--phantom--*window frame","Window frame"],["*--phantom--*rubber foot*","Rubber foot"],["*--phantom--*","Phantom bench"],["*--room--*tape","Rest square"],["*--room--*table*","Table"],["*--room--*","Stool"]]</script>
         <div class="mv-parts">
           <span class="parts-t">Parts</span>
           <button type="button" class="mv-part" data-group="operator" aria-pressed="true">Operator</button>
@@ -210,17 +241,18 @@
           <button type="button" class="mv-part" data-group="holo" aria-pressed="true">Holograms</button>
           <button type="button" class="mv-part" data-group="joints" aria-pressed="true">Hand joints</button>
           <button type="button" class="mv-part" data-group="ai" aria-pressed="true">AI on the headset</button>
+          <button type="button" class="mv-part" data-group="labels" aria-pressed="true">Labels</button>
         </div>
         <ul class="legend legend-2">
           <li data-group="headset"><button type="button" data-spot="1" aria-pressed="false"><b>1</b><span>HoloLens 2<span class="legend-s">, Tracks the free hand and the guide</span></span></button></li>
-          <li data-group="operator"><button type="button" data-spot="2" aria-pressed="false"><b>2</b><span>Operator<span class="legend-s">, One hand on the guide, one free</span></span></button></li>
-          <li data-group="operator"><button type="button" data-spot="3" aria-pressed="false"><b>3</b><span>Free hand<span class="legend-s">, Makes the pose UP</span></span></button></li>
+          <li data-group="operator"><button type="button" data-spot="2" aria-pressed="false"><b>2</b><span>Operator<span class="legend-s">, Guide in the right hand, the left free</span></span></button></li>
+          <li data-group="operator"><button type="button" data-spot="3" aria-pressed="false"><b>3</b><span>Free hand<span class="legend-s">, Waits on the rest square</span></span></button></li>
           <li data-group="guide"><button type="button" data-spot="4" aria-pressed="false"><b>4</b><span>Cutting guide<span class="legend-s">, Tracked by its image target</span></span></button></li>
-          <li data-group="holo"><button type="button" data-spot="5" aria-pressed="false"><b>5</b><span>App reticle<span class="legend-s">, On the guide marker, turned to the wearer</span></span></button></li>
-          <li data-group="holo"><button type="button" data-spot="6" aria-pressed="false"><b>6</b><span>Virtual guide<span class="legend-s">, Shown or hidden by UP</span></span></button></li>
+          <li data-group="holo"><button type="button" data-spot="5" aria-pressed="false"><b>5</b><span>App reticle<span class="legend-s">, On the marker, turned to the wearer</span></span></button></li>
+          <li data-group="holo"><button type="button" data-spot="6" aria-pressed="false"><b>6</b><span>Virtual guide<span class="legend-s">, Where the guide has to go</span></span></button></li>
           <li data-group="holo"><button type="button" data-spot="7" aria-pressed="false"><b>7</b><span>App windows<span class="legend-s">, Components, guide, gesture commands</span></span></button></li>
-          <li data-group="phantom"><button type="button" data-spot="8" aria-pressed="false"><b>8</b><span>Phantom head<span class="legend-s">, Printed jaw under a silicone face</span></span></button></li>
-          <li data-group="room"><button type="button" data-spot="9" aria-pressed="false"><b>9</b><span>Rest square<span class="legend-s">, Where the free hand waits</span></span></button></li>
+          <li data-group="phantom"><button type="button" data-spot="8" aria-pressed="false"><b>8</b><span>Phantom head<span class="legend-s">, Printed skull under a silicone face</span></span></button></li>
+          <li data-group="room"><button type="button" data-spot="9" aria-pressed="false"><b>9</b><span>Rest square<span class="legend-s">, 14 cm, left of the phantom</span></span></button></li>
           <li data-group="ai"><button type="button" data-spot="10" aria-pressed="false"><b>10</b><span>Hand joints<span class="legend-s">, 21 joints as 42 numbers</span></span></button></li>
           <li data-group="ai"><button type="button" data-spot="11" aria-pressed="false"><b>11</b><span>Neural network<span class="legend-s">, 42, 32, 16, 7</span></span></button></li>
           <li data-group="ai"><button type="button" data-spot="12" aria-pressed="false"><b>12</b><span>Chain<span class="legend-s">, Confidence, vote, hold</span></span></button></li>
@@ -229,45 +261,74 @@
         </div>
         </div>
         <div class="win-status">
-          <p class="status-text">As drawn, slower than the app: GUIDE is asked, the free hand makes UP, a network reads its joints, the virtual guide appears.</p>
+          <p class="status-text">One trial as drawn, much slower than the app: place the guide, hold it, answer four requests by hand, confirm in tolerance.</p>
         </div>
         </div>
         </div>
 
         <div class="feature-text">
 
-          <p class="dek-q">With one hand on the guide, a holographic button costs a look and a reach away from the jaw. Here the free hand gives the command, and a network on the headset reads it.</p>
+          <p class="dek-q">With one hand on the guide, a holographic button costs a look and a reach away from the jaw. Here the free hand gives the command and a network on the headset reads it. Below, one trial of the study, phase by phase, each with its play button.</p>
 
           <div class="steps-wrap steps-open steps-grid">
           <ol class="steps">
-            <li class="step" data-flow="0" data-phase="Hold"><p class="step-n">01 <span>Task</span></p>
-              <h3>One hand on the guide</h3>
-              <dl class="step-pair"><div><dt>The scene</dt><dd><img src="/assets/biomedical/hololens-gestures/photos/shot-iso.png" width="820" height="820" alt="The operator at the table with the headset, the phantom head, the app windows and the board of the recogniser" loading="lazy" /></dd></div><div><dt>From the side</dt><dd><img src="/assets/biomedical/hololens-gestures/photos/shot-side.png" width="820" height="820" alt="The operator from the side: the right hand holds the guide on the phantom, the left hand is up in the pose UP, the board of the recogniser beyond" loading="lazy" /></dd></div></dl>
-              <p class="step-note">Unity 2022.3, MRTK3 on OpenXR, Vuforia Engine 11.4.</p>
+            <li class="step" data-flow="0" data-phase="Setup"><p class="step-n">01 <span>Setup</span></p>
+              <h3>The bench and the operator</h3>
+              <figure class="proto-fig"><svg viewBox="0 0 320 170" role="img" aria-label="Top view of the bench: the table, the phantom with the marker on the guide, the rest square to its left, the windows of the app beyond, the operator about 50 cm from the marker"><rect x="18" y="46" width="284" height="104" rx="6" class="pf-box"/><text x="26" y="142" class="pf-s" text-anchor="start">table</text><rect x="108" y="8" width="104" height="16" rx="3" class="pf-box2"/><text x="160" y="36" class="pf-s" text-anchor="middle">windows of the app, 0.8 m away, 14&#176; up</text><ellipse cx="190" cy="76" rx="17" ry="21" class="pf-head"/><text x="214" y="72" class="pf-s" text-anchor="start">phantom</text><rect x="176" y="100" width="10" height="10" rx="1.5" class="pf-acc"/><text x="197" y="109" class="pf-s" text-anchor="start">marker on the guide</text><rect x="70" y="70" width="30" height="30" rx="2" class="pf-sq"/><text x="85" y="124" class="pf-s" text-anchor="middle">rest square</text><text x="85" y="136" class="pf-s" text-anchor="middle">14 cm</text><line x1="181" y1="160" x2="181" y2="113" class="pf-al pf-dash"/><text x="176" y="142" class="pf-a" text-anchor="end">&#8776; 50 cm</text><circle cx="181" cy="166" r="8" class="pf-op"/></svg></figure>
+              <ol class="step-seq"><li><b>Register</b> the phantom once: look at the 47 mm marker fixed to it and press Ok. The model stays anchored to the room.</li><li><b>Move</b> the marker from the phantom to the guide.</li><li><b>Sit</b> about 50 cm from the marker, the guide in the right hand, the left hand on the rest square.</li></ol>
+              <p class="step-note">The eye tracker is calibrated for each operator and at the start of each day.</p>
             </li>
-            <li class="step" data-flow="1" data-phase="Pose"><p class="step-n">02 <span>Pose</span></p>
-              <h3>Four poses, four commands</h3>
-              <ol class="step-seq"><li><b>UP</b> fist, thumb up: virtual guide on or off</li><li><b>LEFT</b> thumb to the left: nerve on or off</li><li><b>RIGHT</b> thumb to the right: next cutting plane</li><li><b>SELECT</b> index and middle finger: confirm</li></ol>
-              <p class="step-note">Two more classes: CLOSE, a fist, and no pose.</p>
+            <li class="step" data-flow="1" data-phase="Place"><p class="step-n">02 <span>Place</span></p>
+              <h3>The guide onto the jaw</h3>
+              <figure class="proto-fig"><svg viewBox="0 0 320 120" role="img" aria-label="The error of the guide from 12 mm down to 0: red over 7 mm, amber from 6 to 7, green under 6; the reticle with its dot"><rect x="20" y="30" width="125" height="12" rx="2" class="pf-opt"/><rect x="145" y="30" width="21" height="12" rx="0" class="pf-amb"/><rect x="166" y="30" width="134" height="12" rx="2" class="pf-far"/><text x="20" y="22" class="pf-s" text-anchor="start">0</text><text x="145" y="22" class="pf-s" text-anchor="middle">6 mm</text><text x="166" y="22" class="pf-s" text-anchor="middle">7</text><text x="300" y="22" class="pf-s" text-anchor="end">12 mm</text><text x="82" y="58" class="pf-s" text-anchor="middle">green: in tolerance</text><text x="233" y="58" class="pf-s" text-anchor="middle">red: far</text><line x1="290" y1="80" x2="123" y2="80" class="pf-al"/><polygon points="120,80 124.952,77.6077 124.952,82.3923" class="pf-acc"/><circle cx="60" cy="88" r="22" class="pf-ring"/><line x1="54" y1="88" x2="66" y2="88" class="pf-ln"/><line x1="60" y1="82" x2="60" y2="94" class="pf-ln"/><circle cx="69" cy="82" r="3.2" class="pf-opt"/><text x="92" y="112" class="pf-s" text-anchor="start">the dot shows the error ten times larger</text></svg></figure>
+              <div class="step-fig"><p class="step-fig-n"><b>6 mm</b><span>tolerance</span></p><p class="step-fig-t">The box round the tracked guide and the dot of the reticle turn from <b>red</b> to <b>amber</b> to <b>green</b> as the guide reaches its planned pose, drawn as a green hologram.</p></div>
             </li>
-            <li class="step" data-flow="2" data-phase="Joints"><p class="step-n">03 <span>Joints</span></p>
-              <h3>The hand becomes numbers</h3>
-              <div class="step-fig"><p class="step-fig-n"><b>21</b><span>of the 26 tracked joints</span></p><p class="step-fig-t">x and y of each, no depth: <b>42</b> numbers, wrist at 0 and palm size 1, the same wherever the hand is.</p></div>
+            <li class="step" data-flow="2" data-phase="Hold"><p class="step-n">03 <span>Hold</span></p>
+              <h3>Hold it still</h3>
+              <figure class="proto-fig"><svg viewBox="0 0 320 110" role="img" aria-label="Timeline of the hold: 32 s from the start tone, four requests and the confirmation, at gaps of 5.5 to 7 s in random order"><rect x="20" y="44" width="280" height="10" rx="2" class="pf-box"/><line x1="68.125" y1="36" x2="68.125" y2="62" class="pf-al"/><circle cx="68.125" cy="49" r="4.2" class="pf-acc"/><line x1="120.625" y1="36" x2="120.625" y2="62" class="pf-al"/><circle cx="120.625" cy="49" r="4.2" class="pf-acc"/><line x1="177.5" y1="36" x2="177.5" y2="62" class="pf-al"/><circle cx="177.5" cy="49" r="4.2" class="pf-acc"/><line x1="238.75" y1="36" x2="238.75" y2="62" class="pf-al"/><circle cx="238.75" cy="49" r="4.2" class="pf-acc"/><line x1="300" y1="36" x2="300" y2="62" class="pf-al"/><circle cx="300" cy="49" r="4.2" class="pf-req"/><polygon points="14,19 18,19 23,15 23,29 18,25 14,25" class="pf-acc"/><path d="M26 17 a7 7 0 0 1 0 10" class="pf-al"/><text x="36" y="26" class="pf-s" text-anchor="start">660 Hz: the hold starts</text><text x="20" y="80" class="pf-s" text-anchor="start">0 s</text><text x="300" y="80" class="pf-s" text-anchor="end">32 s</text><text x="160" y="80" class="pf-s" text-anchor="middle">four requests, then CONFIRM</text><text x="160" y="98" class="pf-s" text-anchor="middle">gaps of 5.5, 6, 6.5, 7, 7 s, in a new order each trial</text></svg></figure>
+              <p class="step-prose">Keep the guide still on the jaw. The requests run on a clock that starts once the guide is in tolerance.</p>
+              <ul class="spec"><li><b>1 s</b><span>in tolerance starts the clock</span></li><li><b>660 Hz</b><span>start tone</span></li><li><b>32 s</b><span>from the tone to CONFIRM</span></li><li><b>4 + 1</b><span>requests, then CONFIRM</span></li></ul>
+              <p class="step-note">The phantom is not touched after the registration.</p>
             </li>
-            <li class="step" data-flow="3" data-phase="Network"><p class="step-n">04 <span>Network</span></p>
-              <h3>A network on the headset</h3>
-              <p class="step-prose">A multilayer perceptron, run on the HoloLens for every tracked frame.</p>
-              <ul class="spec"><li><b>42</b><span>inputs</span></li><li><b>32 &#183; 16</b><span>hidden units, BN + ReLU</span></li><li><b>7</b><span>classes, softmax</span></li><li><b>2,119</b><span>parameters</span></li></ul>
-              <p class="step-note">Lit in the scene: the units the network of the study fires on this hand.</p>
+            <li class="step" data-flow="3" data-phase="Request"><p class="step-n">04 <span>Request</span></p>
+              <h3>A word and a tone</h3>
+              <figure class="proto-fig"><svg viewBox="0 0 320 130" role="img" aria-label="The request GUIDE above the reticle with an 880 Hz tone, and 5 s to answer"><circle cx="70" cy="92" r="24" class="pf-ring"/><line x1="64" y1="92" x2="76" y2="92" class="pf-ln"/><line x1="70" y1="86" x2="70" y2="98" class="pf-ln"/><circle cx="71" cy="92" r="3.2" class="pf-opt"/><text x="70" y="52" class="pf-rq" text-anchor="middle">GUIDE</text><text x="70" y="22" class="pf-s" text-anchor="middle">above the reticle</text><polygon points="150,45 154,45 159,41 159,55 154,51 150,51" class="pf-acc"/><path d="M162 43 a7 7 0 0 1 0 10" class="pf-al"/><text x="172" y="52" class="pf-t" text-anchor="start">880 Hz</text><rect x="150" y="82" width="150" height="8" rx="2" class="pf-box"/><rect x="150" y="82" width="94" height="8" rx="2" class="pf-acc"/><text x="150" y="108" class="pf-s" text-anchor="start">5 s to answer</text><text x="300" y="108" class="pf-s" text-anchor="end">then the next</text></svg></figure>
+              <dl class="step-pair"><div><dt>Asked</dt><dd>GUIDE or NERVE above the reticle with an 880 Hz tone, two of each per trial in random order.</dd></div><div><dt>Answered</dt><dd>Within 5 s: the first command in that window closes the request, right or wrong. Then the word goes.</dd></div></dl>
             </li>
-            <li class="step" data-flow="4" data-phase="Chain"><p class="step-n">05 <span>Chain</span></p>
-              <h3>Three checks before a command</h3>
-              <ol class="step-seq"><li><b>0.70</b> confidence for each prediction</li><li><b>0.75</b> of the last 7 votes to enter, <b>0.55</b> to stay</li><li><b>0.25 s</b> held, then the command</li></ol>
+            <li class="step" data-flow="4" data-phase="Pose"><p class="step-n">05 <span>Pose</span></p>
+              <h3>Free hand to the side</h3>
+              <figure class="proto-fig"><svg viewBox="0 0 320 150" role="img" aria-label="Top view: the free hand leaves the rest square, makes the pose to the side, out of the line from the eyes to the marker, and goes back"><ellipse cx="200" cy="30" rx="14" ry="17" class="pf-head"/><rect x="194" y="52" width="10" height="10" rx="1.5" class="pf-acc"/><circle cx="200" cy="138" r="8" class="pf-op"/><line x1="200" y1="128" x2="200" y2="64" class="pf-al pf-dash"/><text x="207" y="100" class="pf-s" text-anchor="start">eyes to marker</text><rect x="48" y="92" width="30" height="30" rx="2" class="pf-sq"/><text x="63" y="138" class="pf-s" text-anchor="middle">rest square</text><line x1="70" y1="88" x2="109.775" y2="52.0127" class="pf-al"/><polygon points="112,50 109.933,55.0967 106.723,51.5487" class="pf-acc"/><circle cx="122" cy="42" r="9" class="pf-acc"/><text x="122" y="22" class="pf-a" text-anchor="middle">pose, to the side</text><line x1="118" y1="56" x2="82.1779" y2="89.9368" class="pf-ln"/><polygon points="80,92 81.95,86.8573 85.2405,90.3307" class="pf-lnf"/></svg></figure>
+              <p class="step-prose">The left hand leaves the rest square, makes the pose to the side, out of the line between the eyes and the marker, and goes back to the square after the command.</p>
+              <p class="step-note">In the modality with buttons the same commands are on a panel 16 cm to the left of the jaw.</p>
             </li>
-            <li class="step" data-flow="5" data-phase="Command"><p class="step-n">06 <span>Command</span></p>
-              <h3>The answer on the guide</h3>
-              <p class="step-prose">UP runs <b>Guide on/off</b>: the virtual guide appears on the jaw, and the line of the gesture replaces the request above the reticle.</p>
-              <p class="step-note">The reticle, a <b>30 mm</b> ring, stays on the guide marker; nothing is drawn before the eyes.</p>
+            <li class="step" data-flow="5" data-phase="Recognise"><p class="step-n">06 <span>Recognise</span></p>
+              <h3>From joints to a pose</h3>
+              <figure class="proto-fig"><svg viewBox="0 0 320 116" role="img" aria-label="Pipeline: 21 joints, 42 numbers, layers of 32 and 16 units, 7 classes"><rect x="4" y="26" width="52" height="44" rx="5" class="pf-box"/><text x="30" y="52" class="pf-t" text-anchor="middle">21</text><text x="30" y="88" class="pf-s" text-anchor="middle">joints</text><rect x="70" y="26" width="46" height="44" rx="5" class="pf-box"/><text x="93" y="52" class="pf-t" text-anchor="middle">42</text><text x="93" y="88" class="pf-s" text-anchor="middle">numbers</text><rect x="130" y="26" width="46" height="44" rx="5" class="pf-box"/><text x="153" y="52" class="pf-t" text-anchor="middle">32</text><text x="153" y="88" class="pf-s" text-anchor="middle">units</text><rect x="190" y="26" width="46" height="44" rx="5" class="pf-box"/><text x="213" y="52" class="pf-t" text-anchor="middle">16</text><text x="213" y="88" class="pf-s" text-anchor="middle">units</text><rect x="250" y="26" width="46" height="44" rx="5" class="pf-box"/><text x="273" y="52" class="pf-t" text-anchor="middle">7</text><text x="273" y="88" class="pf-s" text-anchor="middle">classes</text><line x1="56" y1="48" x2="65" y2="48" class="pf-al"/><polygon points="68,48 63.0475,50.3923 63.0475,45.6077" class="pf-acc"/><line x1="116" y1="48" x2="125" y2="48" class="pf-al"/><polygon points="128,48 123.048,50.3923 123.048,45.6077" class="pf-acc"/><line x1="176" y1="48" x2="185" y2="48" class="pf-al"/><polygon points="188,48 183.048,50.3923 183.048,45.6077" class="pf-acc"/><line x1="236" y1="48" x2="245" y2="48" class="pf-al"/><polygon points="248,48 243.048,50.3923 243.048,45.6077" class="pf-acc"/><text x="160" y="108" class="pf-s" text-anchor="middle">x, y in the view; batch norm and ReLU; softmax</text><text x="4" y="14" class="pf-s" text-anchor="start">every tracked frame, on the headset</text></svg></figure>
+              <div class="step-fig"><p class="step-fig-n"><b>2,119</b><span>parameters</span></p><p class="step-fig-t">21 joints of the hand become <b>42</b> numbers; a multilayer perceptron with <b>32</b> and <b>16</b> units gives the probability of <b>7</b> classes, on the headset, for every tracked frame.</p></div>
+              <p class="step-note">Lit in the scene: the units the network of the study fires on the hand as drawn.</p>
+            </li>
+            <li class="step" data-flow="6" data-phase="Command"><p class="step-n">07 <span>Command</span></p>
+              <h3>Three checks, one command</h3>
+              <figure class="proto-fig"><svg viewBox="0 0 320 150" role="img" aria-label="The chain: confidence over 0.70, three quarters of the last 7 votes, held 0.25 s, then the command"><text x="20" y="22" class="pf-s" text-anchor="start">confidence</text><rect x="20" y="28" width="220" height="8" rx="2" class="pf-box"/><rect x="20" y="28" width="210" height="8" rx="2" class="pf-acc"/><line x1="174" y1="22" x2="174" y2="42" class="pf-tick"/><text x="174" y="54" class="pf-s" text-anchor="middle">0.70</text><text x="20" y="72" class="pf-s" text-anchor="start">vote of the last 7 frames</text><circle cx="26" cy="84" r="5" class="pf-acc"/><circle cx="41" cy="84" r="5" class="pf-acc"/><circle cx="56" cy="84" r="5" class="pf-acc"/><circle cx="71" cy="84" r="5" class="pf-acc"/><circle cx="86" cy="84" r="5" class="pf-acc"/><circle cx="101" cy="84" r="5" class="pf-acc"/><circle cx="116" cy="84" r="5" class="pf-acc"/><text x="136" y="88" class="pf-s" text-anchor="start">&#8805; 0.75</text><text x="20" y="112" class="pf-s" text-anchor="start">held</text><rect x="20" y="118" width="220" height="8" rx="2" class="pf-acc"/><text x="240" y="112" class="pf-s" text-anchor="end">0.25 s</text><line x1="246" y1="122" x2="259" y2="122" class="pf-al"/><polygon points="262,122 257.048,124.392 257.048,119.608" class="pf-acc"/><rect x="262" y="106" width="54" height="30" rx="15" class="pf-acc"/><text x="289" y="125" class="pf-on" text-anchor="middle">UP</text></svg></figure>
+              <ol class="step-seq"><li><b>0.70</b> confidence for the frame</li><li><b>0.75</b> of the last 7 votes to become the candidate, <b>0.55</b> to stay</li><li><b>0.25 s</b> held, then the command runs once</li><li><b>1.5 s</b> the answer under the request</li></ol>
+            </li>
+            <li class="step" data-flow="7" data-phase="Repeat"><p class="step-n">08 <span>Repeat</span></p>
+              <h3>Four requests per trial</h3>
+              <figure class="proto-fig"><svg viewBox="0 0 320 108" role="img" aria-label="Requests and poses of one trial: GUIDE and UP, NERVE and LEFT, twice each in random order, then CONFIRM and SELECT"><rect x="4" y="20" width="56" height="28" rx="5" class="pf-box"/><text x="32" y="39" class="pf-rq2" text-anchor="middle">GUIDE</text><rect x="4" y="62" width="56" height="28" rx="14" class="pf-acc"/><text x="32" y="81" class="pf-on" text-anchor="middle">UP</text><rect x="67" y="20" width="56" height="28" rx="5" class="pf-box"/><text x="95" y="39" class="pf-rq2" text-anchor="middle">NERVE</text><rect x="67" y="62" width="56" height="28" rx="14" class="pf-acc"/><text x="95" y="81" class="pf-on" text-anchor="middle">LEFT</text><rect x="130" y="20" width="56" height="28" rx="5" class="pf-box"/><text x="158" y="39" class="pf-rq2" text-anchor="middle">GUIDE</text><rect x="130" y="62" width="56" height="28" rx="14" class="pf-acc"/><text x="158" y="81" class="pf-on" text-anchor="middle">UP</text><rect x="193" y="20" width="56" height="28" rx="5" class="pf-box"/><text x="221" y="39" class="pf-rq2" text-anchor="middle">NERVE</text><rect x="193" y="62" width="56" height="28" rx="14" class="pf-acc"/><text x="221" y="81" class="pf-on" text-anchor="middle">LEFT</text><rect x="256" y="20" width="56" height="28" rx="5" class="pf-box"/><text x="284" y="39" class="pf-rq2" text-anchor="middle">CONFIRM</text><rect x="256" y="62" width="56" height="28" rx="14" class="pf-acc"/><text x="284" y="81" class="pf-on" text-anchor="middle">SELECT</text><text x="4" y="12" class="pf-s" text-anchor="start">request</text><text x="4" y="104" class="pf-s" text-anchor="start">pose</text></svg></figure>
+              <p class="step-prose">UP toggles the virtual guide and LEFT the nerve, so two of each leave both as they started.</p>
+              <p class="step-note">DOWN, RIGHT and CLOSE give no command in this task.</p>
+            </li>
+            <li class="step" data-flow="8" data-phase="Confirm"><p class="step-n">09 <span>Confirm</span></p>
+              <h3>Confirm in tolerance</h3>
+              <figure class="proto-fig"><svg viewBox="0 0 320 136" role="img" aria-label="CONFIRM with a 1320 Hz tone and the hint SELECT to confirm; accepted only in tolerance; two seconds later the trial is done"><text x="70" y="16" class="pf-hint" text-anchor="middle">SELECT to confirm</text><text x="70" y="44" class="pf-rq" text-anchor="middle">CONFIRM</text><circle cx="70" cy="92" r="24" class="pf-ring"/><line x1="64" y1="92" x2="76" y2="92" class="pf-ln"/><line x1="70" y1="86" x2="70" y2="98" class="pf-ln"/><circle cx="71" cy="91" r="3.2" class="pf-opt"/><circle cx="70" cy="92" r="29" class="pf-arc"/><polygon points="150,45 154,45 159,41 159,55 154,51 150,51" class="pf-acc"/><path d="M162 43 a7 7 0 0 1 0 10" class="pf-al"/><text x="172" y="52" class="pf-t" text-anchor="start">1320 Hz</text><line x1="150" y1="92" x2="175" y2="92" class="pf-al"/><polygon points="178,92 173.048,94.3923 173.048,89.6077" class="pf-acc"/><text x="184" y="88" class="pf-t" text-anchor="start">accepted</text><text x="184" y="102" class="pf-s" text-anchor="start">in tolerance only</text><text x="150" y="128" class="pf-s" text-anchor="start">2 s later: DONE, 990 Hz twice</text></svg></figure>
+              <dl class="step-pair"><div><dt>Asked</dt><dd>CONFIRM with a 1320 Hz tone; until then the confirmation is locked.</dd></div><div><dt>Accepted</dt><dd>With SELECT, only if the guide is in tolerance. 2 s later the trial is done.</dd></div></dl>
+            </li>
+            <li class="step" data-flow="9" data-phase="Next"><p class="step-n">10 <span>Next</span></p>
+              <h3>Trials, sessions, records</h3>
+              <figure class="proto-fig"><svg viewBox="0 0 320 150" role="img" aria-label="The cells of a session: tasks GP and TG by modalities G, B and N, one trial each, in two blocks of three"><text x="64" y="20" class="pf-t" text-anchor="middle">G</text><text x="116" y="20" class="pf-t" text-anchor="middle">B</text><text x="168" y="20" class="pf-t" text-anchor="middle">N</text><text x="30" y="46" class="pf-t" text-anchor="end">GP</text><text x="30" y="84" class="pf-t" text-anchor="end">TG</text><rect x="42" y="28" width="44" height="30" rx="5" class="pf-acc"/><rect x="42" y="66" width="44" height="30" rx="5" class="pf-box"/><rect x="94" y="28" width="44" height="30" rx="5" class="pf-box"/><rect x="94" y="66" width="44" height="30" rx="5" class="pf-box"/><rect x="146" y="28" width="44" height="30" rx="5" class="pf-box"/><rect x="146" y="66" width="44" height="30" rx="5" class="pf-box"/><text x="200" y="40" class="pf-s" text-anchor="start">gestures, buttons,</text><text x="200" y="54" class="pf-s" text-anchor="start">no commands</text><text x="200" y="78" class="pf-s" text-anchor="start">guide positioning,</text><text x="200" y="92" class="pf-s" text-anchor="start">tool guidance</text><text x="10" y="122" class="pf-s" text-anchor="start">one trial per cell, in two blocks of three</text><text x="10" y="140" class="pf-s" text-anchor="start">three sessions a round, Williams design</text></svg></figure>
+              <p class="step-prose">Lift the guide and place it again: every trial is a new placement.</p>
+              <ul class="spec"><li><b>6</b><span>cells: two tasks, three modalities</span></li><li><b>18</b><span>trials per operator</span></li><li><b>72</b><span>requests per operator</span></li><li><b>3</b><span>log files</span></li></ul>
+              <p class="step-note">The log files: one row per frame (pose and error of every target, gaze, head, raw prediction, both hands), one row per command event, ignored gestures included, and one row per request with its outcome.</p>
             </li>
           </ol>
           </div>
