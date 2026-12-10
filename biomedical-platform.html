@@ -144,8 +144,9 @@
          doi 10.1007/s42979-026-05071-9. The scene is the CAD of the platform with the arm on its three axes: one
          clip, Benchmark, whose last frame is the rest pose: the scanner registers the sphere triplets (Fig. 4),
          the arrows of equation 1, the working envelope of the tip, the five positions of the static test, the path
-         of the dynamic test. Positions, path, Z travel, joint limits and the envelope come from the controller of
-         the arm (firmware, main.py, working_envelope.py, URDF; copies in drafts/research/src/platform/controller).
+         of the dynamic test. Positions, path, Z travel and joint limits come from the controller of the arm
+         (firmware, main.py, URDF; copies in drafts/research/src/platform/controller); the envelope is the reach of
+         the tip within the limits of the firmware.
          Its camera closes on the tool (rows with k under 1). Seven pointers hang on the wrist in the file, one per
          marker type; the script at the end of the page shows one at a time (materials tool-slug-...). -->
     <li class="work feature" id="tool-03">
@@ -286,7 +287,7 @@
         <noscript><div class="mv-poster">The 3D preview requires JavaScript</div></noscript>
         </div>
         <div class="win-status">
-          <p class="status-text">The CAD moved as the controller of the arm moves it: positions, path, ranges and envelope. Frames and arrows are drawn, not measured.</p>
+          <p class="status-text">The CAD moved as the controller of the arm moves it; the envelope is the reach of the tip within its limits. Frames and arrows are drawn, not measured.</p>
           <a class="ghost" href="/assets/biomedical/benchmarking-platform/download/benchmarking-platform.glb" download>Download model, 11.2 MB</a>
         </div>
         </div>
@@ -301,7 +302,7 @@
             <li class="step" data-flow="0" data-phase="Envelope"><p class="step-n">01 <span>Mechanics and electronics</span></p>
               <h3>An arm that repeats every pose</h3>
               <div class="step-fig"><p class="step-fig-n"><b>3</b><span>degrees of freedom: 1 prismatic axis, 2 revolute joints</span></p><p class="step-fig-t">An aluminium frame carries the arm and a camera; stepper and servo motors, commanded from a PC, move <b>7</b> pointers, one per marker type, through non frontal poses.</p></div>
-              <p class="step-note">On the model the arm moves as its controller drives it: <b>235 mm</b> of Z travel, the first joint within <b>&#177;60&#176;</b>; the envelope of the tip as the controller computes it. Pick a pointer to mount it on the arm.</p>
+              <p class="step-note">On the model the arm moves as its controller drives it: <b>235 mm</b> of Z travel, the first joint within <b>&#177;60&#176;</b>, the second from <b>&#8722;90&#176;</b> to <b>+119&#176;</b>; the envelope is the reach of the tip within these limits. Pick a pointer to mount it on the arm.</p>
             </li>
             <li class="step" data-flow="1"><p class="step-n">02 <span>Evaluation metrics</span></p>
               <h3>Six metrics for every method</h3>
