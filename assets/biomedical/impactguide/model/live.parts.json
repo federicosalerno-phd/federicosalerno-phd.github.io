@@ -1,0 +1,45 @@
+{
+ "clips": [
+  "Recovery",
+  "Explode"
+ ],
+ "explode": {
+  "clip": "Explode",
+  "duration": 2.0,
+  "rest_box": [
+   [
+    -0.2661,
+    0.128,
+    -0.3117
+   ],
+   [
+    0.2882,
+    0.7764,
+    0.4161
+   ]
+  ],
+  "box": [
+   [
+    -0.3216,
+    0.028,
+    -0.3215
+   ],
+   [
+    0.3347,
+    0.8824,
+    0.4758
+   ]
+  ]
+ },
+ "part_names": {
+  "grp--skin--": "Face and cap",
+  "grp--bone--": "Skull and jaw",
+  "grp--marker--": "Marker",
+  "grp--phone--": "Phone",
+  "grp--hand--": "Hand",
+  "grp--ar--": "Virtual model",
+  "grp--plan--": "Plan",
+  "grp--ai--": "AI on the PC"
+ },
+ "match": "the longest key that starts the material name"
+}
