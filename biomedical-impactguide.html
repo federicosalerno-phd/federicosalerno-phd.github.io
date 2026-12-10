@@ -78,22 +78,6 @@
   <script type="module" src="https://unpkg.com/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
   <script src="/assets/js/model-tone.js" defer></script>
   <script src="/assets/js/model-stage.js" defer></script>
-  <style>
-    /* ImpactGuide only: its screens as plain pictures (each already carries the app's own title bar, so no
-       window of the site around them), with a row of switches above that swaps the picture. The drawings are
-       the schematics of every research page (.sch); everything else is /assets/css/slant.css. */
-    .app-switch{padding:0}
-    .ui-shot{
-      display:block;
-      width:100%;
-      height:auto;
-      margin-top:var(--sp-2);
-      box-sizing:border-box;
-      padding:var(--sp-2);
-      border-radius:var(--r-lg);
-      background:var(--surface-2);   /* a plate under the screenshot, a step above the page's dark */
-    }
-  </style>
 </head>
 <body>
 <a class="skip" href="#works">Skip to the work</a>
@@ -105,16 +89,13 @@
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap rp">
   <header>
+    <a class="back" href="/biomedical.html">Back to Research and tools</a>
     <p class="kind">Computer vision &#183; Augmented Reality</p>
     <h1>ImpactGuide, an app that notices a knocked marker</h1>
     <p class="lede">Live Augmented Reality from a phone, checked and corrected by two neural networks.</p>
     <p class="meta">Unpublished work in progress. &#169; 2026 Federico Salerno, all rights reserved.</p>
-    <ul class="links">
-      <li><a href="https://github.com/federicosalerno-phd/ImpactGuide" target="_blank" rel="noopener">ImpactGuide, GitHub</a></li>
-      <li><a href="/biomedical-bench.html">Impact bench</a></li>
-    </ul>
   </header>
 
   <ol class="works" id="works">
@@ -289,43 +270,56 @@
         </div>
 
         <div class="feature-text">
+          <h2 class="rp-lbl" id="how">How it works</h2>
 
           <p class="dek-q">In surgery guided by Augmented Reality the overlay follows a marker fixed to the teeth, so a knock moves it off the patient. ImpactGuide reads the camera picture itself to notice, and to put the overlay back.</p>
 
           <div class="steps-wrap steps-open steps-grid">
           <ol class="steps">
-            <li class="step" data-flow="0" data-phase="Tracking|Overlay"><p class="step-n">01 <span>Tracking</span></p>
+            <li class="step" data-flow="0" data-phase="Tracking|Overlay"><p class="step-n">Tracking, Overlay</p>
               <h3>Corners, pose, overlay</h3>
-              <dl class="step-pair"><div><dt>From the phone</dt><dd><img src="/assets/biomedical/impactguide/photos/shot-phone.png" width="820" height="820" alt="The phone from behind, the head beyond it: the screen shows the live view with the board tracked and its distance" loading="lazy" />The lens finds the <b>16</b> inner corners of the <b>5 &#215; 5</b> board.</dd></div><div><dt>On the head</dt><dd><img src="/assets/biomedical/impactguide/photos/shot-side.png" width="820" height="820" alt="The head from the side: the gold wire of the virtual face over the silicone, the marker on its splint and the plan on the bone through the cleared skin" loading="lazy" />The board&#8217;s pose places the virtual face and mandible.</dd></div></dl>
+              <figure class="sch"><svg width="320" height="150" viewBox="0 -7 320 150" role="img" aria-label="The lens of the phone finds the 16 inner corners of the 5 by 5 board; the pose of the board places the virtual face and mandible"><rect x="12" y="30" width="70" height="70" rx="2" class="sch-box"/><rect x="12" y="30" width="14" height="14" rx="0" class="sch-box2"/><rect x="12" y="58" width="14" height="14" rx="0" class="sch-box2"/><rect x="12" y="86" width="14" height="14" rx="0" class="sch-box2"/><rect x="26" y="44" width="14" height="14" rx="0" class="sch-box2"/><rect x="26" y="72" width="14" height="14" rx="0" class="sch-box2"/><rect x="40" y="30" width="14" height="14" rx="0" class="sch-box2"/><rect x="40" y="58" width="14" height="14" rx="0" class="sch-box2"/><rect x="40" y="86" width="14" height="14" rx="0" class="sch-box2"/><rect x="54" y="44" width="14" height="14" rx="0" class="sch-box2"/><rect x="54" y="72" width="14" height="14" rx="0" class="sch-box2"/><rect x="68" y="30" width="14" height="14" rx="0" class="sch-box2"/><rect x="68" y="58" width="14" height="14" rx="0" class="sch-box2"/><rect x="68" y="86" width="14" height="14" rx="0" class="sch-box2"/><circle cx="26" cy="44" r="2.2" class="sch-acc"/><circle cx="26" cy="58" r="2.2" class="sch-acc"/><circle cx="26" cy="72" r="2.2" class="sch-acc"/><circle cx="26" cy="86" r="2.2" class="sch-acc"/><circle cx="40" cy="44" r="2.2" class="sch-acc"/><circle cx="40" cy="58" r="2.2" class="sch-acc"/><circle cx="40" cy="72" r="2.2" class="sch-acc"/><circle cx="40" cy="86" r="2.2" class="sch-acc"/><circle cx="54" cy="44" r="2.2" class="sch-acc"/><circle cx="54" cy="58" r="2.2" class="sch-acc"/><circle cx="54" cy="72" r="2.2" class="sch-acc"/><circle cx="54" cy="86" r="2.2" class="sch-acc"/><circle cx="68" cy="44" r="2.2" class="sch-acc"/><circle cx="68" cy="58" r="2.2" class="sch-acc"/><circle cx="68" cy="72" r="2.2" class="sch-acc"/><circle cx="68" cy="86" r="2.2" class="sch-acc"/><text x="47" y="20" class="sch-t" text-anchor="middle">5 &#215; 5 board</text><text x="47" y="120" class="sch-a" text-anchor="middle">16 inner corners</text><text x="108" y="56" class="sch-s" text-anchor="middle">lens</text><line x1="92" y1="65" x2="121" y2="65" class="sch-al"/><polygon points="124,65 119.05,67.39 119.05,62.61" class="sch-acc"/><rect x="126" y="52" width="62" height="26" rx="13" class="sch-acc"/><text x="157" y="69" class="sch-on" text-anchor="middle">pose</text><text x="206" y="56" class="sch-s" text-anchor="middle">places</text><line x1="190" y1="65" x2="219" y2="65" class="sch-al"/><polygon points="222,65 217.05,67.39 217.05,62.61" class="sch-acc"/><ellipse cx="264" cy="54" rx="26" ry="34" class="sch-al"/><path d="M246 84 Q264 120 282 84" class="sch-al"/><text x="264" y="120" class="sch-s" text-anchor="middle">virtual face</text><text x="264" y="133" class="sch-s" text-anchor="middle">and mandible</text></svg></figure>
+              <div class="step-body">
+              <dl class="step-pair"><div><dt>From the phone</dt><dd>The lens finds the <b>16</b> inner corners of the <b>5 &#215; 5</b> board.</dd></div><div><dt>On the head</dt><dd>The board&#8217;s pose places the virtual face and mandible.</dd></div></dl>
+              </div>
             </li>
-            <li class="step" data-flow="1" data-phase="Knock"><p class="step-n">02 <span>Knock</span></p>
+            <li class="step" data-flow="1" data-phase="Knock"><p class="step-n">Knock</p>
               <h3>An accidental knock</h3>
-              <figure class="sch"><svg width="320" height="126" viewBox="0 0 320 126" role="img" aria-label="A knock from outside tips the marker back on its ball joint; the overlay goes with it and falls off the face"><line x1="110" y1="100" x2="110" y2="50" class="sch-ln sch-dash"/><rect x="96" y="26" width="28" height="22" rx="2" class="sch-sq"/><line x1="110" y1="100" x2="94.27" y2="56.77" class="sch-tick"/><polygon points="99.9,31.31 73.58,40.89 80.42,59.69 106.74,50.11" class="sch-acc"/><circle cx="110" cy="100" r="5" class="sch-dot"/><line x1="172" y1="30" x2="134.99" y2="33.7" class="sch-al"/><polygon points="132,34 136.69,31.13 137.17,35.89" class="sch-acc"/><text x="176" y="34" class="sch-a" text-anchor="start">a knock</text><text x="176" y="48" class="sch-s" text-anchor="start">from outside</text><text x="110" y="118" class="sch-s" text-anchor="middle">ball joint</text><text x="116" y="62" class="sch-s" text-anchor="start">before</text><rect x="214" y="62" width="84" height="50" rx="6" class="sch-box"/><ellipse cx="250" cy="90" rx="16" ry="18" class="sch-box2"/><ellipse cx="262" cy="82" rx="16" ry="18" class="sch-al sch-dash"/><text x="256" y="124" class="sch-s" text-anchor="middle">the overlay falls off</text></svg></figure>
+              <figure class="sch"><svg width="320" height="150" viewBox="0 -12 320 150" role="img" aria-label="A knock from outside tips the marker back on its ball joint; the overlay goes with it and falls off the face"><line x1="110" y1="100" x2="110" y2="50" class="sch-ln sch-dash"/><rect x="96" y="26" width="28" height="22" rx="2" class="sch-sq"/><line x1="110" y1="100" x2="94.27" y2="56.77" class="sch-tick"/><polygon points="99.9,31.31 73.58,40.89 80.42,59.69 106.74,50.11" class="sch-acc"/><circle cx="110" cy="100" r="5" class="sch-dot"/><line x1="172" y1="30" x2="134.99" y2="33.7" class="sch-al"/><polygon points="132,34 136.69,31.13 137.17,35.89" class="sch-acc"/><text x="176" y="34" class="sch-a" text-anchor="start">a knock</text><text x="176" y="48" class="sch-s" text-anchor="start">from outside</text><text x="110" y="118" class="sch-s" text-anchor="middle">ball joint</text><text x="116" y="62" class="sch-s" text-anchor="start">before</text><rect x="214" y="62" width="84" height="50" rx="6" class="sch-box"/><ellipse cx="250" cy="90" rx="16" ry="18" class="sch-box2"/><ellipse cx="262" cy="82" rx="16" ry="18" class="sch-al sch-dash"/><text x="256" y="124" class="sch-s" text-anchor="middle">the overlay falls off</text></svg></figure>
+              <div class="step-body">
               <p class="step-prose">A knock from outside tips the marker back on its ball joint; the overlay goes with it and <b>falls</b> off the face.</p>
               <p class="step-note">Drawn larger than a knock gives.</p>
+              </div>
             </li>
-            <li class="step" data-flow="2" data-phase="AI check"><p class="step-n">03 <span>AI check</span></p>
+            <li class="step" data-flow="2" data-phase="AI check"><p class="step-n">AI check</p>
               <h3>One photo, two outlines</h3>
-              <figure class="sch"><svg width="320" height="124" viewBox="0 0 320 124" role="img" aria-label="The phone sends one photo; SAM 2.1 tiny cuts out the face; its outline is compared with the outline the app draws, and the marker counts as moved when they are too far apart"><rect x="4" y="8" width="60" height="26" rx="4" class="sch-box2"/><text x="34" y="25" class="sch-s" text-anchor="middle">photo</text><line x1="64" y1="21" x2="79" y2="21" class="sch-al"/><polygon points="82,21 77.05,23.39 77.05,18.61" class="sch-acc"/><rect x="84" y="8" width="100" height="26" rx="13" class="sch-acc"/><text x="134" y="25" class="sch-on" text-anchor="middle">SAM 2.1 tiny</text><line x1="184" y1="21" x2="199" y2="21" class="sch-al"/><polygon points="202,21 197.05,23.39 197.05,18.61" class="sch-acc"/><rect x="204" y="8" width="112" height="26" rx="4" class="sch-box2"/><text x="260" y="25" class="sch-s" text-anchor="middle">outline check</text><ellipse cx="92" cy="84" rx="26" ry="30" class="sch-al"/><ellipse cx="110" cy="76" rx="26" ry="30" class="sch-ln sch-dash"/><line x1="118" y1="84" x2="135" y2="78" class="sch-al"/><polygon points="135,78 131.48,81.55 130.03,77.45" class="sch-acc"/><polygon points="118,84 121.52,80.45 122.97,84.55" class="sch-acc"/><text x="156" y="70" class="sch-a" text-anchor="start">found by SAM</text><text x="156" y="86" class="sch-s" text-anchor="start">drawn by the app</text><text x="156" y="108" class="sch-t" text-anchor="start">too far apart: moved</text></svg></figure>
+              <figure class="sch"><svg width="320" height="150" viewBox="0 -13 320 150" role="img" aria-label="The phone sends one photo; SAM 2.1 tiny cuts out the face; its outline is compared with the outline the app draws, and the marker counts as moved when they are too far apart"><rect x="4" y="8" width="60" height="26" rx="4" class="sch-box2"/><text x="34" y="25" class="sch-s" text-anchor="middle">photo</text><line x1="64" y1="21" x2="79" y2="21" class="sch-al"/><polygon points="82,21 77.05,23.39 77.05,18.61" class="sch-acc"/><rect x="84" y="8" width="100" height="26" rx="13" class="sch-acc"/><text x="134" y="25" class="sch-on" text-anchor="middle">SAM 2.1 tiny</text><line x1="184" y1="21" x2="199" y2="21" class="sch-al"/><polygon points="202,21 197.05,23.39 197.05,18.61" class="sch-acc"/><rect x="204" y="8" width="112" height="26" rx="4" class="sch-box2"/><text x="260" y="25" class="sch-s" text-anchor="middle">outline check</text><ellipse cx="92" cy="84" rx="26" ry="30" class="sch-al"/><ellipse cx="110" cy="76" rx="26" ry="30" class="sch-ln sch-dash"/><line x1="118" y1="84" x2="135" y2="78" class="sch-al"/><polygon points="135,78 131.48,81.55 130.03,77.45" class="sch-acc"/><polygon points="118,84 121.52,80.45 122.97,84.55" class="sch-acc"/><text x="156" y="70" class="sch-a" text-anchor="start">found by SAM</text><text x="156" y="86" class="sch-s" text-anchor="start">drawn by the app</text><text x="156" y="108" class="sch-t" text-anchor="start">too far apart: moved</text></svg></figure>
+              <div class="step-body">
               <ol class="step-seq"><li><b>Phone</b> sends one photo to the PC</li><li><b>SAM 2.1 tiny</b> cuts out the face</li><li><b>Outlines</b>: found against drawn</li><li><b>Moved</b> when too far apart</li></ol>
+              </div>
             </li>
-            <li class="step" data-flow="3" data-phase="Views"><p class="step-n">04 <span>Views</span></p>
+            <li class="step" data-flow="3" data-phase="Views"><p class="step-n">Views</p>
               <h3>More sides of the face</h3>
-              <figure class="sch"><svg width="320" height="124" viewBox="0 0 320 124" role="img" aria-label="The phone moves round the face; each kept photo, at least 5 degrees from the last, is numbered where it was taken; up to four go into one pass"><ellipse cx="160" cy="104" rx="22" ry="14" class="sch-box2"/><line x1="160" y1="104" x2="112.43" y2="47.31" class="sch-ln sch-dash"/><circle cx="112.43" cy="47.31" r="9" class="sch-acc"/><text x="112.43" y="51.31" class="sch-on" text-anchor="middle">1</text><line x1="160" y1="104" x2="137.13" y2="33.62" class="sch-ln sch-dash"/><circle cx="137.13" cy="33.62" r="9" class="sch-acc"/><text x="137.13" y="37.62" class="sch-on" text-anchor="middle">2</text><line x1="160" y1="104" x2="165.16" y2="30.18" class="sch-ln sch-dash"/><circle cx="165.16" cy="30.18" r="9" class="sch-acc"/><text x="165.16" y="34.18" class="sch-on" text-anchor="middle">3</text><line x1="160" y1="104" x2="192.44" y2="37.49" class="sch-ln sch-dash"/><circle cx="192.44" cy="37.49" r="9" class="sch-acc"/><text x="192.44" y="41.49" class="sch-on" text-anchor="middle">4</text><path d="M145.17 58.35 A48 48 0 0 0 129.15 67.23" class="sch-al"/><text x="122" y="82" class="sch-a" text-anchor="end">&#8805; 5&#176;</text><text x="8" y="100" class="sch-s" text-anchor="start">kept photos,</text><text x="8" y="114" class="sch-s" text-anchor="start">numbered</text><text x="312" y="100" class="sch-s" text-anchor="end">up to 4</text><text x="312" y="114" class="sch-s" text-anchor="end">in one pass</text></svg></figure>
+              <figure class="sch"><svg width="320" height="150" viewBox="0 -13 320 150" role="img" aria-label="The phone moves round the face; each kept photo, at least 5 degrees from the last, is numbered where it was taken; up to four go into one pass"><ellipse cx="160" cy="104" rx="22" ry="14" class="sch-box2"/><line x1="160" y1="104" x2="112.43" y2="47.31" class="sch-ln sch-dash"/><rect x="104.43" y="41.31" width="16" height="12" rx="2" class="sch-acc"/><line x1="160" y1="104" x2="137.13" y2="33.62" class="sch-ln sch-dash"/><rect x="129.13" y="27.62" width="16" height="12" rx="2" class="sch-acc"/><line x1="160" y1="104" x2="165.16" y2="30.18" class="sch-ln sch-dash"/><rect x="157.16" y="24.18" width="16" height="12" rx="2" class="sch-acc"/><line x1="160" y1="104" x2="192.44" y2="37.49" class="sch-ln sch-dash"/><rect x="184.44" y="31.49" width="16" height="12" rx="2" class="sch-acc"/><path d="M145.17 58.35 A48 48 0 0 0 129.15 67.23" class="sch-al"/><text x="122" y="82" class="sch-a" text-anchor="end">&#8805; 5&#176;</text><text x="8" y="100" class="sch-s" text-anchor="start">kept photos,</text><text x="8" y="114" class="sch-s" text-anchor="start">numbered</text><text x="312" y="100" class="sch-s" text-anchor="end">up to 4</text><text x="312" y="114" class="sch-s" text-anchor="end">in one pass</text></svg></figure>
+              <div class="step-body">
               <div class="step-fig"><p class="step-fig-n"><b>5&#176;</b><span>at least between kept photos</span></p><p class="step-fig-t">The phone moves round; each kept photo is numbered where it was taken, and up to <b>4</b> go into one pass of the network.</p></div>
+              </div>
             </li>
-            <li class="step" data-flow="4" data-phase="Correction"><p class="step-n">05 <span>Correction</span></p>
+            <li class="step" data-flow="4" data-phase="Correction"><p class="step-n">Correction</p>
               <h3>The model goes back</h3>
-              <figure class="sch"><svg width="320" height="132" viewBox="0 0 320 132" role="img" aria-label="The correction: the kept views go through ResNet-18, a stem and four residual stages shared by the views, fused by mean and max, and a head that moves the overlay back; four rounds, applied only under a calibrated limit"><text x="60" y="14" class="sch-s" text-anchor="start">ResNet-18, shared by the views</text><rect x="4" y="22" width="50" height="26" rx="4" class="sch-box2"/><text x="29" y="39" class="sch-s" text-anchor="middle">views</text><rect x="60" y="22" width="40" height="26" rx="4" class="sch-acc"/><text x="80" y="39" class="sch-on" text-anchor="middle">Stem</text><rect x="104" y="22" width="22" height="26" rx="4" class="sch-acc"/><text x="115" y="39" class="sch-on" text-anchor="middle">1</text><rect x="130" y="22" width="22" height="26" rx="4" class="sch-acc"/><text x="141" y="39" class="sch-on" text-anchor="middle">2</text><rect x="156" y="22" width="22" height="26" rx="4" class="sch-acc"/><text x="167" y="39" class="sch-on" text-anchor="middle">3</text><rect x="182" y="22" width="22" height="26" rx="4" class="sch-acc"/><text x="193" y="39" class="sch-on" text-anchor="middle">4</text><rect x="208" y="22" width="46" height="26" rx="4" class="sch-box2"/><text x="231" y="39" class="sch-s" text-anchor="middle">Fuse</text><rect x="258" y="22" width="46" height="26" rx="4" class="sch-box2"/><text x="281" y="39" class="sch-s" text-anchor="middle">Head</text><text x="154" y="62" class="sch-s" text-anchor="middle">residual stages</text><text x="231" y="62" class="sch-s" text-anchor="middle">mean, max</text><line x1="281" y1="48" x2="281" y2="77" class="sch-al"/><polygon points="281,80 278.61,75.05 283.39,75.05" class="sch-acc"/><rect x="196" y="82" width="120" height="26" rx="13" class="sch-acc"/><text x="256" y="99" class="sch-on" text-anchor="middle">overlay back</text><path d="M196 95 H29 V56" class="sch-ln"/><polygon points="29,49 26,56 32,56" class="sch-lnf"/><text x="112" y="90" class="sch-t" text-anchor="middle">4 rounds</text><text x="4" y="126" class="sch-s" text-anchor="start">applied only under a calibrated limit</text></svg></figure>
+              <figure class="sch"><svg width="320" height="150" viewBox="0 -9 320 150" role="img" aria-label="The correction: the kept views go through ResNet-18, a stem and four residual stages shared by the views, fused by mean and max, and a head that moves the overlay back; four rounds, applied only under a calibrated limit"><text x="60" y="14" class="sch-s" text-anchor="start">ResNet-18, shared by the views</text><rect x="4" y="22" width="50" height="26" rx="4" class="sch-box2"/><text x="29" y="39" class="sch-s" text-anchor="middle">views</text><rect x="60" y="22" width="40" height="26" rx="4" class="sch-acc"/><text x="80" y="39" class="sch-on" text-anchor="middle">Stem</text><rect x="104" y="22" width="22" height="26" rx="4" class="sch-acc"/><rect x="130" y="22" width="22" height="26" rx="4" class="sch-acc"/><rect x="156" y="22" width="22" height="26" rx="4" class="sch-acc"/><rect x="182" y="22" width="22" height="26" rx="4" class="sch-acc"/><rect x="208" y="22" width="46" height="26" rx="4" class="sch-box2"/><text x="231" y="39" class="sch-s" text-anchor="middle">Fuse</text><rect x="258" y="22" width="46" height="26" rx="4" class="sch-box2"/><text x="281" y="39" class="sch-s" text-anchor="middle">Head</text><text x="154" y="62" class="sch-s" text-anchor="middle">residual stages</text><text x="231" y="62" class="sch-s" text-anchor="middle">mean, max</text><line x1="281" y1="48" x2="281" y2="77" class="sch-al"/><polygon points="281,80 278.61,75.05 283.39,75.05" class="sch-acc"/><rect x="196" y="82" width="120" height="26" rx="13" class="sch-acc"/><text x="256" y="99" class="sch-on" text-anchor="middle">overlay back</text><path d="M196 95 H29 V56" class="sch-ln"/><polygon points="29,49 26,56 32,56" class="sch-lnf"/><text x="112" y="90" class="sch-t" text-anchor="middle">4 rounds</text><text x="4" y="126" class="sch-s" text-anchor="start">applied only under a calibrated limit</text></svg></figure>
+              <div class="step-body">
               <p class="step-prose">A second network reads the kept photos and moves the overlay back, one round after another.</p>
               <ul class="spec"><li><b>ResNet-18</b><span>stem and four residual stages</span></li><li><b>4</b><span>rounds in a row</span></li></ul>
               <p class="step-note">Applied only under a calibrated limit.</p>
+              </div>
             </li>
           </ol>
           </div>
         </div>
       </div>
 
+      <h2 class="rp-lbl rp-deep" id="in-depth">In depth</h2>
       <section class="sub" id="trials">
         <h3>The same app runs the trials of the bench</h3>
         <p class="lead">The same app runs each trial of the <a href="/biomedical-bench.html">impact bench</a>: phone, scanner and two of its screens.</p>
@@ -334,24 +328,27 @@
              does today; dashed: planned. -->
 <div class="sub-figs">
 <div class="obj"><p class="obj-t">Phone, PC and scanner</p>
-<figure class="sch"><svg width="320" height="252" viewBox="0 0 320 252" role="img" aria-label="ImpactGuide runs on the PC and drives the phone on the turning arm over USB: it triggers photos and video, and the phone sends back a 1920 by 1440 live stream. Watching the export folder of the 3D scanner is planned. Scanner and phone sit on the same arm and never work at the same time."><rect x="4" y="4" width="312" height="44" rx="7" class="sch-box"/><text x="16" y="22" class="sch-t" text-anchor="start">Phone</text><text x="16" y="38" class="sch-s" text-anchor="start">on the turning arm, driven over USB</text><line x1="32" y1="100" x2="32" y2="53" class="sch-al"/><polygon points="32,50 34.39,54.95 29.61,54.95" class="sch-acc"/><text x="42" y="72" class="sch-s" text-anchor="start">triggers photos</text><text x="42" y="86" class="sch-s" text-anchor="start">and video</text><line x1="176" y1="52" x2="176" y2="99" class="sch-al"/><polygon points="176,102 173.61,97.05 178.39,97.05" class="sch-acc"/><text x="186" y="72" class="sch-s" text-anchor="start">1920 &#215; 1440</text><text x="186" y="86" class="sch-s" text-anchor="start">live stream</text><rect x="4" y="104" width="312" height="44" rx="7" class="sch-box"/><text x="16" y="122" class="sch-t" text-anchor="start">PC running ImpactGuide</text><text x="16" y="138" class="sch-s" text-anchor="start">writes a log with an audit trail</text><line x1="32" y1="202" x2="32" y2="153" class="sch-ln sch-dash"/><polygon points="32,150 34.39,154.95 29.61,154.95" class="sch-lnf"/><text x="42" y="172" class="sch-s" text-anchor="start">export folder, watched</text><text x="42" y="186" class="sch-s" text-anchor="start">planned</text><rect x="4" y="204" width="312" height="44" rx="7" class="sch-box"/><text x="16" y="222" class="sch-t" text-anchor="start">3D scanner</text><text x="16" y="238" class="sch-s" text-anchor="start">same arm; never at the same time as the phone</text></svg></figure>
+<figure class="sch"><svg width="320" height="150" viewBox="0 -1 320 150" role="img" aria-label="ImpactGuide runs on the PC and drives the phone on the turning arm over USB: it triggers photos and video, and the phone sends back a 1920 by 1440 live stream. Watching the export folder of the 3D scanner is planned. Scanner and phone sit on the same arm and never work at the same time."><rect x="4" y="0" width="312" height="36" rx="7" class="sch-box"/><text x="16" y="15" class="sch-t" text-anchor="start">Phone</text><text x="16" y="29" class="sch-s" text-anchor="start">on the turning arm, driven over USB</text><line x1="32" y1="53" x2="32" y2="41" class="sch-al"/><polygon points="32,38 34.39,42.95 29.61,42.95" class="sch-acc"/><text x="42" y="49" class="sch-s" text-anchor="start">triggers photos and video</text><line x1="200" y1="38" x2="200" y2="50" class="sch-al"/><polygon points="200,53 197.61,48.05 202.39,48.05" class="sch-acc"/><text x="210" y="49" class="sch-s" text-anchor="start">live, 1920 &#215; 1440</text><rect x="4" y="56" width="312" height="36" rx="7" class="sch-box"/><text x="16" y="71" class="sch-t" text-anchor="start">PC running ImpactGuide</text><text x="16" y="85" class="sch-s" text-anchor="start">writes a log with an audit trail</text><line x1="32" y1="109" x2="32" y2="97" class="sch-ln sch-dash"/><polygon points="32,94 34.39,98.95 29.61,98.95" class="sch-lnf"/><text x="42" y="105" class="sch-s" text-anchor="start">export folder, watched: planned</text><rect x="4" y="112" width="312" height="36" rx="7" class="sch-box"/><text x="16" y="127" class="sch-t" text-anchor="start">3D scanner</text><text x="16" y="141" class="sch-s" text-anchor="start">same arm; never at the same time as the phone</text></svg></figure>
 <p class="key">Solid: what the app does today. Dashed: planned.</p></div>
-<div class="obj"><p class="obj-t">Two of its screens</p>
-        <div class="mv-parts app-switch" role="group" aria-label="Screen">
-          <span class="parts-t">Screen</span>
-          <button type="button" class="mv-part" data-shot="home" data-alt="ImpactGuide, home: Calibrate the phone, Live AR, Run the trials, Scans and results" aria-pressed="true">Home</button>
-          <button type="button" class="mv-part" data-shot="calibration" data-alt="ImpactGuide, calibration: the 3D printed ChArUco plate and the three caliper readings that check its size" aria-pressed="false">Calibration plate</button>
-        </div>
-        <img class="ui-shot" id="ui-shot" src="/assets/biomedical/impactguide/app/home.png" width="1280" height="688"
-          alt="ImpactGuide, home: Calibrate the phone, Live AR, Run the trials, Scans and results" loading="lazy" />
-</div>
+<div class="obj"><p class="obj-t">Home</p>
+<img class="obj-shot" src="/assets/biomedical/impactguide/app/home.png" width="1280" height="688" alt="ImpactGuide, home: Calibrate the phone, Live AR, Run the trials, Scans and results" loading="lazy" />
+<p class="key">Four parts: calibrate the phone, live AR, run the trials, scans and results.</p></div>
+<div class="obj"><p class="obj-t">Calibration</p>
+<img class="obj-shot" src="/assets/biomedical/impactguide/app/calibration.png" width="1280" height="688" alt="ImpactGuide, calibration: the 3D printed ChArUco plate and the three caliper readings that check its size" loading="lazy" />
+<p class="key">The 3D printed ChArUco plate, and three caliper readings that check its size.</p></div>
 </div>
       </section>
     </li>
 
   </ol>
 
-  <a class="back" href="/biomedical.html">Back to Research and tools</a>
+  <section class="rp-links" id="links" aria-labelledby="links-t">
+    <h2 class="rp-lbl" id="links-t">Links</h2>
+    <ul class="links">
+      <li><a href="https://github.com/federicosalerno-phd/ImpactGuide" target="_blank" rel="noopener">ImpactGuide, GitHub</a></li>
+      <li><a href="/biomedical-bench.html">Impact bench</a></li>
+    </ul>
+  </section>
 </main>
 
 <footer class="foot" id="foot">
@@ -369,20 +366,5 @@
 </footer>
 
 <script src="/assets/js/mesh-field.js" defer></script>
-<script>
-  /* the screens of ImpactGuide: one switch on at a time, the picture follows it */
-  (function () {
-    var img = document.getElementById('ui-shot');
-    var buttons = Array.prototype.slice.call(document.querySelectorAll('.mv-part[data-shot]'));
-    if (!img || !buttons.length) return;
-    buttons.forEach(function (b) {
-      b.addEventListener('click', function () {
-        buttons.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-        img.src = '/assets/biomedical/impactguide/app/' + b.dataset.shot + '.png';
-        img.alt = b.dataset.alt;
-      });
-    });
-  })();
-</script>
 </body>
 </html>

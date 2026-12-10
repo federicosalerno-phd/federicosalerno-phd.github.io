@@ -1978,3 +1978,123 @@ model-viewer.is-apart .hs{display:none}
 .sub .sub-figs > .obj{margin:0;min-width:0}
 .sub .win + .sub-figs{margin-top:var(--slot)}
 .obj > .sch{margin:0}
+
+/* ---- the research pages: one skeleton (2026-12-10, Federico: «ordinatissima, che metta a
+   proprio agio il visitatore»). <main class="wrap rp"> holds, always in this order: the
+   header (Back, the field, the title, one sentence, the citation or the note of unpublished
+   work), the window of the scene, «How it works» (the problem in a sentence or two, then the
+   cards), «In depth» (the deep dives), «Links». Under the window one grid for everything:
+   three columns from 1000 px, two from 600, one on a phone; a card, or a figure of a deep
+   dive, is one cell, so every block starts on the left edge of a column. A card is four rows
+   it shares with the cards beside it (subgrid): the clip phase it plays, the title, the
+   schematic, the text with its note; a figure of a deep dive three: its title, the drawing,
+   its key. So titles, drawings and texts start on one line across a row, and every card of
+   a row is as tall as the tallest. Every schematic is one box, 320 by 150 units at one unit
+   to the pixel (research_sch.py). No number on the page but the pins' and the clip bar's:
+   the label of a card is the name of the clip phase it plays, without a number, and a
+   sequence is marked by dots. Space alone between blocks: --sp-4 under a label, --slot
+   between the cards or figures of a section, --slot-2 between sections. Written by
+   drafts/research/tools/research_layout.py (skeleton). ---- */
+.rp{--rp-cols:3}
+.rp > header > .back{margin:0 0 var(--slot)}
+.rp .rp-lbl{
+  margin:0 0 var(--sp-4);
+  font-size:var(--fs-xs);
+  font-weight:var(--w-strong);
+  letter-spacing:var(--ls-label);
+  line-height:var(--lh);
+  text-transform:uppercase;
+  color:var(--text-4);
+}
+.rp .rp-deep{margin-top:var(--slot-2)}
+.rp .dek-q{
+  max-width:var(--prose);
+  padding-left:0;
+  font-size:var(--fs-lg);
+  line-height:var(--lh-prose);
+  color:var(--text-2);
+}
+.rp .dek-q::before{display:none}
+.rp .feature-text > .dek-q + .steps-wrap{margin-top:var(--slot)}
+/* the cards: rows apart by a margin, not a gap, so a card's own four rows stay together */
+.rp .steps-grid .steps{
+  grid-template-columns:repeat(var(--rp-cols),minmax(0,1fr));
+  gap:0 var(--slot);
+  align-items:stretch;
+  margin-top:calc(-1 * var(--slot-2));
+}
+.rp .steps-grid .step,
+.rp .steps-grid .step:first-child{
+  display:grid;
+  grid-column:auto;
+  grid-row:span 4;
+  grid-template-rows:subgrid;
+  row-gap:0;
+  margin-top:var(--slot-2);
+}
+.rp .step > .step-n{grid-row:1}
+.rp .step > h3{grid-row:2}
+.rp .step > .sch{grid-row:3}
+.rp .step > .step-body{grid-row:4}
+.rp .steps-open .step-n{
+  display:flex;
+  align-items:center;
+  gap:var(--sp-2);
+  min-height:var(--ct);
+  font-size:var(--fs-sm);
+  font-weight:var(--w);
+  letter-spacing:0;
+  text-transform:none;
+  color:var(--text-3);
+}
+.rp .steps-open .step.is-active .step-n{color:var(--text-1)}
+.rp .step-play{margin:0}
+.rp .step h3{margin-top:var(--sp-2)}
+.rp .step > .sch{margin:var(--sp-4) 0 0}
+.rp .step-body{margin-top:var(--sp-4);min-width:0}
+.rp .step-body > :first-child{margin-top:0}
+.rp .steps-grid .step::before{top:0;height:100%}
+/* a sequence: a dot before each sentence, never a number */
+.rp .steps-grid .step-seq li{padding-left:var(--sp-4)}
+.rp .steps-grid .step-seq li::before{
+  content:"";
+  top:calc((var(--fs) * var(--lh) - var(--sp-1)) / 2);
+  width:var(--sp-1);
+  height:var(--sp-1);
+  border-radius:var(--round);
+  background:var(--text-4);
+}
+/* one style for every caption: a card's note, a figure's key */
+.rp .step-note,
+.rp .key{
+  margin-top:var(--sp-3);
+  max-width:var(--prose);
+  font-size:var(--fs-sm);
+  line-height:var(--lh);
+  color:var(--text-3);
+}
+/* the deep dives: the same columns as the cards */
+.rp .sub{margin-top:var(--slot-2)}
+.rp .rp-deep + .sub{margin-top:0}
+.rp .sub-figs{
+  grid-template-columns:repeat(var(--rp-cols),minmax(0,1fr));
+  gap:0 var(--slot);
+  align-items:stretch;
+  margin-top:calc(var(--sp-4) - var(--slot));
+}
+.rp .sub .sub-figs > .obj{
+  display:grid;
+  grid-row:span 3;
+  grid-template-rows:subgrid;
+  row-gap:0;
+  margin:var(--slot) 0 0;
+}
+.rp .sub-figs > .obj > .obj-t{grid-row:1;margin:0}
+.rp .sub-figs > .obj > :nth-child(2){grid-row:2;margin:var(--sp-3) 0 0;min-width:0}
+.rp .sub-figs > .obj > :nth-child(3){grid-row:3}
+.rp .sub .win + .sub-figs{margin-top:0}
+.rp .obj-shot{display:block;width:100%;height:auto;border-radius:var(--r-lg)}
+.rp .rp-links{margin-top:var(--slot-2)}
+.rp .rp-links .links{margin-top:0}
+@media (max-width:1000px){.rp{--rp-cols:2}}
+@media (max-width:600px){.rp{--rp-cols:1}}
