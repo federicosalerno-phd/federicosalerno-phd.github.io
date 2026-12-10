@@ -1908,3 +1908,22 @@ model-viewer.is-apart .hs{display:none}
 .card-kind{padding-bottom:0;color:var(--text-2)}
 .card-kind + .card-meta{padding-top:0}
 .card-kind:last-child{padding-bottom:var(--sp-2)}
+
+/* ---- the selection on a model (model-stage.js block 9, projects.html, 2026-12-10). The chip
+   of the selected part is drawn in the accent, the role of the selection, as a primary
+   button; its dot (the left cap) shows or hides the part and answers the pointer on its own
+   (.is-dot). The name of the selected part stands in the top left corner of the model, in
+   the pane of the names, on the fill of what is current and in the accent ink. */
+.mv-part[aria-current="true"]{background:var(--accent);color:var(--on-accent)}
+.mv-part[aria-current="true"]::before{background:var(--on-accent)}
+.mv-part[aria-current="true"]:hover,
+.mv-part[aria-current="true"]:focus-visible{background:var(--accent-hover);color:var(--on-accent)}
+.mv-part[aria-current="true"]:active{background:var(--accent-active)}
+.mv-part.is-dot::before{background:var(--accent-hover)}
+.mv-part[aria-pressed="false"].is-dot::before{background:var(--text-4)}
+.mv-part[aria-current="true"].is-dot::before{background:var(--surface-2)}
+.mv-name.mv-pick{
+  transform:translate(var(--sp-2),var(--sp-2));
+  background:var(--accent-surface);
+  color:var(--accent-text);
+}

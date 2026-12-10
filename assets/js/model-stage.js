@@ -1,15 +1,19 @@
 /* The model of a work page: /biomedical-mould.html, -guide, -bench, -imtop. One file for
    the four of them because it is the same on each, like mesh-field.js and model-tone.js;
    the two older work pages (artifact, platform) still carry their own copy inline.
-   Seven blocks, each working on what it finds in the page and silent when it finds nothing:
-     1. the stage: click a render to orient, zoom, projection, turntable, the hand;
+   Nine blocks, each working on what it finds in the page and silent when it finds nothing:
+     1. the stage: click a render to orient, zoom, projection, turntable, the hand (every
+        drag: turn on the left or the middle button, carry on the right);
      2. the parts: a chip per group of the model, .mv-part[data-group];
      3. the callouts: numbered pins on the model, .hs, and their legend;
      4. the clip: a model that carries an animation, model-viewer[data-clip], and the play
         buttons of the cards that name its stages;
      6. the names: the part under the pointer named beside it;
      7. explode: a switch that takes apart a model that carries an Explode animation;
-     5. the reading: the rail of the stages and the stage being read.
+     5. the reading: the rail of the stages and the stage being read;
+     8. facing the view: the nodes named bb-- always face the camera;
+     9. the selection: a click, a tap or a chip selects an element, which glows and is
+        what a turn goes round (2026-12-10).
    Markup of a window:
      <div class="win"> .win-bar  .win-tools (filled here)
        <div class="win-stage stage"><div class="mv-split"><model-viewer>..hotspots..</model-viewer>
@@ -135,30 +139,48 @@
      A drag must behave as in a CAD viewport: the point under the cursor stays under the
      cursor for as long as the button is down, whether the piece is being turned or
      carried, at any zoom, on the mouse, the pen or the fingers.
-     THE TURN is the orbit control of the element, left to do what it does with one
-     correction. The element follows the goal a drag writes through a critically damped
-     filter whose time constant is interpolation-decay, and at the 25 ms of the markup
-     the piece swims a frame or two behind the hand. While the primary button or one
-     finger is down, with no modifier asking for a pan, the decay is pinned to its
-     minimum and the camera is jumped to its goal on every move; the default is put back
-     on release, and on a move with no button held in case the release was lost, so a
-     click on a render or on a zoom button keeps its ease. How far one pixel turns the
-     piece is orbit-sensitivity, written by the block of each viewer from GRIP.
-     THE PAN is written here and never left to the element: disable-pan stays on, since
-     the element would pan through its damper and recentre on a tap, and neither is
-     wanted. It answers to every trigger a CAD hand expects, the middle button, the
-     right button, Shift+left and Control+left, and to two fingers on touch, carried by
-     the average of the two; one finger keeps turning, and touch-action pan-y keeps a
-     one finger vertical swipe with the page. The autoscroll the middle button normally
-     starts is refused three times over, on pointerdown, on the compatibility mousedown
-     that follows it and on auxclick, and the context menu of the right button is
-     refused on the viewer, because a page that starts scrolling, or a menu that opens,
-     under a drag is worse than no pan at all. Every listener is in the capture phase,
-     so a pan is taken before the orbit controls inside the element ever see it and the
-     piece does not turn while it is being carried.
-     THE MATHS. The camera sits at target + radius * v with
+     EVERY DRAG IS WRITTEN HERE (2026-12-10, Federico: «the rotation with the middle button,
+     always; if I rotate, it must turn about the selected element»). The orbit controls of
+     the element only keep the keyboard: every pointerdown on the model is taken in the
+     capture phase and stopped there, so the element never starts a drag of its own, and
+     the buttons do the same thing on every viewer of the site:
+       left button, a pen, one finger: turn. A press that does not travel is a click, and a
+         click selects the part under it (block 9, THE SELECTION); a second click on the same
+         part lets it go, and two quick clicks bring it to the middle of the view (on the
+         empty background they are Reset);
+       middle button: turn, always, the CAD habit;
+       right button, Shift or Control with the left or the middle: carry (pan);
+       two fingers: carry, by the average of the two.
+     A left drag keeps turning because a trackpad and a phone have no middle button: if the
+     left button carried, half the visitors could not turn the piece at all. A click and a
+     turn live together on it by distance: under CLICK_SLOP pixels of travel the press was a
+     click. The autoscroll the middle button normally starts is refused three times over, on
+     pointerdown, on the compatibility mousedown that follows it and on auxclick, and the
+     context menu of the right button is refused on the viewer, because a page that starts
+     scrolling, or a menu that opens, under a drag is worse than nothing. A finger waits for
+     its first FINGER_SLOP pixels before it is anything: on a viewer whose touch-action lets
+     the page scroll (pan-y, as on every page), a swipe that starts more up or down than
+     sideways is the page's, the model does not move and the browser scrolls; one that
+     starts sideways is a turn, and may then go up and down as it likes.
+     THE TURN ABOUT A POINT. The element can only turn its camera about its target. To turn
+     about the selected part, the whole rig, camera and target, is turned about the centre P
+     of the part: the two angles move as in any turn, and the target travels on a circle
+     about P,
+         target' = P + Ry(dTheta) Rot(right, dPhi) (target - P)
+     right being the horizontal axis of the screen. That rotation is exactly the one that
+     takes the old frame of the camera into the new one, so nothing jumps when the pivot
+     changes: a selection moves nothing at all, and the first pixel of a drag is the first
+     pixel of a turn about the new part. With nothing selected P is the target and this is
+     the plain orbit of the element. One pixel turns the piece by 2 PI s / height rad, s
+     being orbit-sensitivity, the rate of the element, written from GRIP below, and the
+     polar limits are the element's own options, so a turn stops where it always stopped.
+     The camera is jumped to its goal on every move, the damper never in the way.
+     THE TURNTABLE spins the model and not the camera: in the frame the target is written
+     in, the camera stands at theta less turntableRotation, and both the turn and the pan
+     read it so (the pan used to ignore it, and went askew after the turntable had run).
+     THE MATHS OF THE PAN. The camera sits at target + radius * v with
          v     = (sin(phi) sin(theta), cos(phi), sin(phi) cos(theta))
-     so the two axes of the screen, in world space, are
+     so the two axes of the screen, in the frame of the target, are
          right = (cos(theta), 0, -sin(theta))
          up    = (-sin(theta) cos(phi), sin(phi), -cos(theta) cos(phi))
      and one pixel is worth 2 * radius * tan(fov / 2) / height metres on the plane through
@@ -168,20 +190,41 @@
      grows downwards, so it does not need a sign of its own:
          target = start - dx * mpp * right + dy * mpp * up
      Everything is measured from where the drag started and never accumulated frame by
-     frame, so no rounding can drift and letting go and starting again is exact; and the
-     goal is reached inside the same frame, the damper never in the way.
-     THE LIMIT. The target is kept inside PAN_LIMIT of the bounding sphere of the model:
-     past that the piece leaves the frame and the visitor is adrift in an empty scene with
-     nothing to steer by, which no amount of dragging back is pleasant. The camera keeps
-     its distance from the target throughout, so a pan can never push it into the
-     geometry: it slides, it does not approach. Reset puts the target back. */
-  var PAN_LIMIT = 0.9;
+     frame, so no rounding can drift and letting go and starting again is exact.
+     THE LIMIT, SOFT AND FAR (2026-12-10, Federico: the pan «stops after a while»). It used
+     to be a wall at 0.9 of the radius of the scene, which a visitor met before the piece had
+     even left the frame. Now the target is free within PAN_SOFT radii of the centre of the
+     scene; past that a rubber band gives, at most PAN_GIVE radii more, slower and slower,
+     and never stops the hand dead. A pan that starts already past the soft limit (a turn
+     about a part far from the centre can carry the target out) takes its own start as the
+     limit, so it never jumps. The camera keeps its distance from the target throughout, so
+     a pan can never push it into the geometry: it slides, it does not approach. Reset, or
+     two clicks on the empty background, puts the target back. */
+  var PAN_SOFT = 3;       /* radii of the scene the target may travel freely from its centre */
+  var PAN_GIVE = 1;       /* and how much further the rubber band lets it go, at most */
+  var CLICK_SLOP = 5;     /* pixels a press may travel and still be a click */
+  var TAP_SLOP = 10;      /* the same for a finger, and for the two clicks of a double */
+  var TAP_TIME = 500;     /* a finger held longer than this was not a tap */
+  var FINGER_SLOP = 6;    /* pixels a finger travels before it is a turn or a scroll */
+  var DOUBLE_TIME = 350;  /* two clicks closer in time than this are a double */
+
+  /* what model-viewer keeps behind symbols: its scene and its controls (block 8 reaches the
+     scene the same way) */
+  function internal(viewer, name) {
+    var syms = Object.getOwnPropertySymbols(viewer);
+    for (var i = 0; i < syms.length; i++) {
+      if (syms[i].description === name) return viewer[syms[i]];
+    }
+    return null;
+  }
 
   function hand(viewer) {
-    var pan = null;      /* the pan in progress: one pointer, or the two fingers of a touch */
-    var grab = null;     /* the id of the pointer turning the piece, while it is down */
+    var drag = null;     /* the drag in progress: a turn or a carry, one pointer or two fingers */
+    var press = null;    /* the press that may still be a click */
+    var lastClick = null;
     var fingers = {};    /* the touch pointers on the viewer, by id, with where they are */
-    var muted = {};      /* touch pointers whose moves are kept from the orbit controls */
+    var muted = {};      /* a finger left down after a pair, inert until it lifts */
+    var pending = null;  /* one finger down, not yet a turn or a scroll */
 
     function vec3(v) { return v ? [v.x, v.y, v.z] : null; }
     function ask(name) {
@@ -195,30 +238,141 @@
       viewer.setAttribute('interpolation-decay', on ? DECAY_GLIDE : DECAY_DEF);
     }
     function wantsPan(event) {
-      return event.button === 1 || event.button === 2 ||
-             (event.button === 0 && (event.shiftKey || event.ctrlKey));
+      return event.button === 2 ||
+             ((event.button === 0 || event.button === 1) && (event.shiftKey || event.ctrlKey));
+    }
+    function parse(text) {
+      var p = (text || '').split(/\s+/).map(parseFloat);
+      return p.length === 3 && !p.some(isNaN) ? p : null;
+    }
+    function fmt(p) {
+      return p[0].toFixed(5) + 'm ' + p[1].toFixed(5) + 'm ' + p[2].toFixed(5) + 'm';
+    }
+    function height() {
+      var style = window.getComputedStyle(viewer);
+      return viewer.clientHeight - parseFloat(style.paddingTop || 0) -
+             parseFloat(style.paddingBottom || 0);
+    }
+    /* where the camera looks from, in the frame camera-target is written in */
+    function camera() {
+      var orbit = ask('getCameraOrbit');
+      if (!orbit) return null;
+      return { theta: orbit.theta - (viewer.turntableRotation || 0), phi: orbit.phi,
+               world: orbit.theta, radius: orbit.radius };
+    }
+    function targetNow() {
+      return parse(viewer.getAttribute('camera-target')) || vec3(ask('getCameraTarget')) || [0, 0, 0];
+    }
+    function start(kind, id, x, y) {
+      drag = { kind: kind, id: id, x: x, y: y };
+      damper(true);
+      /* the turntable lets go of the model the moment a hand takes it (block of the stage) */
+      viewer.dispatchEvent(new CustomEvent('hand-start'));
+    }
+    function end() {
+      if (!drag) return;
+      if (drag.id !== undefined && viewer.releasePointerCapture) {
+        try { viewer.releasePointerCapture(drag.id); } catch (e) { /* gone */ }
+      }
+      drag = null;
+      damper(false);
+    }
+    /* whether a vertical swipe on the model belongs to the page */
+    function scrolls() {
+      var input = viewer.shadowRoot && viewer.shadowRoot.querySelector('.userInput');
+      var ta = input ? window.getComputedStyle(input).touchAction : (viewer.getAttribute('touch-action') || '');
+      return !ta || /auto|pan-y|manipulation/.test(ta);
+    }
+    function capture(id) {
+      /* the moves and the release come here whatever they cross; a pointer the browser does
+         not know, one raised by a script, is simply not captured */
+      try { viewer.setPointerCapture(id); } catch (e) { /* not a live pointer */ }
     }
 
-    /* the basis of a pan, read from the camera as it stands when the drag starts */
-    function beginPan() {
-      var orbit = ask('getCameraOrbit');
+    /* ---- the turn */
+    function beginTurn(id, x, y) {
+      var cam = camera(), h = height();
+      if (!cam || !(h > 0)) return false;
+      var controls = internal(viewer, 'controls');
+      var opt = (controls && controls._options) || {};
+      var tokens = (viewer.getAttribute('camera-orbit') || '').trim().split(/\s+/);
+      start('turn', id, x, y);
+      drag.theta = cam.world;
+      drag.phi = cam.phi;
+      drag.rate = 2 * Math.PI * (parseFloat(viewer.getAttribute('orbit-sensitivity')) || 1) / h;
+      drag.lo = isFinite(opt.minimumPolarAngle) ? opt.minimumPolarAngle : 0;
+      drag.hi = isFinite(opt.maximumPolarAngle) ? opt.maximumPolarAngle : Math.PI;
+      drag.radius = tokens[2] || (cam.radius + 'm');
+      drag.pivot = viewer.__pick ? viewer.__pick.centre() : null;
+      drag.target = targetNow();
+      drag.text = null;
+      return true;
+    }
+    function moveTurn(x, y) {
+      var dx = x - drag.x, dy = y - drag.y;
+      drag.x = x;
+      drag.y = y;
+      if (!dx && !dy) return;
+      var dTheta = -dx * drag.rate;
+      var phi = Math.min(drag.hi, Math.max(drag.lo, drag.phi - dy * drag.rate));
+      var dPhi = phi - drag.phi;
+      if (drag.pivot) {
+        /* a target written meanwhile by someone else (the clip, which follows its scene) is
+           taken as it stands */
+        var now = viewer.getAttribute('camera-target');
+        if (now !== drag.text) drag.target = parse(now) || drag.target;
+        var P = drag.pivot, T = drag.target;
+        var th = drag.theta - (viewer.turntableRotation || 0);
+        var a = [Math.cos(th), 0, -Math.sin(th)];
+        var d = [T[0] - P[0], T[1] - P[1], T[2] - P[2]];
+        /* Rodrigues about the horizontal right axis, then about the vertical */
+        var c = Math.cos(dPhi), s = Math.sin(dPhi);
+        var ad = a[0] * d[0] + a[2] * d[2];
+        var cr = [a[1] * d[2] - a[2] * d[1], a[2] * d[0] - a[0] * d[2], a[0] * d[1] - a[1] * d[0]];
+        var r = [d[0] * c + cr[0] * s + a[0] * ad * (1 - c),
+                 d[1] * c + cr[1] * s,
+                 d[2] * c + cr[2] * s + a[2] * ad * (1 - c)];
+        c = Math.cos(dTheta);
+        s = Math.sin(dTheta);
+        d = [r[0] * c + r[2] * s, r[1], -r[0] * s + r[2] * c];
+        drag.target = [P[0] + d[0], P[1] + d[1], P[2] + d[2]];
+        drag.text = fmt(drag.target);
+        viewer.setAttribute('camera-target', drag.text);
+      }
+      drag.theta += dTheta;
+      drag.phi = phi;
+      /* the radius is left as the zoom wrote it, in its own unit */
+      var tokens = (viewer.getAttribute('camera-orbit') || '').trim().split(/\s+/);
+      viewer.setAttribute('camera-orbit', drag.theta.toFixed(6) + 'rad ' + drag.phi.toFixed(6) +
+                          'rad ' + (tokens[2] || drag.radius));
+      jump();
+    }
+
+    /* ---- the carry: the basis of a pan, read from the camera as it stands when it starts */
+    function beginPan(id, x, y) {
+      var cam = camera();
       var fov = ask('getFieldOfView');
-      var style = window.getComputedStyle(viewer);
-      var height = viewer.clientHeight - parseFloat(style.paddingTop || 0) -
-                   parseFloat(style.paddingBottom || 0);
-      if (!orbit || !(fov > 0) || !(height > 0)) return false;
+      var h = height();
+      if (!cam || !(fov > 0) || !(h > 0)) return false;
       var size = ask('getDimensions');
-      var st = Math.sin(orbit.theta), ct = Math.cos(orbit.theta);
-      var sp = Math.sin(orbit.phi), cp = Math.cos(orbit.phi);
-      pan = {
-        from: vec3(ask('getCameraTarget')) || [0, 0, 0],
-        centre: viewer.__frame ? viewer.__frame.centre : vec3(ask('getBoundingBoxCenter')),
-        reach: size ? PAN_LIMIT * (viewer.__frame ? viewer.__frame.k : 1) *
-                      Math.sqrt(size.x * size.x + size.y * size.y + size.z * size.z) / 2 : 0,
-        right: [ct, 0, -st],
-        up: [-st * cp, sp, -ct * cp],
-        mpp: 2 * orbit.radius * Math.tan(fov * Math.PI / 360) / height
-      };
+      var st = Math.sin(cam.theta), ct = Math.cos(cam.theta);
+      var sp = Math.sin(cam.phi), cp = Math.cos(cam.phi);
+      var from = targetNow();
+      var centre = viewer.__frame ? viewer.__frame.centre : vec3(ask('getBoundingBoxCenter'));
+      var rho = size ? (viewer.__frame ? viewer.__frame.k : 1) *
+                       Math.sqrt(size.x * size.x + size.y * size.y + size.z * size.z) / 2 : 0;
+      start('pan', id, x, y);
+      drag.from = from;
+      drag.centre = centre;
+      drag.give = PAN_GIVE * rho;
+      drag.reach = PAN_SOFT * rho;
+      if (centre && rho > 0) {
+        var ox = from[0] - centre[0], oy = from[1] - centre[1], oz = from[2] - centre[2];
+        drag.reach = Math.max(drag.reach, Math.sqrt(ox * ox + oy * oy + oz * oz));
+      }
+      drag.right = [ct, 0, -st];
+      drag.up = [-st * cp, sp, -ct * cp];
+      drag.mpp = 2 * cam.radius * Math.tan(fov * Math.PI / 360) / h;
       return true;
     }
 
@@ -226,105 +380,130 @@
     function movePan(dx, dy) {
       var to = [0, 0, 0], i;
       for (i = 0; i < 3; i++) {
-        to[i] = pan.from[i] + (dy * pan.up[i] - dx * pan.right[i]) * pan.mpp;
+        to[i] = drag.from[i] + (dy * drag.up[i] - dx * drag.right[i]) * drag.mpp;
       }
-      if (pan.centre && pan.reach > 0) {
-        var ox = to[0] - pan.centre[0], oy = to[1] - pan.centre[1], oz = to[2] - pan.centre[2];
+      if (drag.centre && drag.give > 0) {
+        var ox = to[0] - drag.centre[0], oy = to[1] - drag.centre[1], oz = to[2] - drag.centre[2];
         var away = Math.sqrt(ox * ox + oy * oy + oz * oz);
-        if (away > pan.reach) {
-          var k = pan.reach / away;
-          to = [pan.centre[0] + ox * k, pan.centre[1] + oy * k, pan.centre[2] + oz * k];
+        if (away > drag.reach) {
+          var k = (drag.reach + drag.give * (1 - Math.exp(-(away - drag.reach) / drag.give))) / away;
+          to = [drag.centre[0] + ox * k, drag.centre[1] + oy * k, drag.centre[2] + oz * k];
         }
       }
-      viewer.setAttribute('camera-target', to[0].toFixed(4) + 'm ' +
-                          to[1].toFixed(4) + 'm ' + to[2].toFixed(4) + 'm');
+      viewer.setAttribute('camera-target', fmt(to));
       jump();
     }
 
-    function endPan(pointerId) {
-      pan = null;
-      if (pointerId !== undefined && viewer.releasePointerCapture) {
-        try { viewer.releasePointerCapture(pointerId); } catch (e) { /* gone */ }
-      }
+    /* ---- the click, and the double */
+    function click(x, y, t) {
+      var dbl = !!lastClick && t - lastClick.t < DOUBLE_TIME &&
+                Math.abs(x - lastClick.x) < TAP_SLOP && Math.abs(y - lastClick.y) < TAP_SLOP;
+      lastClick = dbl ? null : { x: x, y: y, t: t };
+      if (viewer.__pick) viewer.__pick.click(x, y, dbl);
     }
-    function release() { grab = null; damper(false); }
 
     viewer.addEventListener('pointerdown', function (event) {
+      if (event.target !== viewer) return;   /* a pin, a card: they answer for themselves */
       var id = event.pointerId;
+      /* the orbit controls of the element never see a press: they keep the keyboard only */
+      event.stopPropagation();
       if (event.pointerType === 'touch') {
         fingers[id] = { x: event.clientX, y: event.clientY };
         var ids = Object.keys(fingers).map(Number);
-        if (ids.length === 1) { grab = id; damper(true); return; }
-        /* a second finger: from here the two carry the piece together and neither is
-           seen by the orbit controls again, the first because its moves are kept from
-           them below, this one because it never reaches them at all */
-        event.stopPropagation();
-        if (ids.length !== 2 || pan || !beginPan()) return;
-        if (grab !== null) release();
-        pan.ids = ids;
+        if (ids.length === 1) {
+          press = { id: id, x: event.clientX, y: event.clientY, t: event.timeStamp, travel: 0, touch: true };
+          pending = { id: id, x: event.clientX, y: event.clientY };
+          return;
+        }
+        /* a second finger: the turn ends and the two carry the piece together */
+        press = null;
+        pending = null;
+        if (ids.length !== 2) return;
+        end();
+        if (!beginPan(undefined, 0, 0)) return;
+        drag.ids = ids;
         ids.forEach(function (k) { fingers[k].x0 = fingers[k].x; fingers[k].y0 = fingers[k].y; });
         return;
       }
+      if (event.button === 1 || wantsPan(event)) event.preventDefault();
       if (wantsPan(event)) {
-        if (!beginPan()) return;
-        pan.id = id;
-        pan.x = event.clientX;
-        pan.y = event.clientY;
-        event.preventDefault();
-        event.stopPropagation();
-        /* the moves and the release come here whatever they cross, and a pointer the
-           browser does not know, one raised by a script, is simply not captured */
-        try { viewer.setPointerCapture(id); } catch (e) { /* not a live pointer */ }
+        if (beginPan(id, event.clientX, event.clientY)) capture(id);
         return;
       }
-      if (event.button === 0) { grab = id; damper(true); }
+      if (event.button !== 0 && event.button !== 1) return;
+      if (event.button === 0) {
+        press = { id: id, x: event.clientX, y: event.clientY, t: event.timeStamp, travel: 0 };
+      }
+      if (beginTurn(id, event.clientX, event.clientY)) capture(id);
     }, true);
 
     viewer.addEventListener('pointermove', function (event) {
       var id = event.pointerId;
       if (fingers[id]) { fingers[id].x = event.clientX; fingers[id].y = event.clientY; }
-      if (pan && pan.ids) {
-        var a = fingers[pan.ids[0]], b = fingers[pan.ids[1]];
-        if (pan.ids.indexOf(id) >= 0 && a && b) {
+      if (press && id === press.id) {
+        press.travel = Math.max(press.travel,
+          Math.abs(event.clientX - press.x) + Math.abs(event.clientY - press.y));
+      }
+      if (pending && id === pending.id) {
+        var mx = event.clientX - pending.x, my = event.clientY - pending.y;
+        if (Math.max(Math.abs(mx), Math.abs(my)) < FINGER_SLOP) return;
+        var from = pending;
+        pending = null;
+        if (Math.abs(my) > Math.abs(mx) && scrolls()) { press = null; return; }   /* the page's */
+        if (!beginTurn(id, from.x, from.y)) return;
+        capture(id);
+      }
+      if (drag && drag.ids) {
+        var a = fingers[drag.ids[0]], b = fingers[drag.ids[1]];
+        if (drag.ids.indexOf(id) >= 0 && a && b) {
           movePan((a.x - a.x0 + b.x - b.x0) / 2, (a.y - a.y0 + b.y - b.y0) / 2);
         }
         event.preventDefault();
-        event.stopPropagation();
         return;
       }
-      if (muted[id]) { event.stopPropagation(); return; }
-      if (pan && id === pan.id) {
-        if (event.buttons === 0) { endPan(id); return; }   /* the release was lost */
-        event.preventDefault();
-        event.stopPropagation();
-        movePan(event.clientX - pan.x, event.clientY - pan.y);
-        return;
-      }
-      if (id === grab) {
-        if (event.buttons === 0) { release(); return; }
-        jump();
-      }
+      if (muted[id] || !drag || id !== drag.id) return;
+      if (event.pointerType !== 'touch' && event.buttons === 0) { end(); press = null; return; }   /* the release was lost */
+      event.preventDefault();
+      if (drag.kind === 'pan') movePan(event.clientX - drag.x, event.clientY - drag.y);
+      else moveTurn(event.clientX, event.clientY);
     }, true);
 
     ['pointerup', 'pointercancel'].forEach(function (type) {
       viewer.addEventListener(type, function (event) {
         var id = event.pointerId;
-        if (pan && pan.ids) {
-          if (pan.ids.indexOf(id) >= 0) {
-            /* one of the two has lifted: the pan ends, and the finger that stays is kept
-               from the orbit controls until it lifts too, or the piece would jump to it */
-            pan.ids.forEach(function (k) { if (k !== id) muted[k] = true; });
-            endPan();
+        if (drag && drag.ids) {
+          if (drag.ids.indexOf(id) >= 0) {
+            /* one of the two has lifted: the pan ends, and the finger that stays is inert
+               until it lifts too, or the piece would jump to it */
+            drag.ids.forEach(function (k) { if (k !== id) muted[k] = true; });
+            end();
           }
-        } else if (pan && id === pan.id) {
-          endPan(id);
-        } else if (id === grab) {
-          release();
+        } else if (drag && id === drag.id) {
+          end();
+        }
+        if (pending && id === pending.id) pending = null;
+        if (press && id === press.id) {
+          var p = press;
+          press = null;
+          if (type === 'pointerup' &&
+              p.travel < (p.touch ? TAP_SLOP : CLICK_SLOP) &&
+              (!p.touch || event.timeStamp - p.t < TAP_TIME)) {
+            /* a tap takes the piece as a press of the mouse does */
+            if (p.touch) viewer.dispatchEvent(new CustomEvent('hand-start'));
+            click(event.clientX, event.clientY, event.timeStamp);
+          }
         }
         delete fingers[id];
         delete muted[id];
       }, true);
     });
+    /* once the fingers hold the piece, a turn or a pair carrying it, the browser's scroll,
+       which touch-action pan-y allows, must not take a vertical move away from them: it is
+       refused on the touchmove, before the scroll starts. A finger still deciding is left
+       alone, so a swipe up or down keeps scrolling the page */
+    viewer.addEventListener('touchmove', function (event) {
+      if (drag) event.preventDefault();
+    }, { passive: false });
     /* the autoscroll of the browser hangs on the compatibility mouse events of the middle
        button, not on the pointer ones, so those are refused as well */
     viewer.addEventListener('mousedown', function (event) {
@@ -706,8 +885,18 @@
           viewer.updateComplete.then(function () { applyView(true); });
         }
       },
-      hold: function () { window.clearTimeout(timer); if (spin) rotate(false); }
+      hold: function () { window.clearTimeout(timer); if (spin) rotate(false); },
+      /* Reset, for the double click on the empty background (block 9) */
+      home: function () { toDefault(true); }
     };
+    /* a hand on the piece takes the view over: the turntable stops and stays stopped, the
+       return to the default view after a render is dropped, and the render is no longer the
+       view, exactly as on the projects page */
+    viewer.addEventListener('hand-start', function () {
+      window.clearTimeout(timer);
+      if (spin) rotate(false);
+      shots.forEach(function (s) { s.classList.remove('is-current'); });
+    });
   });
 })();
 
@@ -774,14 +963,44 @@
       viewer.dispatchEvent(new CustomEvent('hs-refresh'));
     }
 
+    /* TWO THINGS ON ONE CHIP (2026-12-10). The chip selects its part (block 9): the part
+       lights on the model, the chip takes the fill of what is current, and a turn goes round
+       it. The dot on its left cap, which always said whether the part is drawn, is now also
+       what switches it: a click on the cap shows or hides the part, as the whole chip did
+       before. From the keyboard Enter selects and Space switches, Space being the key of a
+       switch (aria-pressed is still the drawn state, which the cutting guide reads too). A
+       part that is selected while hidden is shown first; a part hidden while selected is let
+       go. The cap answers the pointer on its own (.is-dot), so it can be found. */
+    function cap(button, event) {
+      var r = button.getBoundingClientRect();
+      return event.clientX - r.left < r.height;
+    }
     buttons.forEach(function (button) {
       var group = button.getAttribute('data-group');
-      button.title = 'Show or hide this part of the model';
-      button.addEventListener('click', function () {
-        var on = button.getAttribute('aria-pressed') !== 'true';
-        button.setAttribute('aria-pressed', on ? 'true' : 'false');
-        apply(group, on);
+      var key = null;
+      button.title = 'Select this part. The dot shows or hides it';
+      button.addEventListener('keydown', function (event) { key = event.key; });
+      button.addEventListener('click', function (event) {
+        var toggle = event.detail === 0 ? key === ' ' || key === 'Spacebar' : cap(button, event);
+        var pick = viewer.__pick;
+        key = null;
+        var shown = button.getAttribute('aria-pressed') === 'true';
+        if (toggle || !pick) {
+          button.setAttribute('aria-pressed', shown ? 'false' : 'true');
+          apply(group, !shown);
+          if (shown && pick && pick.key() === 'grp:' + group) pick.select(null);
+          return;
+        }
+        if (!shown) {
+          button.setAttribute('aria-pressed', 'true');
+          apply(group, true);
+        }
+        pick.toggle('grp:' + group);
       });
+      button.addEventListener('pointermove', function (event) {
+        button.classList.toggle('is-dot', event.pointerType !== 'touch' && cap(button, event));
+      });
+      button.addEventListener('pointerleave', function () { button.classList.remove('is-dot'); });
     });
 
     /* a chip that is off in the markup, or was switched off before the model arrived */
@@ -1339,7 +1558,7 @@
 
 /* ---- 6. THE NAMES (2026-12-10, Federico: «whatever I point at must have a name»). Under
    the pointer the part of the model it is on is named in a small pane beside it, there and
-   gone in one frame; a tap names it on touch. The part is the material model-viewer finds
+   gone in one frame; on touch a tap selects it (block 9), which names it. The part is the material model-viewer finds
    at that pixel (materialFromPoint), and its name comes from the window's
    <script type="application/json" class="part-names">, in either form: an object
    {"key": "Label"}, where the longest key that is the material's name or its start wins,
@@ -1395,7 +1614,9 @@
     tag.hidden = true;
     tag.setAttribute('aria-hidden', 'true');
     host.appendChild(tag);
-    var x = 0, y = 0, cx = 0, cy = 0, timer = 0, last = 0, tap = null, gone = 0;
+    var x = 0, y = 0, cx = 0, cy = 0, timer = 0, last = 0;
+    /* the selection (block 9) names its part with the same words */
+    viewer.__names = { of: nameOf };
     function hide() { window.clearTimeout(timer); timer = 0; tag.hidden = true; }
     function place() {
       var w = tag.offsetWidth, h = tag.offsetHeight;
@@ -1433,19 +1654,9 @@
       timer = window.setTimeout(pick, Math.max(0, 90 - (window.performance.now() - last)));
     });
     viewer.addEventListener('pointerleave', hide);
-    viewer.addEventListener('pointerdown', function (event) {
-      hide();
-      tap = event.pointerType === 'touch' ? { x: event.clientX, y: event.clientY, t: event.timeStamp } : null;
-    });
-    viewer.addEventListener('pointerup', function (event) {
-      if (!tap || event.target !== viewer) { tap = null; return; }
-      var still = Math.abs(event.clientX - tap.x) < 8 && Math.abs(event.clientY - tap.y) < 8 && event.timeStamp - tap.t < 450;
-      tap = null;
-      if (!still) return;
-      at(event);
-      window.clearTimeout(gone);
-      if (pick()) gone = window.setTimeout(hide, 1800);
-    });
+    /* a press on the model never reaches the listeners of the element (block 1 stops it in
+       the capture phase): the hand says when it takes the piece */
+    viewer.addEventListener('hand-start', hide);
   });
 })();
 
@@ -1643,4 +1854,478 @@
     window.addEventListener('load', ask);
     update();
   });
+})();
+
+/* ---- 8. FACING THE VIEW (Federico, 2026-12-10: the numbers on the face, on the tracked markers
+   and on the artifact "must turn with me"). A node of the model whose name starts with "bb--"
+   always faces the camera: on every frame drawn its rotation is set so that its local axes are
+   those of the camera, about its own origin. A number or a badge modelled flat in its local XY
+   plane, read with +Y up and seen from +Z, is then always read straight, wherever the visitor
+   turns the model; its place and its size stay those of the file, so a clip can still move it
+   and switch it with its scale. The scene graph API of model-viewer has no hook for this: the
+   block reaches the three.js scene behind the element and sets the rotation in onBeforeRender
+   of each mesh under such a node, just before the mesh is drawn. */
+(function () {
+  function sceneOf(viewer) {
+    var syms = Object.getOwnPropertySymbols(viewer);
+    for (var i = 0; i < syms.length; i++) {
+      if (syms[i].description === 'scene') return viewer[syms[i]];
+    }
+    return null;
+  }
+
+  function arm(viewer) {
+    var scene = sceneOf(viewer);
+    if (!scene || typeof scene.traverse !== 'function') return;
+    var nodes = [];
+    scene.traverse(function (o) {
+      if (o.name && o.name.indexOf('bb--') === 0 && !o.userData.facing) nodes.push(o);
+    });
+    nodes.forEach(function (node) {
+      node.userData.facing = true;
+      var Q = node.quaternion.constructor;
+      var qParent = new Q(), qCam = new Q();
+      function face(renderer, sc, camera) {
+        if (node.parent) {
+          node.parent.updateWorldMatrix(true, false);
+          node.parent.getWorldQuaternion(qParent);
+        } else {
+          qParent.identity();
+        }
+        camera.getWorldQuaternion(qCam);
+        node.quaternion.copy(qParent.invert().multiply(qCam));
+        node.updateMatrixWorld(true);
+      }
+      node.traverse(function (m) {
+        if (m.isMesh) m.onBeforeRender = face;
+      });
+    });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('model-viewer'), function (viewer) {
+    viewer.addEventListener('load', function () { arm(viewer); });
+    if (viewer.loaded) arm(viewer);
+  });
+})();
+
+/* ---- 9. THE SELECTION (2026-12-10, Federico: «everywhere, in every 3D, the main elements
+   must be selectable with a very pleasant effect, and if I select an element it stays
+   selected»). A click on the model (block 1 tells a click from a turn), a tap, or a chip
+   (block 2) selects an element; it stays selected until another is chosen, the same one or
+   the empty background is clicked again, or Escape is pressed. Two quick clicks on an
+   element bring it to the middle of the view, eased over FOCUS ms (at once when the visitor
+   asks for reduced motion); on the empty background they are Reset. A turn goes round the
+   element selected (block 1 asks centre()).
+   THE ELEMENTS are the groups the page already knows: a material named grp--GROUP--... or
+   tool--TAGS--GROUP--... belongs to GROUP, the group of a chip; tool--SLUG--... (the pointers
+   of the platform) to its tool. A model without groups is cut into the components of its
+   assembly: the children of the first node of the file that holds more than one piece,
+   which on a CAD export are the parts and the subassemblies. The part under the pointer is
+   found by the raycaster of the element (its scene, as block 8 reaches it), skipping what is
+   drawn with no alpha or scaled to nothing, so a hidden part is never picked through.
+   THE LIGHT. The selected element is drawn a second time over itself, the same geometry
+   with a glow material: the accent of the site, faint over the whole surface and stronger
+   where the surface turns away from the eye, screened over what is there (a light part
+   takes less of it than a dark one, and nothing burns out). It is a light on the
+   part and not a paint, so its colours, metals and textures still read through, and its
+   outline glows without a line being drawn. The copies are children of the meshes (a
+   skinned mesh is bound to the same skeleton, a morph shares its weights), so they follow a
+   clip, an explode and the switches of a clip; they take the alpha of the material they
+   cover each frame, so a part hidden by a chip stops glowing with it. Nothing of the model
+   is written: no material, no colour, no alpha (model-tone.js, the chips and the pointers
+   keep the only originals there are), and letting go is taking the copies away. The glow
+   comes and goes in FADE ms, a colour change of the site.
+   THE NAME of the element stands in the top left corner of the model, in the pane of the
+   names under the pointer (block 6), on the fill of what is current, and is read out. */
+(function () {
+  var FADE = 120;      /* ms: the glow comes and goes as every colour change of the site */
+  var FOCUS = 250;     /* ms: two clicks bring the element to the middle */
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var FRAG = [
+    'uniform vec3 pickGlow;',
+    'uniform float pickLevel;',
+    'uniform float opacity;',
+    'varying vec3 vViewPosition;',
+    '#ifndef FLAT_SHADED',
+    'varying vec3 vNormal;',
+    '#endif',
+    '#include <common>',
+    '#include <logdepthbuf_pars_fragment>',
+    '#include <clipping_planes_pars_fragment>',
+    'void main() {',
+    '  #include <clipping_planes_fragment>',
+    '  #include <logdepthbuf_fragment>',
+    '  #ifdef FLAT_SHADED',
+    '  vec3 n = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));',
+    '  #else',
+    '  vec3 n = normalize(vNormal);',
+    '  #endif',
+    '  float f = 1.0 - abs(dot(n, normalize(vViewPosition)));',
+    /* a faint tint over the whole part, the light gathering where it turns away from the eye */
+    '  float g = 0.12 + 0.85 * pow(f, 4.0);',
+    '  gl_FragColor = vec4(pickGlow, g * pickLevel * opacity);',
+    '}'
+  ].join('\n');
+
+  function internal(viewer, name) {
+    var syms = Object.getOwnPropertySymbols(viewer);
+    for (var i = 0; i < syms.length; i++) {
+      if (syms[i].description === name) return viewer[syms[i]];
+    }
+    return null;
+  }
+  function accent() {
+    var v = window.getComputedStyle(document.documentElement).getPropertyValue('--accent');
+    var m = /#([0-9a-f]{6})/i.exec(v || '');
+    var n = m ? parseInt(m[1], 16) : 0x3fbfb0;
+    return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255];
+  }
+  function noop() { /* the copies are never hit */ }
+
+  /* a mesh that is drawn: visible up its chain, its material neither off nor fully clear, and
+     not scaled to nothing (the switches of a clip) */
+  function shown(mesh, least) {
+    for (var o = mesh; o; o = o.parent) { if (!o.visible) return false; }
+    var m = mesh.material;
+    if (!m || Array.isArray(m) || m.visible === false) return false;
+    if (m.transparent && m.opacity < (least || 0.02)) return false;
+    return Math.abs(mesh.matrixWorld.determinant()) > 1e-20;
+  }
+
+  /* the group of a material, or null */
+  function groupKey(mesh) {
+    var p = ((mesh.material && mesh.material.name) || '').split('--');
+    if (p[0] === 'grp' && p.length > 2 && p[1]) return 'grp:' + p[1];
+    if (p[0] === 'tool' && p.length > 3 && p[2]) return 'grp:' + p[2];
+    if (p[0] === 'tool' && p.length > 2 && p[1]) return 'tool:' + p[1];
+    return null;
+  }
+
+  function selectable(viewer) {
+    var win = (viewer.closest && viewer.closest('.win')) || null;
+    var chips = win ? Array.prototype.slice.call(win.querySelectorAll('.mv-part[data-group]')) : [];
+    var host = viewer.parentNode;
+    var label = document.createElement('span');
+    label.className = 'mv-name mv-pick';
+    label.hidden = true;
+    label.setAttribute('aria-live', 'polite');
+    host.appendChild(label);
+
+    var U = { pickGlow: { value: new Float32Array(accent()) }, pickLevel: { value: 0 } };
+    var glows = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var current = null;   /* { key, label, members: [mesh], copies: [mesh] } */
+    var fading = 0, focusing = 0;
+
+    function scene() { return internal(viewer, 'scene'); }
+    function redraw() { var sc = scene(); if (sc && sc.queueRender) sc.queueRender(); }
+
+    function compile(shader) {
+      shader.uniforms.pickGlow = U.pickGlow;
+      shader.uniforms.pickLevel = U.pickLevel;
+      shader.fragmentShader = FRAG;
+    }
+    /* the glow needs the varyings of a lit material: an unlit one borrows the class of a lit
+       material of the same scene */
+    var Lit = null;
+    function litClass(orig) {
+      if (orig.isMeshStandardMaterial) return orig.constructor;
+      if (!Lit) {
+        var sc = scene();
+        if (sc && sc._model) sc._model.traverse(function (o) {
+          if (!Lit && o.isMesh && o.material && o.material.isMeshStandardMaterial) Lit = o.material.constructor;
+        });
+      }
+      return Lit;
+    }
+    function glowOf(orig) {
+      var g = glows && glows.get(orig);
+      if (g) return g;
+      var C = litClass(orig);
+      if (!C) return null;
+      g = new C();
+      g.flatShading = !!orig.flatShading;
+      g.name = 'selection glow';
+      g.transparent = true;
+      g.depthWrite = false;
+      /* screen: 1 - (1 - glow) (1 - surface). A dark part takes the light whole, a light one
+         takes less of it and never burns out (THREE.CustomBlending, AddEquation, the colour
+         factors OneMinusDstColor and One, the alpha of the canvas left as it is) */
+      g.blending = 2;              /* THREE.AdditiveBlending */
+      g.polygonOffset = true;      /* drawn on its own surface, never behind it */
+      g.polygonOffsetFactor = -1;
+      g.polygonOffsetUnits = -4;
+      g.side = orig.side;
+      g.toneMapped = false;
+      g.fog = false;
+      g.onBeforeCompile = compile;
+      if (glows) glows.set(orig, g);
+      return g;
+    }
+    function copy(mesh) {
+      var orig = mesh.material;
+      if (!orig || Array.isArray(orig)) return null;
+      var g = glowOf(orig);
+      if (!g) return null;
+      var c = new mesh.constructor(mesh.geometry, g);
+      if (mesh.isSkinnedMesh && mesh.skeleton) {
+        c.bindMode = mesh.bindMode;
+        c.bind(mesh.skeleton, mesh.bindMatrix);
+      }
+      if (mesh.morphTargetInfluences) {
+        c.morphTargetInfluences = mesh.morphTargetInfluences;
+        c.morphTargetDictionary = mesh.morphTargetDictionary;
+      }
+      c.userData.noHit = true;
+      c.raycast = noop;
+      c.castShadow = c.receiveShadow = false;
+      c.frustumCulled = mesh.frustumCulled;
+      c.renderOrder = mesh.renderOrder + 1;
+      c.onBeforeRender = function () {
+        /* block 8 turns some meshes to face the camera just before they are drawn */
+        mesh.onBeforeRender.apply(mesh, arguments);
+        /* a part fading out takes its light with it; a part drawn half clear keeps it */
+        var a = orig.visible === false ? 0 : (orig.transparent ? Math.min(1, orig.opacity / 0.25) : 1);
+        g.opacity = a * a * (3 - 2 * a);
+      };
+      mesh.add(c);
+      return c;
+    }
+
+    /* the component of an assembly a mesh belongs to: below the first node that holds more
+       than one piece; the whole model when it is one piece */
+    var full = typeof WeakMap === 'function' ? new WeakMap() : null;
+    function holds(o) {
+      if (o.isMesh) return true;
+      if (full && full.has(o)) return full.get(o);
+      var yes = o.children.some(holds);
+      if (full) full.set(o, yes);
+      return yes;
+    }
+    function component(mesh, root) {
+      var chain = [], o;
+      for (o = mesh; o && o !== root; o = o.parent) chain.unshift(o);
+      if (o !== root) return null;
+      var node = root;
+      for (var i = 0; i < chain.length; i++) {
+        if (node.children.filter(holds).length > 1) return chain[i];
+        node = chain[i];
+      }
+      return mesh;
+    }
+    function keyOf(mesh, root) {
+      var k = groupKey(mesh);
+      if (k) return k;
+      var c = component(mesh, root);
+      return c ? 'node:' + c.uuid : null;
+    }
+    function membersOf(key) {
+      var sc = scene(), out = [];
+      if (!sc || !sc._model) return out;
+      if (key.lastIndexOf('node:', 0) === 0) {
+        var node = null, id = key.slice(5);
+        sc._model.traverse(function (o) { if (o.uuid === id) node = o; });
+        if (node) node.traverse(function (o) { if (o.isMesh && !o.userData.noHit) out.push(o); });
+        return out;
+      }
+      sc._model.traverse(function (o) {
+        if (o.isMesh && !o.userData.noHit && groupKey(o) === key) out.push(o);
+      });
+      return out;
+    }
+
+    /* the name: the chip of the group, else the names of the page or of the parts file for
+       the group, else the part clicked as block 6 names it, else the name of the component */
+    function nameFor(key, mesh) {
+      var names = viewer.__names, n = '';
+      if (key.lastIndexOf('grp:', 0) === 0) {
+        var g = key.slice(4);
+        chips.forEach(function (c) {
+          if (!n && c.getAttribute('data-group') === g) n = c.textContent.replace(/\s+/g, ' ').trim();
+        });
+        if (!n && names) n = names.of({ name: 'grp--' + g + '--' });
+      } else if (key.lastIndexOf('tool:', 0) === 0) {
+        if (names) n = names.of({ name: 'tool--' + key.slice(5) + '--' });
+      } else {
+        var sc = scene(), node = null, id = key.slice(5);
+        if (sc && sc._model) sc._model.traverse(function (o) { if (o.uuid === id) node = o; });
+        if (node) {
+          /* the name the CAD gave the component, less its instance counter and the extension
+             the exporter glued on; a name the exporter made up (Mesh 0, Object 3) is no name */
+          n = node.name.replace(/[_ ]?(SLD(PRT|ASM)|stl|step|stp|obj|igs|iges)$/i, '')
+                       .replace(/-\d+(_\d+)?$/, '').replace(/_\d+$/, '')
+                       .replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+          if (/^(mesh|object|node|body|solid|part|group|scene)?\s*[\d\s]*$/i.test(n)) n = '';
+          if (n) n = n.charAt(0).toUpperCase() + n.slice(1);
+        }
+      }
+      if (!n && mesh && names) n = names.of(mesh.material);
+      return n;
+    }
+
+    /* where the element stands, the centre of its box, in the frame camera-target is
+       written in (the Target node of the element's scene), as it is drawn now */
+    function centre() {
+      var sc = scene();
+      if (!current || !sc || !sc.target) return null;
+      sc.target.updateWorldMatrix(true, false);
+      var inv = sc.target.matrixWorld.clone().invert(), M = inv.clone();
+      var v = sc.target.position.clone();
+      var lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], any = false;
+      current.members.forEach(function (mesh) {
+        mesh.updateWorldMatrix(true, false);
+        if (!shown(mesh)) return;
+        var b;
+        if (mesh.isSkinnedMesh && mesh.computeBoundingBox) { mesh.computeBoundingBox(); b = mesh.boundingBox; }
+        else { if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox(); b = mesh.geometry.boundingBox; }
+        if (!b) return;
+        M.multiplyMatrices(inv, mesh.matrixWorld);
+        for (var i = 0; i < 8; i++) {
+          v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(M);
+          lo[0] = Math.min(lo[0], v.x); lo[1] = Math.min(lo[1], v.y); lo[2] = Math.min(lo[2], v.z);
+          hi[0] = Math.max(hi[0], v.x); hi[1] = Math.max(hi[1], v.y); hi[2] = Math.max(hi[2], v.z);
+        }
+        any = true;
+      });
+      return any ? [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2] : null;
+    }
+
+    /* the mesh under a point of the screen, client pixels. What is drawn half clear or less
+       (a beam, a hologram laid over the real piece) is looked through first: it is picked
+       only when nothing solid is behind it */
+    function hitAt(x, y) {
+      var sc = scene();
+      if (!sc || !sc._model || typeof sc.hitFromPoint !== 'function') return null;
+      sc._model.updateWorldMatrix(true, true);
+      function pass(least) {
+        var off = [], hit = null;
+        sc._model.traverse(function (o) {
+          if (o.isMesh && !o.userData.noHit && !shown(o, least)) { o.userData.noHit = true; off.push(o); }
+        });
+        try { hit = sc.hitFromPoint(sc.getNDC(x, y), sc._model); } catch (e) { hit = null; }
+        off.forEach(function (o) { delete o.userData.noHit; });
+        return hit && hit.object && hit.object.isMesh ? hit.object : null;
+      }
+      return pass(0.5) || pass(0.02);
+    }
+
+    function fade(to, done) {
+      window.cancelAnimationFrame(fading);
+      var from = U.pickLevel.value, t0 = window.performance.now();
+      function step(now) {
+        var f = Math.min(1, (now - t0) / FADE);
+        U.pickLevel.value = from + (to - from) * (1 - (1 - f) * (1 - f));
+        redraw();
+        if (f < 1) { fading = window.requestAnimationFrame(step); return; }
+        fading = 0;
+        if (done) done();
+      }
+      fading = window.requestAnimationFrame(step);
+    }
+    function drop(sel) {
+      if (!sel) return;
+      sel.copies.forEach(function (c) { if (c.parent) c.parent.remove(c); });
+      sel.copies = [];
+      redraw();
+    }
+    function show() {
+      var key = current ? current.key : null;
+      chips.forEach(function (c) {
+        if (key === 'grp:' + c.getAttribute('data-group')) c.setAttribute('aria-current', 'true');
+        else c.removeAttribute('aria-current');
+      });
+      label.textContent = current ? current.label : '';
+      label.hidden = !current || !current.label;
+    }
+
+    function select(key, mesh) {
+      if (current && key === current.key) return;
+      var old = current;
+      window.cancelAnimationFrame(fading);
+      fading = 0;
+      current = null;
+      if (!key) {
+        if (old) fade(0, function () { drop(old); });
+        show();
+        return;
+      }
+      drop(old);
+      var members = membersOf(key);
+      if (!members.length) { show(); return; }
+      current = { key: key, members: members, copies: [], label: nameFor(key, mesh || members[0]) };
+      members.forEach(function (m) { var c = copy(m); if (c) current.copies.push(c); });
+      U.pickLevel.value = 0;
+      fade(1);
+      show();
+    }
+
+    /* two clicks on an element: its centre comes to the middle of the view, the camera keeping
+       its angles and its distance */
+    function focus() {
+      var to = centre();
+      if (!to) return;
+      window.cancelAnimationFrame(focusing);
+      var p = (viewer.getAttribute('camera-target') || '').split(/\s+/).map(parseFloat);
+      var from = p.length === 3 && !p.some(isNaN) ? p : null;
+      if (!from) {
+        var t = viewer.getCameraTarget ? viewer.getCameraTarget() : null;
+        from = t ? [t.x, t.y, t.z] : to;
+      }
+      var t0 = window.performance.now();
+      function write(f) {
+        viewer.setAttribute('camera-target', [0, 1, 2].map(function (i) {
+          return (from[i] + (to[i] - from[i]) * f).toFixed(5) + 'm';
+        }).join(' '));
+        if (typeof viewer.jumpCameraToGoal === 'function') viewer.jumpCameraToGoal();
+      }
+      if (reduce) { write(1); return; }
+      function step(now) {
+        var f = Math.min(1, (now - t0) / FOCUS);
+        write(f < 0.5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2);
+        focusing = f < 1 ? window.requestAnimationFrame(step) : 0;
+      }
+      focusing = window.requestAnimationFrame(step);
+    }
+    /* a hand on the piece stops a glide to the middle where it is */
+    viewer.addEventListener('hand-start', function () {
+      window.cancelAnimationFrame(focusing);
+      focusing = 0;
+    });
+
+    viewer.__pick = {
+      click: function (x, y, double) {
+        var sc = scene();
+        var mesh = hitAt(x, y);
+        var key = mesh && sc ? keyOf(mesh, sc._model) : null;
+        if (double) {
+          if (key) { select(key, mesh); focus(); }
+          else if (viewer.__stage && viewer.__stage.home) viewer.__stage.home();
+          return;
+        }
+        select(key && current && key === current.key ? null : key, mesh);
+      },
+      toggle: function (key) { select(current && current.key === key ? null : key); },
+      select: function (key) { select(key); },
+      key: function () { return current ? current.key : null; },
+      centre: centre
+    };
+
+    /* Escape lets go of the element of a model in view, and of nothing else: in a window it
+       is spent on that, and the window stays open */
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape' || !current || event.defaultPrevented) return;
+      if (!viewer.isConnected || !viewer.getClientRects().length) return;
+      event.preventDefault();
+      select(null);
+    });
+    /* a new model is a new scene: whatever was selected went with the old one */
+    viewer.addEventListener('load', function () {
+      window.cancelAnimationFrame(fading);
+      fading = 0;
+      current = null;
+      U.pickLevel.value = 0;
+      show();
+    });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.stage model-viewer'), selectable);
 })();
