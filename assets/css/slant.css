@@ -1968,6 +1968,13 @@ main:not(.rp){--sch-fs:11px;--sch-fs-t:12.5px}  /* pages not yet on the skeleton
 .sch-t{fill:var(--text-1);font-size:var(--sch-fs-t);font-weight:var(--w-strong)}
 .sch-a{fill:var(--accent-text);font-size:var(--sch-fs-t);font-weight:var(--w-strong)}
 .sch-on{fill:var(--on-accent);font-size:var(--sch-fs);font-weight:var(--w-strong)}
+/* engineering marks (2026-12-10 night): parts traced from CAD, thin dimension lines, leaders, centre lines */
+.sch-part{fill:var(--control);stroke:var(--text-3);stroke-width:var(--sch-line);stroke-linejoin:round}
+.sch-part2{fill:var(--control-hover);stroke:var(--text-3);stroke-width:var(--sch-line);stroke-linejoin:round}
+.sch-parta{fill:var(--control);stroke:var(--accent);stroke-width:var(--sch-line-a);stroke-linejoin:round}
+.sch-dim{fill:none;stroke:var(--text-3);stroke-width:.8}
+.sch-dimf{fill:var(--text-3)}
+.sch-cl{fill:none;stroke:var(--text-4);stroke-width:.8;stroke-dasharray:9 2 2 2}
 /* a row of figures in a deep dive, as wide as the page allows, two at 1280 px, one on a phone */
 .sub-figs{
   display:grid;
