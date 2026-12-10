@@ -110,16 +110,13 @@
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap rp">
   <header>
+    <a class="back" href="/biomedical.html">Back to Research and tools</a>
     <p class="kind">Hybrid surgical guide &#183; Augmented Reality</p>
     <h1>An adjustable cutting guide with Augmented Reality feedback</h1>
     <p class="lede">A 3D printed guide that rests on any part of the mandible: three screws set its blade slot while a HoloLens 2 shows how far it still is from the planned cut.</p>
     <p class="meta">Journal of Cranio-Maxillofacial Surgery, 2026, open access</p>
-    <ul class="links">
-      <li><a href="/assets/papers/jcms2026-hybrid-guide.pdf" target="_blank" rel="noopener">Paper PDF</a></li>
-      <li><a href="/cv.html#pub-guide">Citation, CV</a></li>
-    </ul>
   </header>
 
   <ol class="works" id="works">
@@ -282,42 +279,58 @@
         </div>
 
         <div class="feature-text">
+          <h2 class="rp-lbl" id="how">How it works</h2>
 
           <p class="dek-q">A patient-specific guide fits one bone and needs its own print; Augmented Reality alone gives the blade no support. This guide keeps the slot and is set in the operating room.</p>
 
           <div class="steps-wrap steps-open steps-grid">
           <ol class="steps">
-            <li class="step" data-flow="0" data-phase="Guide|Fixation|Marker"><p class="step-n">01 <span>Design</span></p>
+            <li class="step" data-flow="0" data-phase="Guide|Fixation|Marker"><p class="step-n">Guide – Marker</p>
               <h3>A slot that can move</h3>
-              <p class="step-prose">It keeps what <b>10</b> published jaw guides share, a seat on the bone, a fixing screw and a blade slot, and lets the slot move, so it fits any part of the mandible.</p>
-              <dl class="step-pair"><div><dt>Published guide, tested</dt><dd><img src="/assets/biomedical/cutting-guide/photos/shot-iso.png" width="820" height="820" alt="The first version of the guide, as printed for the tests: green blade plane, yellow support with three pins, three adjusting screws with ball heads and the ArUco marker plate" loading="lazy" /><b>3</b> pins and <b>1</b> screw hold it; <b>3</b> screws move the blade plane.</dd></div><div><dt>Concept, not built</dt><dd><img src="/assets/biomedical/cutting-guide/photos/shot-grid.png" width="820" height="820" alt="The Thumbwheels concept on the mandible: blade plane on three teal thumbwheels, four passive spheres on radial posts" loading="lazy" /><b>Thumbwheels</b>: <b>3</b> wheels, <b>0.05 mm</b> a click, no tools.</dd></div></dl>
+              <figure class="sch"><svg width="320" height="150" viewBox="0 0 320 150" role="img" aria-label="Side view of the guide: a support on three pins and one fixing screw stays on the mandible; the blade slot rides on a spherical joint and three adjusting screws shift and tilt it"><path d="M12 130 Q90 116 168 130 L168 146 L12 146 Z" class="sch-box"/><rect x="40" y="92" width="104" height="20" rx="4" class="sch-box2"/><polygon points="47,112 57,112 52,125" class="sch-op"/><polygon points="87,112 97,112 92,125" class="sch-op"/><polygon points="127,112 137,112 132,125" class="sch-op"/><line x1="112" y1="86" x2="112" y2="138" class="sch-tick"/><rect x="106" y="82" width="12" height="5" rx="1" class="sch-op"/><line x1="92" y1="92" x2="92" y2="81" class="sch-ln"/><circle cx="92" cy="74" r="7" class="sch-box2"/><circle cx="92" cy="74" r="2.4" class="sch-dot"/><line x1="50" y1="92" x2="50" y2="66.8971" class="sch-tick"/><line x1="70" y1="92" x2="70" y2="65.2794" class="sch-tick"/><line x1="134" y1="92" x2="134" y2="60.1029" class="sch-tick"/><polygon points="24,62 160,51 160,58 24,69" class="sch-acc"/><line x1="172" y1="34" x2="172" y2="70" class="sch-al"/><polygon points="172,70 169.83,65.5 174.17,65.5" class="sch-acc"/><polygon points="172,34 174.17,38.5 169.83,38.5" class="sch-acc"/><text x="184" y="46" class="sch-a" text-anchor="start">blade slot</text><text x="184" y="62" class="sch-s" text-anchor="start">shifts and tilts</text><text x="184" y="86" class="sch-s" text-anchor="start">3 adjusting screws</text><line x1="138" y1="82" x2="178" y2="82" class="sch-ln"/><text x="184" y="108" class="sch-s" text-anchor="start">support, 3 pins</text><line x1="148" y1="104" x2="178" y2="104" class="sch-ln"/><text x="184" y="136" class="sch-s" text-anchor="start">1 fixing screw</text><line x1="116" y1="132" x2="178" y2="132" class="sch-ln"/></svg></figure>
+              <div class="step-body">
+              <dl class="step-pair"><div><dt>Kept</dt><dd>What <b>10</b> published jaw guides share: a seat on the bone, a fixing screw, a blade slot.</dd></div><div><dt>Added</dt><dd>The slot moves: <b>3</b> screws shift and tilt it, so it fits any part of the mandible.</dd></div></dl>
+              </div>
             </li>
-            <li class="step" data-flow="1" data-phase="Registration|Alignment|Target plane"><p class="step-n">02 <span>Registration</span></p>
+            <li class="step" data-flow="1" data-phase="Registration|Alignment|Target plane"><p class="step-n">Registration – Target plane</p>
               <h3>Holograms on the patient</h3>
+              <figure class="sch"><svg width="320" height="150" viewBox="0 -21 320 150" role="img" aria-label="The tracked pointer touches 14 landmarks in a fixed order; a rigid fit lays the virtual face, jaw and planned cuts on the phantom; the RMSD of Eq. 2 says how well they fit"><rect x="8" y="20" width="96" height="52" rx="6" class="sch-box"/><text x="56" y="40" class="sch-s" text-anchor="middle">pointer on</text><text x="56" y="58" class="sch-t" text-anchor="middle">14 landmarks</text><line x1="106" y1="46" x2="115" y2="46" class="sch-al"/><polygon points="118,46 113.05,48.39 113.05,43.61" class="sch-acc"/><rect x="120" y="33" width="64" height="26" rx="13" class="sch-acc"/><text x="152" y="50" class="sch-on" text-anchor="middle">rigid fit</text><line x1="186" y1="46" x2="195" y2="46" class="sch-al"/><polygon points="198,46 193.05,48.39 193.05,43.61" class="sch-acc"/><rect x="200" y="20" width="112" height="52" rx="6" class="sch-box"/><text x="256" y="40" class="sch-s" text-anchor="middle">face, jaw, cuts</text><text x="256" y="58" class="sch-t" text-anchor="middle">on the phantom</text><line x1="152" y1="59" x2="152" y2="84" class="sch-ln sch-dash"/><text x="152" y="100" class="sch-a" text-anchor="middle">RMSD of the fit, Eq. 2</text></svg></figure>
+              <div class="step-body">
               <p class="step-prose">A tracked tool touches <b>14</b> points on the face, from the eyes to the chin; a rigid fit lays the virtual face, jaw and planned cuts on the phantom.</p>
-              <ul class="spec"><li><b>14</b><span>landmarks, fixed order</span></li><li><b>1</b><span>registration per mode</span></li><li><b>HoloLens 2</b><span>tracks the markers, no external camera</span></li><li><b>RMSD</b><span>fit of the registration</span></li></ul>
+              <ul class="spec"><li><b>1</b><span>registration per mode</span></li><li><b>HoloLens 2</b><span>tracks the markers, no external camera</span></li></ul>
               <p class="step-note">The stereo infrared pair in the scene, 200 mm apart and 0.42 m from the nearest sphere, is a proposal for passive spheres, not part of the tests.</p>
+              </div>
             </li>
-            <li class="step" data-flow="2" data-phase="Adjustment"><p class="step-n">03 <span>Guidance</span></p>
+            <li class="step" data-flow="2" data-phase="Adjustment"><p class="step-n">Adjustment</p>
               <h3>Three kinds of feedback</h3>
+              <figure class="sch"><svg width="320" height="150" viewBox="0 -5 320 150" role="img" aria-label="Three kinds of feedback: F0 shows the target plane on a monitor, F1 as a hologram over the mockup, F2 adds spheres on the target and on the blade plane and their distances in millimetres"><rect x="26" y="36" width="64" height="44" rx="3" class="sch-box2"/><line x1="34" y1="70" x2="82" y2="48" class="sch-al sch-dash"/><rect x="36" y="60" width="30" height="6" rx="1" class="sch-op"/><line x1="58" y1="80" x2="58" y2="90" class="sch-ln"/><line x1="44" y1="90" x2="72" y2="90" class="sch-ln"/><text x="58" y="116" class="sch-a" text-anchor="middle">F0</text><text x="58" y="130" class="sch-s" text-anchor="middle">on a monitor</text><path d="M120 98 Q160 88 200 98" class="sch-ln"/><rect x="136" y="70" width="48" height="8" rx="2" class="sch-box2"/><line x1="124" y1="60" x2="196" y2="84" class="sch-al sch-dash"/><text x="160" y="116" class="sch-a" text-anchor="middle">F1</text><text x="160" y="130" class="sch-s" text-anchor="middle">as a hologram</text><path d="M222 98 Q262 88 302 98" class="sch-ln"/><rect x="238" y="70" width="48" height="8" rx="2" class="sch-box2"/><line x1="226" y1="60" x2="298" y2="84" class="sch-al sch-dash"/><circle cx="240" cy="66" r="4" class="sch-ring"/><circle cx="284" cy="81" r="4" class="sch-ring"/><circle cx="246" cy="58" r="3.4" class="sch-acc"/><circle cx="290" cy="73" r="3.4" class="sch-acc"/><text x="262" y="50" class="sch-a" text-anchor="middle">mm</text><text x="262" y="116" class="sch-a" text-anchor="middle">F2</text><text x="262" y="130" class="sch-s" text-anchor="middle">plus spheres, mm</text></svg></figure>
+              <div class="step-body">
               <p class="step-prose">The app follows the marker on the blade plane while the screws are turned.</p>
               <ol class="step-seq"><li><b>F0</b> the target plane on a monitor, no AR</li><li><b>F1</b> the target plane as a hologram</li><li><b>F2</b> F1 plus red to green spheres and distances in mm</li></ol>
+              </div>
             </li>
-            <li class="step" data-flow="3"><p class="step-n">04 <span>Experiment</span></p>
+            <li class="step" data-flow="3"><p class="step-n"></p>
               <h3>Four operators, three targets</h3>
+              <figure class="sch"><svg width="320" height="150" viewBox="0 -10 320 150" role="img" aria-label="Three feedback modes by three target planes, each combination set five times by each of four operators, two surgeons and two residents; each time the plane distance d, the plane angle alpha and the screw errors E1 to E3"><text x="40" y="52" class="sch-t" text-anchor="end">F0</text><rect x="50" y="38" width="30" height="20" rx="3" class="sch-box2"/><rect x="84" y="38" width="30" height="20" rx="3" class="sch-box2"/><rect x="118" y="38" width="30" height="20" rx="3" class="sch-box2"/><text x="40" y="78" class="sch-t" text-anchor="end">F1</text><rect x="50" y="64" width="30" height="20" rx="3" class="sch-box2"/><rect x="84" y="64" width="30" height="20" rx="3" class="sch-box2"/><rect x="118" y="64" width="30" height="20" rx="3" class="sch-box2"/><text x="40" y="104" class="sch-t" text-anchor="end">F2</text><rect x="50" y="90" width="30" height="20" rx="3" class="sch-acc"/><rect x="84" y="90" width="30" height="20" rx="3" class="sch-acc"/><rect x="118" y="90" width="30" height="20" rx="3" class="sch-acc"/><text x="65" y="28" class="sch-t" text-anchor="middle">T1</text><text x="99" y="28" class="sch-t" text-anchor="middle">T2</text><text x="133" y="28" class="sch-t" text-anchor="middle">T3</text><text x="50" y="134" class="sch-s" text-anchor="start">every cell 5 times</text><text x="176" y="52" class="sch-t" text-anchor="start">4 operators</text><text x="176" y="68" class="sch-s" text-anchor="start">2 surgeons, 2 residents</text><text x="176" y="96" class="sch-t" text-anchor="start">measured each time</text><text x="176" y="112" class="sch-s" text-anchor="start">d, &#945;, E1 to E3</text></svg></figure>
+              <div class="step-body">
               <div class="step-fig"><p class="step-fig-n"><b>4</b><span>2 surgeons, 2 residents</span></p><p class="step-fig-t"><b>3</b> target planes in every mode, <b>5</b> times each, at Molinette University Hospital, Turin; the guide itself gives the errors.</p></div>
+              </div>
             </li>
-            <li class="step" data-flow="4"><p class="step-n">05 <span>Results</span></p>
+            <li class="step" data-flow="4"><p class="step-n"></p>
               <h3>Closer to the plan with AR</h3>
+              <figure class="sch"><svg width="320" height="150" viewBox="0 -9 320 150" role="img" aria-label="Plane distance d, mean and standard deviation (Table 2): 2.15 mm with F0, 1.48 mm with F1, 1.27 mm with F2"><text x="48" y="16" class="sch-s" text-anchor="start">plane distance d, mean and SD (Table 2)</text><text x="40" y="44" class="sch-t" text-anchor="end">F0</text><rect x="48" y="32" width="129" height="16" rx="2" class="sch-box2"/><line x1="116.4" y1="40" x2="237.6" y2="40" class="sch-tick"/><line x1="116.4" y1="36" x2="116.4" y2="44" class="sch-tick"/><line x1="237.6" y1="36" x2="237.6" y2="44" class="sch-tick"/><text x="245.6" y="44" class="sch-t" text-anchor="start">2.15 mm</text><text x="40" y="74" class="sch-t" text-anchor="end">F1</text><rect x="48" y="62" width="88.8" height="16" rx="2" class="sch-acc"/><line x1="65.4" y1="70" x2="208.2" y2="70" class="sch-tick"/><line x1="65.4" y1="66" x2="65.4" y2="74" class="sch-tick"/><line x1="208.2" y1="66" x2="208.2" y2="74" class="sch-tick"/><text x="216.2" y="74" class="sch-t" text-anchor="start">1.48 mm</text><text x="40" y="104" class="sch-t" text-anchor="end">F2</text><rect x="48" y="92" width="76.2" height="16" rx="2" class="sch-acc"/><line x1="81.6" y1="100" x2="166.8" y2="100" class="sch-tick"/><line x1="81.6" y1="96" x2="81.6" y2="104" class="sch-tick"/><line x1="166.8" y1="96" x2="166.8" y2="104" class="sch-tick"/><text x="174.8" y="104" class="sch-t" text-anchor="start">1.27 mm</text><line x1="48" y1="112" x2="288" y2="112" class="sch-ln"/><line x1="48" y1="112" x2="48" y2="116" class="sch-ln"/><text x="48" y="130" class="sch-s" text-anchor="middle">0</text><line x1="108" y1="112" x2="108" y2="116" class="sch-ln"/><text x="108" y="130" class="sch-s" text-anchor="middle">1</text><line x1="168" y1="112" x2="168" y2="116" class="sch-ln"/><text x="168" y="130" class="sch-s" text-anchor="middle">2</text><line x1="228" y1="112" x2="228" y2="116" class="sch-ln"/><text x="228" y="130" class="sch-s" text-anchor="middle">3</text><line x1="288" y1="112" x2="288" y2="116" class="sch-ln"/><text x="288" y="130" class="sch-s" text-anchor="middle">4 mm</text></svg></figure>
+              <div class="step-body">
               <p class="step-prose">F1 and F2 did not differ significantly; experts erred less than residents.</p>
               <ul class="spec"><li><b>1.27 mm</b><span>plane distance, F2 (&#177; 0.71)</span></li><li><b>2.15 mm</b><span>without AR (&#177; 1.01)</span></li><li><b>4.46&#176;</b><span>plane angle, F2 (&#177; 3.27)</span></li><li><b><i>p</i> &lt; 0.0001</b><span>effect of feedback</span></li></ul>
               <p class="step-note">Alignment only, on a rigid mockup; the concept has no results.</p>
+              </div>
             </li>
           </ol>
           </div>
         </div>
       </div>
 
+      <h2 class="rp-lbl rp-deep" id="in-depth">In depth</h2>
       <section class="sub" id="guide">
         <h3>Every version</h3>
         <p class="lead">The concept and the two printed versions, as each sits on the cutting plane. Every mount takes both markers.</p>
@@ -390,7 +403,13 @@
 
   </ol>
 
-  <a class="back" href="/biomedical.html">Back to Research and tools</a>
+  <section class="rp-links" id="links" aria-labelledby="links-t">
+    <h2 class="rp-lbl" id="links-t">Links</h2>
+    <ul class="links">
+      <li><a href="/assets/papers/jcms2026-hybrid-guide.pdf" target="_blank" rel="noopener">Paper PDF</a></li>
+      <li><a href="/cv.html#pub-guide">Citation, CV</a></li>
+    </ul>
+  </section>
 </main>
 
 <footer class="foot" id="foot">

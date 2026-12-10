@@ -1942,12 +1942,13 @@ model-viewer.is-apart .hs{display:none}
    Drawn by drafts/research/tools/research_sch.py. ---- */
 :root{
   --sch-w:clamp(320px,224px + 7.5vw,368px);  /* a schematic: 320 units, 320 px at 1280, 368 at 1920 */
-  --sch-fs:11px;                    /* its labels, in units of the drawing */
-  --sch-fs-t:12.5px;                /* a strong label, a figure */
+  --sch-fs:12px;                    /* its labels, in units of the drawing */
+  --sch-fs-t:13px;                  /* a strong label, a figure */
   --sch-line:1.2;                   /* a grey line */
   --sch-line-a:1.6;                 /* an accent line, a ring, a link */
   --sch-dash:4 3;                   /* what is drawn and not there: a fit, a plan, a path */
 }
+main:not(.rp){--sch-fs:11px;--sch-fs-t:12.5px}  /* pages not yet on the skeleton keep the old label size */
 .sch{margin:var(--sp-3) 0}
 .sch svg{display:block;width:100%;max-width:var(--sch-w);height:auto;overflow:visible}
 .sch text{font-family:var(--font)}
