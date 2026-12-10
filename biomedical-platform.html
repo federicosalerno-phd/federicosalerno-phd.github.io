@@ -143,11 +143,11 @@
          Everything written here comes from assets/papers/sncs2026-benchmarking-platform.pdf,
          doi 10.1007/s42979-026-05071-9. The scene is the CAD of the platform with the arm on its three axes: one
          clip, Benchmark, whose last frame is the rest pose: the scanner registers the sphere triplets (Fig. 4),
-         the arrows of equation 1, the working envelope of the tip (joint ranges from the design drawings,
-         indicative), the five static configurations of Fig. 3a, the trajectory of Fig. 3b. Its camera closes on
-         the tool (rows with k under 1). Joint angles and travel are read from the figure. Seven pointers hang on
-         the wrist in the file, one per marker type; the script at the end of the page shows one at a time
-         (materials tool-slug-...). -->
+         the arrows of equation 1, the working envelope of the tip, the five positions of the static test, the path
+         of the dynamic test. Positions, path, Z travel, joint limits and the envelope come from the controller of
+         the arm (firmware, main.py, working_envelope.py, URDF; copies in drafts/research/src/platform/controller).
+         Its camera closes on the tool (rows with k under 1). Seven pointers hang on the wrist in the file, one per
+         marker type; the script at the end of the page shows one at a time (materials tool-slug-...). -->
     <li class="work feature" id="tool-03">
       <div class="feature-grid">
         <div class="feature-media">
@@ -187,17 +187,17 @@
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">3D scanner {S}</b><span class="hs-s">Structured light; its scans give the violet arrows</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-4" style="--hs-lh:112px" data-group="tool" data-position="0.021m 0.2729m -0.1546m" data-normal="0m 0m 1m">
+          <div class="hs hs-r" slot="hotspot-4" style="--hs-lh:112px" data-group="tool" data-position="0.021m 0.2764m -0.1546m" data-normal="0m 0m 1m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="4, Tracked tool">4</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">Tracked tool</b><span class="hs-s">A pointer with its marker, here the image target</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-5" style="--hs-lh:112px" data-group="tool" data-position="-0m 0.1028m -0.1546m" data-normal="0m 0m 1m">
+          <div class="hs hs-r" slot="hotspot-5" style="--hs-lh:112px" data-group="tool" data-position="-0m 0.1062m -0.1546m" data-normal="0m 0m 1m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="5, Tooltip">5</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">Tooltip</b><span class="hs-s">The target point of TRE</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-6" style="--hs-lh:112px" data-group="wrist" data-position="-0.04m 0.1528m -0.1467m" data-normal="0m 0m 1m">
+          <div class="hs hs-r" slot="hotspot-6" style="--hs-lh:112px" data-group="wrist" data-position="-0.04m 0.1562m -0.1467m" data-normal="0m 0m 1m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="6, Tool frame {T}">6</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">Tool frame {T}</b><span class="hs-s">Three spherical markers on the wrist</span></span>
@@ -227,25 +227,25 @@
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">Z axis</b><span class="hs-s">Prismatic: trapezoidal screw and stepper</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-12" style="--hs-lh:112px" data-group="carriage" data-position="0.0028m 0.2156m -0.27m" data-normal="0m 1m -0m">
+          <div class="hs hs-r" slot="hotspot-12" style="--hs-lh:112px" data-group="carriage" data-position="0.0028m 0.2191m -0.27m" data-normal="0m 1m -0m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="12, First joint">12</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">First joint</b><span class="hs-s">Revolute, a servo on the carriage</span></span>
           </div>
-          <div class="hs hs-r" slot="hotspot-13" style="--hs-lh:112px" data-group="arm" data-position="-0.0087m 0.1882m -0.1952m" data-normal="0m 1m -0m">
+          <div class="hs hs-r" slot="hotspot-13" style="--hs-lh:112px" data-group="arm" data-position="-0.0087m 0.1916m -0.1952m" data-normal="0m 1m -0m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="13, Second joint">13</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
             <span class="hs-box"><b class="hs-t">Second joint</b><span class="hs-s">Revolute, a servo on the arm turns the wrist</span></span>
           </div>
-          <div class="hs hs-l" slot="hotspot-14" style="--hs-lh:112px" data-group="ar" data-position="0.053m 0.1247m -0.154m" data-normal="0m 0m 1m">
+          <div class="hs hs-l" slot="hotspot-14" style="--hs-lh:112px" data-group="ar" data-position="-0.053m 0.1282m -0.154m" data-normal="0m 0m 1m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="14, Static configurations">14</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Static configurations</b><span class="hs-s">The tip in the five poses of Fig. 3a</span></span>
+            <span class="hs-box"><b class="hs-t">Static configurations</b><span class="hs-s">The tip in the five positions of the static test</span></span>
           </div>
-          <div class="hs hs-l" slot="hotspot-15" style="--hs-lh:112px" data-group="ar" data-position="-0.0749m 0.2327m -0.1562m" data-normal="0m 0m 1m">
+          <div class="hs hs-l" slot="hotspot-15" style="--hs-lh:112px" data-group="ar" data-position="0.075m 0.1812m -0.1562m" data-normal="0m 0m 1m">
             <button type="button" class="hs-pin" aria-expanded="false" aria-label="15, Trajectory">15</button>
             <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Trajectory</b><span class="hs-s">The path of the tip in the dynamic test, Fig. 3b</span></span>
+            <span class="hs-box"><b class="hs-t">Trajectory</b><span class="hs-s">The path of the tip in the dynamic test, where it starts and ends</span></span>
           </div>
         </model-viewer>
         </div>
@@ -280,13 +280,13 @@
           <li data-group="zaxis"><button type="button" data-spot="11" aria-pressed="false"><b>11</b><span>Z axis<span class="legend-s">, Prismatic: trapezoidal screw and stepper</span></span></button></li>
           <li data-group="carriage"><button type="button" data-spot="12" aria-pressed="false"><b>12</b><span>First joint<span class="legend-s">, Revolute, a servo on the carriage</span></span></button></li>
           <li data-group="arm"><button type="button" data-spot="13" aria-pressed="false"><b>13</b><span>Second joint<span class="legend-s">, Revolute, a servo on the arm turns the wrist</span></span></button></li>
-          <li data-group="ar"><button type="button" data-spot="14" aria-pressed="false"><b>14</b><span>Static configurations<span class="legend-s">, The tip in the five poses of Fig. 3a</span></span></button></li>
-          <li data-group="ar"><button type="button" data-spot="15" aria-pressed="false"><b>15</b><span>Trajectory<span class="legend-s">, The path of the tip in the dynamic test, Fig. 3b</span></span></button></li>
+          <li data-group="ar"><button type="button" data-spot="14" aria-pressed="false"><b>14</b><span>Static configurations<span class="legend-s">, The tip in the five positions of the static test</span></span></button></li>
+          <li data-group="ar"><button type="button" data-spot="15" aria-pressed="false"><b>15</b><span>Trajectory<span class="legend-s">, The path of the tip in the dynamic test, where it starts and ends</span></span></button></li>
         </ul>
         <noscript><div class="mv-poster">The 3D preview requires JavaScript</div></noscript>
         </div>
         <div class="win-status">
-          <p class="status-text">An illustration on the CAD: joint angles, travel and envelope are indicative, from Fig. 3 and the design drawings; frames and arrows are drawn, not measured.</p>
+          <p class="status-text">The CAD moved as the controller of the arm moves it: positions, path, ranges and envelope. Frames and arrows are drawn, not measured.</p>
           <a class="ghost" href="/assets/biomedical/benchmarking-platform/download/benchmarking-platform.glb" download>Download model, 11.2 MB</a>
         </div>
         </div>
@@ -301,7 +301,7 @@
             <li class="step" data-flow="0" data-phase="Envelope"><p class="step-n">01 <span>Mechanics and electronics</span></p>
               <h3>An arm that repeats every pose</h3>
               <div class="step-fig"><p class="step-fig-n"><b>3</b><span>degrees of freedom: 1 prismatic axis, 2 revolute joints</span></p><p class="step-fig-t">An aluminium frame carries the arm and a camera; stepper and servo motors, commanded from a PC, move <b>7</b> pointers, one per marker type, through non frontal poses.</p></div>
-              <p class="step-note">The working envelope of the tip on the model comes from the joint ranges of the design drawings: indicative. Pick a pointer to mount it on the arm.</p>
+              <p class="step-note">On the model the arm moves as its controller drives it: <b>235 mm</b> of Z travel, the first joint within <b>&#177;60&#176;</b>; the envelope of the tip as the controller computes it. Pick a pointer to mount it on the arm.</p>
             </li>
             <li class="step" data-flow="1"><p class="step-n">02 <span>Evaluation metrics</span></p>
               <h3>Six metrics for every method</h3>
