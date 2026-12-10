@@ -1,36 +1,7 @@
 {
  "clips": [
-  "Build",
-  "Explode"
+  "Build"
  ],
- "explode": {
-  "clip": "Explode",
-  "duration": 2.0,
-  "rest_box": [
-   [
-    -0.2187,
-    -0.0297,
-    -0.325
-   ],
-   [
-    0.3115,
-    0.34,
-    0.3566
-   ]
-  ],
-  "box": [
-   [
-    -0.2978,
-    -0.0621,
-    -0.4266
-   ],
-   [
-    0.3913,
-    0.4036,
-    0.4445
-   ]
-  ]
- },
  "part_names": {
   "grp--foot--": "Foot",
   "grp--patch--": "Patch",

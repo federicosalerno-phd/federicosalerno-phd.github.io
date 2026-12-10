@@ -1,36 +1,7 @@
 {
  "clips": [
-  "Trial",
-  "Explode"
+  "Trial"
  ],
- "explode": {
-  "clip": "Explode",
-  "duration": 2.0,
-  "rest_box": [
-   [
-    -1.202,
-    0.0,
-    -0.7361
-   ],
-   [
-    0.7,
-    1.6912,
-    0.8311
-   ]
-  ],
-  "box": [
-   [
-    -1.202,
-    0.0,
-    -0.7361
-   ],
-   [
-    0.7,
-    1.7226,
-    0.8311
-   ]
-  ]
- },
  "part_names": {
   "grp--operator--": "Operator",
   "grp--headset--": "HoloLens 2",

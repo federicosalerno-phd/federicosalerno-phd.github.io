@@ -5,11 +5,11 @@
  ],
  "explode": {
   "clip": "Explode",
-  "duration": 2.0,
+  "duration": 5.0,
   "rest_box": [
    [
     -0.5103,
-    0.0,
+    -0.0015,
     -0.125
    ],
    [
@@ -20,14 +20,14 @@
   ],
   "box": [
    [
-    -0.6053,
-    -0.1265,
-    -0.1493
+    -0.5103,
+    0.0,
+    -0.125
    ],
    [
-    0.2311,
-    0.6515,
-    0.1546
+    0.15,
+    0.5893,
+    0.1374
    ]
   ]
  },
@@ -36,7 +36,7 @@
   "grp--tool--": "Tracked tool with ArUco marker",
   "grp--artifact--": "Measuring artifact",
   "grp--board--": "Wooden board",
-  "grp--screws--": "Wood screws",
+  "grp--screws--": "Wood screw",
   "grp--adapter--": "ArUco adapter",
   "grp--ar--": "Drawn overlay",
   "grp--ar--painted as built point": "Acquired point",
@@ -47,7 +47,8 @@
   "grp--ar--painted as built ray": "Line of sight to the centre of the marker",
   "grp--ar--painted as built offset": "Offset from the marker to the tip",
   "grp--ar--painted as built readout": "Readout: the tip in the local frame",
-  "grp--ar--painted as built uncertainty": "Uncertainty ellipsoid"
+  "grp--ar--painted as built uncertainty": "Uncertainty ellipsoid",
+  "grp--adapter--color-6 | Socket of the ArUco adapter": "Socket of the ArUco adapter"
  },
  "match": "the longest key that starts the material name"
 }

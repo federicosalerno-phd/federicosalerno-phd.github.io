@@ -5,7 +5,7 @@
  ],
  "explode": {
   "clip": "Explode",
-  "duration": 2.0,
+  "duration": 5.0,
   "rest_box": [
    [
     -0.182,
@@ -20,14 +20,14 @@
   ],
   "box": [
    [
-    -0.2489,
-    -0.1507,
-    -0.4815
+    -0.182,
+    -0.033,
+    -0.35
    ],
    [
-    0.5172,
-    0.5788,
-    0.4815
+    0.422,
+    0.6352,
+    0.35
    ]
   ]
  },
@@ -41,7 +41,7 @@
   "grp--spheres--": "Calibration spheres",
   "grp--ar--": "Drawn overlay",
   "grp--scanner--": "3D scanner {S}",
-  "grp--envelope--": "Working envelope of the tip (indicative)",
+  "grp--envelope--": "Working envelope of the tip",
   "grp--frame--painted as built glass": "Reflective sphere of the world triplet",
   "grp--wrist--painted as built glass": "Reflective sphere of the tool triplet",
   "grp--camera--painted as built glass": "Reflective sphere of the camera triplet",
@@ -52,7 +52,7 @@
   "grp--ar--painted as built arrow cad": "Transformation from the CAD",
   "grp--ar--painted as built arrow ground truth": "Ground truth: the tool in the lens frame",
   "grp--ar--painted as built scan light": "Light of the 3D scanner",
-  "grp--ar--painted as built envelope": "Working envelope of the tip (indicative)",
+  "grp--ar--painted as built envelope": "Working envelope of the tip",
   "grp--ar--painted as built line": "Path of the tip",
   "grp--ar--painted as built point": "Tip in a static configuration",
   "grp--ar--painted as built badge": "Name",
@@ -63,7 +63,47 @@
   "tool--ir-marker--": "Infrared marker pointer",
   "tool--multi-target--": "Multi target pointer",
   "tool--planar-aruco--": "Planar ArUco pointer",
-  "tool--spherical-marker--": "Spherical marker pointer"
+  "tool--spherical-marker--": "Spherical marker pointer",
+  "grp--spheres--color-60 | Calibration sphere": "Calibration sphere",
+  "grp--spheres--color-59 | Calibration sphere": "Calibration sphere",
+  "grp--spheres--color-60 2 | Calibration sphere": "Calibration sphere",
+  "grp--spheres--color-59 2 | Calibration sphere": "Calibration sphere",
+  "grp--spheres--color-60 3 | Calibration sphere": "Calibration sphere",
+  "grp--spheres--color-59 3 | Calibration sphere": "Calibration sphere",
+  "grp--zaxis--steel | Bearing 22 x 8 x 7": "Bearing 22 x 8 x 7",
+  "grp--zaxis--color-4 | Top bearing holder": "Top bearing holder",
+  "grp--camera--color-14 | Camera bracket": "Camera bracket",
+  "grp--camera--color-13 | Camera bracket": "Camera bracket",
+  "grp--camera--steel | Intel RealSense D435": "Intel RealSense D435",
+  "grp--camera--satin finish stainless steel-2 | Screw of the RealSense": "Screw of the RealSense",
+  "grp--zaxis--color-12 | Flexible coupling": "Flexible coupling",
+  "grp--zaxis--color-11 | Flexible coupling": "Flexible coupling",
+  "grp--zaxis--color-2 | Stepper motor of the Z axis": "Stepper motor of the Z axis",
+  "grp--zaxis--color-1 | Stepper motor of the Z axis": "Stepper motor of the Z axis",
+  "grp--zaxis--color-15 | Trapezoidal leadscrew": "Trapezoidal leadscrew",
+  "grp--frame--color-5 | World reference frame": "World reference frame",
+  "grp--arm--black low gloss plastic | Servo of the second joint (MG996R)": "Servo of the second joint (MG996R)",
+  "grp--arm--satin finish aluminum | Servo of the second joint (MG996R)": "Servo of the second joint (MG996R)",
+  "grp--arm--satin finish stainless steel | Servo of the second joint (MG996R)": "Servo of the second joint (MG996R)",
+  "grp--arm--color-8 | Servo of the second joint (MG996R)": "Servo of the second joint (MG996R)",
+  "grp--arm--color-9 | Servo of the second joint (MG996R)": "Servo of the second joint (MG996R)",
+  "grp--arm--color-10 | Servo of the second joint (MG996R)": "Servo of the second joint (MG996R)",
+  "grp--arm--matte rubber | Servo of the second joint (MG996R)": "Servo of the second joint (MG996R)",
+  "grp--wrist--satin finish stainless steel-1 | Nut of a pointer screw": "Nut of a pointer screw",
+  "grp--wrist--satin finish stainless steel-2 | Post of a reflective sphere": "Post of a reflective sphere",
+  "grp--wrist--satin finish stainless steel-2 | Screw of the pointer": "Screw of the pointer",
+  "grp--wrist--color-31 | Wrist plate": "Wrist plate",
+  "grp--arm--steel | Servo horn of the second joint": "Servo horn of the second joint",
+  "grp--carriage--steel | Servo horn of the first joint": "Servo horn of the first joint",
+  "grp--carriage--color-18 | Slider of the carriage": "Slider of the carriage",
+  "grp--carriage--color-22 | Leadscrew nut": "Leadscrew nut",
+  "grp--carriage--black low gloss plastic | Servo of the first joint (MG996R)": "Servo of the first joint (MG996R)",
+  "grp--carriage--satin finish aluminum | Servo of the first joint (MG996R)": "Servo of the first joint (MG996R)",
+  "grp--carriage--satin finish stainless steel | Servo of the first joint (MG996R)": "Servo of the first joint (MG996R)",
+  "grp--carriage--color-8 | Servo of the first joint (MG996R)": "Servo of the first joint (MG996R)",
+  "grp--carriage--color-9 | Servo of the first joint (MG996R)": "Servo of the first joint (MG996R)",
+  "grp--carriage--color-10 | Servo of the first joint (MG996R)": "Servo of the first joint (MG996R)",
+  "grp--carriage--matte rubber | Servo of the first joint (MG996R)": "Servo of the first joint (MG996R)"
  },
  "match": "the longest key that starts the material name"
 }

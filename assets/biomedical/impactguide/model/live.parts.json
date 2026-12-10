@@ -5,7 +5,7 @@
  ],
  "explode": {
   "clip": "Explode",
-  "duration": 2.0,
+  "duration": 5.0,
   "rest_box": [
    [
     -0.2661,
@@ -20,14 +20,14 @@
   ],
   "box": [
    [
-    -0.3216,
-    0.028,
-    -0.3215
+    -0.1691,
+    0.128,
+    -0.282
    ],
    [
-    0.3347,
-    0.8824,
-    0.4758
+    0.2882,
+    0.402,
+    0.411
    ]
   ]
  },
@@ -39,7 +39,25 @@
   "grp--hand--": "Hand",
   "grp--ar--": "Virtual model",
   "grp--plan--": "Plan",
-  "grp--ai--": "AI on the PC"
+  "grp--ai--": "AI on the PC",
+  "grp--skin--pla skin | Button that holds the face": "Button that holds the face",
+  "grp--skin--steel | Screw of a face button": "Screw of a face button",
+  "grp--bone--brass | Heat-set insert of a pad": "Heat-set insert of a pad",
+  "grp--bone--petg white | Pad of a face button": "Pad of a face button",
+  "grp--bone--bone, mandible | Mandible": "Mandible",
+  "grp--bone--steel dark screw | M3 screw of the skull mount": "M3 screw of the skull mount",
+  "grp--bone--steel dark screw | M5 screw of the skull mount": "M5 screw of the skull mount",
+  "grp--skin--silicone rubber skin | Silicone face": "Silicone face",
+  "grp--bone--bone | Skull": "Skull",
+  "grp--marker--petg red | Occlusal splint": "Occlusal splint",
+  "grp--skin--fabric surgical green | Left half of the rigid cap": "Left half of the rigid cap",
+  "grp--skin--fabric surgical green | Pin of the rigid cap": "Pin of the rigid cap",
+  "grp--skin--fabric surgical green | Right half of the rigid cap": "Right half of the rigid cap",
+  "grp--bone--steel washer | M5 washer": "M5 washer",
+  "grp--marker--pla green | Tube of the marker link": "Tube of the marker link",
+  "grp--marker--pla black | Nut of the marker link": "Nut of the marker link",
+  "grp--marker--nbr rubber | O-rings of the marker link": "O-rings of the marker link",
+  "grp--marker--pla black | Shaft of the marker link": "Shaft of the marker link"
  },
  "match": "the longest key that starts the material name"
 }

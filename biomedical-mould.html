@@ -129,8 +129,9 @@
     <!-- One work per page. The model is exported from the Blender scene of the mould with
          drafts/research/tools/export_mould_cast.py (syringe from drafts/research/src/mould/
          syringe_geo.py), then glb_anim_finish.py, glb_unshare.py, glb_draco_pack.py and
-         glb_explode_parts.py (mould_cast_pipeline.sh): clips Cycle (Assembly, Casting,
-         Release, Air, Demould; the last frame is the rest pose) and Explode. The fill of the
+         explode_scene.sh (mould_cast_pipeline.sh): clips Cycle (Assembly, Casting,
+         Release, Air, Demould; the last frame is the rest pose) and Explode, along the bolts
+         and screws (explode_specs/mould.py). The fill of the
          silicone is one smooth field (drafts/research/src/mould/mould_fill_field.py) carried
          per vertex (_CAST, _GRAD) with its two curves in #mould-fill, drawn per pixel by the
          script at the end of the page. The figures of step 06 and #mould-fill are written by
