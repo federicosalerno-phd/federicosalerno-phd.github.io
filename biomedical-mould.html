@@ -79,23 +79,18 @@
   <script src="/assets/js/model-tone.js" defer></script>
   <script src="/assets/js/model-stage.js" defer></script>
   <style>
-    /* Face mould only: the sections of the last card, drawn from the meshes of the scene
-       (drafts/research/tools/make_mould_figs.py) at one unit to the pixel, with the site's tokens.
-       Everything else is /assets/css/slant.css. */
+    /* Face mould only: the fills of the sections of the deep dive #sections, drawn from the meshes of the
+       scene (drafts/research/tools/make_mould_figs.py) at one unit to the pixel; their lines and labels are
+       the schematics' own (.sch-*). Everything else is /assets/css/slant.css. */
     .mf-svg{display:block;width:100%;height:auto}
-    .mf-figs > .obj{min-width:0}
     .mf-outer{fill:var(--text-4);opacity:.62}
     .mf-core{fill:var(--control-hover)}
     .mf-sil{fill:var(--accent)}
     .mf-face{fill:var(--control-hover)}
     .mf-air{fill:var(--text-1);opacity:.78}
     .mf-tool{fill:var(--text-4);opacity:.4}
-    .mf-ln{fill:none;stroke:var(--text-4);stroke-width:1}
-    .mf-dot{fill:var(--text-1)}
     .mf-air-ln{fill:none;stroke:var(--text-1);stroke-width:1.6}
     .mf-ahp{fill:var(--text-1)}
-    .mf-l{font-size:13px;font-weight:var(--w-strong);fill:var(--text-1)}
-    .mf-s{font-size:12px;fill:var(--text-3)}
     .mf-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-3);max-width:460px}
     .mf-steps figure{margin:0}
     .mf-steps figcaption{margin-top:var(--sp-2);font-size:var(--fs-xs);line-height:1.35;color:var(--text-3)}
@@ -128,15 +123,14 @@
 
     <!-- One work per page. The model is exported from the Blender scene of the mould with
          drafts/research/tools/export_mould_cast.py (syringe from drafts/research/src/mould/
-         syringe_geo.py), then glb_anim_finish.py, glb_unshare.py, glb_draco_pack.py and
-         explode_scene.sh (mould_cast_pipeline.sh): clips Cycle (Assembly, Casting,
-         Release, Air, Demould; the last frame is the rest pose) and Explode, along the bolts
-         and screws (explode_specs/mould.py). The fill of the
-         silicone is one smooth field (drafts/research/src/mould/mould_fill_field.py) carried
-         per vertex (_CAST, _GRAD) with its two curves in #mould-fill, drawn per pixel by the
-         script at the end of the page. The figures of step 06 and #mould-fill are written by
-         make_mould_figs.py and mould_figs_html.py.
-         Unpublished work: no results on this page and no download of the model. -->
+         syringe_geo.py), every part at the full resolution of the CAD, welded, normals sharp
+         over 30 degrees; then glb_anim_finish.py, glb_unshare.py, glb_draco_pack.py (positions
+         16 bits, normals 12) and explode_scene.sh (mould_cast_pipeline.sh): clips Cycle
+         (Assembly, Casting, Release, Air, Demould; the last frame is the rest pose) and Explode,
+         along the bolts and screws (explode_specs/mould.py). The fill of the silicone is one smooth field (drafts/research/src/mould/mould_fill_field.py)
+         carried per vertex (_CAST, _GRAD) with its two curves in #mould-fill, drawn per pixel by the
+         script at the end of the page. The figures of step 06 are make_mould_figs.py and
+         mould_figs_html.py. Unpublished work: no results on this page and no download of the model. -->
     <li class="work feature" id="face-mould">
       <div class="feature-grid">
         <div class="feature-media">
@@ -212,8 +206,8 @@
           </div>
         </model-viewer>
         </div>
-        <script type="application/json" class="clip-frames">[[0.0,1,-0.0698,0.247,0.0305,0],[14.3,1,-0.0698,0.247,0.0305,0],[15.1,0.22,0,0.262,-0.0235,1],[17.0,0.22,0,0.262,-0.0235,1],[18.4,0.62,0,0.14,0.0,1],[38.4,0.62,0,0.14,0.0,1],[39.6,1,-0.0698,0.247,0.0305,0],[42.6,1,-0.0698,0.247,0.0305,0],[43.4,0.55,0.02,0.13,0.0,1],[47.2,0.55,0.02,0.13,0.0,1],[48.2,1,-0.0698,0.247,0.0305,0],[54.79,1,-0.0698,0.247,0.0305,0]]</script>
-        <script type="application/json" class="clip-phases">[[0,"Assembly"],[14.0,"Casting"],[39.6,"Release"],[43.0,"Air"],[47.6,"Demould"]]</script>
+        <script type="application/json" class="clip-frames">[[0.0,1,-0.0698,0.247,0.0305,0],[14.3,1,-0.0698,0.247,0.0305,0],[15.1,0.22,0,0.262,-0.0235,1],[17.0,0.22,0,0.262,-0.0235,1],[18.4,0.62,0,0.14,0.0,1],[38.4,0.62,0,0.14,0.0,1],[39.6,1,-0.0698,0.247,0.0305,0],[42.6,1,-0.0698,0.247,0.0305,0],[44.0,0.55,0.02,0.13,0.0,1],[49.8,0.55,0.02,0.13,0.0,1],[50.8,1,-0.0698,0.247,0.0305,0],[58.21,1,-0.0698,0.247,0.0305,0]]</script>
+        <script type="application/json" class="clip-phases">[[0.0,"Assembly"],[14.0,"Casting"],[39.6,"Release"],[43.0,"Air"],[50.2,"Demould"]]</script>
         <div class="mv-parts">
           <span class="parts-t">Parts</span>
           <button type="button" class="mv-part" data-group="outer" aria-pressed="true">Outer shell</button>
@@ -252,44 +246,54 @@
             <li class="step" data-flow="0"><p class="step-n">01 <span>Face</span></p>
               <h3>A silicone face with an even wall</h3>
               <dl class="step-pair"><div><dt>Cast in the mould</dt><dd><img src="/assets/biomedical/face-mould/photos/cast-pour.jpg" width="720" height="720" loading="lazy" alt="The closed mould during the pour, the outer shell drawn see-through: the silicone has run down from the spout over most of the face, one side is still to fill"></dd></div><div><dt>Out of the mould</dt><dd><img src="/assets/biomedical/face-mould/photos/cast-face.jpg" width="720" height="720" loading="lazy" alt="The silicone face out of the mould, with the sprue and the two vent beards on top"></dd></div></dl>
-              <p class="step-note"><b>234 cm&#179;</b> of silicone in a <b>4.4 mm</b> wall, <b>152 &#215; 111 &#215; 208 mm</b>, <b>4</b> fixing holes of <b>3 mm</b>.</p>
+              <p class="step-note"><b>234 cm&#179;</b> of silicone in a <b>4.4 mm</b> wall, <b>152 &#215; 111 &#215; 208 mm</b>, <b>4</b> fixing holes of <b>3 mm</b>. The silicone is Reschimica RPRO 10, an RTV addition silicone with a platinum catalyst, mixed <b>1:1</b>: <b>40 min</b> to work, <b>3 h</b> to set.</p>
             </li>
             <li class="step" data-flow="1" data-phase="Assembly"><p class="step-n">02 <span>Shells</span></p>
               <h3>A mould in two halves</h3>
+              <figure class="sch"><svg width="320" height="130" viewBox="0 0 320 130" role="img" aria-label="The flange in section: the outer shell and the core meet on one plane, an M5 by 16 bolt with its nut in a hex pocket closes them, a 2 mm NBR cord seals them; the core comes out along one pull direction"><text x="138" y="14" class="sch-s" text-anchor="middle">outer shell</text><text x="182" y="14" class="sch-s" text-anchor="middle">core</text><rect x="116" y="20" width="44" height="92" rx="3" class="sch-box2"/><rect x="160" y="20" width="44" height="92" rx="3" class="sch-box"/><line x1="160" y1="18" x2="160" y2="114" class="sch-ln sch-dash"/><rect x="116" y="46" width="76" height="8" rx="1" class="sch-op"/><rect x="102" y="40" width="14" height="20" rx="2" class="sch-op"/><polygon points="192.93,46 186,42 179.07,46 179.07,54 186,58 192.93,54" class="sch-dot"/><circle cx="160" cy="92" r="3.5" class="sch-acc"/><text x="96" y="54" class="sch-s" text-anchor="end">M5 &#215; 16 bolt</text><text x="96" y="96" class="sch-s" text-anchor="end">NBR cord, 2 mm</text><text x="214" y="54" class="sch-s" text-anchor="start">nut, hex pocket</text><line x1="210" y1="98" x2="287" y2="98" class="sch-al"/><polygon points="290,98 285.05,100.39 285.05,95.61" class="sch-acc"/><text x="214" y="90" class="sch-s" text-anchor="start">one pull direction</text><text x="20" y="126" class="sch-s" text-anchor="start">ten bolts round a 4 &#215; 15 mm flange</text></svg></figure>
               <p class="step-prose">One pull direction, no undercuts: the white shell forms the face, the hollow blue core slides out backward.</p>
               <ul class="spec"><li><b>10</b><span>M5 &#215; 16 bolts, nuts in hex pockets</span></li><li><b>4 &#215; 15 mm</b><span>flat flange</span></li><li><b>613 mm</b><span>NBR cord, 2 mm, in round grooves</span></li></ul>
               <p class="step-note">PLA, <b>0.16 mm</b> layers, <b>15%</b> gyroid; the shell stands on a foot in a <b>130 mm</b> base.</p>
             </li>
             <li class="step" data-flow="2"><p class="step-n">03 <span>Covers</span></p>
               <h3>Covers and knobs</h3>
+              <figure class="sch"><svg width="320" height="124" viewBox="0 0 320 124" role="img" aria-label="Left: three covers close the eyes and the mouth, each with one screw and its own cord. Right: a knob of 14 mm on an M3 by 25 screw that crosses the cavity into the core and comes out before the mould opens"><ellipse cx="70" cy="56" rx="46" ry="48" class="sch-box2"/><rect x="42" y="34" width="20" height="12" rx="3" class="sch-box"/><rect x="78" y="34" width="20" height="12" rx="3" class="sch-box"/><rect x="50" y="72" width="40" height="14" rx="4" class="sch-box"/><rect x="38" y="30" width="28" height="20" rx="6" class="sch-al sch-dash"/><rect x="74" y="30" width="28" height="20" rx="6" class="sch-al sch-dash"/><rect x="46" y="68" width="48" height="22" rx="7" class="sch-al sch-dash"/><circle cx="52" cy="40" r="2" class="sch-dot"/><circle cx="88" cy="40" r="2" class="sch-dot"/><circle cx="70" cy="79" r="2" class="sch-dot"/><text x="4" y="120" class="sch-s" text-anchor="start">3 covers: a screw, a cord each</text><rect x="170" y="44" width="140" height="22" rx="0" class="sch-box2"/><rect x="170" y="66" width="140" height="7" rx="0" class="sch-acc"/><rect x="170" y="73" width="140" height="22" rx="0" class="sch-box"/><rect x="224" y="24" width="32" height="18" rx="4" class="sch-op"/><rect x="237" y="42" width="6" height="46" rx="1" class="sch-dot"/><text x="220" y="36" class="sch-s" text-anchor="end">knob, 14 mm</text><text x="306" y="58" class="sch-s" text-anchor="end">outer shell</text><text x="306" y="89" class="sch-s" text-anchor="end">core</text><text x="176" y="112" class="sch-s" text-anchor="start">M3 &#215; 25 screw, out first</text></svg></figure>
               <dl class="step-pair"><div><dt>Covers</dt><dd><b>3</b>, one screw each, sealed by cord: <b>134 mm</b> on the mouth, <b>77 mm</b> per eye.</dd></div><div><dt>Knobs</dt><dd><b>4</b>, <b>14 mm</b> across, on M3 &#215; 25 screws through the face; out before the mould opens.</dd></div></dl>
               <p class="step-note"><b>14</b> heat-set inserts, ten M3 and four M4; every seal a 2 mm NBR cord or an O-ring.</p>
             </li>
             <li class="step" data-flow="3" data-phase="Casting"><p class="step-n">04 <span>Pour</span></p>
               <h3>One pour from the top</h3>
+              <figure class="sch"><svg width="320" height="132" viewBox="0 0 320 132" role="img" aria-label="The cannula of a 100 ml syringe in the spout at the top, filled three times for 234 cubic centimetres; the air leaves by two vents beside it"><rect x="150" y="42" width="120" height="86" rx="4" class="sch-box2"/><path d="M190 42 C238 60 238 112 196 126 L190 126 C230 112 230 62 184 46 Z" class="sch-acc"/><rect x="178" y="4" width="18" height="28" rx="3" class="sch-op"/><rect x="180" y="16" width="14" height="14" rx="2" class="sch-acc"/><line x1="187" y1="32" x2="187" y2="48" class="sch-tick"/><line x1="204" y1="48" x2="204" y2="29" class="sch-ln"/><polygon points="204,26 206.39,30.95 201.61,30.95" class="sch-lnf"/><line x1="212" y1="50" x2="212" y2="31" class="sch-ln"/><polygon points="212,28 214.39,32.95 209.61,32.95" class="sch-lnf"/><text x="140" y="18" class="sch-s" text-anchor="end">syringe, 100 ml</text><text x="140" y="32" class="sch-s" text-anchor="end">filled three times</text><text x="222" y="22" class="sch-s" text-anchor="start">air out, 2 vents</text><text x="140" y="96" class="sch-t" text-anchor="end">234 cm&#179;</text><text x="140" y="110" class="sch-s" text-anchor="end">in a 4.4 mm wall</text></svg></figure>
               <ol class="step-seq"><li>The cannula of a <b>100 ml</b> syringe sits in the spout.</li><li><b>3</b> fillings of the syringe make the <b>234 cm&#179;</b>.</li><li>The air leaves by <b>2</b> vents of <b>3 mm</b>.</li><li>Silicone in both vents: the cavity is full.</li></ol>
               <p class="step-note"><b>2</b> air plugs, M3 &#215; 10, close the air holes of the core.</p>
             </li>
             <li class="step" data-flow="4" data-phase="Release|Air|Demould"><p class="step-n">05 <span>Release</span></p>
               <h3>Air lifts the face off</h3>
+              <figure class="sch"><svg width="320" height="124" viewBox="0 0 320 124" role="img" aria-label="Compressed air through the two air holes of the core, at the forehead and the chin, lifts the face off the core; then the core slides out backward"><path d="M82 14 C54 40 54 90 82 112 H170 V14 Z" class="sch-box"/><path d="M74 14 C40 40 40 90 74 112 L80 112 C48 90 48 40 80 14 Z" class="sch-acc"/><line x1="232" y1="30" x2="67" y2="30" class="sch-al"/><polygon points="64,30 68.95,27.61 68.95,32.39" class="sch-acc"/><line x1="232" y1="96" x2="67" y2="96" class="sch-al"/><polygon points="64,96 68.95,93.61 68.95,98.39" class="sch-acc"/><line x1="176" y1="63" x2="247" y2="63" class="sch-ln"/><polygon points="250,63 245.05,65.39 245.05,60.61" class="sch-lnf"/><text x="236" y="34" class="sch-s" text-anchor="start">air, forehead</text><text x="236" y="100" class="sch-s" text-anchor="start">air, chin</text><text x="256" y="67" class="sch-s" text-anchor="start">core out</text><text x="34" y="66" class="sch-s" text-anchor="end">face</text><text x="120" y="122" class="sch-s" text-anchor="middle">plugs, knobs, covers and screws off first</text></svg></figure>
               <div class="step-fig"><p class="step-fig-n"><b>2</b><span>air holes in the core, forehead and chin</span></p><p class="step-fig-t">With plugs, knobs, covers and screws off, compressed air lifts the face off the core; the core slides out backward, then the face.</p></div>
               <p class="step-note">A <b>9 &#215; 4 mm</b> seat holds the nozzle of the air gun.</p>
             </li>
-            <li class="step step-wide" data-flow="5"><p class="step-n">06 <span>Sections</span></p>
-              <h3>The mould in section</h3>
-              <div class="step-objs mf-figs">
+          </ol>
+          </div>
+        </div>
+      </div>
+
+      <section class="sub" id="sections">
+        <h3>The mould in section</h3>
+        <p class="lead">Four drawings of the mould as designed, cut from the meshes of the scene.</p>
+<div class="sub-figs mf-figs">
 <div class="obj"><p class="obj-t">The closed mould at the midline</p>
 <svg class="mf-svg" width="451" height="442" viewBox="0 0 451 442" style="max-width:451px" role="img" aria-label="Section of the closed mould at the midline: the white outer shell in front, the hollow core behind, the silicone face between them, 4.4 mm thick, the spout at the top and the two air holes of the core.">
 <path class="mf-outer" fill-rule="evenodd" d="M118.5 325.5 L119.3 323.9 L118.1 322.5 L118.2 319.0 L122.8 319.0 L121.3 322.2 L121.6 324.8 L122.5 326.9 L125.4 330.5 L132.1 336.1 L134.9 339.7 L136.3 342.9 L136.9 346.6 L136.8 351.2 L135.7 360.0 L135.8 363.6 L136.6 368.0 L138.7 373.5 L141.2 377.2 L144.2 380.2 L147.7 382.6 L154.7 385.5 L165.3 387.5 L178.1 388.0 L201.5 386.7 L214.3 386.6 L220.6 387.4 L226.3 389.0 L232.7 391.8 L236.6 394.4 L293.2 397.6 L293.2 401.4 L292.2 402.1 L292.0 403.1 L292.2 403.9 L293.2 404.6 L293.2 427.6 L292.3 428.5 L276.1 428.5 L276.1 405.8 L214.4 405.8 L214.4 428.5 L198.2 428.5 L197.2 427.6 L197.2 391.8 L175.5 392.7 L162.3 391.7 L155.8 390.3 L150.7 388.6 L145.5 386.1 L141.3 383.0 L139.1 381.0 L135.8 376.5 L132.9 370.3 L131.5 362.9 L131.4 350.0 L129.7 343.3 L127.4 339.1 L120.9 330.9 L118.5 325.5 Z M117.4 303.3 L118.5 302.3 L118.4 301.0 L117.7 300.3 L118.3 297.9 L124.6 285.9 L125.6 283.2 L125.8 279.9 L125.2 277.5 L122.9 274.1 L115.2 268.4 L113.0 265.4 L112.1 261.8 L112.0 258.6 L113.2 251.9 L114.4 248.7 L117.2 244.0 L127.7 229.9 L146.4 200.8 L148.7 196.5 L150.7 189.7 L151.5 175.4 L153.5 166.7 L167.9 133.3 L172.5 124.1 L179.2 113.6 L188.1 102.7 L198.4 92.9 L210.8 83.6 L222.5 76.9 L233.6 71.8 L248.9 66.4 L264.4 62.2 L264.5 38.0 L270.1 38.0 L270.0 14.0 L275.7 14.0 L275.7 20.4 L277.0 20.4 L277.7 41.2 L277.7 64.1 L259.0 68.2 L243.8 72.8 L226.1 80.1 L213.7 87.0 L202.5 95.3 L191.4 105.8 L183.6 115.1 L175.9 127.4 L156.8 170.5 L155.3 177.9 L156.0 190.1 L154.8 195.3 L142.4 213.4 L129.3 235.0 L118.9 248.2 L116.2 253.8 L114.9 261.0 L115.3 263.7 L116.3 265.6 L119.4 267.8 L127.0 269.9 L130.3 271.4 L133.3 273.6 L134.4 276.7 L133.6 281.0 L131.6 286.1 L127.7 291.9 L122.6 297.3 L120.9 299.9 L120.3 303.7 L120.7 305.7 L121.5 306.8 L117.8 306.8 L117.4 303.3 Z M292.0 56.5 L292.3 57.4 L293.2 58.0 L293.2 61.9 L288.0 62.4 L288.0 41.1 L288.7 20.4 L290.1 20.4 L290.0 14.0 L293.2 14.0 L293.2 54.8 L292.2 55.5 L292.0 56.5 Z M107.3 328.8 L106.6 328.2 L106.6 318.1 L112.0 318.1 L112.0 315.6 L118.4 315.6 L118.1 322.5 L117.0 323.2 L116.8 324.4 L117.4 325.3 L118.6 325.7 L120.0 329.4 L107.9 329.4 L107.3 328.8 Z M112.0 307.7 L106.6 307.7 L106.6 297.5 L107.9 296.2 L118.9 296.2 L117.7 300.1 L116.6 300.5 L116.0 301.6 L116.3 302.7 L117.4 303.3 L118.2 310.2 L112.0 310.1 L112.0 307.7 Z"/>
 <path class="mf-core" fill-rule="evenodd" d="M138.9 332.0 L138.6 328.1 L141.9 321.5 L142.4 319.0 L118.3 318.6 L118.4 316.0 L128.1 316.0 L128.1 315.5 L130.4 315.6 L130.4 310.2 L128.1 310.2 L128.1 309.7 L118.2 309.7 L117.9 307.2 L133.4 306.8 L131.8 303.2 L131.8 299.6 L138.6 286.9 L140.1 282.7 L140.9 278.5 L140.8 266.1 L140.1 263.1 L137.7 260.1 L131.3 256.7 L129.3 254.9 L128.1 252.2 L128.3 249.8 L130.1 246.4 L147.9 221.3 L161.0 199.6 L163.0 192.8 L162.8 178.2 L164.5 170.4 L179.8 135.4 L184.0 127.6 L188.4 120.8 L194.3 113.3 L201.0 106.2 L275.5 106.6 L293.2 108.1 L293.2 108.6 L299.6 108.6 L299.6 111.1 L290.0 111.1 L290.0 111.6 L288.6 111.5 L288.6 116.9 L290.0 116.9 L290.0 117.4 L299.6 117.4 L299.6 124.6 L282.6 124.6 L279.3 124.1 L276.1 122.3 L267.2 114.2 L264.5 112.6 L261.8 111.9 L201.7 111.8 L196.7 117.3 L189.9 126.5 L184.0 137.1 L171.4 165.1 L168.8 172.6 L168.0 178.5 L168.4 184.6 L170.7 192.2 L174.2 199.2 L174.1 202.6 L173.3 203.9 L165.9 209.7 L163.5 212.5 L153.4 227.5 L142.6 241.4 L140.6 245.4 L140.4 248.5 L141.3 251.1 L142.6 253.0 L147.5 257.5 L149.6 260.3 L150.5 262.8 L150.8 266.5 L149.7 270.6 L145.8 279.1 L140.7 292.2 L139.5 297.4 L139.7 299.8 L140.6 302.4 L146.7 310.6 L148.2 313.8 L148.9 316.8 L148.6 321.6 L146.5 329.0 L145.9 332.8 L147.7 346.4 L262.0 346.3 L266.5 344.6 L275.1 336.8 L279.2 334.2 L282.5 333.6 L299.6 333.6 L299.6 340.8 L290.0 340.8 L290.0 341.3 L288.6 341.3 L288.6 346.7 L290.0 346.7 L290.0 347.2 L299.6 347.2 L299.6 349.6 L293.2 349.6 L293.2 350.1 L275.5 351.7 L148.6 351.7 L148.6 352.0 L143.7 352.0 L143.8 347.0 L143.2 342.5 L142.1 338.9 L138.9 332.0 Z M147.9 373.7 L145.7 371.0 L144.5 368.6 L143.4 365.0 L143.0 361.6 L148.6 361.6 L148.6 361.9 L275.5 361.9 L293.2 363.4 L293.2 364.0 L299.6 364.0 L299.6 421.3 L293.2 421.3 L293.2 404.6 L294.3 403.9 L294.5 403.1 L294.3 402.1 L293.2 401.4 L293.2 397.6 L236.6 394.4 L241.6 387.1 L238.4 386.3 L228.4 382.2 L224.0 381.0 L216.7 379.8 L209.8 379.5 L178.7 381.0 L167.2 380.5 L161.0 379.6 L155.9 378.3 L151.9 376.6 L147.9 373.7 Z M212.3 96.7 L218.4 92.5 L228.2 87.1 L237.8 82.7 L247.2 79.2 L256.9 76.2 L268.2 73.4 L282.6 70.5 L291.3 69.4 L291.6 61.9 L293.2 61.9 L293.2 58.0 L294.2 57.4 L294.5 56.3 L294.2 55.5 L293.2 54.9 L293.2 38.0 L299.6 38.0 L299.6 94.3 L293.2 94.3 L293.2 94.8 L275.5 96.3 L217.2 96.3 L217.2 96.6 L212.3 96.7 Z"/>
 <path class="mf-sil" fill-rule="evenodd" d="M121.4 323.9 L121.4 321.5 L122.8 319.0 L142.4 319.0 L141.7 321.8 L138.9 327.1 L138.5 329.6 L139.1 332.5 L142.6 340.3 L143.6 344.9 L143.8 350.2 L143.0 359.9 L143.3 364.5 L144.3 368.2 L146.3 371.9 L148.9 374.6 L152.5 376.9 L155.7 378.3 L161.0 379.6 L172.3 380.9 L182.3 380.9 L205.9 379.5 L217.4 379.9 L227.0 381.8 L238.1 386.2 L241.6 387.1 L236.6 394.4 L229.2 390.1 L223.6 388.2 L218.4 387.1 L207.3 386.4 L180.7 388.0 L170.9 387.9 L158.0 386.3 L152.9 384.9 L148.8 383.2 L144.7 380.6 L141.8 377.9 L139.0 374.1 L137.1 369.7 L136.1 366.0 L135.7 361.5 L136.9 347.2 L135.6 341.1 L132.4 336.4 L123.7 328.7 L122.3 326.6 L121.4 323.9 Z M121.5 306.8 L120.6 305.4 L120.3 303.6 L120.9 299.8 L122.4 297.5 L127.8 291.8 L131.4 286.5 L133.4 281.5 L134.4 276.4 L133.2 273.6 L130.8 271.6 L127.0 269.9 L119.6 267.9 L116.3 265.6 L115.2 263.3 L114.9 260.5 L116.1 254.1 L118.9 248.0 L130.0 234.0 L142.3 213.6 L154.8 195.3 L155.9 190.4 L155.3 177.5 L157.0 170.0 L173.7 131.7 L177.5 124.4 L181.9 117.6 L191.5 105.7 L201.0 96.5 L212.2 88.0 L224.4 80.9 L238.3 74.8 L255.0 69.3 L273.5 64.9 L291.6 61.9 L291.3 69.4 L272.1 72.5 L251.6 77.8 L235.0 83.9 L221.4 90.7 L212.5 96.5 L202.6 104.7 L195.0 112.4 L187.8 121.6 L183.5 128.3 L179.4 136.3 L164.4 170.6 L163.2 174.8 L162.8 178.4 L162.9 193.1 L161.0 199.6 L147.8 221.3 L130.1 246.4 L128.5 249.1 L128.2 252.4 L129.4 255.0 L131.4 256.7 L137.7 260.2 L140.2 263.2 L140.9 266.5 L141.0 278.1 L140.2 282.3 L138.5 287.2 L131.8 299.5 L131.8 303.2 L133.5 306.8 L121.5 306.8 Z"/>
-<path class="mf-ln" d="M286.9 50.8L329.6 50.8"/><circle class="mf-dot" cx="286.9" cy="50.8" r="2"/><text class="mf-l" x="333.6" y="54.8">Spout</text>
-<path class="mf-ln" d="M297.2 107.8L329.6 107.8"/><circle class="mf-dot" cx="297.2" cy="107.8" r="2"/><text class="mf-l" x="333.6" y="111.8">Air hole</text><text class="mf-s" x="333.6" y="127.8">forehead</text>
-<path class="mf-ln" d="M173.9 203.1L329.6 203.1"/><circle class="mf-dot" cx="173.9" cy="203.1" r="2"/><text class="mf-l" x="333.6" y="207.1">Core</text><text class="mf-s" x="333.6" y="223.1">hollow</text>
-<path class="mf-ln" d="M297.2 350.4L329.6 350.4"/><circle class="mf-dot" cx="297.2" cy="350.4" r="2"/><text class="mf-l" x="333.6" y="354.4">Air hole</text><text class="mf-s" x="333.6" y="370.4">chin</text>
-<path class="mf-ln" d="M168.5 134.8L146.5 108.8"/><circle class="mf-dot" cx="168.5" cy="134.8" r="2"/><text class="mf-l" x="142.5" y="112.8" text-anchor="end">Outer shell</text>
-<path class="mf-ln" d="M159.4 173.9L137.4 179.9"/><circle class="mf-dot" cx="159.4" cy="173.9" r="2"/><text class="mf-l" x="133.4" y="183.9" text-anchor="end">Silicone</text><text class="mf-s" x="133.4" y="199.9" text-anchor="end">4.4 mm wall</text>
-<path class="mf-ln" d="M108.2 318.1L98.2 348.1"/><circle class="mf-dot" cx="108.2" cy="318.1" r="2"/><text class="mf-l" x="94.2" y="352.1" text-anchor="end">Mouth cover</text>
+<path class="sch-ln" d="M286.9 50.8L329.6 50.8"/><circle class="sch-dot" cx="286.9" cy="50.8" r="2"/><text class="sch-t" x="333.6" y="54.8">Spout</text>
+<path class="sch-ln" d="M297.2 107.8L329.6 107.8"/><circle class="sch-dot" cx="297.2" cy="107.8" r="2"/><text class="sch-t" x="333.6" y="111.8">Air hole</text><text class="sch-s" x="333.6" y="127.8">forehead</text>
+<path class="sch-ln" d="M173.9 203.1L329.6 203.1"/><circle class="sch-dot" cx="173.9" cy="203.1" r="2"/><text class="sch-t" x="333.6" y="207.1">Core</text><text class="sch-s" x="333.6" y="223.1">hollow</text>
+<path class="sch-ln" d="M297.2 350.4L329.6 350.4"/><circle class="sch-dot" cx="297.2" cy="350.4" r="2"/><text class="sch-t" x="333.6" y="354.4">Air hole</text><text class="sch-s" x="333.6" y="370.4">chin</text>
+<path class="sch-ln" d="M168.5 134.8L146.5 108.8"/><circle class="sch-dot" cx="168.5" cy="134.8" r="2"/><text class="sch-t" x="142.5" y="112.8" text-anchor="end">Outer shell</text>
+<path class="sch-ln" d="M159.4 173.9L137.4 179.9"/><circle class="sch-dot" cx="159.4" cy="173.9" r="2"/><text class="sch-t" x="133.4" y="183.9" text-anchor="end">Silicone</text><text class="sch-s" x="133.4" y="199.9" text-anchor="end">4.4 mm wall</text>
+<path class="sch-ln" d="M108.2 318.1L98.2 348.1"/><circle class="sch-dot" cx="108.2" cy="318.1" r="2"/><text class="sch-t" x="94.2" y="352.1" text-anchor="end">Mouth cover</text>
 </svg>
 <p class="key">The white outer shell in front, the hollow blue core behind, and the <b>4.4 mm</b> of silicone between them, from the spout at the top to the chin.</p></div>
 <div class="obj"><p class="obj-t">The syringe in the spout</p>
@@ -303,9 +307,9 @@
 <path class="mf-tool" fill-rule="evenodd" d="M107.5 173.3 L107.5 172.2 L109.5 112.1 L115.8 112.1 L115.8 106.7 L113.7 106.7 L115.1 34.7 L119.8 33.3 L157.6 26.8 L165.3 23.9 L167.5 21.0 L167.5 -114.7 L25.3 -114.7 L25.3 21.0 L27.4 23.9 L35.2 26.8 L73.0 33.3 L77.7 34.7 L79.1 106.7 L76.9 106.7 L76.9 112.1 L83.2 112.1 L85.2 172.2 L85.2 173.3 Z M101.8 173.3 L101.8 34.7 L91.0 34.7 L91.0 173.3 Z"/>
 <path class="mf-sil" d="M91.0 173.3 L101.8 173.3 L101.8 -35.2 L91.0 -35.2 Z"/>
 </g>
-<path class="mf-ln" d="M114.4 126.5L196.8 126.5"/><circle class="mf-dot" cx="114.4" cy="126.5" r="2"/><text class="mf-l" x="200.8" y="130.5">Cannula</text><text class="mf-s" x="200.8" y="146.5">of the syringe</text>
-<path class="mf-ln" d="M119.8 191.3L196.8 195.3"/><circle class="mf-dot" cx="119.8" cy="191.3" r="2"/><text class="mf-l" x="200.8" y="199.3">Spout</text>
-<path class="mf-ln" d="M137.6 214.2L196.8 224.2"/><circle class="mf-dot" cx="137.6" cy="214.2" r="2"/><text class="mf-l" x="200.8" y="228.2">Vents</text><text class="mf-s" x="200.8" y="244.2">two, 3 mm</text>
+<path class="sch-ln" d="M114.4 126.5L196.8 126.5"/><circle class="sch-dot" cx="114.4" cy="126.5" r="2"/><text class="sch-t" x="200.8" y="130.5">Cannula</text><text class="sch-s" x="200.8" y="146.5">of the syringe</text>
+<path class="sch-ln" d="M119.8 191.3L196.8 195.3"/><circle class="sch-dot" cx="119.8" cy="191.3" r="2"/><text class="sch-t" x="200.8" y="199.3">Spout</text>
+<path class="sch-ln" d="M137.6 214.2L196.8 224.2"/><circle class="sch-dot" cx="137.6" cy="214.2" r="2"/><text class="sch-t" x="200.8" y="228.2">Vents</text><text class="sch-s" x="200.8" y="244.2">two, 3 mm</text>
 </svg>
 <p class="key">The cannula of the <b>100 ml</b> syringe sits in the spout. The <b>2</b> vents of <b>3 mm</b> beside it let the air out; silicone in both means the cavity is full.</p></div>
 <div class="obj"><p class="obj-t">How the silicone fills, as drawn</p>
@@ -336,22 +340,34 @@
 <path class="mf-air" fill-rule="evenodd" d="M237.0 394.5 L252.2 394.5 L257.5 387.5 L256.6 386.7 L253.3 386.1 L250.5 384.4 L246.6 383.3 L244.9 382.2 L241.5 381.6 L241.0 381.1 L239.3 381.1 L238.7 380.5 L235.9 380.5 L235.4 379.9 L220.0 380.2 L224.7 381.1 L225.3 381.6 L227.0 381.6 L227.5 382.2 L230.3 382.7 L232.0 383.9 L233.1 383.9 L238.7 386.7 L240.4 386.7 L241.2 388.1 L237.3 393.1 L236.8 394.2 L237.0 394.5 Z M159.2 379.4 L174.6 379.1 L172.6 378.8 L171.0 377.7 L169.8 377.7 L166.5 376.0 L161.7 371.3 L159.5 366.2 L158.6 361.5 L143.5 361.5 L143.2 365.7 L146.0 371.8 L151.4 376.6 L157.0 378.8 L158.6 378.8 L159.2 379.4 Z M144.1 351.9 L159.2 351.9 L160.0 351.1 L160.0 346.6 L159.5 346.1 L159.5 342.7 L158.9 342.1 L158.9 340.5 L154.4 330.9 L154.4 328.1 L156.1 324.2 L157.8 322.0 L157.8 320.9 L158.4 320.3 L158.1 318.9 L142.4 318.9 L142.1 321.4 L138.8 327.0 L138.8 328.7 L138.2 329.3 L138.8 330.4 L138.8 332.1 L141.6 337.1 L141.6 338.2 L143.2 341.6 L143.2 343.8 L143.8 344.4 L144.1 351.9 Z M133.4 306.6 L149.4 306.3 L148.3 305.2 L148.3 304.1 L147.7 303.5 L147.7 299.0 L149.4 295.7 L153.3 290.1 L156.1 283.3 L156.7 278.3 L157.2 277.7 L157.2 273.3 L156.7 272.7 L156.7 264.3 L156.1 263.7 L156.1 262.6 L153.0 259.5 L148.0 257.3 L144.9 254.8 L144.4 253.7 L144.4 249.2 L145.5 246.9 L152.2 238.5 L158.9 227.9 L162.3 224.0 L165.6 218.9 L166.2 217.3 L167.3 216.1 L167.9 214.5 L170.1 211.7 L170.7 210.0 L172.9 207.2 L175.2 202.7 L176.3 201.6 L178.5 196.0 L178.5 194.3 L179.1 193.7 L179.1 182.5 L178.5 182.0 L178.5 178.1 L179.1 177.5 L179.6 172.5 L180.2 171.9 L180.8 169.1 L181.9 167.4 L181.9 166.3 L187.5 155.1 L187.5 154.0 L190.8 147.3 L190.8 146.1 L192.5 143.3 L192.5 142.2 L194.8 138.3 L194.8 137.2 L200.4 126.5 L206.5 117.6 L216.6 106.4 L216.3 106.1 L201.2 106.1 L191.4 116.5 L191.4 117.0 L189.7 118.7 L184.7 126.0 L178.5 137.7 L178.5 138.9 L176.3 142.8 L176.3 143.9 L171.2 154.5 L171.2 155.7 L168.4 160.7 L168.4 161.8 L165.6 166.9 L165.6 168.0 L164.5 169.7 L164.0 172.5 L163.4 173.0 L163.4 175.3 L162.8 175.8 L162.8 187.0 L163.4 187.6 L163.4 190.9 L162.8 191.5 L162.8 194.9 L162.3 195.4 L162.3 197.1 L161.2 198.8 L161.2 199.9 L159.5 202.1 L158.4 204.9 L156.1 207.7 L155.6 209.4 L153.3 212.2 L152.8 213.9 L150.5 216.7 L150.0 218.4 L145.5 225.1 L142.1 229.0 L135.4 239.7 L129.8 246.4 L128.1 249.7 L128.1 253.1 L128.7 254.2 L131.2 256.7 L137.9 260.1 L140.4 263.2 L140.4 264.9 L141.0 265.4 L141.0 279.4 L140.4 280.0 L140.4 282.2 L139.9 282.8 L139.9 283.9 L137.6 289.5 L133.7 295.1 L131.5 300.1 L131.5 302.9 L132.6 305.7 L133.4 306.6 Z M213.0 96.6 L228.6 96.6 L234.8 92.1 L240.4 89.3 L241.5 88.2 L247.1 85.4 L248.2 85.4 L252.2 83.1 L256.1 82.0 L257.8 80.9 L267.3 78.1 L269.5 77.0 L271.2 77.0 L273.4 75.9 L276.8 75.3 L277.4 74.7 L279.0 74.7 L279.6 74.2 L281.8 74.2 L284.6 73.1 L286.9 73.1 L289.7 71.9 L291.9 71.9 L292.5 71.4 L298.1 70.8 L298.6 70.3 L306.5 69.7 L307.3 68.9 L307.3 62.7 L307.9 62.1 L291.9 61.9 L291.6 67.2 L291.1 67.7 L291.1 68.9 L290.2 69.7 L286.3 69.7 L285.8 70.3 L283.0 70.3 L282.4 70.8 L279.6 70.8 L279.0 71.4 L276.8 71.4 L276.2 71.9 L274.0 71.9 L273.4 72.5 L268.4 73.1 L267.8 73.6 L266.2 73.6 L263.4 74.7 L261.7 74.7 L261.1 75.3 L257.2 75.9 L253.3 77.5 L251.6 77.5 L251.0 78.1 L244.9 79.8 L243.2 80.9 L240.4 81.5 L234.8 84.3 L233.7 84.3 L222.5 89.9 L221.4 91.0 L219.7 91.5 L213.0 96.0 L213.0 96.6 Z"/>
 <path class="mf-core" fill-rule="evenodd" d="M154.9 332.0 L154.6 328.1 L157.9 321.5 L158.4 319.0 L134.3 318.6 L134.4 316.0 L144.1 316.0 L144.1 315.5 L146.4 315.6 L146.4 310.2 L144.1 310.2 L144.1 309.7 L134.2 309.7 L133.9 307.2 L149.4 306.8 L147.8 303.2 L147.8 299.6 L154.6 286.9 L156.1 282.7 L156.9 278.5 L156.8 266.1 L156.1 263.1 L153.7 260.1 L147.3 256.7 L145.3 254.9 L144.1 252.2 L144.3 249.8 L146.1 246.4 L163.9 221.3 L177.0 199.6 L179.0 192.8 L178.8 178.2 L180.5 170.4 L195.8 135.4 L200.0 127.6 L204.4 120.8 L210.3 113.3 L217.0 106.2 L291.5 106.6 L309.2 108.1 L309.2 108.6 L315.6 108.6 L315.6 111.1 L306.0 111.1 L306.0 111.6 L304.6 111.5 L304.6 116.9 L306.0 116.9 L306.0 117.4 L315.6 117.4 L315.6 124.6 L298.6 124.6 L295.3 124.1 L292.1 122.3 L283.2 114.2 L280.5 112.6 L277.8 111.9 L217.7 111.8 L212.7 117.3 L205.9 126.5 L200.0 137.1 L187.4 165.1 L184.8 172.6 L184.0 178.5 L184.4 184.6 L186.7 192.2 L190.2 199.2 L190.1 202.6 L189.3 203.9 L181.9 209.7 L179.5 212.5 L169.4 227.5 L158.6 241.4 L156.6 245.4 L156.4 248.5 L157.3 251.1 L158.6 253.0 L163.5 257.5 L165.6 260.3 L166.5 262.8 L166.8 266.5 L165.7 270.6 L161.8 279.1 L156.7 292.2 L155.5 297.4 L155.7 299.8 L156.6 302.4 L162.7 310.6 L164.2 313.8 L164.9 316.8 L164.6 321.6 L162.5 329.0 L161.9 332.8 L163.7 346.4 L278.0 346.3 L282.5 344.6 L291.1 336.8 L295.2 334.2 L298.5 333.6 L315.6 333.6 L315.6 340.8 L306.0 340.8 L306.0 341.3 L304.6 341.3 L304.6 346.7 L306.0 346.7 L306.0 347.2 L315.6 347.2 L315.6 349.6 L309.2 349.6 L309.2 350.1 L291.5 351.7 L164.6 351.7 L164.6 352.0 L159.7 352.0 L159.8 347.0 L159.2 342.5 L158.1 338.9 L154.9 332.0 Z M163.9 373.7 L161.7 371.0 L160.5 368.6 L159.4 365.0 L159.0 361.6 L164.6 361.6 L164.6 361.9 L291.5 361.9 L309.2 363.4 L309.2 364.0 L315.6 364.0 L315.6 421.3 L309.2 421.3 L309.2 404.6 L310.3 403.9 L310.5 403.1 L310.3 402.1 L309.2 401.4 L309.2 397.6 L252.6 394.4 L257.6 387.1 L254.4 386.3 L244.4 382.2 L240.0 381.0 L232.7 379.8 L225.8 379.5 L194.7 381.0 L183.2 380.5 L177.0 379.6 L171.9 378.3 L167.9 376.6 L163.9 373.7 Z M228.3 96.7 L234.4 92.5 L244.2 87.1 L253.8 82.7 L263.2 79.2 L272.9 76.2 L284.2 73.4 L298.6 70.5 L307.3 69.4 L307.6 61.9 L309.2 61.9 L309.2 58.0 L310.2 57.4 L310.5 56.3 L310.2 55.5 L309.2 54.9 L309.2 38.0 L315.6 38.0 L315.6 94.3 L309.2 94.3 L309.2 94.8 L291.5 96.3 L233.2 96.3 L233.2 96.6 L228.3 96.7 Z"/>
 <path class="mf-air-ln" d="M397.6 107.8L317.2 107.8" marker-end="url(#mf-ah)"/>
-<text class="mf-l" x="337.6" y="100.8">Air in</text>
-<text class="mf-s" x="337.6" y="124.8">forehead hole</text>
+<text class="sch-t" x="337.6" y="100.8">Air in</text>
+<text class="sch-s" x="337.6" y="124.8">forehead hole</text>
 <path class="mf-air-ln" d="M397.6 350.4L317.2 350.4" marker-end="url(#mf-ah)"/>
-<text class="mf-l" x="337.6" y="343.4">Air in</text>
-<text class="mf-s" x="337.6" y="367.4">chin hole</text>
-<path class="mf-ln" d="M190.2 199.2L329.6 199.2"/><circle class="mf-dot" cx="190.2" cy="199.2" r="2"/><text class="mf-l" x="333.6" y="203.2">Core</text><text class="mf-s" x="333.6" y="219.2">slides out back</text>
-<path class="mf-ln" d="M157.0 276.6L329.6 276.5"/><circle class="mf-dot" cx="157.0" cy="276.6" r="2"/><text class="mf-l" x="333.6" y="280.5">Air film</text>
-<path class="mf-ln" d="M159.4 173.9L137.4 179.9"/><circle class="mf-dot" cx="159.4" cy="173.9" r="2"/><text class="mf-l" x="133.4" y="183.9" text-anchor="end">Face</text><text class="mf-s" x="133.4" y="199.9" text-anchor="end">lifted off the core</text>
+<text class="sch-t" x="337.6" y="343.4">Air in</text>
+<text class="sch-s" x="337.6" y="367.4">chin hole</text>
+<path class="sch-ln" d="M190.2 199.2L329.6 199.2"/><circle class="sch-dot" cx="190.2" cy="199.2" r="2"/><text class="sch-t" x="333.6" y="203.2">Core</text><text class="sch-s" x="333.6" y="219.2">slides out back</text>
+<path class="sch-ln" d="M157.0 276.6L329.6 276.5"/><circle class="sch-dot" cx="157.0" cy="276.6" r="2"/><text class="sch-t" x="333.6" y="280.5">Air film</text>
+<path class="sch-ln" d="M159.4 173.9L137.4 179.9"/><circle class="sch-dot" cx="159.4" cy="173.9" r="2"/><text class="sch-t" x="133.4" y="183.9" text-anchor="end">Face</text><text class="sch-s" x="133.4" y="199.9" text-anchor="end">lifted off the core</text>
 </svg>
 <p class="key">Compressed air, blown through the spout and through the two air holes of the core, lifts the face off the core, and the core slides out backward.</p></div>
 </div>
-            </li>
-          </ol>
-          </div>
-        </div>
-      </div>
+      </section>
+
+      <section class="sub" id="stand">
+        <h3>Stand, print and fixing</h3>
+        <p class="lead">The outer shell stands upright on a square base, each shell prints whole, and the cast face is fixed to the printed skull and jaw.</p>
+<div class="sub-figs">
+<div class="obj"><p class="obj-t">On its stand</p>
+<figure class="sch"><svg width="320" height="152" viewBox="0 0 320 152" role="img" aria-label="The outer shell stands upright on a foot block of 26 by 60 mm that drops into the pocket of a 130 by 130 by 8 mm base, 0.15 mm of clearance a side"><rect x="60" y="10" width="60" height="94" rx="8" class="sch-box2"/><rect x="20" y="118" width="140" height="10" rx="2" class="sch-box"/><rect x="76" y="104" width="28" height="18" rx="2" class="sch-op"/><polygon points="28,128 44,128 36,140" class="sch-op"/><polygon points="136,128 152,128 144,140" class="sch-op"/><line x1="124" y1="40" x2="170" y2="40" class="sch-ln"/><text x="176" y="44" class="sch-s" text-anchor="start">outer shell, upright</text><line x1="108" y1="110" x2="170" y2="104" class="sch-ln"/><text x="176" y="100" class="sch-s" text-anchor="start">foot block,</text><text x="176" y="114" class="sch-s" text-anchor="start">26 &#215; 60 mm</text><line x1="164" y1="124" x2="170" y2="128" class="sch-ln"/><text x="176" y="132" class="sch-s" text-anchor="start">base, 130 &#215; 130 &#215; 8 mm</text><text x="176" y="146" class="sch-s" text-anchor="start">pocket, 0.15 mm a side</text></svg></figure>
+<p class="key">The foot block drops into a pocket of the base, so the mould stands upright for the pour.</p></div>
+<div class="obj"><p class="obj-t">Printed whole</p>
+<figure class="sch"><svg width="320" height="130" viewBox="0 0 320 130" role="img" aria-label="Print time and filament: the outer shell 15.0 hours and 347 g, the core 11.3 hours and 302 g; each prints whole, 0.16 mm layers, four walls, 15 percent gyroid"><text x="104" y="26" class="sch-s" text-anchor="end">outer shell</text><rect x="110" y="16" width="180" height="12" rx="2" class="sch-acc"/><text x="296" y="26" class="sch-t" text-anchor="start">15.0 h</text><rect x="110" y="32" width="173.5" height="8" rx="2" class="sch-box2"/><text x="289.5" y="40" class="sch-s" text-anchor="start">347 g</text><text x="104" y="66" class="sch-s" text-anchor="end">core</text><rect x="110" y="56" width="135.6" height="12" rx="2" class="sch-acc"/><text x="251.6" y="66" class="sch-t" text-anchor="start">11.3 h</text><rect x="110" y="72" width="151" height="8" rx="2" class="sch-box2"/><text x="267" y="80" class="sch-s" text-anchor="start">302 g</text><text x="4" y="108" class="sch-s" text-anchor="start">each shell whole, no cuts, no glue</text><text x="4" y="124" class="sch-s" text-anchor="start">0.16 mm layers, 4 walls, 15% gyroid</text></svg></figure>
+<p class="key">Bambu Lab X2D, Bambu PLA Pure; tree supports grow only from the build plate and never touch a silicone surface.</p></div>
+<div class="obj"><p class="obj-t">Fixed on the bench</p>
+<figure class="sch"><svg width="320" height="140" viewBox="0 0 320 140" role="img" aria-label="A PETG pin glued into a 7 mm hole of the printed skull or jaw carries an M3 insert flush with the inner skin; a button of 14 by 4.4 mm presses the face onto it with an M3 by 12 screw"><rect x="20" y="86" width="280" height="30" rx="0" class="sch-box"/><text x="26" y="132" class="sch-s" text-anchor="start">printed skull or jaw</text><rect x="20" y="72" width="280" height="14" rx="0" class="sch-acc"/><text x="300" y="66" class="sch-s" text-anchor="end">silicone face, 4.4 mm</text><rect x="148" y="80" width="24" height="36" rx="2" class="sch-op"/><rect x="154" y="80" width="12" height="14" rx="1" class="sch-box2"/><rect x="144" y="58" width="32" height="14" rx="4" class="sch-box2"/><rect x="157" y="46" width="6" height="46" rx="1" class="sch-dot"/><text x="140" y="54" class="sch-s" text-anchor="end">button, 14 &#215; 4.4</text><text x="178" y="132" class="sch-s" text-anchor="start">PETG pin, glued in 7 mm</text><text x="180" y="98" class="sch-s" text-anchor="start">M3 insert, flush</text><text x="170" y="42" class="sch-s" text-anchor="start">M3 &#215; 12</text></svg></figure>
+<p class="key">Four PETG pins in the skull and jaw; on each, a skin-coloured button and an ISO 4762 M3 &#215; 12 screw.</p></div>
+</div>
+      </section>
     </li>
 
   </ol>
@@ -373,7 +389,7 @@
   </div>
 </footer>
 
-<script type="application/json" id="mould-fill">{"t0":14.0,"dt":0.08333333333333333,"S":[-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,4.72,4.83,5.05,5.62,6.54,7.6,8.74,10.13,12.41,15.07,18.17,21.47,25.18,28.89,32.83,36.57,40.47,43.97,47.47,50.82,54.46,57.9,62.04,66.07,70.32,74.67,79.28,83.43,87.96,92.23,96.47,100.55,104.61,108.17,111.83,115.33,118.74,121.97,125.25,128.17,130.95,133.69,136.46,139.09,141.8,144.51,147.05,149.9,152.41,154.71,157.37,159.86,162.1,164.04,165.86,167.47,169.1,170.34,171.59,172.58,173.38,174.11,174.69,175.15,175.5,175.81,176.0,176.1,176.24,176.26,176.3,176.3,176.31,176.31,176.31,176.31,176.31,176.31,176.31,176.31,176.32,176.34,176.4,176.47,176.63,176.85,177.17,177.55,178.0,178.49,179.06,179.76,180.45,181.22,182.28,183.38,184.83,186.21,187.81,189.54,191.16,192.97,194.82,196.76,198.66,200.66,202.7,204.53,206.6,208.59,210.73,212.94,215.26,217.37,219.57,221.73,223.67,225.63,227.33,229.13,230.82,232.29,233.75,235.03,236.18,237.57,239.25,240.94,242.43,243.98,245.43,246.93,248.29,249.44,250.49,251.53,252.58,253.34,254.07,254.55,255.13,255.63,255.95,256.25,256.48,256.59,256.66,256.73,256.74,256.76,256.77,256.78,256.78,256.78,256.78,256.78,256.78,256.78,256.78,256.78,256.79,256.81,256.83,256.88,256.99,257.11,257.33,257.67,258.08,258.48,258.97,259.72,260.29,261.17,262.0,262.94,264.1,265.08,266.25,267.36,268.53,269.76,270.89,271.96,273.08,274.02,274.85,275.65,276.31,276.98,277.62,278.19,278.71,279.29,279.9,280.47,281.09,281.74,282.08,282.41,282.74,283.08,283.41,283.74,284.08,284.41,284.74,285.08,285.41,285.74,286.08,286.41,286.74,287.08,287.41,287.74,288.08,288.41,288.74,289.08,289.41,289.74,290.08,290.41,290.74,291.08,291.41,291.74,292.08,292.41,292.74,293.08,293.41],"ZL":[-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,-29.57,15.98,23.25,27.93,32.54,36.83,41.26,45.45,49.13,52.78,56.86,61.08,64.24,67.86,70.92,73.51,76.29,79.45,83.18,87.33,90.83,94.27,97.39,99.41,101.87,103.67,105.38,106.58,107.82,254.82,254.82,254.82,254.82,254.82,254.82,254.82],"rn":14.0,"kf":0.3,"ck":26.0}</script>
+<script type="application/json" id="mould-fill">{"t0":14.0,"dt":0.08333333333333333,"S":[-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-0.0,0.0,0.03,0.1,0.25,0.51,0.89,1.42,2.09,3.08,4.46,6.0,7.84,10.26,12.88,15.99,19.45,23.1,26.98,31.14,35.34,39.49,43.38,47.03,50.55,54.11,57.93,61.99,66.34,70.88,75.54,80.3,85.07,89.75,94.33,98.88,103.22,107.22,111.2,114.91,118.55,122.07,125.48,128.66,131.67,134.63,137.53,140.41,143.28,146.2,148.95,151.73,154.41,157.02,159.54,161.84,164.02,165.89,167.57,169.11,170.45,171.63,172.65,173.53,174.25,174.84,175.28,175.66,175.94,176.12,176.26,176.31,176.35,176.37,176.38,176.38,176.39,176.39,176.39,176.39,176.39,176.39,176.39,176.39,176.39,176.4,176.41,176.44,176.51,176.62,176.81,177.05,177.38,177.78,178.32,178.93,179.6,180.32,181.14,182.19,183.37,184.75,186.25,187.93,189.67,191.43,193.28,195.24,197.26,199.34,201.46,203.62,205.75,207.85,210.07,212.4,214.79,217.11,219.48,221.79,223.92,225.96,227.85,229.7,231.39,232.96,234.44,235.68,237.1,238.84,240.59,242.24,243.86,245.38,246.85,248.21,249.48,250.64,251.67,252.64,253.46,254.17,254.78,255.29,255.72,256.04,256.31,256.47,256.63,256.73,256.77,256.81,256.83,256.83,256.84,256.84,256.84,256.84,256.84,256.84,256.84,256.84,256.84,256.84,256.85,256.85,256.87,256.91,256.98,257.07,257.25,257.47,257.7,258.03,258.53,259.01,259.66,260.35,261.17,262.06,263.07,264.12,265.24,266.4,267.6,268.81,270.03,271.25,272.41,273.5,274.5,275.34,276.12,276.83,277.5,278.14,278.74,279.34,279.97,280.58,281.27,281.98,282.52,282.85,283.19,283.52,283.85,284.19,284.52,284.85,285.19,285.52,285.85,286.19,286.52,286.85,287.19,287.52,287.85,288.19,288.52,288.85,289.19,289.52,289.85,290.19,290.52,290.85,291.19,291.52,291.85,292.19,292.52,292.85,293.19,293.52],"ZL":[-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,15.89,24.16,29.55,34.36,39.15,43.62,47.85,52.06,56.18,60.45,64.28,67.88,71.01,73.76,76.54,80.09,84.04,88.03,91.74,94.84,97.61,100.01,102.21,104.06,105.72,107.01,108.15,254.9,254.9,254.9,254.9,254.9,254.9,254.9],"rn":14.0,"kf":0.3,"ck":26.0,"ghost":[14.0,39.38,0.16],"wall":[0.25,37.5]}</script>
 <script>
 /* The silicone fills the cavity (mould page only). Where it is is one smooth field, from
    drafts/research/tools/export_mould_cast.py and drafts/research/src/mould/mould_fill_field.py:
@@ -382,18 +398,26 @@
        d = smax(S(t) - LW - winv(|X|), ZL(t) - Z, ck)        winv(w) = (sqrt(rn^2 + kf^2 w^2) - rn) / kf^2
    with S and ZL, the two curves of the pour, in #mould-fill. The face is drawn where d >= 0, so its
    edge is one smooth curve at any zoom; within BEAD mm of it the surface rounds over like a bead of
-   honey, and through the open edge the inside is shaded as the front that closes the silicone. The
-   film of air of the release spreads by time per vertex (_fill), with a bright front. Without this
-   script the face is simply there from the start of the casting. */
+   honey, and through the open edge the inside is shaded as the front that closes the silicone (round
+   the inlet, where the slab is still small, a band across the gap traced at each step of the front is that
+   wall). The
+   film of air of the release spreads by time per vertex (_fill), with a bright front. The see-through
+   copy of the outer shell fades in when the casting starts and back out before the shell is opaque
+   again (its opacity, from #mould-fill ghost: on, back, opacity). Without this script the face is
+   simply there from the start of the casting and the copy switches on and off. */
 (function () {
   var viewer = document.getElementById('mv-mould');
   var data = document.getElementById('mould-fill');
   if (!viewer || !data) return;
   var F = JSON.parse(data.textContent);
   var FACE = 'grp--face--silicone_rubber';
+  var WALL = FACE + ' wall';
+  var WALL_END = (F.wall || [0, 37.5])[1];         /* the band across the gap that closes the first silicone, round the inlet */
   var AIR = 'grp--tools--painted as built air';
-  var BEAD = 2.2;                    /* mm: radius of the rounded edge of the front */
-  var uT = { value: 1e9 }, uS = { value: 1e6 }, uZ = { value: 1e6 };
+  var GHOST = 'grp--outer--painted as built ghost shell';
+  var ghosts = [];
+  var BEAD = 2.2;                    /* mm: radius of the rounded edge of the front, less while the slab is small */
+  var uT = { value: 1e9 }, uS = { value: 1e6 }, uZ = { value: 1e6 }, uB = { value: BEAD };
   function num(x) { return (+x).toFixed(4); }
 
   function sceneOf(v) {
@@ -419,14 +443,20 @@
     uT.value = t;
     uS.value = t > 1e8 ? 1e6 : at(F.S, t);
     uZ.value = t > 1e8 ? 1e6 : at(F.ZL, t);
+    uB.value = Math.min(Math.max(0.45 * uS.value, 0.35), BEAD);
+    if (F.ghost && ghosts.length && t < 1e8) {
+      var g = F.ghost, k = Math.min(Math.max((t - g[0]) / 0.5, 0), Math.max((g[1] - t) / 0.5, 0), 1);
+      k = k * k * k * (k * (6 * k - 15) + 10);
+      for (var i = 0; i < ghosts.length; i++) ghosts[i].opacity = 1 - (1 - g[2]) * k;
+    }
   }
 
-  var RN = num(F.rn), K2 = num(F.kf * F.kf), CK = num(F.ck), B = num(BEAD);
+  var RN = num(F.rn), K2 = num(F.kf * F.kf), CK = num(F.ck), B = 'uFillB';
   var FACE_VERT_HEAD = 'attribute vec3 _cast;\nattribute vec3 _grad;\nvarying vec3 vCast;\nvarying vec3 vGrad;\n' +
     'varying vec3 vAxX;\nvarying vec3 vAxUp;\n';
   var FACE_VERT_BODY = 'vCast = _cast;\nvGrad = normalMatrix * _grad;\n' +
     'vAxX = normalMatrix * vec3(1.0, 0.0, 0.0);\nvAxUp = normalMatrix * vec3(0.0, 1.0, 0.0);\n';
-  var FACE_FRAG_HEAD = 'uniform float uFillS;\nuniform float uFillZ;\nvarying vec3 vCast;\nvarying vec3 vGrad;\n' +
+  var FACE_FRAG_HEAD = 'uniform float uFillS;\nuniform float uFillZ;\nuniform float uFillB;\nvarying vec3 vCast;\nvarying vec3 vGrad;\n' +
     'varying vec3 vAxX;\nvarying vec3 vAxUp;\n';
   var FACE_CUT =
     'bool cOn = vCast.x > -1000.0;\n' +
@@ -452,21 +482,43 @@
     '    }\n' +
     '  }\n' +
     '}';
+  /* the wall: one band per step of the front (_cast: its S and the step), shown only while the front is
+     between it and the next one and slid there along _grad. It is shaded as the solid it is; over its last
+     12 mm it turns to the shading of the inside of the cut skins, which takes over where the bands end */
+  var WALL_VERT_HEAD = 'attribute vec3 _cast;\nattribute vec3 _grad;\nuniform float uFillS;\n';
+  var WALL_VERT_BODY =
+    'float wK = (uFillS - _cast.x) / _cast.y;\n' +
+    'if (wK < -0.02 || wK >= 1.02) transformed = vec3(0.0);\n' +
+    'else transformed += clamp(wK, 0.0, 1.0) * _grad;\n';
   var AIR_VERT_HEAD = 'attribute vec2 _fill;\nvarying vec2 vFill;\n';
   var AIR_FRAG_HEAD = 'uniform float uFillT;\nvarying vec2 vFill;\n';
 
   function patch(m, kind) {
     if (m.userData.fillPatched) return;
     m.userData.fillPatched = kind;
-    if (kind === 'face') {
+    if (kind === 'wall') {
+      m.defaultAttributeValues = Object.assign({}, m.defaultAttributeValues || {}, { _cast: [1e9, 1, 0], _grad: [0, 0, 0] });
+      m.side = 2;
+    } else if (kind === 'face') {
       m.defaultAttributeValues = Object.assign({}, m.defaultAttributeValues || {}, { _cast: [-1e4, 0, -1e4], _grad: [0, 0, 1] });
       m.side = 2;                       /* both faces: the inside closes the open edge */
     } else {
       m.defaultAttributeValues = Object.assign({}, m.defaultAttributeValues || {}, { _fill: [0, 0] });
     }
     m.onBeforeCompile = function (sh) {
-      if (kind === 'face') {
+      if (kind === 'wall') {
         sh.uniforms.uFillS = uS;
+        sh.vertexShader = sh.vertexShader
+          .replace('#include <common>', '#include <common>\n' + WALL_VERT_HEAD)
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + WALL_VERT_BODY);
+        sh.fragmentShader = sh.fragmentShader
+          .replace('#include <common>', '#include <common>\nuniform float uFillS;\n')
+          .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' +
+            'normal = normalize(normal + 0.55 * smoothstep(' + num(WALL_END - 12) + ', ' + num(WALL_END) +
+            ', uFillS) * normalize(vViewPosition));');
+      } else if (kind === 'face') {
+        sh.uniforms.uFillS = uS;
+        sh.uniforms.uFillB = uB;
         sh.uniforms.uFillZ = uZ;
         sh.vertexShader = sh.vertexShader
           .replace('#include <common>', '#include <common>\n' + FACE_VERT_HEAD)
@@ -503,7 +555,12 @@
       if (!o.isMesh || !o.material) return;
       var list = Array.isArray(o.material) ? o.material : [o.material];
       list.forEach(function (m) {
-        var kind = m.name === FACE ? 'face' : m.name === AIR ? 'air' : null;
+        if (m.name === GHOST) {
+          if (ghosts.indexOf(m) < 0) ghosts.push(m);
+          o.onBeforeRender = tick;
+          return;
+        }
+        var kind = m.name === FACE ? 'face' : m.name === WALL ? 'wall' : m.name === AIR ? 'air' : null;
         if (!kind) return;
         patch(m, kind);
         o.onBeforeRender = tick;

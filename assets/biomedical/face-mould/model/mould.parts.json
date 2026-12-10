@@ -9,7 +9,7 @@
   "rest_box": [
    [
     -0.3512,
-    -0.0135,
+    -0.0132,
     -0.139
    ],
    [
@@ -28,6 +28,18 @@
     0.2115,
     0.5075,
     0.1999
+   ]
+  ],
+  "focus_box": [
+   [
+    -0.3499,
+    -0.0403,
+    -0.1516
+   ],
+   [
+    0.2027,
+    0.3171,
+    0.175
    ]
   ]
  },
@@ -57,7 +69,7 @@
   "grp--covers--pla_pure_apricot | Mouth cover": "Mouth cover",
   "grp--hardware--steel | M3 x 10 screw of the mouth cover": "M3 x 10 screw of the mouth cover",
   "grp--hardware--steel | M3 x 16 screw of an eye cover": "M3 x 16 screw of an eye cover",
-  "grp--stand--pla_pure_apricot | Foot of the stand": "Foot of the stand",
+  "grp--stand--pla_pure_apricot | Glued foot of the stand": "Glued foot of the stand",
   "grp--hardware--brass | M3 heat-set insert": "M3 heat-set insert",
   "grp--hardware--brass | M4 heat-set insert": "M4 heat-set insert",
   "grp--covers--pla_black | Knob": "Knob",
