@@ -1675,7 +1675,16 @@
    part_names, {material prefix: name}, name the parts under the pointer when the page has
    no map of its own (block 6), and explode.box against explode.rest_box, the boxes of the
    exploded and of the assembled pose, gives how much wider the view has to be for the
-   parts that fly out to stay in it. */
+   parts that fly out to stay in it.
+   THE FRAMING (2026-12-10). Where the parts file also has explode.focus_box, the box of the
+   parts that move over the whole clip (glb_focus_box.py), the camera goes to them while
+   they come apart: the target glides to the middle of that box and the lens closes, or
+   the camera backs off, until the box fills the view from the angle the camera stands
+   at, with the clip's own time and the smootherstep of its parts; put back, the camera
+   glides to the view it had before. Where the parts that move already fill most of the
+   view (a close-up of under 1/0.7), the view stays on the whole model and only opens by
+   the factor above, so nothing that stands still is cut. A hand that turns, carries or zooms the view stops
+   the glide where it is; Reset ends it. With reduced motion the camera jumps. */
 (function () {
   var ICON_EXPLODE =
     '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
@@ -1712,9 +1721,120 @@
         if (d.part_names) viewer.__partNames = d.part_names;
         var k = boxK(d.explode);
         if (k && !fixedK) K = k;
+        var f = d.explode && d.explode.focus_box;
+        if (!fixedK && f && f.length === 2) focus = f;
       }).catch(function () { /* no parts file: the chips name the parts */ });
     }
     var button = null, on = false, want = false, t = 0, dur = 0, raf = 0, last = 0;
+
+    /* THE FRAMING: the box of the parts that move, the view the model was whole in, the
+       glide in force, and the target and frame factor written last */
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var FILL = 0.84;       /* of the half height and the half width of the view */
+    var focus = null, held = null, cam = null, kAt = 1;
+    /* parts that already fill most of the view are not worth a close-up that would cut
+       what stands still around them: there the view only opens for the parts that fly */
+    var CLOSE = 0.7;
+    function three() {
+      var syms = Object.getOwnPropertySymbols(viewer);
+      for (var i = 0; i < syms.length; i++) {
+        if (syms[i].description === 'scene') return viewer[syms[i]];
+      }
+      return null;
+    }
+    function targetNow() {
+      var a = viewer.getAttribute('camera-target');
+      var p = (a || '').split(/\s+/).map(parseFloat);
+      if (p.length === 3 && !p.some(isNaN)) return p;
+      try { var v = viewer.getCameraTarget(); return [v.x, v.y, v.z]; } catch (e) { return [0, 0, 0]; }
+    }
+    /* the frame factor that fits the box around c, seen from where the camera stands now,
+       to FILL of the view: the corners are put in the frame of the camera, the target moved
+       to c and the distance kept, and the ratio of the tangents they need to the tangent of
+       the lens in force is how much the view has to close or open */
+    function fitK(c, k) {
+      var sc = three(), lens = sc && sc.getCamera ? sc.getCamera() : null, o = null;
+      try { o = viewer.getCameraOrbit(); } catch (e) { o = null; }
+      if (!lens || !o || !(lens.fov > 0) || !(o.radius > 0)) return k;
+      var a = o.theta - (viewer.turntableRotation || 0), p = o.phi, D = o.radius;
+      var sa = Math.sin(a), ca = Math.cos(a), sp = Math.sin(p), cp = Math.cos(p);
+      var eye = [c[0] + D * sp * sa, c[1] + D * cp, c[2] + D * sp * ca];
+      var fwd = [-sp * sa, -cp, -sp * ca], right = [ca, 0, -sa], up = [-sa * cp, sp, -ca * cp];
+      var aspect = lens.aspect > 0 ? lens.aspect : 1, need = 0, i, v, z;
+      for (i = 0; i < 8; i++) {
+        v = [focus[i & 1][0] - eye[0], focus[(i >> 1) & 1][1] - eye[1], focus[(i >> 2) & 1][2] - eye[2]];
+        z = v[0] * fwd[0] + v[1] * fwd[1] + v[2] * fwd[2];
+        if (z < D * 0.05) return k;   /* a corner behind the eye: leave the lens alone */
+        need = Math.max(need,
+          Math.abs(v[0] * up[0] + v[1] * up[1] + v[2] * up[2]) / z,
+          Math.abs(v[0] * right[0] + v[2] * right[2]) / (z * aspect));
+      }
+      return need > 0 ? k * need / FILL / Math.tan(lens.fov * Math.PI / 360) : k;
+    }
+    function put(c, k, text) {
+      if (text === undefined) text = c[0].toFixed(4) + 'm ' + c[1].toFixed(4) + 'm ' + c[2].toFixed(4) + 'm';
+      if (text === null) viewer.removeAttribute('camera-target');
+      else if (viewer.getAttribute('camera-target') !== text) viewer.setAttribute('camera-target', text);
+      /* the stage leaves out a change under 1e-4, so the last hair of a glide would stay:
+         one step off first, then the exact factor */
+      if (k !== kAt && Math.abs(k - kAt) < 2e-4) viewer.__stage.frame(k * 1.01);
+      kAt = k;
+      viewer.__stage.frame(k);
+      if (typeof viewer.jumpCameraToGoal === 'function') viewer.jumpCameraToGoal();
+    }
+    /* a glide from the camera as it stands to the box of the parts (apart) or back to the
+       view the model was whole in, over the time the clip still has to run */
+    function aim() {
+      cam = null;
+      if (!focus || !held || !viewer.__stage) return;
+      var from = { c: targetNow(), k: kAt }, to;
+      if (want) {
+        var c = [0, 1, 2].map(function (i) { return (focus[0][i] + focus[1][i]) / 2; });
+        to = { c: c, k: Math.max(0.02, fitK(c, kAt)) };
+        /* the view it was whole in, wider by what the parts file says the exploded box needs */
+        if (to.k > CLOSE * held.k) to = { c: held.c, k: held.k * K };
+      } else {
+        to = { c: held.c, k: held.k, text: held.text };
+      }
+      cam = { t0: t, t1: want ? dur : 0, from: from, to: to };
+      if (reduce) glide();
+    }
+    function glide() {
+      if (!cam) return;
+      var q = reduce || cam.t1 === cam.t0 ? 1 : Math.max(0, Math.min(1, (t - cam.t0) / (cam.t1 - cam.t0)));
+      var e = q * q * q * (q * (q * 6 - 15) + 10);
+      var f = cam.from, g = cam.to;
+      if (q >= 1) { put(g.c, g.k, g.text); cam = null; return; }
+      put([0, 1, 2].map(function (i) { return f.c[i] + (g.c[i] - f.c[i]) * e; }),
+          Math.exp(Math.log(f.k) + (Math.log(g.k) - Math.log(f.k)) * e));
+    }
+    /* a hand on the view stops the glide where it is: a turn or a carry, a zoom with the
+       wheel or the buttons, a render, Reset; a finger that only scrolls the page does not */
+    function letGo() { cam = null; }
+    viewer.addEventListener('hand-start', letGo);
+    viewer.addEventListener('pointerdown', function (event) {
+      if (event.pointerType !== 'touch') letGo();
+    }, true);
+    viewer.addEventListener('wheel', function (event) { if (event.ctrlKey) letGo(); }, true);
+    function fromTools(event) {
+      var b = event.target && event.target.closest ? event.target.closest('button, .shots li') : null;
+      if (b && b !== button) letGo();
+    }
+    win.addEventListener('pointerdown', function (event) {
+      if (event.target && event.target.closest && event.target.closest('.win-tools, .shots')) fromTools(event);
+    }, true);
+    win.addEventListener('keydown', function (event) {
+      if ((event.key === 'Enter' || event.key === ' ') && event.target && event.target.closest &&
+          event.target.closest('.win-tools, .shots')) fromTools(event);
+    }, true);
+    viewer.addEventListener('stage-reset', function () {
+      cam = null;
+      if (!on || !held) return;
+      /* Reset is the view the model was whole in, with the model still apart: the block of
+         the clip has written its own target already, a model without a clip gets it here */
+      if (!clip) put(held.c, held.k, held.text);
+      kAt = held.k;
+    });
 
     function label() {
       if (!button) return;
@@ -1737,6 +1857,10 @@
       t = 0;
       on = true;
       if (viewer.__stage) viewer.__stage.hold();
+      /* the view the model is whole in, which the camera comes back to */
+      kAt = viewer.__frame && viewer.__frame.k > 0 ? viewer.__frame.k : 1;
+      held = { text: viewer.getAttribute('camera-target'), c: targetNow(), k: kAt };
+      cam = null;
       apart(true);
     }
     function leave() {
@@ -1745,10 +1869,19 @@
       on = false;
       want = false;
       t = 0;
+      /* whole again: the camera stands where it stood before, whatever stopped the glide */
+      cam = null;
+      if (focus && held && viewer.__stage) put(held.c, held.k, held.text);
+      held = null;
       if (clip) {
         viewer.animationName = clip;
         try { viewer.pause(); } catch (e) { /* not ready */ }
         if (viewer.__clip) viewer.__clip.assemble();
+        /* the element takes the clip back in on its next update, at the clip's first frame:
+           the rest pose is written once more when it has */
+        (viewer.updateComplete || Promise.resolve()).then(function () {
+          if (!on && viewer.__clip && viewer.animationName === clip) viewer.__clip.assemble();
+        });
       } else {
         viewer.currentTime = 0;
         if (viewer.__stage) viewer.__stage.frame(1);
@@ -1761,7 +1894,8 @@
       last = now;
       t = Math.max(0, Math.min(dur, t + (want ? step : -step)));
       viewer.currentTime = Math.max(0, Math.min(t, dur - 1e-3));
-      if (viewer.__stage) viewer.__stage.frame(1 + (K - 1) * (dur > 0 ? t / dur : 0));
+      if (focus) glide();
+      else if (viewer.__stage) viewer.__stage.frame(1 + (K - 1) * (dur > 0 ? t / dur : 0));
       if (want && t >= dur) { raf = 0; return; }
       if (!want && t <= 0) { raf = 0; leave(); return; }
       raf = window.requestAnimationFrame(tick);
@@ -1769,6 +1903,7 @@
     function go() {
       dur = viewer.duration || 0;
       if (!(dur > 0)) { leave(); return; }
+      aim();
       if (!raf) { last = window.performance.now(); raf = window.requestAnimationFrame(tick); }
     }
     function toggle() {

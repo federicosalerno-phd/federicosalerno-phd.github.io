@@ -13,7 +13,7 @@
     -0.1719
    ],
    [
-    0.6647,
+    0.6644,
     0.4838,
     0.4922
    ]
@@ -25,9 +25,21 @@
     -0.1719
    ],
    [
-    0.6647,
+    0.6644,
     0.4838,
     0.4922
+   ]
+  ],
+  "focus_box": [
+   [
+    -0.0597,
+    0.087,
+    0.0047
+   ],
+   [
+    0.0241,
+    0.1621,
+    0.1013
    ]
   ]
  },
@@ -73,7 +85,7 @@
   "tool--new--tools--painted as built grip | Hex key": "Hex key",
   "tool--old--tools--painted as built steel | Hex key": "Hex key",
   "tool--old--tools--painted as built grip | Hex key": "Hex key",
-  "grp--mandible--painted as built printed bone | Mandible": "Mandible",
+  "grp--mandible--painted as built printed bone ghost | Mandible": "Mandible",
   "tool--spheres.old--marker--painted as built passive sphere | Passive sphere array": "Passive sphere array",
   "grp--ar--painted as built number disc | Saved landmark number": "Saved landmark number",
   "grp--ar--painted as built number | Saved landmark number": "Saved landmark number",
@@ -204,7 +216,6 @@
   "tool--new--guide--polished steel | Ball joint 3": "Ball joint 3",
   "tool--new--guide--polished steel | Adjusting screw 3": "Adjusting screw 3",
   "tool--spheres.new--marker--painted as built passive sphere | Passive sphere array": "Passive sphere array",
-  "grp--virtual--painted as built face registered | Virtual face": "Virtual face",
   "grp--virtual--painted as built next point | Next landmark": "Next landmark",
   "tool--old--virtual--painted as built planned plane | Planned cutting planes": "Planned cutting planes",
   "tool--wheels--virtual--painted as built planned plane | Planned cutting planes": "Planned cutting planes",
