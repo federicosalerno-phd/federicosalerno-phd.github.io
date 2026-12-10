@@ -13,19 +13,19 @@
     -0.35
    ],
    [
-    0.182,
+    0.422,
     0.51,
     0.35
    ]
   ],
   "box": [
    [
-    -0.1949,
+    -0.2489,
     -0.1507,
     -0.4815
    ],
    [
-    0.2097,
+    0.5172,
     0.5788,
     0.4815
    ]
@@ -38,8 +38,25 @@
   "grp--arm--": "Arm",
   "grp--wrist--": "Wrist",
   "grp--camera--": "Camera",
-  "grp--spheres--": "Reflective spheres",
+  "grp--spheres--": "Calibration spheres",
   "grp--ar--": "Drawn overlay",
+  "grp--scanner--": "3D scanner {S}",
+  "grp--envelope--": "Working envelope of the tip (indicative)",
+  "grp--frame--painted as built glass": "Reflective sphere of the world triplet",
+  "grp--wrist--painted as built glass": "Reflective sphere of the tool triplet",
+  "grp--camera--painted as built glass": "Reflective sphere of the camera triplet",
+  "grp--ar--painted as built axis": "Axis of a frame (x red, y green, z blue)",
+  "grp--ar--painted as built origin": "Origin of a frame, fitted centre of a sphere",
+  "grp--ar--painted as built arrow scanner": "Transformation from the 3D scans",
+  "grp--ar--painted as built arrow calculated": "Calculated transformation",
+  "grp--ar--painted as built arrow cad": "Transformation from the CAD",
+  "grp--ar--painted as built arrow ground truth": "Ground truth: the tool in the lens frame",
+  "grp--ar--painted as built scan light": "Light of the 3D scanner",
+  "grp--ar--painted as built envelope": "Working envelope of the tip (indicative)",
+  "grp--ar--painted as built line": "Path of the tip",
+  "grp--ar--painted as built point": "Tip in a static configuration",
+  "grp--ar--painted as built badge": "Name",
+  "grp--ar--painted as built name": "Name",
   "tool--cubic-aruco--": "Cubic ArUco pointer",
   "tool--cylinder-target--": "Cylinder target pointer",
   "tool--image-target--": "Image target pointer",
