@@ -13,7 +13,7 @@
     -0.35
    ],
    [
-    0.422,
+    0.3979,
     0.51,
     0.35
    ]
@@ -25,9 +25,21 @@
     -0.35
    ],
    [
-    0.422,
+    0.3979,
     0.6352,
     0.35
+   ]
+  ],
+  "focus_box": [
+   [
+    -0.051,
+    -0.0,
+    -0.3465
+   ],
+   [
+    0.0574,
+    0.6352,
+    0.3289
    ]
   ]
  },
@@ -55,8 +67,6 @@
   "grp--ar--painted as built envelope": "Working envelope of the tip",
   "grp--ar--painted as built line": "Path of the tip",
   "grp--ar--painted as built point": "Tip in a static configuration",
-  "grp--ar--painted as built badge": "Name",
-  "grp--ar--painted as built name": "Name",
   "tool--cubic-aruco--": "Cubic ArUco pointer",
   "tool--cylinder-target--": "Cylinder target pointer",
   "tool--image-target--": "Image target pointer",
@@ -103,7 +113,8 @@
   "grp--carriage--color-8 | Servo of the first joint (MG996R)": "Servo of the first joint (MG996R)",
   "grp--carriage--color-9 | Servo of the first joint (MG996R)": "Servo of the first joint (MG996R)",
   "grp--carriage--color-10 | Servo of the first joint (MG996R)": "Servo of the first joint (MG996R)",
-  "grp--carriage--matte rubber | Servo of the first joint (MG996R)": "Servo of the first joint (MG996R)"
+  "grp--carriage--matte rubber | Servo of the first joint (MG996R)": "Servo of the first joint (MG996R)",
+  "grp--ar--painted as built label": "Name of a transformation"
  },
  "match": "the longest key that starts the material name"
 }
