@@ -1948,7 +1948,6 @@ model-viewer.is-apart .hs{display:none}
   --sch-line-a:1.6;                 /* an accent line, a ring, a link */
   --sch-dash:4 3;                   /* what is drawn and not there: a fit, a plan, a path */
 }
-main:not(.rp){--sch-fs:11px;--sch-fs-t:12.5px}  /* pages not yet on the skeleton keep the old label size */
 .sch{margin:var(--sp-3) 0}
 .sch svg{display:block;width:100%;max-width:var(--sch-w);height:auto;overflow:visible}
 .sch text{font-family:var(--font)}
