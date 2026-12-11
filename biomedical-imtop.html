@@ -357,10 +357,14 @@
 /* Try it (2026-12-11): the printed patch bent by the visitor, from flat, as the paper prints it, to the curve of the
    sole, the concept of this page. In the chip column under its own .parts-t, the controls of every Try it (.try,
    2026-12-11 comparison pass): the name, a row of a step down, the value in % and a step up (steps of 10), the
-   readout (.try-out) and Reset. It moves the clip Build between two of its own times, both in script.imtop-try: the
+   readout (.try-out) and Reset. Block 13 of model-stage.js turns the row into a thumbwheel, which writes the value
+   in tenths of a percent and reads it back from the field: the field keeps that fraction, so a slow drag adds up and
+   the bend follows it continuously; only the readout is rounded to the whole percent. It moves the clip Build between two of its own times, both in script.imtop-try: the
    moment the flat patch touches the sole in the middle of the wound, and the moment it has taken the curve; the
-   section of the sole at the wound, beside the foot, shows the same patch bending. The time follows the value at
-   most VMAX of the way a second and AMAX a second squared, so a move starts and stops softly. Play, the cursor of
+   section of the sole at the wound, beside the foot, shows the same patch bending. The time follows the value as a
+   critically damped spring (OMEGA), at most VMAX of the way a second and AMAX a second squared, so a move starts and
+   stops softly, and a drag, which moves the value by small steps, gives one even motion rather than a start and a
+   stop at every step. Play, the cursor of
    the clip, a card of the stages or Explode give the window back to the clip, and so does Reset. Asked for reduced
    motion, it is set at once. Written by drafts/research/tools/imtop_try.py, from drafts/research/src/imtop/page/try.js. */
 (function () {
@@ -372,7 +376,7 @@
   if (!viewer || !col) return;
   var CLIP = D.clip, T0 = D.flat, T1 = D.curved;
   var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var VMAX = 1.25, AMAX = 4.0;
+  var OMEGA = 18, VMAX = 1.25, AMAX = 10;
   var u = 0, v = 0, goal = 0, active = false, raf = 0, last = 0, built = false;
   var title, box, field, down, up, out, reset;
 
@@ -398,8 +402,9 @@
   }
   function slider() {
     if (!field) return;
-    var p = Math.round(goal * 100);
-    if (document.activeElement !== field) field.value = String(p);
+    var p = goal * 100, f = parseFloat(field.value);
+    /* the value as the wheel or the visitor wrote it stays; a step or Reset writes its own, to a tenth */
+    if (document.activeElement !== field && !(isFinite(f) && Math.abs(f - p) < 0.005)) field.value = String(Math.round(p * 10) / 10);
     down.disabled = p <= 0;
     up.disabled = p >= 100;
   }
@@ -423,14 +428,15 @@
     raf = 0;
     var dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
     last = now;
-    var d = goal - u;
     if (REDUCED) { u = goal; v = 0; }
     else {
-      var want = (d < 0 ? -1 : 1) * Math.min(VMAX, Math.sqrt(2 * AMAX * Math.abs(d)));
-      var lim = AMAX * dt;
-      v += Math.max(-lim, Math.min(lim, want - v));
-      u += v * dt;
-      if ((goal - u) * d <= 0 || (Math.abs(goal - u) < 1e-3 && Math.abs(v) < 0.05)) { u = goal; v = 0; }
+      /* four substeps, so a long frame stays stable */
+      for (var i = 0, h = dt / 4; i < 4; i++) {
+        var a = OMEGA * OMEGA * (goal - u) - 2 * OMEGA * v;
+        v = Math.max(-VMAX, Math.min(VMAX, v + Math.max(-AMAX, Math.min(AMAX, a)) * h));
+        u = Math.max(0, Math.min(1, u + v * h));
+      }
+      if (Math.abs(goal - u) < 1e-4 && Math.abs(v) < 1e-3) { u = goal; v = 0; }
     }
     paint();
     if (u !== goal || v !== 0) raf = window.requestAnimationFrame(tick);
