@@ -3499,7 +3499,7 @@ function chipName(c) {
         var lim = limits(set, i);
         var name = document.createElement('span');
         name.className = 'try-n';
-        name.textContent = inp.name + ', ' + word;
+        name.textContent = inp.name;
         var row = document.createElement('div'), wheel = !isStep(set);
         row.className = 'try-row';
         row.setAttribute('data-control', wheel ? 'wheel' : 'step');
@@ -3526,6 +3526,13 @@ function chipName(c) {
         field.setAttribute('data-digits', '0');
         field.setAttribute('data-sign', 'always');
         field.setAttribute('data-home', '0');
+        /* the row shows the travel in mm from the planned setting, not the clicks (2026-12-12, guide): block 13
+           reads field.__show; the field still holds the clicks or degrees the controls step by */
+        field.setAttribute('data-unit', 'mm');
+        field.__show = function (v) {
+          var mm = (stroke(set, i, v) - stroke(set, i, 0)), t = Math.abs(mm).toFixed(2);
+          return Number(t) === 0 ? t : (mm < 0 ? '\u2212' : '+') + t;
+        };
         field.setAttribute('aria-label', inp.name + ', ' + word + ' from the planned setting, ' + lim[0] + ' to ' + lim[1]);
         field.addEventListener('change', function () {
           var v = parseFloat(field.value);
@@ -3541,10 +3548,10 @@ function chipName(c) {
         box.appendChild(row);
         rows.push({ field: field, down: down, up: up });
       });
+      /* no reader under the rows (2026-12-12): each row carries its mm; the element stays detached, so the stop
+         note and the aria text are still kept up to date */
       out = document.createElement('div');
       out.className = 'try-out';
-      out.setAttribute('role', 'status');
-      box.appendChild(out);
       var reset = document.createElement('button');
       reset.type = 'button';
       reset.className = 'mv-part';
@@ -3933,6 +3940,7 @@ function chipName(c) {
     function text() {
       var v = value();
       if (field.type !== 'number' || v === null) return raw();
+      if (typeof field.__show === 'function') return field.__show(v);
       var t = Math.abs(v).toFixed(digits()), zero = Number(t) === 0;
       if (v < 0 && !zero) return '−' + t;
       return (v > 0 && !zero && field.getAttribute('data-sign') === 'always' ? '+' : '') + t;
@@ -4278,8 +4286,12 @@ function chipName(c) {
     var parts = Array.prototype.map.call(svg.querySelectorAll('[data-a]'), function (el) {
       var o = (el.getAttribute('data-o') || '0 0').split(/[\s,]+/).map(Number);
       var p = { el: el, a: el.getAttribute('data-a'), k: keys(el), o: o, t0: el.getAttribute('transform') || '',
-                op: el.style.opacity, len: 0 };
-      if (p.a === 'draw' && el.getTotalLength) { try { p.len = el.getTotalLength(); } catch (e) { p.len = 0; } }
+                op: el.style.opacity, strokes: [] };
+      /* draw: the element itself when it is a stroke, else every stroke inside the group (fig_sch.ANIM writes a <g>) */
+      if (p.a === 'draw') {
+        var list = el.getTotalLength && el.tagName.toLowerCase() !== 'g' ? [el] : Array.prototype.slice.call(el.querySelectorAll('path, line, polyline, polygon, circle, ellipse, rect'));
+        list.forEach(function (x) { var L = 0; try { L = x.getTotalLength(); } catch (e) { L = 0; } if (L > 0) p.strokes.push([x, L]); });
+      }
       return p;
     }).filter(function (p) { return p.k.length; });
     if (!parts.length) { btn.hidden = true; return; }
@@ -4290,9 +4302,12 @@ function chipName(c) {
         if (p.a === 'rot') p.el.setAttribute('transform', (p.t0 ? p.t0 + ' ' : '') + 'rotate(' + v[0].toFixed(3) + ' ' + p.o[0] + ' ' + p.o[1] + ')');
         else if (p.a === 'mov') p.el.setAttribute('transform', (p.t0 ? p.t0 + ' ' : '') + 'translate(' + v[0].toFixed(3) + ' ' + (v[1] || 0).toFixed(3) + ')');
         else if (p.a === 'fade') p.el.style.opacity = Math.max(0, Math.min(1, v[0])).toFixed(3);
-        else if (p.a === 'draw' && p.len) {
-          p.el.style.strokeDasharray = p.len.toFixed(2) + ' ' + p.len.toFixed(2);
-          p.el.style.strokeDashoffset = (p.len * (1 - Math.max(0, Math.min(1, v[0])))).toFixed(2);
+        else if (p.a === 'draw') {
+          var f = 1 - Math.max(0, Math.min(1, v[0]));
+          p.strokes.forEach(function (x) {
+            x[0].style.strokeDasharray = x[1].toFixed(2) + ' ' + x[1].toFixed(2);
+            x[0].style.strokeDashoffset = (x[1] * f).toFixed(2);
+          });
         }
       });
     }
@@ -4300,8 +4315,7 @@ function chipName(c) {
       parts.forEach(function (p) {
         if (p.t0) p.el.setAttribute('transform', p.t0); else p.el.removeAttribute('transform');
         p.el.style.opacity = p.op || '';
-        p.el.style.strokeDasharray = '';
-        p.el.style.strokeDashoffset = '';
+        p.strokes.forEach(function (x) { x[0].style.strokeDasharray = ''; x[0].style.strokeDashoffset = ''; });
       });
     }
     function stop() {
