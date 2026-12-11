@@ -1682,13 +1682,15 @@
       B.target = B.brand.offsetWidth;
     }
     function bandGeom() {
-      var k = B.k, H = D.h * k, th = V.th * k, s = V.sl * k, j = V.jn * k, w = s + 2 * j;
+      /* the joints are cut back by j along each edge (SPEC); the flat runs either side of the
+         slope are 2j long, so the cut is never clamped to half a run and the rounding shows */
+      var k = B.k, H = D.h * k, th = V.th * k, s = V.sl * k, j = V.jn * k, e = 2 * j, w = s + 2 * e;
       B.taper.style.width = w + 'px';
       B.taper.style.display = w > 0 ? '' : 'none';
       if (w > 0) {
         B.taper.style.clipPath = 'path("' + roundedPolyPath([
           { x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: th },
-          { x: j + s, y: th, r: j }, { x: j, y: H, r: j }, { x: 0, y: H }]) + '")';
+          { x: e + s, y: th, r: j }, { x: e, y: H, r: j }, { x: 0, y: H }]) + '")';
       }
       B.thin.style.height = th + 'px';
       dims.r.style.transform = 'scaleY(' + (th / H) + ')';
@@ -1704,9 +1706,9 @@
       $('anat-reset').disabled = V.th === D.th && V.sl === D.sl && V.jn === D.jn;
     }
     function bandPlace() {
-      var k = B.k, j = V.jn * k, s = V.sl * k, x = Math.max(0, B.x);
-      B.thick.style.transform = 'scaleX(' + (Math.max(0, x - j) / B.W) + ')';
-      B.taper.style.transform = 'translateX(' + (x - j) + 'px)';
+      var k = B.k, e = 2 * V.jn * k, s = V.sl * k, x = Math.max(0, B.x);
+      B.thick.style.transform = 'scaleX(' + (Math.max(0, x - e) / B.W) + ')';
+      B.taper.style.transform = 'translateX(' + (x - e) + 'px)';
       dims.a.style.transform = 'scaleX(' + x + ')';
       dims.a1.style.transform = 'translateX(' + (x - 1) + 'px)';
       dims.al.style.transform = 'translateX(' + (x / 2 - B.wa / 2) + 'px)';
