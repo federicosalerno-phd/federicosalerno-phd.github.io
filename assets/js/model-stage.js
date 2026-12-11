@@ -3551,7 +3551,6 @@ function chipName(c) {
       reset.type = 'button';
       reset.className = 'mv-part';
       reset.textContent = 'Reset';
-      reset.setAttribute('aria-pressed', 'false');
       reset.setAttribute('aria-label', 'Back to the planned setting');
       reset.addEventListener('click', function () {
         var st = stateOf(setName);
@@ -3769,8 +3768,11 @@ function chipName(c) {
    min, max, disabled) the row follows in that call too. Nothing moves after the hand stops.
    window.tryControls.scan(root) makes the rows of a root that is not a chip column. */
 (function () {
-  var PITCH = 5;            /* px between two ridges in the middle of the wheel: a ridge, a step */
-  var MARK = 5;             /* every fifth ridge is the lighter one */
+  var PITCH = 5;            /* px between two grooves in the middle of the wheel: a groove, a step */
+  var MARK = 5;             /* every fifth groove is twice as wide: what the eye follows */
+  var ARC = 62 * Math.PI / 180;  /* the slot shows this much of the cylinder each side of its
+                               middle, as a wheel standing out of a panel: the grooves close up
+                               toward the two ends and the ends cut them off */
   var HOLD_MS = 380;        /* a button held this long starts to repeat */
   var REPEAT_MS = 70;       /* then a step every this long */
   var NOTCH = 100;          /* what a notch of a mouse wheel scrolls, px: a step */
@@ -3822,7 +3824,7 @@ function chipName(c) {
     unit.className = 'try-u';
     out.appendChild(figs);
     out.appendChild(unit);
-    var wheel = null, ribs = [], R = 0, dth = 0, res = 0, note = null, drag = null;
+    var wheel = null, ribs = [], R = 0, HALFW = 0, dth = 0, res = 0, note = null, drag = null;
 
     function raw() { return VAL && VAL.get ? VAL.get.call(field) : field.value; }
     function setRaw(x) { if (VAL && VAL.set) VAL.set.call(field, x); else field.value = x; }
@@ -3854,30 +3856,35 @@ function chipName(c) {
       if (v < 0 && !zero) return '−' + t;
       return (v > 0 && !zero && field.getAttribute('data-sign') === 'always' ? '+' : '') + t;
     }
-    /* the ridges, where the cylinder has them for the value and for what the hand holds of the next change */
+    /* the grooves, where the cylinder has them for the value and for what the hand holds of the
+       next change. Each is a line of whole device pixels on a whole device pixel, so it is as
+       sharp at 125% as at 100% and never shimmers while it moves */
     function turn() {
       if (!ribs.length) return;
       var v = value(), ph = (v === null ? 0 : v / stepOf()) + res;
-      var k0 = Math.ceil(ph - HALF / dth + 1e-9);
+      var dpr = window.devicePixelRatio || 1, line = Math.max(1, Math.round(dpr)) / dpr;
+      var k0 = Math.ceil(ph - ARC / dth + 1e-9);
       for (var j = 0; j < ribs.length; j++) {
-        var k = k0 + j, th = (k - ph) * dth, el = ribs[j], c = Math.cos(th);
-        if (th >= HALF || c < 0.03) {
+        var k = k0 + j, th = (k - ph) * dth, el = ribs[j];
+        if (th >= ARC) {
           if (el.__o !== 0) { el.__o = 0; el.style.opacity = '0'; }
           continue;
         }
-        el.__o = 1;
-        el.style.transform = 'translate3d(' + (R - R * Math.sin(th)).toFixed(2) + 'px,0,0) scaleX(' + c.toFixed(3) + ')';
-        el.style.opacity = c.toFixed(3);
-        var mark = ((k % MARK) + MARK) % MARK === 0;
-        if (el.__m !== mark) { el.__m = mark; el.classList.toggle('is-mark', mark); }
+        var wide = (((k % MARK) + MARK) % MARK === 0 ? 2 : 1) * line;
+        var x = Math.round((HALFW - R * Math.sin(th) - wide / 2) * dpr) / dpr;
+        var o = (0.45 + 0.55 * Math.cos(th)).toFixed(2);
+        if (el.__x !== x) { el.__x = x; el.style.left = x + 'px'; }
+        if (el.__w !== wide) { el.__w = wide; el.style.width = wide + 'px'; }
+        if (el.__o !== o) { el.__o = o; el.style.opacity = o; }
       }
     }
     function measure() {
       var w = wheel.clientWidth;
       if (!w) return false;
-      R = w / 2;
+      HALFW = w / 2;
+      R = HALFW / Math.sin(ARC);
       dth = PITCH / R;
-      var n = Math.ceil(Math.PI / dth) + 1;
+      var n = Math.ceil(2 * ARC / dth) + 1;
       while (ribs.length < n) {
         var s = document.createElement('span');
         s.className = 'try-rib';

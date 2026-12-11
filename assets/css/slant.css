@@ -146,7 +146,6 @@
                                        five columns in the reading column, small tiles */
   --ring:2px;                       /* focus ring, inset, keyboard only */
   --wheel-w:calc(var(--chip-w) / 2);  /* the window of a wheel (try it): half a chip, the value beside it */
-  --wheel-rib:1.5px;                /* a ridge of its knurl, in the middle of the window */
 
   /* ---- metrics: time. A hover is a colour change, plus the one motion ---- */
   --t:120ms;
@@ -1462,17 +1461,24 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 .try-u{margin-left:.4em;color:var(--text-3)}
 .try-u.is-tight{margin-left:0}
 .try-row.is-off .try-num{color:var(--text-4)}
-/* the wheel: the window, then the value. The ridges (.try-rib) are placed by the script at
-   x = R sin(angle) and thinned by cos(angle), so they crowd and fade toward the two sides as on
-   a cylinder; every fifth one is lighter. No travel, no fill, no ends */
+/* the wheel: a short slot, then the value. Behind the slot a knurled cylinder seen edge on:
+   its body is the shading of a cylinder lit from the front, three fills between the control
+   fill and a step toward text-4, and its grooves (.try-rib) are thin lines of the page's
+   fill, placed by the script at x = R sin(angle): they close up toward the two ends, where
+   the slot cuts them off, and every fifth one is twice as wide. Under the pointer, under the
+   hand and with the keyboard focus the body is one step lighter. No travel, no fill, no ends:
+   nothing here says how far the value can go, the note of the stop does when it is reached */
 .try-row.is-wheel{grid-template-columns:var(--wheel-w) minmax(0,1fr);gap:var(--sp-2)}
 .try-row.is-wheel .try-num{text-align:left}
 .try-wheel{
+  --wheel-c:color-mix(in srgb,var(--text-4) 30%,var(--control-hover));
+  --wheel-m:color-mix(in srgb,var(--text-4) 8%,var(--control-hover));
+  --wheel-e:var(--control);
   position:relative;
   height:var(--chip-h);
   overflow:hidden;
   border-radius:var(--r-xs);
-  background:linear-gradient(90deg,var(--surface-0) 0,var(--control) 24%,var(--control-hover) 50%,var(--control) 76%,var(--surface-0) 100%);
+  background:linear-gradient(90deg,var(--wheel-e) 0,var(--wheel-m) 20%,var(--wheel-c) 50%,var(--wheel-m) 80%,var(--wheel-e) 100%);
   cursor:ew-resize;
   touch-action:pan-y;
   -webkit-user-select:none;
@@ -1483,24 +1489,41 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   position:absolute;
   top:0;
   bottom:0;
-  left:calc(var(--wheel-rib) / -2);
-  width:var(--wheel-rib);
-  background:var(--text-4);
+  left:0;
+  width:1px;
+  background:var(--surface-0);
   opacity:0;
   pointer-events:none;
-  transition:background-color var(--t);
 }
-.try-rib.is-mark{background:var(--text-2)}
 @media (hover:hover){
-  .try-row.is-wheel:not(.is-off) .try-wheel:hover .try-rib{background:var(--text-3)}
-  .try-row.is-wheel:not(.is-off) .try-wheel:hover .try-rib.is-mark{background:var(--text-1)}
+  .try-row.is-wheel:not(.is-off) .try-wheel:hover{
+    --wheel-c:color-mix(in srgb,var(--text-4) 46%,var(--control-hover));
+    --wheel-m:color-mix(in srgb,var(--text-4) 18%,var(--control-hover));
+    --wheel-e:var(--control-active);
+  }
 }
-.try-row.is-turning .try-rib{background:var(--text-3)}
-.try-row.is-turning .try-rib.is-mark{background:var(--text-1)}
-.try-wheel:focus-visible{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
-.try-row.is-off .try-wheel{cursor:default}
-.try-row.is-off .try-rib,
-.try-row.is-off .try-rib.is-mark{background:var(--control-hover)}
+.try-row.is-turning .try-wheel,
+.try-wheel:focus-visible{
+  --wheel-c:color-mix(in srgb,var(--text-4) 46%,var(--control-hover));
+  --wheel-m:color-mix(in srgb,var(--text-4) 18%,var(--control-hover));
+  --wheel-e:var(--control-active);
+}
+/* the ring of the keyboard focus, over the grooves */
+.try-wheel:focus-visible::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  box-shadow:inset 0 0 0 var(--ring) var(--accent-text);
+  pointer-events:none;
+}
+.try-row.is-off .try-wheel{
+  --wheel-c:var(--control);
+  --wheel-m:var(--control);
+  --wheel-e:var(--control);
+  cursor:default;
+}
+.try-row.is-off .try-rib{background:var(--surface-2)}
 .try-out{
   margin-top:6px;
   font:500 10px/1.45 var(--font-mono);
@@ -1516,6 +1539,11 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 .try-stop[hidden],
 .try-stop:empty{display:none}
 .try .mv-part{margin-top:4px}
+/* an action of a try (Reset, Release) is a capsule with its word in the middle and no dot:
+   a dot says on or off, and an action is neither. One that does keep a state (aria-pressed)
+   is a switch and keeps the dot */
+.try .mv-part:not([aria-pressed]){padding:0 var(--sp-2);text-align:center}
+.try .mv-part:not([aria-pressed])::before{content:none}
 /* a choice (a surface, a pose, a state of the scene) is a .surf chip under its .try-n name: one
    under the other beside the model, two to a row when the column is under it. Every choice of
    the chip column, here or a group of its own (.ptr), shows the one chosen in the accent and
