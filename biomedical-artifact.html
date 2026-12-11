@@ -502,8 +502,6 @@
   field.step = '1';
   field.value = '1';
   field.disabled = true;
-  field.setAttribute('data-stop-min', 'First point of the surface');
-  field.setAttribute('data-stop-max', 'Last point of the surface');
   field.setAttribute('aria-label', 'Point within the surface');
   field.addEventListener('change', function () {
     var gi = groupOf(at.k), v = parseInt(field.value, 10);
@@ -527,7 +525,7 @@
 
   function fmt(v) {
     var s = Math.abs(v).toFixed(1);
-    return ('        ' + ((v < 0 && Number(s) !== 0) ? '−' : '+') + s).slice(-8) + ' mm';
+    return ((v < 0 && Number(s) !== 0) ? '−' : '') + s;
   }
   function show() {
     var g = at, gi = groupOf(g.k);
@@ -537,19 +535,16 @@
       field.max = String(SIZE[gi]);
       field.value = String(g.k - GROUPS[gi][1] + 1);
     } else field.value = '1';
-    /* the readout: what is read in plain, the result in bold last */
-    var head1 = g.park ? 'On the board' : g.name[0] === 'L' ? 'Reference ' + g.name : 'Point ' + g.name + ' of 36';
+    /* the readout (contract 4.5, REVIEW_2 C5): at most two rows, what the point is, then its coordinates in the local
+       frame as the result; nothing the stepper already shows, no state sentence */
     var REF = { L1: 'origin of the local frame', L2: 'on the x axis', L3: 'in the xy plane' };
-    out.textContent = head1 + '\n' + (g.park ? 'choose a surface' : REF[g.name] || g.surf) + '\n';
-    var fig;
+    var head1 = g.park ? 'On the board' : g.name[0] === 'L' ? g.name + ', ' + REF[g.name] : 'Point ' + g.name + ' of 36, ' + g.surf;
+    out.textContent = head1;
     if (!g.park) {
-      fig = 'x' + fmt(g.xyz[0]) + '\ny' + fmt(g.xyz[1]) + '\nz' + fmt(g.xyz[2]);
-      out.setAttribute('aria-label', head1 + ', ' + g.surf + ', in the local frame: x ' + g.xyz[0].toFixed(1) + ', y ' + g.xyz[1].toFixed(1) + ', z ' + g.xyz[2].toFixed(1) + ' mm');
-    } else {
-      fig = 'x       –\ny       –\nz       –';
-      out.setAttribute('aria-label', 'The pointer is on the board');
-    }
-    out.appendChild(make('b', '', fig));
+      out.appendChild(document.createTextNode('\n'));
+      out.appendChild(make('b', '', 'x ' + fmt(g.xyz[0]) + ', y ' + fmt(g.xyz[1]) + ', z ' + fmt(g.xyz[2]) + ' mm'));
+      out.setAttribute('aria-label', head1 + ', in the local frame: x ' + g.xyz[0].toFixed(1) + ', y ' + g.xyz[1].toFixed(1) + ', z ' + g.xyz[2].toFixed(1) + ' mm');
+    } else out.setAttribute('aria-label', 'The pointer is on the board');
     viewer.classList.toggle('is-tried', !g.park);
     win.classList.toggle('is-tried', !g.park);
   }

@@ -102,7 +102,7 @@
 <main class="wrap rp">
   <header>
     <a class="back" href="/biomedical.html">Back to Research and tools</a>
-    <p class="kind">AI segmentation &#183; Image to print</p>
+    <p class="kind">AI segmentation &#183; image to print</p>
     <h1>From one calibrated photograph to a printable wound patch</h1>
     <p class="lede">IMTOP turns one photograph of a diabetic foot ulcer, with a reference of known length in view, into a patient-specific patch ready to print.</p>
     <p class="meta">Computers, 2026</p>
@@ -282,9 +282,9 @@
   function readout() {
     if (!out) return;
     var p = value(), lines = [];
-    if (RELIEF) lines.push('Rise  ' + (RELIEF * p / 100).toFixed(1) + ' of ' + RELIEF.toFixed(1) + ' mm');
+    if (RELIEF) lines.push('Rise ' + (RELIEF * p / 100).toFixed(1) + ' of ' + RELIEF.toFixed(1) + ' mm');
     out.textContent = lines.length ? lines.join('\n') + '\n' : '';
-    out.appendChild(make('b', '', p <= 0 ? 'Flat, as in the paper' : p >= 100 ? 'Curved to the sole' : 'Bent ' + Math.round(p) + '%'));
+    out.appendChild(make('b', '', p <= 0 ? 'Flat, as in the paper' : p >= 100 ? 'Curved to the sole, a concept' : 'Bent ' + Math.round(p) + '%'));
   }
   /* the pose: the clip at the time of the value, pins away while the model is not in its rest pose */
   function paint() {
@@ -363,8 +363,6 @@
     field.value = String(HOME);
     field.setAttribute('data-unit', '%');
     field.setAttribute('data-home', String(HOME));
-    field.setAttribute('data-stop-min', 'Flat, as the paper prints it');
-    field.setAttribute('data-stop-max', 'The curve of the sole, a concept');
     field.setAttribute('aria-label', 'Bend of the patch in percent, from flat (0) to the curve of the sole (100)');
     field.addEventListener('change', changed);
     row.appendChild(field);
