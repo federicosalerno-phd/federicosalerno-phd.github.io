@@ -14,7 +14,7 @@
   <meta property="og:image" content="https://federicosalerno.phd/assets/tools/slantui/shot-grid.png" />
   <meta property="og:image:width" content="820" />
   <meta property="og:image:height" content="820" />
-  <meta property="og:image:alt" content="Two SlantUI windows, one in the Slate Light palette behind one in Teal Dark" />
+  <meta property="og:image:alt" content="Two SlantUI windows, one in the Slate light palette behind one in Teal dark" />
   <meta name="twitter:card" content="summary" />
   <title>SlantUI, Federico Salerno</title>
   <script type="application/ld+json">
@@ -79,7 +79,7 @@
        .row, .note and .block are the site's). The values are SlantUI's (metrics.css,
        components.css, layout.css, splash.py), each named once in :root. */
     :root{
-      /* the twelve roles slant.css does not carry, at their Teal Dark values (SlantUI
+      /* the twelve roles slant.css does not carry, at their Teal dark values (SlantUI
          palettes.css:94-136): with them all 31 are here, and the palette switch rewrites every one */
       --ok:#2F7A46;
       --warn:#8F6410;
@@ -1032,7 +1032,7 @@
 
 <main class="wrap rp">
   <header class="intro">
-    <a class="back" href="/biomedical.html">Back to Research and tools</a>
+    <a class="back" href="/biomedical.html">Back to research and tools</a>
     <p class="kind">Software &#183; Python UI library</p>
     <h1>SlantUI</h1>
     <p class="lede">The interface library this site is drawn from.</p>
@@ -1108,16 +1108,16 @@
       <div class="spc" id="palettes">
         <p class="sec-lbl">Palettes</p>
         <div class="pals" role="group" aria-label="Palette">
-          <button type="button" class="pal" data-pal="teal-dark" aria-pressed="true"><i></i><span>Teal Dark</span></button>
-          <button type="button" class="pal" data-pal="gold-dark" aria-pressed="false"><i></i><span>Gold Dark</span></button>
-          <button type="button" class="pal" data-pal="gold-light" aria-pressed="false"><i></i><span>Gold Light</span></button>
-          <button type="button" class="pal" data-pal="blue-dark" aria-pressed="false"><i></i><span>Blue Dark</span></button>
-          <button type="button" class="pal" data-pal="green-dark" aria-pressed="false"><i></i><span>Green Dark</span></button>
-          <button type="button" class="pal" data-pal="purple-dark" aria-pressed="false"><i></i><span>Purple Dark</span></button>
-          <button type="button" class="pal" data-pal="slate-light" aria-pressed="false"><i></i><span>Slate Light</span></button>
-          <button type="button" class="pal" data-pal="high-contrast" aria-pressed="false"><i></i><span>High Contrast</span></button>
+          <button type="button" class="pal" data-pal="teal-dark" aria-pressed="true"><i></i><span>Teal dark</span></button>
+          <button type="button" class="pal" data-pal="gold-dark" aria-pressed="false"><i></i><span>Gold dark</span></button>
+          <button type="button" class="pal" data-pal="gold-light" aria-pressed="false"><i></i><span>Gold light</span></button>
+          <button type="button" class="pal" data-pal="blue-dark" aria-pressed="false"><i></i><span>Blue dark</span></button>
+          <button type="button" class="pal" data-pal="green-dark" aria-pressed="false"><i></i><span>Green dark</span></button>
+          <button type="button" class="pal" data-pal="purple-dark" aria-pressed="false"><i></i><span>Purple dark</span></button>
+          <button type="button" class="pal" data-pal="slate-light" aria-pressed="false"><i></i><span>Slate light</span></button>
+          <button type="button" class="pal" data-pal="high-contrast" aria-pressed="false"><i></i><span>High contrast</span></button>
         </div>
-        <p class="pal-note" id="pal-note" aria-live="polite"><b>Teal Dark</b>, dark. Gold Dark with a teal accent in front. This site wears it.</p>
+        <p class="pal-note" id="pal-note" aria-live="polite"><b>Teal dark</b>, dark. Gold dark with a teal accent in front. This site wears it.</p>
       </div>
 
       <div class="spc" id="roles-spc">
@@ -1427,21 +1427,21 @@
        what each role is for, from slantui/tokens/roles.py. */
     var ROLES = ['surface-0', 'surface-1', 'surface-2', 'surface-3', 'control', 'control-hover', 'control-active', 'text-1', 'text-2', 'text-3', 'text-4', 'accent', 'accent-hover', 'accent-active', 'on-accent', 'accent-text', 'accent-surface', 'accent-surface-hover', 'ok', 'warn', 'err', 'on-status', 'ok-text', 'warn-text', 'err-text', 'warn-surface', 'err-surface', 'err-surface-hover', 'scrim', 'shadow', 'overlay'];
     var PALETTES = {
-      'gold-dark': { name: 'Gold Dark', dark: true, note: 'Gold on near black. It\u2019s the palette the design was drawn in.',
+      'gold-dark': { name: 'Gold dark', dark: true, note: 'Gold on near black. It\u2019s the palette the design was drawn in.',
         v: ['#0D0D0F','#101013','#121216','#16161B','#1E1E24','#33333B','#26262B','#E6E6EC','#C8C8D0','#A0A0AA','#80808A','#F5C542','#FFD45E','#C9A033','#0D0D0F','#F5C542','#2A2519','#332C1D','#2F7A46','#8F6410','#B0524A','#FFFFFF','#58B36B','#E0A93C','#F77D67','#282218','#2C1F1E','#3A2724','#0D0D0FB8','#00000099','#101013F2'] },
-      'gold-light': { name: 'Gold Light', dark: false, note: 'The same gold on paper. The surfaces and the text are the ones a printed report uses.',
+      'gold-light': { name: 'Gold light', dark: false, note: 'The same gold on paper. The surfaces and the text are the ones a printed report uses.',
         v: ['#EFEFF2','#F1F1F4','#F7F7F9','#FFFFFF','#DDDDE0','#CECED1','#D6D6D9','#17171B','#3B3C40','#545458','#6E6E73','#F5C542','#E4B52B','#D2A300','#17171B','#764A00','#FFF8E4','#FCEFCD','#2F7A46','#8F6410','#B0524A','#FFFFFF','#0F612F','#7F4600','#913630','#F2EBE0','#F7E8E8','#F1DCDC','#EFEFF2B8','#00000038','#F1F1F4F2'] },
-      'teal-dark': { name: 'Teal Dark', dark: true, note: 'Gold Dark with a teal accent in front.',
+      'teal-dark': { name: 'Teal dark', dark: true, note: 'Gold dark with a teal accent in front.',
         v: ['#0D0D0F','#101013','#121216','#16161B','#1E1E24','#33333B','#26262B','#E6E6EC','#C8C8D0','#A0A0AA','#80808A','#3FBFB0','#55D1C1','#14A697','#0D0D0F','#3FBFB0','#1D2428','#202C2F','#2F7A46','#8F6410','#B0524A','#FFFFFF','#58B36B','#E0A93C','#F77D67','#282218','#2C1F1E','#3A2724','#0D0D0FB8','#00000099','#101013F2'] },
-      'blue-dark': { name: 'Blue Dark', dark: true, note: 'Gold Dark with a blue accent in front.',
+      'blue-dark': { name: 'Blue dark', dark: true, note: 'Gold dark with a blue accent in front.',
         v: ['#0D0D0F','#101013','#121216','#16161B','#1E1E24','#33333B','#26262B','#E6E6EC','#C8C8D0','#A0A0AA','#80808A','#5B8DEF','#6B9EFF','#4A7ADB','#0D0D0F','#6CA0FF','#1D212D','#202737','#2F7A46','#8F6410','#B0524A','#FFFFFF','#58B36B','#E0A93C','#F77D67','#282218','#2C1F1E','#3A2724','#0D0D0FB8','#00000099','#101013F2'] },
-      'purple-dark': { name: 'Purple Dark', dark: true, note: 'Gold Dark with a purple accent in front.',
+      'purple-dark': { name: 'Purple dark', dark: true, note: 'Gold dark with a purple accent in front.',
         v: ['#0D0D0F','#101013','#121216','#16161B','#1E1E24','#33333B','#26262B','#E6E6EC','#C8C8D0','#A0A0AA','#80808A','#B07CF0','#C18DFF','#9763D5','#0D0D0F','#BC88FD','#231F2D','#2A2537','#2F7A46','#8F6410','#B0524A','#FFFFFF','#58B36B','#E0A93C','#F77D67','#282218','#2C1F1E','#3A2724','#0D0D0FB8','#00000099','#101013F2'] },
-      'green-dark': { name: 'Green Dark', dark: true, note: 'Gold Dark with a green accent in front. The accent and the ok colour share a hue here, so read the shape, not the colour.',
+      'green-dark': { name: 'Green dark', dark: true, note: 'Gold dark with a green accent in front. The accent and the ok colour share a hue here, so read the shape, not the colour.',
         v: ['#0D0D0F','#101013','#121216','#16161B','#1E1E24','#33333B','#26262B','#E6E6EC','#C8C8D0','#A0A0AA','#80808A','#57B26A','#69C47B','#3C9952','#0D0D0F','#58B36B','#1D2323','#212B27','#2F7A46','#8F6410','#B0524A','#FFFFFF','#58B36B','#E0A93C','#F77D67','#282218','#2C1F1E','#3A2724','#0D0D0FB8','#00000099','#101013F2'] },
-      'slate-light': { name: 'Slate Light', dark: false, note: 'Cool greys and a blue accent, for an application that should not look like the default.',
+      'slate-light': { name: 'Slate light', dark: false, note: 'Cool greys and a blue accent, for an application that should not look like the default.',
         v: ['#E9EBEF','#EDEFF3','#F1F3F7','#F5F7FB','#D7D9DD','#C8CACE','#D0D2D6','#1A1C22','#373940','#4F5159','#696C73','#3B72D9','#2D62C8','#1C52B6','#FFFFFF','#164BAF','#E2EAF9','#D7E3F8','#2F7A46','#8F6410','#AB4E46','#FFFFFF','#095E2C','#7C4300','#8E332E','#EBE5DD','#EEE3E5','#EBD9DA','#E9EBEFB8','#00000038','#EDEFF3F2'] },
-      'high-contrast': { name: 'High Contrast', dark: true, note: 'Pure black, pure white, saturated accents. Nothing in it is near a threshold, and the surfaces are far enough apart to be told apart without a divider.',
+      'high-contrast': { name: 'High contrast', dark: true, note: 'Pure black, pure white, saturated accents. Nothing in it is near a threshold, and the surfaces are far enough apart to be told apart without a divider.',
         v: ['#000000','#0A0A0A','#141414','#1E1E1E','#2B2B2B','#3D3D3D','#333333','#FFFFFF','#F0F0F0','#DCDCDC','#B4B4B4','#FFD400','#FFE44A','#D9B400','#000000','#FFD400','#332B00','#4A3E00','#0A6B28','#8A5200','#A81E16','#FFFFFF','#3FD174','#FFB020','#FF9080','#351700','#3A0F0C','#4F1612','#000000CC','#000000B3','#000000F2'] }
     };
     var PURPOSE = {
