@@ -915,7 +915,9 @@
 (function () {
   Array.prototype.forEach.call(document.querySelectorAll('.win'), function (win) {
     var viewer = win.querySelector('model-viewer');
-    var buttons = Array.prototype.slice.call(win.querySelectorAll('.mv-part'));
+    /* a part chip is a .mv-part with its group: the other capsules of the column (the actions of
+       a try, a choice of tool) look the same and are not parts */
+    var buttons = Array.prototype.slice.call(win.querySelectorAll('.mv-part[data-group]'));
     if (!viewer || !buttons.length) return;
     var spots = Array.prototype.slice.call(viewer.querySelectorAll('.hs'));
     var rows = Array.prototype.slice.call(win.querySelectorAll('.legend li'));
@@ -2500,7 +2502,11 @@
    the name and three lines of tabular figures. They stand in one column beside the points
    they belong to (right of them, or left when there is no room), never over each other,
    each tied to its point by a hairline ending on a dot; once, at the foot of the stage, the
-   system and the unit. Nothing is drawn while the clip is idle (put together, not played)
+   system and the unit. A label never covers a marker (2026-12-11, Federico: nothing out of
+   place): the marker of a point is every drawn mesh of marker size (a radius of 60 mm at most)
+   whose box holds the point, so the pattern of an ArUco, a sphere, a board, not the tool or
+   the face it sits on; the column stands beyond those meshes and the boxes step above or
+   below any of them that is still in the way, in every frame. Nothing is drawn while the clip is idle (put together, not played)
    or another animation (Explode) is in, or away from the spans, nor without the scene symbol. */
 (function () {
   var CSS =
@@ -2600,9 +2606,12 @@
     });
 
     var nodes = {}, sc = null, V = null, M4 = null, raf = 0, timer = 0, visible = true, side = 1, shown = false, colX = null;
+    var cand = null, frames = 0, last = null;
+    var MARK_R = 0.06, MARK_IN = 0.002, PAD = 3, DOT_R = 5;
     function arm() {
       sc = sceneOf(viewer);
       nodes = {};
+      cand = null;
       if (!sc || typeof sc.getObjectByName !== 'function') { sc = null; return; }
       var any = null;
       function find(name) {
@@ -2645,8 +2654,66 @@
         (clip && viewer.animationName && viewer.animationName !== clip);
     }
     var wv, inv;
+    /* the meshes of the scene, once: their bounding spheres are those three.js keeps for culling */
+    function candidates() {
+      if (cand) return cand;
+      cand = [];
+      (sc._model || sc).traverse(function (o) {
+        if (!o.isMesh || o.isInstancedMesh || !o.geometry || !o.geometry.attributes || !o.geometry.attributes.position) return;
+        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+        if (o.geometry.boundingSphere) cand.push(o);
+      });
+      return cand;
+    }
+    function maxScale(m) {
+      var e = m.matrixWorld.elements;
+      return Math.max(Math.hypot(e[0], e[1], e[2]), Math.hypot(e[4], e[5], e[6]), Math.hypot(e[8], e[9], e[10]));
+    }
+    /* the marker of a point: the drawn meshes of marker size whose box holds it; looked for
+       when the label comes on and five times a second after, kept in between (it moves with
+       its point) */
+    function markerOf(L, at) {
+      if (L.near && frames - L.nearAt < 12) return L.near;
+      var near = [], c = new V(), bx = null;
+      candidates().forEach(function (m) {
+        var bs = m.geometry.boundingSphere, r = bs.radius * maxScale(m);
+        if (!(r > 0) || r > MARK_R) return;
+        c.copy(bs.center).applyMatrix4(m.matrixWorld);
+        if (c.distanceTo(at) > r + MARK_IN) return;
+        if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+        if (!bx) bx = m.geometry.boundingBox.clone();
+        bx.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld).expandByScalar(MARK_IN);
+        if (bx.containsPoint(at) && drawn(m)) near.push(m);
+      });
+      L.near = near;
+      L.nearAt = frames;
+      return near;
+    }
+    /* where nothing may go: a disc for each marker mesh (its bounding sphere seen from the
+       camera) and one round each point */
+    function keepOut(live, camera, W, H) {
+      var K = [], seen = [], c = new V(), up = new V(), q = new V();
+      up.setFromMatrixColumn(camera.matrixWorld, 1).normalize();
+      live.forEach(function (L) {
+        K.push({ x: L.sx, y: L.sy, r: DOT_R });
+        markerOf(L, L.wp).forEach(function (m) {
+          if (seen.indexOf(m) >= 0 || !drawn(m)) return;
+          seen.push(m);
+          var bs = m.geometry.boundingSphere, r = bs.radius * maxScale(m);
+          c.copy(bs.center).applyMatrix4(m.matrixWorld);
+          q.copy(up).multiplyScalar(r).add(c);
+          c.project(camera);
+          q.project(camera);
+          if (c.z > 1 || c.z < -1) return;
+          var x = (c.x + 1) / 2 * W, y = (1 - c.y) / 2 * H;
+          K.push({ x: x, y: y, r: Math.hypot((q.x + 1) / 2 * W - x, (1 - q.y) / 2 * H - y) });
+        });
+      });
+      return K;
+    }
     function frame() {
       raf = 0;
+      frames++;
       if (!sc || !viewer.isConnected) return;
       var t = viewer.currentTime || 0;
       var camera = typeof sc.getCamera === 'function' ? sc.getCamera() : sc.camera;
@@ -2662,6 +2729,7 @@
           var at = L.p.at || [0, 0, 0];
           wv.set(at[0], at[1], at[2]).applyMatrix4(nd.matrixWorld);
           var pw = wv.clone();
+          L.wp = wv.clone();
           wv.applyMatrix4(inv.copy(fr.matrixWorld).invert());
           var c = [0, 1, 2].map(function (i) { return 1000 * (AX[i][0] * wv.x + AX[i][1] * wv.y + AX[i][2] * wv.z); });
           var text = ' x' + fmt(c[0]) + '\n' + L.pad + ' y' + fmt(c[1]) + '\n' + L.pad + ' z' + fmt(c[2]);
@@ -2672,12 +2740,12 @@
           L.sy = (1 - pw.y) / 2 * H;
           live.push(L);
         });
-        if (live.length) place(live, rect);
+        if (live.length) place(live, rect, camera);
       }
-      if (!live.length) hide();
+      if (!live.length) { hide(); labels.forEach(function (L) { L.near = null; }); }
       loop(live.length > 0);
     }
-    function place(live, rect) {
+    function place(live, rect, camera) {
       var hr = viewer.parentNode.getBoundingClientRect(), W = rect.width, H = rect.height;
       layer.style.left = (rect.left - hr.left) + 'px';
       layer.style.top = (rect.top - hr.top) + 'px';
@@ -2693,40 +2761,83 @@
         else if (systems.indexOf(L.g.system) < 0) systems.push(L.g.system);
       });
       cap.textContent = 'Live coordinates in the ' + systems.join(' and ') + ' frame, mm';
-      var bw = 0, bh = 0, gap = 3, reach = 22;
+      var bw = 0, bh = 0, gap = 3, reach = 22, top = 4, bottom = H - 24;
       live.forEach(function (L) { bw = Math.max(bw, L.box.offsetWidth); bh = Math.max(bh, L.box.offsetHeight); });
+      var K = keepOut(live, camera, W, H);
+      /* the column stands beyond the points and their markers */
       var minX = Infinity, maxX = -Infinity;
-      live.forEach(function (L) { minX = Math.min(minX, L.sx); maxX = Math.max(maxX, L.sx); });
-      /* the column opens on the outer side of what it labels, away from the middle of the
-         scene, so it covers the empty margin and not the model */
-      if (!shown) { shown = true; layer.hidden = false; side = (minX + maxX) / 2 < W / 2 ? -1 : 1; }
-      /* the column keeps its side and is held inside the frame; it changes side only when,
-         held there, it would cover half the points it labels or more, and it glides across */
-      var hold = function (sd) { return sd > 0 ? Math.min(W - 4 - bw, maxX + reach) : Math.max(4, minX - reach - bw); };
-      var covers = function (sd) {
-        var x0 = hold(sd), n = 0;
-        live.forEach(function (L) { if (L.sx > x0 - 2 && L.sx < x0 + bw + 2) n++; });
-        return n * 2 >= live.length;
-      };
-      if (covers(side) && !covers(-side)) side = -side;
-      var x = hold(side);
-      colX = colX === null ? x : colX + (x - colX) * 0.25;
-      if (Math.abs(colX - x) < 0.25) colX = x;
-      x = colX;
+      K.forEach(function (d) { minX = Math.min(minX, d.x - d.r); maxX = Math.max(maxX, d.x + d.r); });
       live.sort(function (a, b) { return a.sy - b.sy; });
-      var ys = live.map(function (L) { return L.sy - bh / 2; });
-      var i;
-      for (i = 1; i < ys.length; i++) ys[i] = Math.max(ys[i], ys[i - 1] + bh + gap);
-      var over = ys[ys.length - 1] + bh - (H - 24);
-      if (over > 0) for (i = 0; i < ys.length; i++) ys[i] -= over;
-      if (ys[0] < 4) { var d = 4 - ys[0]; for (i = 0; i < ys.length; i++) ys[i] += d; }
-      live.forEach(function (L, k) {
-        /* the boxes glide to their place, so the column never jumps when a point joins it */
+      var want = live.map(function (L) { return L.sy - bh / 2; });
+      /* the stretches of a column at x that a disc takes */
+      function blocked(x) {
+        var F = [];
+        K.forEach(function (d) {
+          var dx = d.x < x ? x - d.x : d.x > x + bw ? d.x - x - bw : 0, R = d.r + PAD;
+          if (dx >= R) return;
+          var h = Math.sqrt(R * R - dx * dx);
+          F.push([d.y - h, d.y + h]);
+        });
+        return F;
+      }
+      function hit(F, y) {
+        for (var i = 0; i < F.length; i++) if (F[i][0] < y + bh && F[i][1] > y) return F[i];
+        return null;
+      }
+      /* the boxes in order, each as near its point as the others and the discs let it be: down
+         first, and up from the foot when that runs out of the frame; null when neither fits */
+      function stack(x) {
+        var F = blocked(x), ys = [], i, f, y, n = want.length;
+        for (i = 0; i < n; i++) {
+          y = Math.max(want[i], top, i ? ys[i - 1] + bh + gap : -Infinity);
+          while ((f = hit(F, y))) y = f[1];
+          ys.push(y);
+        }
+        if (ys[n - 1] + bh <= bottom) return ys;
+        for (i = n - 1; i >= 0; i--) {
+          y = Math.min(want[i], bottom - bh, i < n - 1 ? ys[i + 1] - bh - gap : Infinity);
+          while ((f = hit(F, y))) y = f[0] - bh;
+          if (y < top) return null;
+          ys[i] = y;
+        }
+        return ys;
+      }
+      var hold = function (sd) { return sd > 0 ? Math.min(W - 4 - bw, maxX + reach) : Math.max(4, minX - reach - bw); };
+      /* the column opens on the outer side of what it labels, away from the middle of the
+         scene, so it covers the empty margin and not the model; it keeps its side while it
+         fits there and changes side at once, never gliding over the scene */
+      var mid = 0;
+      live.forEach(function (L) { mid += L.sx / live.length; });
+      if (!shown) { shown = true; layer.hidden = false; side = mid < W / 2 ? -1 : 1; colX = null; }
+      var x = hold(side), ys = stack(x);
+      if (!ys) {
+        var ys2 = stack(hold(-side));
+        if (ys2) { side = -side; x = hold(side); ys = ys2; colX = null; }
+      }
+      if (!ys) {
+        /* no room anywhere: the plain column, the boxes only kept apart */
+        ys = want.slice();
+        for (var j = 1; j < ys.length; j++) ys[j] = Math.max(ys[j], ys[j - 1] + bh + gap);
+      }
+      /* the column and the boxes glide to their places, unless a step of the glide would put
+         a box over a disc: then they go straight there */
+      var gx = colX === null ? x : colX + (x - colX) * 0.25;
+      if (Math.abs(gx - x) < 0.25) gx = x;
+      var F = blocked(gx);
+      var gys = live.map(function (L, k) {
         var y = L.y === null ? ys[k] : L.y + (ys[k] - L.y) * 0.3;
-        if (Math.abs(y - ys[k]) < 0.25) y = ys[k];
+        return Math.abs(y - ys[k]) < 0.25 ? ys[k] : y;
+      });
+      var free = function (y, k) { return !hit(F, y) && (!k || y >= gys[k - 1] + bh + gap - 0.5); };
+      var clear = gys.every(free);
+      if (!clear && gx !== x) { gx = x; F = blocked(x); clear = gys.every(free); }
+      if (!clear) gys = ys;
+      colX = gx;
+      live.forEach(function (L, k) {
+        var y = gys[k];
         L.y = y;
-        L.box.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
-        var ex = side > 0 ? x : x + bw, ey = y + bh / 2;
+        L.box.style.transform = 'translate(' + gx.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+        var ex = side > 0 ? gx : gx + bw, ey = y + bh / 2;
         L.line.setAttribute('x1', L.sx.toFixed(1));
         L.line.setAttribute('y1', L.sy.toFixed(1));
         L.line.setAttribute('x2', ex.toFixed(1));
@@ -2734,6 +2845,7 @@
         L.dot.setAttribute('cx', L.sx.toFixed(1));
         L.dot.setAttribute('cy', L.sy.toFixed(1));
       });
+      last = { x: gx, w: bw, h: bh, ys: gys, K: K };
     }
     /* every frame while something is live, else a look four times a second */
     function loop(fast) {
@@ -2756,6 +2868,8 @@
     /* for the checks of the build (drafts/research): the state, and a frame on demand */
     viewer.__tracks = {
       state: function () { return { scene: !!sc, visible: visible, raf: !!raf, timer: !!timer, shown: shown, idle: idle(), side: side, x: colX }; },
+      /* the last placing: the column, the boxes and the discs they keep off */
+      layout: function () { return shown ? last : null; },
       frame: function () { if (raf) window.cancelAnimationFrame(raf); raf = 0; if (timer) window.clearTimeout(timer); timer = 0; frame(); }
     };
   });

@@ -1366,6 +1366,12 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 .mv-part:active,
 .surf button:active{background:var(--control-active)}
 .surf{display:grid;grid-template-columns:var(--chip-w);gap:var(--sp-1);margin-top:var(--sp-4)}
+.mv-part:disabled,
+.surf button:disabled{color:var(--text-4);cursor:default}
+.mv-part:disabled:hover,
+.mv-part:disabled:active,
+.surf button:disabled:hover,
+.surf button:disabled:active{background:var(--control);transform:none}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
   .mv-part:hover,
   .surf button:hover{transform:scale(var(--grow))}
@@ -1627,10 +1633,23 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 .clip-range:focus-visible{box-shadow:none}
 .clip-range:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 var(--ring) var(--surface-2),0 0 0 calc(2 * var(--ring)) var(--accent-text)}
 .clip-range:focus-visible::-moz-range-thumb{box-shadow:0 0 0 var(--ring) var(--surface-2),0 0 0 calc(2 * var(--ring)) var(--accent-text)}
-model-viewer.is-apart .hs{display:none}
+/* on a phone a clip with stages takes a second row of the toolbar, the whole width: the
+   name of the stage is never cut, and the cursor is as long as the row leaves it */
+@media (max-width:600px){
+  .win-tools:has(.clip-phase){flex-wrap:wrap;height:auto;row-gap:0}
+  .win-tools:has(.clip-phase) > .ct-set{height:var(--toolbar);align-items:center}
+  .win-tools > .clip:has(.clip-phase){flex:1 0 100%;margin-left:0;justify-content:flex-start}
+  .clip .clip-phase{flex:none}
+  .clip:has(.clip-phase) .clip-range{flex:1 1 auto}
+}
+model-viewer.is-apart .hs,
+model-viewer.is-tried .hs{display:none}
 .win.is-apart .legend button,
 .win.is-apart .legend b,
-.win.is-apart .legend .legend-s{color:var(--text-4)}
+.win.is-apart .legend .legend-s,
+.win.is-tried .legend button,
+.win.is-tried .legend b,
+.win.is-tried .legend .legend-s{color:var(--text-4)}
 
 /* ---------------------------------------------------------------- a block after the
    stages: a heading, a paragraph, then a window or a card */
