@@ -214,7 +214,7 @@
           <template>
             <div class="mv-split">
               <model-viewer
-                src="/assets/creations/wheel-rim/model/wheel.gltf"
+                src="/assets/creations/wheel-rim/model/wheel-rim.glb"
                 alt="Interactive 3D model of a 14 inch wheel rim"
                 camera-controls touch-action="pan-y" disable-zoom disable-pan
                 auto-rotate auto-rotate-delay="3000" rotation-per-second="17.6deg"
@@ -232,7 +232,7 @@
             </div>
             <div class="win-status">
               <p class="status-text">A steel wheel rim modelled in CAD, with its vent holes and its bolt circle.</p>
-              <a class="ghost" href="/assets/creations/wheel-rim/download/wheel-rim.glb" download>Download model, 5.6 MB</a>
+              <a class="ghost" href="/assets/creations/wheel-rim/download/wheel-rim.glb" download>Download model, 13.8 MB</a>
             </div>
           </template>
         </li>
@@ -648,7 +648,7 @@
           <template>
             <div class="mv-split">
               <model-viewer
-                src="/assets/creations/pug-statue/model/pug-statue_model.gltf"
+                src="/assets/creations/pug-statue/model/pug-statue.glb"
                 alt="Interactive 3D model of a pug statue on a pedestal"
                 camera-controls touch-action="pan-y" disable-zoom disable-pan
                 auto-rotate auto-rotate-delay="3000" rotation-per-second="17.6deg"
@@ -666,7 +666,7 @@
             </div>
             <div class="win-status">
               <p class="status-text">A pug statue on a pedestal.</p>
-              <a class="ghost" href="/assets/creations/pug-statue/download/pug-statue.glb" download>Download model, 4.0 MB</a>
+              <a class="ghost" href="/assets/creations/pug-statue/download/pug-statue.glb" download>Download model, 11.2 MB</a>
             </div>
           </template>
         </li>
@@ -679,7 +679,7 @@
           <template>
             <div class="mv-split">
               <model-viewer
-                src="/assets/creations/mole-antonelliana/model/mole-antonelliana_model.gltf"
+                src="/assets/creations/mole-antonelliana/model/mole-antonelliana.glb"
                 alt="Interactive 3D model of the Mole Antonelliana"
                 camera-controls touch-action="pan-y" disable-zoom disable-pan
                 auto-rotate auto-rotate-delay="3000" rotation-per-second="17.6deg"
@@ -697,7 +697,7 @@
             </div>
             <div class="win-status">
               <p class="status-text">A scale model of the Mole Antonelliana.</p>
-              <a class="ghost" href="/assets/creations/mole-antonelliana/download/mole-antonelliana.glb" download>Download model, 1.5 MB</a>
+              <a class="ghost" href="/assets/creations/mole-antonelliana/download/mole-antonelliana.glb" download>Download model, 2.3 MB</a>
             </div>
           </template>
         </li>
@@ -1346,9 +1346,6 @@
       label.hidden = true;
       label.setAttribute('aria-live', 'polite');
       host.appendChild(label);
-      /* the components keep the names the CAD gave them, mostly Italian on an English site: the
-         glow marks the element, its name is not shown here until the names have an English map */
-      label.style.display = 'none';
 
       var U = { pickGlow: { value: new Float32Array(accent()) }, pickLevel: { value: 0 } };
       var glows = typeof WeakMap === 'function' ? new WeakMap() : null;
