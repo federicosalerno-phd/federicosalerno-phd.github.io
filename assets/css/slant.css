@@ -1417,6 +1417,48 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 .try-step:focus-visible{background:var(--control-hover);color:var(--text-1)}
 .try-step:active{background:var(--control-active)}
 .try-step:disabled{color:var(--text-4);background:var(--control)}
+/* the two signs are drawn, not typed: a glyph sits where its font puts it, under the middle of
+   the disc, and soft. Two bars; block 13 of model-stage.js gives their length, their thickness
+   and their place in whole device pixels, length and thickness both odd or both even, so the
+   cross has four equal arms and sharp edges at 100%, 125% and 150% alike. The values written
+   here are the ones of a screen at 100% */
+.try-step.is-minus,
+.try-step.is-plus{
+  --sign:9px;
+  --sign-w:1px;
+  --sign-x:calc(50% - 5px);
+  --sign-y:calc(50% - 5px);
+  position:relative;
+  font-size:0;
+}
+.try-step.is-minus::before,
+.try-step.is-plus::before,
+.try-step.is-plus::after{
+  content:"";
+  position:absolute;
+  background:currentColor;
+}
+.try-step.is-minus::before,
+.try-step.is-plus::before{
+  left:var(--sign-x);
+  top:calc(var(--sign-y) + (var(--sign) - var(--sign-w)) / 2);
+  width:var(--sign);
+  height:var(--sign-w);
+}
+.try-step.is-plus::after{
+  left:calc(var(--sign-x) + (var(--sign) - var(--sign-w)) / 2);
+  top:var(--sign-y);
+  width:var(--sign-w);
+  height:var(--sign);
+}
+/* where the system takes the fills away, the two signs are typed again */
+@media (forced-colors:active){
+  .try-step.is-minus,
+  .try-step.is-plus{font-size:13px}
+  .try-step.is-minus::before,
+  .try-step.is-plus::before,
+  .try-step.is-plus::after{content:none}
+}
 /* the field carries the value and is not shown once the row is made; before that (no script)
    it is a plain number field */
 .try-v{

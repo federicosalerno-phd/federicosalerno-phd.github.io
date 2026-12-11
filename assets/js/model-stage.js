@@ -3793,7 +3793,8 @@ function chipName(c) {
    THE STEPPER (data-control="step", and every row without the attribute): − value +, a step a
    press, repeated while the button is held. A row that brings its own two .try-step buttons
    keeps them and their listeners (the pages written before this block): the block only
-   repeats their click while they are held.
+   repeats their click while they are held. The two signs are drawn, not typed: two bars of
+   whole device pixels in the middle of the button (.is-minus, .is-plus).
    NO INERTIA: the value is written in the field inside the event, and "input" and "change"
    leave at once, in that call; the ridges and the figures are redrawn in the same call. A page
    answers "change" by setting its nodes and asking for a render in that same call, never
@@ -3806,6 +3807,7 @@ function chipName(c) {
   var ARC = 62 * Math.PI / 180;  /* the slot shows this much of the cylinder each side of its
                                middle, as a wheel standing out of a panel: the grooves close up
                                toward the two ends and the ends cut them off */
+  var SIGN = 0.42;          /* the − and the + of a stepper are this long, of the height of their button */
   var HOLD_MS = 380;        /* a button held this long starts to repeat */
   var REPEAT_MS = 70;       /* then a step every this long */
   var NOTCH = 100;          /* what a notch of a mouse wheel scrolls, px: a step */
@@ -3822,6 +3824,32 @@ function chipName(c) {
     return i < 0 ? 0 : Math.min(6, s.length - i - 1);
   }
   function snap(v, q) { return Math.round(v / q) * q; }
+  /* what is drawn on device pixels (the grooves of a wheel, the signs of a stepper) is placed
+     again when the zoom or the screen changes */
+  var drawn = [];
+  window.addEventListener('resize', function () {
+    for (var i = drawn.length - 1; i >= 0; i--) {
+      if (drawn[i].el.isConnected === false) drawn.splice(i, 1); else drawn[i].fn();
+    }
+  });
+  /* a sign of a stepper: a glyph sits where its font puts it, under the middle of the disc and
+     soft. Two bars instead, of whole device pixels on whole device pixels, their length and
+     their thickness both odd or both even: the cross has four equal arms, at any zoom */
+  function sign(b) {
+    var r = b.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var dpr = window.devicePixelRatio || 1;
+    var t = Math.max(1, Math.round(dpr)), l = t + 2 * Math.round((r.height * SIGN * dpr - t) / 2);
+    /* a half pixel that is left over goes above and to the left: a sign a hair high reads as centred */
+    var x = Math.ceil((r.width * dpr - l) / 2 - 0.5), y = Math.ceil((r.height * dpr - l) / 2 - 0.5);
+    var key = l + ' ' + t + ' ' + x + ' ' + y + ' ' + dpr;
+    if (b.__sign === key) return;
+    b.__sign = key;
+    b.style.setProperty('--sign', l / dpr + 'px');
+    b.style.setProperty('--sign-w', t / dpr + 'px');
+    b.style.setProperty('--sign-x', x / dpr + 'px');
+    b.style.setProperty('--sign-y', y / dpr + 'px');
+  }
   /* the stops of the rows of one try, in one note at its foot */
   function stops(row, text) {
     var box = row.closest ? row.closest('.try') : null;
@@ -4053,8 +4081,14 @@ function chipName(c) {
         row.appendChild(up);
       }
       row.insertBefore(out, down.nextSibling);
+      down.classList.add('is-minus');
+      up.classList.add('is-plus');
       hold(down);
       hold(up);
+      var signs = function () { sign(down); sign(up); };
+      signs();
+      if (window.ResizeObserver) new ResizeObserver(signs).observe(up);
+      drawn.push({ el: up, fn: signs });
     }
     var first = value(), rest = first === null ? null : first;
     function home() {
@@ -4142,7 +4176,9 @@ function chipName(c) {
         ev.preventDefault();
         stepBy(n, ev.shiftKey && Math.abs(n) === 1);
       });
-      if (window.ResizeObserver) new ResizeObserver(function () { if (measure()) turn(); }).observe(wheel);
+      var again = function () { if (measure()) turn(); };
+      if (window.ResizeObserver) new ResizeObserver(again).observe(wheel);
+      drawn.push({ el: wheel, fn: again });
       measure();
     }
     sync();
