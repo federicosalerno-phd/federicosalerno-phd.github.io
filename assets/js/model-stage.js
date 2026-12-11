@@ -1,7 +1,7 @@
 /* The model of a work page: /biomedical-mould.html, -guide, -bench, -imtop. One file for
    the four of them because it is the same on each, like mesh-field.js and model-tone.js;
    the two older work pages (artifact, platform) still carry their own copy inline.
-   Twelve blocks, each working on what it finds in the page and silent when it finds nothing:
+   Thirteen blocks, each working on what it finds in the page and silent when it finds nothing:
      1. the stage: click a render to orient, zoom, projection, turntable, the hand (every
         drag: turn on the left or the middle button, carry on the right);
      2. the parts: a chip per group of the model, .mv-part[data-group];
@@ -19,7 +19,9 @@
     11. try it: the visitor works a mechanism of the model (wheels, screws) with steps,
         a field or a drag, script.try-controls;
     12. what cannot be seen is not drawn: meshes at zero scale or fully transparent are left
-        out of each render (2026-12-11).
+        out of each render (2026-12-11);
+    13. the thumbwheel: every .try-row of a try, whoever built it, becomes a knurled wheel worked
+        by a drag sideways, the mouse wheel, the trackpad or the arrow keys (2026-12-11).
    Markup of a window:
      <div class="win"> .win-bar  .win-tools (filled here)
        <div class="win-stage stage"><div class="mv-split"><model-viewer>..hotspots..</model-viewer>
@@ -3160,7 +3162,8 @@
    wrote (an Explode moves the parts by translation only, so the two add up).
    THE CONTROLS go in the chip column of the window (.mv-parts), under their own .parts-t: for
    each input its name, a step down, the value (a field: clicks, or degrees of turn), a step
-   up; then the readout (each stroke from the planned setting, then the slot against the
+   up, a row that block 13 turns into a thumbwheel (the field carries data-per-px and
+   data-key-step for it, and its min and max follow the stops); then the readout (each stroke from the planned setting, then the slot against the
    planned plane: offset along its normal in mm, tilt in degrees) and Reset, which goes back
    to the planned setting. A drag up or down on a part that turns works its input, the camera
    stays; a press without a drag is a click as usual. Every change is eased (a critically
@@ -3374,6 +3377,11 @@
       rows.forEach(function (r, i) {
         var g = Math.round(st.goal[i]), lim = limits(set, i), txt = String(g);
         if (document.activeElement !== r.field) r.field.value = txt;
+        /* the range moves with the other two inputs (their stops): the field and its wheel (block 13) follow */
+        r.field.min = String(lim[0]);
+        r.field.max = String(lim[1]);
+        r.field.setAttribute('aria-label', set.inputs[i].name + ', ' + (set.unit.name === 'click' ? 'clicks' : 'degrees') +
+          ' from the planned setting, ' + lim[0] + ' to ' + lim[1]);
         r.down.disabled = g <= lim[0];
         r.up.disabled = g >= lim[1];
       });
@@ -3415,6 +3423,10 @@
         field.min = String(lim[0]);
         field.max = String(lim[1]);
         field.setAttribute('inputmode', click ? 'numeric' : 'decimal');
+        /* the thumbwheel (block 13): a click every 8 px of drag, or 3 degrees a pixel (a turn in 120 px);
+           an arrow key is a step, as the buttons */
+        field.setAttribute('data-per-px', click ? '0.125' : '3');
+        field.setAttribute('data-key-step', String(stepOf(set)));
         field.setAttribute('aria-label', inp.name + ', ' + word + ' from the planned setting, ' + lim[0] + ' to ' + lim[1]);
         field.addEventListener('change', function () {
           var v = parseFloat(field.value);
@@ -3615,4 +3627,248 @@
     viewer.addEventListener('load', function () { window.requestAnimationFrame(arm); });
     if (viewer.loaded) arm();
   });
+})();
+
+/* ---- 13. THE THUMBWHEEL (2026-12-11, Federico: «rotella al posto di − e +»). Every row of a
+   try, whoever built it (block 11, or a script of the page: a .try-row with a .try-step down,
+   the value in a .try-v field and a .try-step up), becomes a thumbwheel: a knurled wheel seen
+   edge on that fills the row, the value on a small pill over its middle. It is worked by
+   - a drag sideways on it (mouse, pen or finger; a finger that goes up or down scrolls the page),
+   - the mouse wheel or a swipe of the trackpad over it (not while the page is being scrolled,
+     nor in the first 250 ms after the pointer came over it, unless it has the focus),
+   - the arrow keys when it has the focus (Shift: ten steps; Page Up and Down: ten steps; Home
+     and End: the two ends; Enter: type a number),
+   and a click on the value still lets one type a number. What it does is what the row did:
+   for a field of numbers with a min and a max it writes the new value in the field and sends
+   "change" (once a frame at most), and the script of the page clamps, rounds or refuses it as
+   before; for any other field it presses the step buttons, which stay in the row, hidden. So
+   a page needs no change. Optional attributes of the field:
+     data-per-px    units of the field for a pixel of drag (else its step for 8 px, else a 400th
+                    of its range);
+     data-key-step  units for an arrow key (else its step, else 8 pixels of drag).
+   min and max may change while it is worked (the stops of block 11 move with the other
+   inputs): they are read at every move. The knurl moves with the value, eased, so it stops
+   where the value stops. A disabled field makes the wheel inert. role slider, its value, range
+   and label read from the field. */
+(function () {
+  var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var PERIOD = 5;           /* px between two ridges of the knurl (as in slant.css) */
+  var PX_STEP = 12;         /* px of drag for a press of a step button */
+  var HOVER_MS = 250;       /* a wheel rolled over it before this, after the pointer came in, scrolls the page */
+  var SCROLL_MS = 400;      /* nor while the page is scrolling */
+  var lastScroll = 0;
+  window.addEventListener('scroll', function () { lastScroll = performance.now(); }, { passive: true, capture: true });
+  function num(x) { var v = parseFloat(x); return isFinite(v) ? v : null; }
+  function upgrade(row) {
+    if (row.__wheel) return;
+    var st = row.querySelectorAll('.try-step'), field = row.querySelector('.try-v');
+    if (st.length < 2 || !field) return;
+    row.__wheel = true;
+    var down = st[0], up = st[st.length - 1];
+    var wheel = document.createElement('div'), knurl = document.createElement('span');
+    wheel.className = 'try-wheel';
+    knurl.className = 'try-knurl';
+    wheel.appendChild(knurl);
+    wheel.tabIndex = 0;
+    wheel.setAttribute('role', 'slider');
+    wheel.setAttribute('aria-orientation', 'horizontal');
+    row.insertBefore(wheel, row.firstChild);
+    row.classList.add('is-wheel');
+    field.tabIndex = -1;                    /* the wheel takes the focus; a click on the value gives it to the field */
+
+    function numeric() {
+      return field.type === 'number' && num(field.min) !== null && num(field.max) !== null && num(field.max) >= num(field.min);
+    }
+    function perPx() {
+      var d = num(field.getAttribute('data-per-px'));
+      if (d) return d;
+      var s = num(field.step);
+      if (s) return s / 8;
+      return Math.max(1e-6, (num(field.max) - num(field.min)) / 400);
+    }
+    function quantum() {
+      var s = num(field.step);
+      if (s) return s;
+      return Math.pow(10, Math.floor(Math.log(perPx()) / Math.LN10));
+    }
+    function keyStep() {
+      var k = num(field.getAttribute('data-key-step'));
+      if (k) return k;
+      var s = num(field.step);
+      if (s) return s;
+      return Math.max(1, Math.round(perPx() * 8 / quantum())) * quantum();
+    }
+    function value() { return num(field.value); }
+    function off() { return field.disabled; }
+    var acc = 0, pend = null, pendTxt = '', sent = 0, ph = 0, shown = 0, raf = 0, wake = 0, lastT = 0;
+    /* the value goes in again just before "change": a page that redraws its field every frame
+       (the goal it holds) would otherwise send its own value back */
+    function send() {
+      sent = 0;
+      if (pend === null) return;
+      field.value = pendTxt;
+      pend = null;
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    function put(v) {
+      var q = quantum(), dec = Math.max(0, Math.min(6, -Math.floor(Math.log(q) / Math.LN10 + 1e-9)));
+      pend = v;
+      pendTxt = field.value = v.toFixed(dec);
+      if (!sent) { sent = 1; window.requestAnimationFrame(send); }
+    }
+    /* move by dpx pixels of drag; the part that moved the value turns the knurl */
+    function move(dpx) {
+      if (!dpx || off()) return;
+      if (numeric()) {
+        var p = perPx(), q = quantum(), lo = num(field.min), hi = num(field.max);
+        var v0 = pend !== null ? pend : value();
+        if (v0 === null) v0 = Math.max(lo, Math.min(hi, 0));
+        acc += dpx * p;
+        var whole = (acc < 0 ? Math.ceil(acc / q - 1e-9) : Math.floor(acc / q + 1e-9)) * q;
+        if (!whole) return;
+        var v = Math.max(lo, Math.min(hi, v0 + whole));
+        acc = v === v0 + whole ? acc - whole : 0;         /* at an end, nothing is kept for later */
+        v = Math.round(v / q) * q;
+        if (v !== v0) put(v);
+      } else {
+        acc += dpx;
+        while (Math.abs(acc) >= PX_STEP) {
+          var b = acc > 0 ? up : down;
+          if (b.disabled) { acc = 0; break; }
+          b.click();
+          ph += acc > 0 ? PX_STEP : -PX_STEP;
+          acc -= acc > 0 ? PX_STEP : -PX_STEP;
+        }
+      }
+      live();
+    }
+    function steps(n) {
+      if (off()) return;
+      if (numeric()) {
+        acc = 0;
+        move(n * keyStep() / perPx());
+      } else {
+        for (var i = 0; i < Math.abs(n); i++) {
+          var b = n > 0 ? up : down;
+          if (b.disabled) break;
+          b.click();
+          ph += n > 0 ? PX_STEP : -PX_STEP;
+        }
+        live();
+      }
+    }
+    /* the knurl and the slider attributes follow the value, eased (the page may change it: Reset, a typed number) */
+    function frame(now) {
+      raf = 0;
+      var dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 1 / 60;
+      lastT = now;
+      if (numeric()) {
+        var v = pend !== null ? pend : value();
+        if (v !== null) ph = v / perPx();
+        wheel.setAttribute('aria-valuemin', field.min);
+        wheel.setAttribute('aria-valuemax', field.max);
+        if (v !== null) wheel.setAttribute('aria-valuenow', String(v));
+      }
+      wheel.setAttribute('aria-valuetext', field.value);
+      wheel.setAttribute('aria-label', field.getAttribute('aria-label') || 'Value');
+      if (off()) { wheel.setAttribute('aria-disabled', 'true'); row.classList.add('is-off'); }
+      else { wheel.removeAttribute('aria-disabled'); row.classList.remove('is-off'); }
+      var d = ph - shown;
+      shown = REDUCED || Math.abs(d) < 0.05 || Math.abs(d) > 400 ? ph : shown + d * Math.min(1, dt * 30);
+      var x = ((shown % PERIOD) + PERIOD) % PERIOD - PERIOD;
+      knurl.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
+      if (Math.abs(ph - shown) > 0.01 || now < wake) raf = window.requestAnimationFrame(frame);
+      else lastT = 0;
+    }
+    function live(ms) {
+      wake = Math.max(wake, performance.now() + (ms || 600));
+      if (!raf) raf = window.requestAnimationFrame(frame);
+    }
+
+    /* drag: the pointer is captured; a press that does not move is a click (on the value: type a number) */
+    var drag = null;
+    wheel.addEventListener('pointerdown', function (ev) {
+      if (ev.button !== 0 || document.activeElement === field || off()) return;
+      drag = { id: ev.pointerId, x: ev.clientX, moved: false, touch: ev.pointerType === 'touch' };
+      acc = 0;
+      if (!drag.touch) { ev.preventDefault(); wheel.focus({ preventScroll: true }); }
+      try { wheel.setPointerCapture(ev.pointerId); } catch (e) { /* an old browser */ }
+    });
+    wheel.addEventListener('pointermove', function (ev) {
+      if (!drag || ev.pointerId !== drag.id) return;
+      var dx = ev.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) < 3) return;
+      drag.moved = true;
+      row.classList.add('is-turning');
+      drag.x = ev.clientX;
+      move(dx);
+    });
+    function end(ev) {
+      if (!drag || ev.pointerId !== drag.id) return;
+      var click = !drag.moved;
+      drag = null;
+      row.classList.remove('is-turning');
+      try { wheel.releasePointerCapture(ev.pointerId); } catch (e) { /* already */ }
+      if (click && ev.type === 'pointerup') {
+        var r = field.getBoundingClientRect();
+        if (ev.clientX >= r.left - 4 && ev.clientX <= r.right + 4) edit();
+      }
+    }
+    function edit() { field.tabIndex = 0; field.focus(); if (field.select) field.select(); }
+    wheel.addEventListener('pointerup', end);
+    wheel.addEventListener('pointercancel', end);
+    field.addEventListener('blur', function () { field.tabIndex = -1; live(); });
+    field.addEventListener('change', function () { if (pend === null) live(); });
+
+    /* the mouse wheel and the trackpad: what would move the page under the fingers turns the wheel */
+    var inAt = 0;
+    wheel.addEventListener('pointerenter', function () { inAt = performance.now(); });
+    wheel.addEventListener('wheel', function (ev) {
+      var now = performance.now();
+      if (off() || (document.activeElement !== wheel && (now - inAt < HOVER_MS || now - lastScroll < SCROLL_MS))) return;
+      ev.preventDefault();
+      var k = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 100 : 1;
+      var dx = ev.deltaX * k, dy = ev.deltaY * k;
+      var d = Math.abs(dx) > Math.abs(dy) ? -dx : -dy;   /* fingers to the left, the wheel to the left, as a drag */
+      move(Math.max(-60, Math.min(60, d)) * 0.5);
+    }, { passive: false });
+
+    wheel.addEventListener('keydown', function (ev) {
+      var n = 0;
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp') n = 1;
+      else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') n = -1;
+      else if (ev.key === 'PageUp') n = 10;
+      else if (ev.key === 'PageDown') n = -10;
+      else if ((ev.key === 'Home' || ev.key === 'End') && numeric()) {
+        ev.preventDefault();
+        if (!off()) { put(num(ev.key === 'Home' ? field.min : field.max)); live(); }
+        return;
+      } else if (ev.key === 'Enter') { ev.preventDefault(); if (!off()) edit(); return; }
+      if (!n) return;
+      ev.preventDefault();
+      steps(ev.shiftKey ? n * 10 : n);
+    });
+    live(50);
+  }
+  function scan(root) {
+    if (root.classList && root.classList.contains('try-row')) upgrade(root);
+    var rows = root.querySelectorAll ? root.querySelectorAll('.try-row') : [];
+    for (var i = 0; i < rows.length; i++) upgrade(rows[i]);
+  }
+  function start() {
+    scan(document);
+    if (!window.MutationObserver) return;
+    /* the rows go in the chip column of a window, when its model has loaded: only those are watched */
+    var mo = new MutationObserver(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var a = list[i].addedNodes;
+        for (var j = 0; j < a.length; j++) if (a[j].nodeType === 1) scan(a[j]);
+      }
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.mv-parts'), function (c) {
+      mo.observe(c, { childList: true, subtree: true });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();

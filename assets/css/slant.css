@@ -1384,8 +1384,8 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 /* ---------------------------------------------------------------- try it: a mechanism of
    the model worked by the visitor (block 11 of model-stage.js, or a script of the page that
    builds the same controls). In the chip column, under their own .parts-t: a hint, then for
-   each input its name (.try-n) and a row of a step down, the value (a field) and a step up;
-   the readout in figures, Reset as a .mv-part at the foot. Steps and field are capsules of
+   each input its name (.try-n) and a row of a step down, the value (a field) and a step up,
+   which block 13 of model-stage.js turns into a thumbwheel (below); the readout in figures, Reset as a .mv-part at the foot. Steps and field are capsules of
    chip height on the control fill, no outline: hover and press change the fill only, the
    field shows its ring from the keyboard only. Larger rows for a finger. */
 .try{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
@@ -1456,6 +1456,70 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   .try-row{grid-template-columns:28px minmax(0,1fr) 28px}
   .try-step,
   .try-v{height:28px;line-height:28px;border-radius:14px}
+}
+/* the thumbwheel (block 13 of model-stage.js, 2026-12-11): a row becomes a knurled wheel seen
+   edge on, as wide as the row and as tall as a chip, its ridges fading to the two sides where
+   the wheel turns away; the value sits on a small pill over its middle. The step buttons stay
+   in the row, hidden: the wheel presses them. No outline: hover and a turn lighten the fill and
+   the ridges, the focus ring shows from the keyboard only. */
+.try-row.is-wheel{display:block;position:relative;height:var(--chip-h)}
+.try-row.is-wheel .try-step{display:none}
+.try-wheel{
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  border-radius:calc(var(--chip-h) / 2);
+  background:var(--control);
+  cursor:ew-resize;
+  touch-action:pan-y;
+  -webkit-user-select:none;
+  user-select:none;
+  outline:none;
+  transition:background-color var(--t);
+}
+.try-knurl{
+  position:absolute;
+  top:3px;
+  bottom:3px;
+  left:0;
+  width:calc(100% + 10px);
+  background:repeating-linear-gradient(90deg,var(--text-4) 0 1px,transparent 1px 5px);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 28%,#000 72%,transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 28%,#000 72%,transparent 100%);
+  opacity:.55;
+  will-change:transform;
+  pointer-events:none;
+  transition:opacity var(--t);
+}
+.try-row.is-wheel:not(.is-off) .try-wheel:hover,
+.is-turning .try-wheel{background:var(--control-hover)}
+.try-row.is-wheel:not(.is-off) .try-wheel:hover .try-knurl,
+.is-turning .try-knurl{opacity:.9}
+.try-wheel:focus-visible{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
+.try-row.is-wheel .try-v{
+  position:absolute;
+  top:2px;
+  bottom:2px;
+  left:50%;
+  width:54%;
+  height:auto;
+  line-height:normal;
+  transform:translateX(-50%);
+  border-radius:calc((var(--chip-h) - 4px) / 2);
+  background:var(--surface-0);
+  pointer-events:none;
+}
+.try-row.is-wheel .try-v:focus{pointer-events:auto;box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
+.try-row.is-off .try-wheel{cursor:default}
+.try-row.is-off .try-knurl{opacity:.25}
+.try-row.is-off .try-v{color:var(--text-4)}
+@media (pointer:coarse){
+  .try-row.is-wheel{height:28px}
+  .try-wheel{border-radius:14px}
+  .try-row.is-wheel .try-v{height:auto;border-radius:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .try-knurl{transition:none}
 }
 
 /* ---------------------------------------------------------------- the legend: the names,
