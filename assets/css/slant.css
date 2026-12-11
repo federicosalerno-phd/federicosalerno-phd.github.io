@@ -145,8 +145,8 @@
   --card-min:124px;                 /* the narrowest a card gets before the grid drops a column:
                                        five columns in the reading column, small tiles */
   --ring:2px;                       /* focus ring, inset, keyboard only */
-  --wheel-w:var(--chip-w);           /* a wheel (try it) has the box of a chip (REVIEW_2 C1) */
-  --wheel-h:var(--chip-h);
+  --wheel-w:64px;                    /* a wheel (try it): a thin rod, 64 x 10, its hand as tall as a chip (REVIEW_4 J) */
+  --wheel-h:10px;
 
   /* ---- metrics: time. A hover is a colour change, plus the one motion ---- */
   --t:120ms;
@@ -1512,6 +1512,7 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 .try-wheel{
   display:grid;
   align-items:center;
+  width:var(--wheel-w);
   height:var(--chip-h);
   cursor:ew-resize;
   touch-action:pan-y;
@@ -1521,12 +1522,12 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 }
 .try-wheel:focus-visible{box-shadow:none}
 .try-drum{
+  --rib:.5;
   position:relative;
   height:var(--wheel-h);
   overflow:hidden;
-  border-radius:var(--r-xs);
+  border-radius:2px;
   background:var(--control);
-  transition:background-color var(--t);
 }
 /* the one fixed mark: the index, a 1 x 5 px tick in the accent at the top middle */
 .try-drum::before{
@@ -1535,15 +1536,15 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   left:calc(50% - .5px);
   top:0;
   width:1px;
-  height:5px;
+  height:4px;
   background:var(--accent);
   z-index:1;
   pointer-events:none;
 }
 .try-rib{
   position:absolute;
-  top:0;
-  bottom:0;
+  top:2px;
+  bottom:2px;
   left:0;
   width:1px;
   background:var(--text-1);
@@ -1551,10 +1552,10 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   pointer-events:none;
 }
 @media (hover:hover){
-  .try-row.is-wheel:not(.is-off) .try-wheel:hover .try-drum{background:var(--control-hover)}
+  .try-row.is-wheel:not(.is-off) .try-wheel:hover .try-drum{--rib:.7}
 }
 .try-row.is-turning .try-drum,
-.try-wheel:focus-visible .try-drum{background:var(--control-hover)}
+.try-wheel:focus-visible .try-drum{--rib:.7}
 /* the ring of the keyboard focus, over the grooves */
 .try-wheel:focus-visible .try-drum::after{
   content:"";
@@ -1610,7 +1611,7 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   .try-step,
   .try-v{height:28px;line-height:28px;border-radius:14px}
   .try-wheel{height:28px}
-  .try-drum{height:28px}
+  .try-drum{height:12px}
   .try-num{line-height:28px}
 }
 

@@ -3802,10 +3802,10 @@ function chipName(c) {
    min, max, disabled) the row follows in that call too. Nothing moves after the hand stops.
    window.tryControls.scan(root) makes the rows of a root that is not a chip column. */
 (function () {
-  var DTH = 9 * Math.PI / 180;   /* one line of knurl every 9 degrees of drum: a line, a step */
+  var DTH = 7.5 * Math.PI / 180; /* one line of knurl every 7.5 degrees of drum, 24 in view: a line, a step (REVIEW_4 J2) */
   var ARC = Math.PI / 2;         /* the box shows the half of the drum that faces us: the lines close up
                                     and fade (opacity 0.35 cos) toward the two edges, nothing cuts them */
-  var RIB = 0.35;                /* opacity of a line in the middle */
+  /* the opacity of a line is --rib (0.5, 0.7 under the hand: slant.css) times cos(theta) */
   var SIGN = 0.42;          /* the − and the + of a stepper are this long, of the height of their button */
   var HOLD_MS = 380;        /* a button held this long starts to repeat */
   var REPEAT_MS = 70;       /* then a step every this long */
@@ -3966,7 +3966,7 @@ function chipName(c) {
           continue;
         }
         var x = Math.round((HALFW - R * Math.sin(th) - line / 2) * dpr) / dpr;
-        var o = (RIB * Math.cos(th)).toFixed(3);
+        var o = 'calc(var(--rib) * ' + Math.cos(th).toFixed(3) + ')';
         if (el.__x !== x) { el.__x = x; el.style.left = x + 'px'; }
         if (el.__w !== line) { el.__w = line; el.style.width = line + 'px'; }
         if (el.__o !== o) { el.__o = o; el.style.opacity = o; }
