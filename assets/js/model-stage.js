@@ -3811,7 +3811,6 @@ function chipName(c) {
   var NOTCH = 100;          /* what a notch of a mouse wheel scrolls, px: a step */
   var HOVER_MS = 250;       /* a mouse wheel rolled sooner than this after the pointer came in scrolls the page */
   var SCROLL_MS = 400;      /* and so does one rolled while the page is scrolling */
-  var HALF = Math.PI / 2;
   var WATCH = ['min', 'max', 'step', 'disabled', 'aria-label', 'data-step', 'data-fine', 'data-digits',
     'data-unit', 'data-sign', 'data-stop-min', 'data-stop-max'];
   var VAL = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');

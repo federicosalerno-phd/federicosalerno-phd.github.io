@@ -1091,13 +1091,6 @@ header > .links{margin-top:var(--sp-4)}
   line-height:var(--lh);
   color:var(--text-1);
 }
-.obj-cap{
-  margin-top:var(--sp-2);
-  max-width:var(--prose);
-  font-size:var(--fs-sm);
-  line-height:var(--lh-prose);
-  color:var(--text-3);
-}
 /* figures as a spec sheet: the figure large in text-1, its caption under it in text-3, two
    to a row, four from 800 px, nothing between them but space. Proportional digits: a
    figure stands alone, it is not a column to align */
