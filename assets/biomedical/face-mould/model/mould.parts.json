@@ -1,1 +1,77 @@
-{"clips":["Cycle","Explode"],"explode":{"clip":"Explode","duration":4.4,"rest_box":[[-0.3512,-0.0132,-0.139],[0.2115,0.5075,0.1999]],"box":[[-0.3512,-0.0403,-0.1516],[0.2115,0.5075,0.1999]],"focus_box":[[-0.3499,-0.0403,-0.1516],[0.2027,0.3171,0.175]]},"part_names":{"grp--outer--":"Outer shell","grp--core--":"Core","grp--covers--":"Covers","grp--knobs--":"Knobs","grp--plugs--":"Air plugs","grp--hardware--":"Hardware","grp--stand--":"Stand","grp--face--":"Face","grp--tools--":"Tools","grp--face--silicone_rubber | Sprue, cured with the face":"Sprue, cured with the face","grp--face--silicone_rubber | Vent, cured with the face":"Vent, cured with the face","grp--stand--pla_pure_apricot | Stand":"Stand","grp--stand--steel | M4 screw of the stand":"M4 screw of the stand","grp--stand--steel | M4 washer":"M4 washer","grp--hardware--steel | M5 flange bolt":"M5 flange bolt","grp--hardware--nbr_rubber_black | Seal cord of a cover":"Seal cord of a cover","grp--covers--pla_pure_apricot | Left eye cover":"Left eye cover","grp--covers--pla_pure_apricot | Right eye cover":"Right eye cover","grp--covers--pla_black | Left eye cover":"Left eye cover","grp--covers--pla_black | Right eye cover":"Right eye cover","grp--covers--pla_black | Mouth cover":"Mouth cover","grp--covers--pla_pure_apricot | Mouth cover":"Mouth cover","grp--hardware--steel | M3 x 10 screw of the mouth cover":"M3 x 10 screw of the mouth cover","grp--hardware--steel | M3 x 16 screw of an eye cover":"M3 x 16 screw of an eye cover","grp--stand--pla_pure_apricot | Glued foot of the stand":"Glued foot of the stand","grp--hardware--brass | M3 heat-set insert":"M3 heat-set insert","grp--hardware--brass | M4 heat-set insert":"M4 heat-set insert","grp--hardware--steel | M5 nut":"M5 nut","grp--hardware--nbr_rubber_black | O-ring of the flange":"O-ring of the flange","grp--covers--pla_pure_apricot | Mouth pin":"Mouth pin","grp--hardware--nbr_rubber_black | O-ring of the mouth pin":"O-ring of the mouth pin","grp--hardware--steel | M3 x 8 screw of the mouth pin":"M3 x 8 screw of the mouth pin","grp--hardware--steel | M3 washer":"M3 washer","grp--stand--bumper_clear_rubber | Rubber pad":"Rubber pad","grp--plugs--pla_black | Air plug":"Air plug","grp--plugs--nbr_rubber_black | O-ring of an air plug":"O-ring of an air plug","grp--plugs--steel | Screw of an air plug":"Screw of an air plug","grp--knobs--pla_black | Knob":"Knob","grp--knobs--nbr_rubber_black | O-ring of a knob":"O-ring of a knob","grp--knobs--steel | Screw of a knob":"Screw of a knob"},"match":"the longest key that starts the material name"}
+{
+ "clips": [
+  "Cycle",
+  "Try",
+  "Explode"
+ ],
+ "explode": {
+  "clip": "Explode",
+  "duration": 4.4,
+  "rest_box": [
+   [
+    -0.3512,
+    -0.0132,
+    -0.139
+   ],
+   [
+    0.2115,
+    0.5075,
+    0.1999
+   ]
+  ],
+  "box": [
+   [
+    -0.3512,
+    -0.0132,
+    -0.1516
+   ],
+   [
+    0.2115,
+    0.5075,
+    0.1999
+   ]
+  ]
+ },
+ "part_names": {
+  "grp--outer--": "Outer shell",
+  "grp--core--": "Core",
+  "grp--covers--": "Covers",
+  "grp--knobs--": "Knobs",
+  "grp--plugs--": "Air plugs",
+  "grp--hardware--": "Hardware",
+  "grp--stand--": "Stand",
+  "grp--face--": "Face",
+  "grp--face--silicone_rubber | Sprue, cured with the face": "Sprue, cured with the face",
+  "grp--face--silicone_rubber | Vent, cured with the face": "Vent, cured with the face",
+  "grp--stand--pla_pure_apricot | Stand": "Stand",
+  "grp--stand--steel | M4 screw of the stand": "M4 screw of the stand",
+  "grp--stand--steel | M4 washer": "M4 washer",
+  "grp--hardware--steel | M5 flange bolt": "M5 flange bolt",
+  "grp--hardware--nbr_rubber_black | Seal cord of a cover": "Seal cord of a cover",
+  "grp--covers--pla_pure_apricot | Left eye cover": "Left eye cover",
+  "grp--covers--pla_pure_apricot | Right eye cover": "Right eye cover",
+  "grp--covers--pla_black | Left eye cover": "Left eye cover",
+  "grp--covers--pla_black | Right eye cover": "Right eye cover",
+  "grp--covers--pla_black | Mouth cover": "Mouth cover",
+  "grp--covers--pla_pure_apricot | Mouth cover": "Mouth cover",
+  "grp--hardware--steel | M3 x 10 screw of the mouth cover": "M3 x 10 screw of the mouth cover",
+  "grp--hardware--steel | M3 x 16 screw of an eye cover": "M3 x 16 screw of an eye cover",
+  "grp--stand--pla_pure_apricot | Glued foot of the stand": "Glued foot of the stand",
+  "grp--hardware--brass | M3 heat-set insert": "M3 heat-set insert",
+  "grp--hardware--brass | M4 heat-set insert": "M4 heat-set insert",
+  "grp--hardware--steel | M5 nut": "M5 nut",
+  "grp--hardware--nbr_rubber_black | O-ring of the flange": "O-ring of the flange",
+  "grp--covers--pla_pure_apricot | Mouth pin": "Mouth pin",
+  "grp--hardware--nbr_rubber_black | O-ring of the mouth pin": "O-ring of the mouth pin",
+  "grp--hardware--steel | M3 x 8 screw of the mouth pin": "M3 x 8 screw of the mouth pin",
+  "grp--hardware--steel | M3 washer": "M3 washer",
+  "grp--stand--bumper_clear_rubber | Rubber pad": "Rubber pad",
+  "grp--plugs--pla_black | Air plug": "Air plug",
+  "grp--plugs--nbr_rubber_black | O-ring of an air plug": "O-ring of an air plug",
+  "grp--plugs--steel | Screw of an air plug": "Screw of an air plug",
+  "grp--knobs--pla_black | Knob": "Knob",
+  "grp--knobs--nbr_rubber_black | O-ring of a knob": "O-ring of a knob",
+  "grp--knobs--steel | Screw of a knob": "Screw of a knob"
+ },
+ "match": "the longest key that starts the material name"
+}
