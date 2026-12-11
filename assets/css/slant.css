@@ -1496,6 +1496,9 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 .try-row.is-wheel:not(.is-off) .try-wheel:hover .try-knurl,
 .is-turning .try-knurl{opacity:.9}
 .try-wheel:focus-visible{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
+/* the value on its pill (.try-num: the digits the field declares, an English point); the field
+   lies on the same place, unseen, and shows only while a number is typed into it */
+.try-row.is-wheel .try-num,
 .try-row.is-wheel .try-v{
   position:absolute;
   top:2px;
@@ -1509,13 +1512,25 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   background:var(--surface-0);
   pointer-events:none;
 }
-.try-row.is-wheel .try-v:focus{pointer-events:auto;box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
+.try-num{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  white-space:nowrap;
+  color:var(--text-1);
+  font:500 11px/1 var(--font-mono);
+  font-variant-numeric:tabular-nums;
+}
+.try-row.is-wheel .try-v{opacity:0}
+.try-row.is-wheel .try-v:focus{opacity:1;pointer-events:auto;box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
 .try-row.is-off .try-wheel{cursor:default}
 .try-row.is-off .try-knurl{opacity:.25}
-.try-row.is-off .try-v{color:var(--text-4)}
+.try-row.is-off .try-num{color:var(--text-4)}
 @media (pointer:coarse){
   .try-row.is-wheel{height:28px}
   .try-wheel{border-radius:14px}
+  .try-row.is-wheel .try-num,
   .try-row.is-wheel .try-v{height:auto;border-radius:12px}
 }
 @media (prefers-reduced-motion:reduce){

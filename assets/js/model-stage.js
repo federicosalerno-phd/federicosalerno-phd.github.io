@@ -3645,7 +3645,13 @@
    a page needs no change. Optional attributes of the field:
      data-per-px    units of the field for a pixel of drag (else its step for 8 px, else a 400th
                     of its range);
-     data-key-step  units for an arrow key (else its step, else 8 pixels of drag).
+     data-key-step  units for an arrow key (else its step, else 8 pixels of drag);
+     data-digits    decimals shown on the wheel (else none: a whole number).
+   The wheel shows the value on a pill of its own, .try-num, with those digits, an English point
+   and a true minus, whatever the field holds inside (a continuous value, tenths) and whatever
+   the language of the browser (Chrome writes a number field with a comma in Italy); the field
+   itself shows only while a number is typed into it. Every write of the page into the field
+   (field.value = ...) reaches the pill at once.
    min and max may change while it is worked (the stops of block 11 move with the other
    inputs): they are read at every move. The knurl moves with the value, eased, so it stops
    where the value stops. A disabled field makes the wheel inert. role slider, its value, range
@@ -3673,6 +3679,10 @@
     wheel.setAttribute('role', 'slider');
     wheel.setAttribute('aria-orientation', 'horizontal');
     row.insertBefore(wheel, row.firstChild);
+    var pill = document.createElement('span');
+    pill.className = 'try-num';
+    pill.setAttribute('aria-hidden', 'true');
+    row.insertBefore(pill, field);
     row.classList.add('is-wheel');
     field.tabIndex = -1;                    /* the wheel takes the focus; a click on the value gives it to the field */
 
@@ -3700,6 +3710,26 @@
     }
     function value() { return num(field.value); }
     function off() { return field.disabled; }
+    /* the value as the wheel shows it: the digits of the field, a point, a minus sign */
+    function text() {
+      var v = pend != null ? pend : value();
+      if (field.type !== 'number' || v === null) return field.value;
+      var d = num(field.getAttribute('data-digits')), t;
+      d = d === null ? 0 : Math.max(0, Math.min(6, Math.round(d)));
+      t = Math.abs(v).toFixed(d);
+      return (v < 0 && Number(t) !== 0 ? '\u2212' : '') + t;
+    }
+    /* a page writes the field when it likes (its goal every frame, Reset): the pill follows */
+    var VAL = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    if (VAL && VAL.get && VAL.set) {
+      try {
+        Object.defineProperty(field, 'value', {
+          configurable: true,
+          get: function () { return VAL.get.call(field); },
+          set: function (x) { VAL.set.call(field, x); if (pill) { pill.textContent = text(); live(); } }
+        });
+      } catch (e) { /* the pill then follows at the next move */ }
+    }
     var acc = 0, pend = null, pendTxt = '', sent = 0, ph = 0, shown = 0, raf = 0, wake = 0, lastT = 0;
     /* the value goes in again just before "change": a page that redraws its field every frame
        (the goal it holds) would otherwise send its own value back */
@@ -3769,7 +3799,9 @@
         wheel.setAttribute('aria-valuemax', field.max);
         if (v !== null) wheel.setAttribute('aria-valuenow', String(v));
       }
-      wheel.setAttribute('aria-valuetext', field.value);
+      var tx = text();
+      if (pill.textContent !== tx) pill.textContent = tx;
+      wheel.setAttribute('aria-valuetext', tx);
       wheel.setAttribute('aria-label', field.getAttribute('aria-label') || 'Value');
       if (off()) { wheel.setAttribute('aria-disabled', 'true'); row.classList.add('is-off'); }
       else { wheel.removeAttribute('aria-disabled'); row.classList.remove('is-off'); }
