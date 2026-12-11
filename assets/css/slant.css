@@ -1700,12 +1700,6 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   color:var(--text-2);
 }
 .clip-phase:empty{display:none}
-.clip-phase b{
-  margin-right:var(--sp-1);
-  font-weight:var(--w-strong);
-  font-variant-numeric:tabular-nums;
-  color:var(--accent-text);
-}
 .clip-range{
   flex:0 1 var(--clip-w);
   min-width:0;
@@ -2382,6 +2376,54 @@ model-viewer.is-tried .hs{display:none}
 }
 .rp .rp-sec{margin-top:var(--slot-2)}
 .rp .rp-sec > .rp-lbl{margin-bottom:0}
+/* the line of the stages, at the head of Procedure: the names of the stages of the clip in
+   their order, an arrow between two, each a ghost strip that plays its stage in the scene
+   above (model-stage.js block 4) and is in the accent ink while the clip is there. A flow
+   is written like this, in a line, never drawn as boxes. No numbers: the only numbers of a
+   page are those of the parts of a window. .fig-flow is the same line as the body of a
+   figure, for a chain of data that needs no drawing: plain words, not buttons. */
+.rp .rp-flow,
+.rp .fig-flow{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:var(--sp-1) 0;
+  margin:var(--sp-3) 0 0 calc(-1 * var(--sp-2));
+  padding:0;
+  list-style:none;
+  font-size:var(--fs-sm);
+  line-height:var(--lh);
+  color:var(--text-2);
+}
+.rp .fig-flow{margin-top:0}
+.rp .rp-flow > li,
+.rp .fig-flow > li{display:flex;align-items:center}
+.rp .rp-flow > li + li::before,
+.rp .fig-flow > li + li::before{content:"\2192";margin:0 var(--sp-1);color:var(--text-4)}
+.rp .fig-flow > li > span{padding:0 var(--sp-2)}
+.rp .fig-flow > li > .is-subject{color:var(--accent-text)}
+.rp .rp-flow button{
+  height:var(--btn-sm-h);
+  padding:0 var(--sp-2);
+  border-radius:var(--r);
+  font-size:var(--fs-sm);
+  font-weight:var(--w);
+  line-height:var(--lh);
+  color:var(--text-2);
+  white-space:nowrap;
+  transition:background-color var(--t),color var(--t),transform var(--t-grow) var(--ease-grow);
+}
+.rp .rp-flow button:hover,
+.rp .rp-flow button:focus-visible{background:var(--control-hover);color:var(--text-1)}
+.rp .rp-flow button:active{background:var(--control-active)}
+.rp .rp-flow button[aria-current]{color:var(--accent-text)}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .rp .rp-flow button:hover{transform:scale(var(--grow))}
+}
+@media (prefers-reduced-motion:no-preference){
+  .rp .rp-flow button:focus-visible{transform:scale(var(--grow))}
+}
+.rp .rp-flow + .figs{margin-top:calc(var(--sp-2) - var(--slot))}
 .rp .figs{
   display:grid;
   grid-template-columns:repeat(var(--rp-cols),minmax(0,1fr));
@@ -2429,6 +2471,8 @@ model-viewer.is-tried .hs{display:none}
   color:var(--text-3);
 }
 .fig-c b{font-weight:var(--w-strong);color:var(--text-1)}
+/* where the figure comes from, after its sentence: the CAD, a figure of the article, the code */
+.fig-src{color:var(--text-4)}
 /* a drawing at its own size; a wide one never under four fifths of it: it scrolls in its box */
 .fig-b > svg.fg{display:block;width:100%;height:auto;overflow:visible}
 .fig-1 > .fig-b > svg.fg{max-width:calc(320 * var(--fg-u))}

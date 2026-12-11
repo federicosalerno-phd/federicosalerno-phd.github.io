@@ -1408,7 +1408,7 @@ function chipName(c) {
     range.value = '0';
     range.style.setProperty('--p', '0');
     range.setAttribute('aria-label', 'Position in the ' + what);
-    var phase = null, phaseAt = -2;
+    var phase = null, phaseAt = -2, flow = [];
     if (phases.length) {
       phase = document.createElement('span');
       phase.className = 'clip-phase';
@@ -1447,12 +1447,13 @@ function chipName(c) {
       }
       if (i === phaseAt) return;
       phaseAt = i;
-      phase.textContent = '';
+      /* its name alone: the only numbers of a window are those of its parts (2026-12-11) */
+      phase.textContent = i < 0 ? '' : phases[i][1];
+      flow.forEach(function (f) {
+        if (i >= 0 && f[1].indexOf(phases[i][1]) >= 0) f[0].setAttribute('aria-current', 'step');
+        else f[0].removeAttribute('aria-current');
+      });
       if (i < 0) { range.removeAttribute('aria-valuetext'); return; }
-      var b = document.createElement('b');
-      b.textContent = (i < 9 ? '0' : '') + (i + 1);
-      phase.appendChild(b);
-      phase.appendChild(document.createTextNode(phases[i][1]));
       range.setAttribute('aria-valuetext', (i + 1) + ' of ' + phases.length + ', ' + phases[i][1]);
     }
 
@@ -1648,6 +1649,17 @@ function chipName(c) {
         b.title = text;
         b.addEventListener('click', function () { playPart(known); });
         head.appendChild(b);
+      });
+      /* the line of the stages at the head of Procedure (ol.rp-flow, PAGE_CONTRACT.md 4.2): each
+         name plays its stage in the scene, and is the current one while the clip is there */
+      Array.prototype.forEach.call(feature.querySelectorAll('.rp-flow button[data-phase]'), function (b) {
+        var known = b.getAttribute('data-phase').split('|').filter(function (n) {
+          return phases.some(function (row) { return row[1] === n; });
+        });
+        if (!known.length) return;
+        b.title = 'Play it in the scene';
+        b.addEventListener('click', function () { playPart(known); });
+        flow.push([b, known]);
       });
     }
 
