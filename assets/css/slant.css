@@ -2502,8 +2502,10 @@ model-viewer.is-tried .hs{display:none}
   min-width:0;
   margin:var(--slot) 0 0;
 }
-.rp .fig-2,
-.rp .fig-3{grid-column:auto}  /* the old wide sizes: one size now (G1); the pages are being regenerated */
+.rp .fig-2{grid-column:auto}  /* the old wide size: one size now (G1); the pages are being regenerated */
+.rp .fig-3{grid-column:1 / -1}  /* only a second window (contract 4.3) */
+/* equations in a figure (G7): from the margin of 16, the number on the edge at 464 */
+.fig-b > .eqs{max-width:var(--fig-w,480px);padding:0 16px;box-sizing:border-box}
 /* the title row: the title, and at its end on the right the clip phase it shows (REVIEW_1 A2) */
 .fig > .fig-hd{grid-row:1;min-width:0;display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2)}
 .fig > .fig-b{grid-row:2;min-width:0;margin-top:var(--sp-3)}

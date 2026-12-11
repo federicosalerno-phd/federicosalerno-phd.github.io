@@ -2638,7 +2638,7 @@ function chipName(c) {
    raggruppato», each tied to its own marker and moving with it): a dot of the accent on
    every point; the points of a group that lie together (within "cluster" metres of each
    other, 0.09 when the format leaves it out: the four spheres of a marker, not the tip of
-   the tool they ride on) share one callout, a thin diagonal leader from the dot nearest the
+   the tool they ride on) share one callout, a thin vertical leader, then a horizontal shelf, from the dot nearest the
    way it goes, then a short horizontal shelf with the rows above it, one per point, the name
    and x, y, z, no panel (an outline of the page colour keeps them legible on a face); once, at the foot of the stage, the system and the unit. A callout
    takes one of 24 places round its points (four diagonals, six lengths), the cheapest:
@@ -2707,7 +2707,7 @@ function chipName(c) {
     var n = Math.round(v);
     return (n < 0 ? '−' : '') + Math.abs(n);
   }
-  /* the places of a callout: four diagonals, each with six lengths of leader (pixels past its
+  /* the places of a callout: up or down, the rows to the right or to the left, each with six lengths of leader (pixels past its
      own markers, on a wide stage and on a phone; the long ones, dearer, for a close view, where
      a marker can fill half the stage) */
   var DIRS = [[1, -1], [-1, -1], [1, 1], [-1, 1]], S2 = Math.SQRT1_2, SLIDE = 240;
@@ -2995,7 +2995,8 @@ function chipName(c) {
        blended over a few pixels so it never jumps), the elbow past every marker of its own the
        leader meets, the rows above the shelf on the outer side of the elbow */
     function at(C, k, K, small) {
-      var d = DIRS[(k / NL) | 0], ux = d[0] * S2, uy = d[1] * S2, ms = C.members;
+      /* the leader is vertical, then the shelf horizontal: never oblique (REVIEW_4 G6) */
+      var d = DIRS[(k / NL) | 0], ux = 0, uy = d[1], ms = C.members;
       var top = -Infinity, sw = 0, ax = 0, ay = 0, i;
       for (i = 0; i < ms.length; i++) top = Math.max(top, ux * ms[i].sx + uy * ms[i].sy);
       for (i = 0; i < ms.length; i++) {
@@ -3012,7 +3013,7 @@ function chipName(c) {
       return build(C, k, ax, ay, t0 + LENS[small ? 1 : 0][k % NL]);
     }
     function build(C, k, ax, ay, len) {
-      var d = DIRS[(k / NL) | 0], ex = ax + d[0] * S2 * len, ey = ay + d[1] * S2 * len;
+      var d = DIRS[(k / NL) | 0], ex = ax, ey = ay + d[1] * len;
       var P = { ax: ax, ay: ay, ex: ex, ey: ey, bx: d[0] > 0 ? ex + 2 : ex - 2 - C.bw, by: ey - C.bh - 1, len: len };
       /* when no place fits the stage, the rows are pushed in and the shelf goes with them */
       var g = geo || { width: Infinity, height: Infinity }, bx = P.bx;
