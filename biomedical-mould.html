@@ -96,6 +96,11 @@
     .mf-steps figcaption{margin-top:var(--sp-2);font-size:var(--fs-xs);line-height:1.35;color:var(--text-3)}
     .mf-steps figcaption b{color:var(--accent-text);font-weight:var(--w-strong)}
     @media (max-width:600px){.mf-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    /* try it, in the chip column: the choices are .surf chips under their name, one under the other beside the
+       model, two to a row when the column is under it */
+    .try .surf{margin-top:0;grid-template-columns:repeat(auto-fill,var(--chip-w));column-gap:var(--sp-2)}
+    .try .surf button[aria-pressed="true"]{color:var(--accent-text)}
+    .try .surf button[aria-pressed="false"]{color:var(--text-3)}
   </style>
 </head>
 <body>
@@ -268,7 +273,7 @@
             </li>
             <li class="step" data-flow="3" data-phase="Casting"><p class="step-n">Casting</p>
               <h3>Pouring</h3>
-              <figure class="sch"><svg width="320" height="150" viewBox="0 -9 320 150" role="img" aria-label="The cannula of a 100 ml syringe in the spout at the top, three fillings for 234 cubic centimetres; the air leaves by two vents of 3 mm beside it; the flow is drawn, not simulated"><rect x="150" y="42" width="120" height="86" rx="4" class="sch-part2"/><path d="M190 42 C238 60 238 112 196 126 L190 126 C230 112 230 62 184 46 Z" class="sch-acc"/><rect x="178" y="4" width="18" height="28" rx="3" class="sch-part"/><line x1="187" y1="32" x2="187" y2="48" class="sch-tick"/><line x1="204" y1="48" x2="204" y2="29" class="sch-ln"/><polygon points="204,26 206.39,30.95 201.61,30.95" class="sch-lnf"/><line x1="212" y1="50" x2="212" y2="31" class="sch-ln"/><polygon points="212,28 214.39,32.95 209.61,32.95" class="sch-lnf"/><text x="140" y="18" class="sch-s" text-anchor="end">syringe, 100 ml</text><text x="140" y="32" class="sch-s" text-anchor="end">3 fillings</text><text x="222" y="22" class="sch-s" text-anchor="start">vents &#216; 3 mm</text><text x="140" y="96" class="sch-t" text-anchor="end">234 cm&#179;</text><text x="140" y="110" class="sch-s" text-anchor="end">4.4 mm wall</text></svg></figure>
+              <figure class="sch"><svg width="320" height="150" viewBox="0 -9 320 150" role="img" aria-label="The cannula of a 100 ml syringe in the spout at the top, three fillings for 234 cubic centimetres; the air leaves by two vents of 3 mm beside it; drawn, not to scale"><rect x="150" y="42" width="120" height="86" rx="4" class="sch-part2"/><path d="M190 42 C238 60 238 112 196 126 L190 126 C230 112 230 62 184 46 Z" class="sch-acc"/><rect x="178" y="4" width="18" height="28" rx="3" class="sch-part"/><line x1="187" y1="32" x2="187" y2="48" class="sch-tick"/><line x1="204" y1="48" x2="204" y2="29" class="sch-ln"/><polygon points="204,26 206.39,30.95 201.61,30.95" class="sch-lnf"/><line x1="212" y1="50" x2="212" y2="31" class="sch-ln"/><polygon points="212,28 214.39,32.95 209.61,32.95" class="sch-lnf"/><text x="140" y="18" class="sch-s" text-anchor="end">syringe, 100 ml</text><text x="140" y="32" class="sch-s" text-anchor="end">3 fillings</text><text x="222" y="22" class="sch-s" text-anchor="start">vents &#216; 3 mm</text><text x="140" y="96" class="sch-t" text-anchor="end">234 cm&#179;</text><text x="140" y="110" class="sch-s" text-anchor="end">4.4 mm wall</text><text x="140" y="137" class="sch-s" text-anchor="end">not to scale</text></svg></figure>
               <div class="step-body">
               <ol class="step-seq"><li>The cannula of a <b>100 ml</b> syringe sits in the spout.</li><li><b>3</b> fillings of the syringe make the <b>234 cm&#179;</b>.</li><li>The air leaves by <b>2</b> vents of <b>3 mm</b>.</li><li>Silicone in both vents: the cavity is full.</li></ol>
               <p class="step-note"><b>2</b> air plugs, M3 &#215; 10, close the air holes of the core.</p>
@@ -276,7 +281,7 @@
             </li>
             <li class="step" data-flow="4" data-phase="Release|Air|Demould"><p class="step-n">Release – Demould</p>
               <h3>Air release</h3>
-              <figure class="sch"><svg width="320" height="150" viewBox="0 -5 320 150" role="img" aria-label="Compressed air through the two air inlets of the core, at the forehead and the chin, lifts the face off the core; then the core slides out backward"><path d="M82 14 C54 40 54 90 82 112 H170 V14 Z" class="sch-part2"/><path d="M74 14 C40 40 40 90 74 112 L80 112 C48 90 48 40 80 14 Z" class="sch-acc"/><line x1="232" y1="30" x2="67" y2="30" class="sch-al"/><polygon points="64,30 68.95,27.61 68.95,32.39" class="sch-acc"/><line x1="232" y1="96" x2="67" y2="96" class="sch-al"/><polygon points="64,96 68.95,93.61 68.95,98.39" class="sch-acc"/><line x1="176" y1="63" x2="247" y2="63" class="sch-tick"/><polygon points="250,63 245.05,65.39 245.05,60.61" class="sch-lnf"/><text x="240" y="26" class="sch-s" text-anchor="start">air inlet</text><text x="240" y="40" class="sch-s" text-anchor="start">forehead</text><text x="240" y="92" class="sch-s" text-anchor="start">air inlet</text><text x="240" y="106" class="sch-s" text-anchor="start">chin</text><text x="256" y="67" class="sch-s" text-anchor="start">core out</text><text x="34" y="66" class="sch-s" text-anchor="end">face</text><text x="160" y="134" class="sch-s" text-anchor="middle">after removing plugs, knobs, covers and screws</text></svg></figure>
+              <figure class="sch"><svg width="320" height="150" viewBox="0 -5 320 150" role="img" aria-label="Compressed air through the two air inlets of the core, at the forehead and the chin, lifts the face off the core once plugs, knobs, covers and screws are removed; then the core slides out backward; not to scale"><path d="M82 14 C54 40 54 90 82 112 H170 V14 Z" class="sch-part2"/><path d="M74 14 C40 40 40 90 74 112 L80 112 C48 90 48 40 80 14 Z" class="sch-acc"/><line x1="232" y1="30" x2="67" y2="30" class="sch-al"/><polygon points="64,30 68.95,27.61 68.95,32.39" class="sch-acc"/><line x1="232" y1="96" x2="67" y2="96" class="sch-al"/><polygon points="64,96 68.95,93.61 68.95,98.39" class="sch-acc"/><line x1="176" y1="63" x2="247" y2="63" class="sch-tick"/><polygon points="250,63 245.05,65.39 245.05,60.61" class="sch-lnf"/><text x="240" y="26" class="sch-s" text-anchor="start">air inlet</text><text x="240" y="40" class="sch-s" text-anchor="start">forehead</text><text x="240" y="92" class="sch-s" text-anchor="start">air inlet</text><text x="240" y="106" class="sch-s" text-anchor="start">chin</text><text x="256" y="67" class="sch-s" text-anchor="start">core out</text><text x="34" y="66" class="sch-s" text-anchor="end">face</text><text x="10" y="141" class="sch-s" text-anchor="start">plugs, knobs, covers and screws removed</text><text x="308" y="141" class="sch-s" text-anchor="end">not to scale</text></svg></figure>
               <div class="step-body">
               <div class="step-fig"><p class="step-fig-n"><b>2</b><span>air holes in the core, forehead and chin</span></p><p class="step-fig-t">With plugs, knobs, covers and screws off, compressed air lifts the face off the core; the core slides out backward, then the face.</p></div>
               <p class="step-note">A <b>9 &#215; 4 mm</b> seat holds the nozzle of the air gun.</p>
@@ -404,7 +409,7 @@
   </div>
 </footer>
 
-<script type="application/json" id="mould-fill">{"t0":14.0,"dt":0.08333333333333333,"S":[-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-0.0,0.0,0.03,0.1,0.25,0.51,0.89,1.42,2.09,3.08,4.46,6.0,7.84,10.26,12.88,15.99,19.45,23.1,26.98,31.14,35.34,39.49,43.38,47.03,50.55,54.11,57.93,61.99,66.34,70.88,75.54,80.3,85.07,89.75,94.33,98.88,103.22,107.22,111.2,114.91,118.55,122.07,125.48,128.66,131.67,134.63,137.53,140.41,143.28,146.2,148.95,151.73,154.41,157.02,159.54,161.84,164.02,165.89,167.57,169.11,170.45,171.63,172.65,173.53,174.25,174.84,175.28,175.66,175.94,176.12,176.26,176.31,176.35,176.37,176.38,176.38,176.39,176.39,176.39,176.39,176.39,176.39,176.39,176.39,176.39,176.4,176.41,176.44,176.51,176.62,176.81,177.05,177.38,177.78,178.32,178.93,179.6,180.32,181.14,182.19,183.37,184.75,186.25,187.93,189.67,191.43,193.28,195.24,197.26,199.34,201.46,203.62,205.75,207.85,210.07,212.4,214.79,217.11,219.48,221.79,223.92,225.96,227.85,229.7,231.39,232.96,234.44,235.68,237.1,238.84,240.59,242.24,243.86,245.38,246.85,248.21,249.48,250.64,251.67,252.64,253.46,254.17,254.78,255.29,255.72,256.04,256.31,256.47,256.63,256.73,256.77,256.81,256.83,256.83,256.84,256.84,256.84,256.84,256.84,256.84,256.84,256.84,256.84,256.84,256.85,256.85,256.87,256.91,256.98,257.07,257.25,257.47,257.7,258.03,258.53,259.01,259.66,260.35,261.17,262.06,263.07,264.12,265.24,266.4,267.6,268.81,270.03,271.25,272.41,273.5,274.5,275.34,276.12,276.83,277.5,278.14,278.74,279.34,279.97,280.58,281.27,281.98,282.52,282.85,283.19,283.52,283.85,284.19,284.52,284.85,285.19,285.52,285.85,286.19,286.52,286.85,287.19,287.52,287.85,288.19,288.52,288.85,289.19,289.52,289.85,290.19,290.52,290.85,291.19,291.52,291.85,292.19,292.52,292.85,293.19,293.52],"ZL":[-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,15.89,24.16,29.55,34.36,39.15,43.62,47.85,52.06,56.18,60.45,64.28,67.88,71.01,73.76,76.54,80.09,84.04,88.03,91.74,94.84,97.61,100.01,102.21,104.06,105.72,107.01,108.15,254.9,254.9,254.9,254.9,254.9,254.9,254.9],"rn":14.0,"kf":0.3,"ck":26.0,"ghost":[14.0,39.38,0.16],"wall":[0.25,37.5]}</script>
+<script type="application/json" id="mould-fill">{"t0":14.0,"dt":0.08333333333333333,"S":[-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-26.0,-0.0,0.0,0.03,0.1,0.25,0.51,0.89,1.42,2.09,3.08,4.46,6.0,7.84,10.26,12.88,15.99,19.45,23.1,26.98,31.14,35.34,39.49,43.38,47.03,50.55,54.11,57.93,61.99,66.34,70.88,75.54,80.3,85.07,89.75,94.33,98.88,103.22,107.22,111.2,114.91,118.55,122.07,125.48,128.66,131.67,134.63,137.53,140.41,143.28,146.2,148.95,151.73,154.41,157.02,159.54,161.84,164.02,165.89,167.57,169.11,170.45,171.63,172.65,173.53,174.25,174.84,175.28,175.66,175.94,176.12,176.26,176.31,176.35,176.37,176.38,176.38,176.39,176.39,176.39,176.39,176.39,176.39,176.39,176.39,176.39,176.4,176.41,176.44,176.51,176.62,176.81,177.05,177.38,177.78,178.32,178.93,179.6,180.32,181.14,182.19,183.37,184.75,186.25,187.93,189.67,191.43,193.28,195.24,197.26,199.34,201.46,203.62,205.75,207.85,210.07,212.4,214.79,217.11,219.48,221.79,223.92,225.96,227.85,229.7,231.39,232.96,234.44,235.68,237.1,238.84,240.59,242.24,243.86,245.38,246.85,248.21,249.48,250.64,251.67,252.64,253.46,254.17,254.78,255.29,255.72,256.04,256.31,256.47,256.63,256.73,256.77,256.81,256.83,256.83,256.84,256.84,256.84,256.84,256.84,256.84,256.84,256.84,256.84,256.84,256.85,256.85,256.87,256.91,256.98,257.07,257.25,257.47,257.7,258.03,258.53,259.01,259.66,260.35,261.17,262.06,263.07,264.12,265.24,266.4,267.6,268.81,270.03,271.25,272.41,273.5,274.5,275.34,276.12,276.83,277.5,278.14,278.74,279.34,279.97,280.58,281.27,281.98,282.52,282.85,283.19,283.52,283.85,284.19,284.52,284.85,285.19,285.52,285.85,286.19,286.52,286.85,287.19,287.52,287.85,288.19,288.52,288.85,289.19,289.52,289.85,290.19,290.52,290.85,291.19,291.52,291.85,292.19,292.52,292.85,293.19,293.52],"ZL":[-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,-29.58,15.89,24.16,29.55,34.36,39.15,43.62,47.85,52.06,56.18,60.45,64.28,67.88,71.01,73.76,76.54,80.09,84.04,88.03,91.74,94.84,97.61,100.01,102.21,104.06,105.72,107.01,108.15,254.9,254.9,254.9,254.9,254.9,254.9,254.9],"rn":14.0,"kf":0.3,"ck":26.0,"ghost":[14.0,39.38,0.16],"wall":[0.25,37.5],"try":{"clip":"Try","duration":16.7565,"dt":0.1,"tau":[60.458,59.095,58.918,58.776,58.636,58.468,58.102,57.633,57.495,57.394,57.294,57.194,57.094,56.986,56.778,56.3,56.06,55.948,55.848,55.748,55.648,55.548,55.448,55.348,55.224,54.878,54.732,54.632,54.532,54.432,54.332,54.232,54.132,54.032,53.932,53.832,53.732,53.632,53.532,53.432,53.332,53.232,53.132,53.006,52.8,52.8,52.8,52.8,52.8,52.8,52.8,52.8,52.8,52.8,52.8,52.8,52.8,52.8,52.8,52.8,52.8,52.8,52.8,52.8,52.8,52.8,52.8,52.8,43.567,43.378,43.251,43.133,43.002,42.785,42.576,42.476,42.376,42.276,42.168,41.837,41.666,41.525,41.377,41.277,41.177,41.077,40.977,40.877,40.777,40.677,40.577,40.477,40.377,40.277,40.177,40.077,39.977,39.877,39.777,39.677,39.386,39.286,39.186,39.086,38.986,38.886,37.15,36.864,36.578,36.293,36.016,35.513,35.061,34.781,34.55,34.34,34.14,33.943,33.747,33.551,33.355,33.159,32.962,32.764,32.561,32.344,32.096,31.769,29.321,28.578,28.266,28.024,27.809,27.606,27.409,27.213,27.016,26.82,26.624,26.428,26.231,26.03,25.819,25.584,25.294,24.785,22.12,21.759,21.5,21.278,21.073,20.874,20.678,20.482,20.286,20.089,19.893,19.697,19.498,19.291,19.167,19.039,18.903,18.759,18.602,18.427,18.229,18.002,17.0],"ml":[234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,234.0,233.9,232.2,227.7,223.2,218.7,214.2,209.7,205.2,200.7,196.2,191.7,187.2,182.7,178.2,173.7,169.2,164.7,160.2,155.7,151.2,146.7,142.2,137.7,133.2,128.7,124.2,119.7,115.2,110.7,106.2,101.7,97.2,92.7,88.2,83.7,79.2,74.7,70.2,65.7,61.2,56.7,52.2,47.7,43.2,38.7,34.2,29.7,25.2,20.7,16.2,13.7,11.2,8.8,6.6,4.6,2.8,1.5,0.5,0.0],"stops":{"open":0.0,"face_in":4.348,"closed":9.946,"full":10.521,"ml156":12.793,"ml78":14.527,"empty":16.756},"cavity_ml":234.0}}</script>
 <script>
 /* The silicone fills the cavity (mould page only). Where it is is one smooth field, from
    drafts/research/tools/export_mould_cast.py and drafts/research/src/mould/mould_fill_field.py:
@@ -442,9 +447,17 @@
     }
     return null;
   }
+  /* in the clip Try (the script below) the face and the outer stand where Cycle has them at F.try.tau */
+  var TRY = F.try || null;
   function now() {
-    var t = viewer.currentTime;
-    return viewer.animationName === 'Cycle' && isFinite(t) ? t : 1e9;
+    var t = viewer.currentTime, n = viewer.animationName;
+    if (!isFinite(t)) return 1e9;
+    if (n === 'Cycle') return t;
+    if (TRY && n === TRY.clip) {
+      var x = Math.max(0, t / TRY.dt), i = Math.min(Math.floor(x), TRY.tau.length - 2), k = Math.min(x - i, 1);
+      return TRY.tau[i] + (TRY.tau[i + 1] - TRY.tau[i]) * k;
+    }
+    return 1e9;
   }
   function at(list, t) {
     var x = (t - F.t0) / F.dt, n = list.length - 1;
@@ -584,6 +597,195 @@
   }
   viewer.addEventListener('load', arm);
   if (viewer.loaded) arm();
+})();
+
+/* TRY IT (2026-12-11): the mould opened and closed, and the silicone poured up to each syringe, chosen in the chip
+   column under their own .parts-t, with the readout of block 11 of model-stage.js (.try, .try-out). The clip Try
+   of the file (drafts/research/src/mould/wip11/try/glb_add_try.py) is the process run backwards, the tools out of
+   it: at 0 the last frame of Cycle, the rest pose of the page (open: the face cast, above the outer; the core on
+   the bench); then the face back into the outer, the core back, the stand turned back and the plugs, covers,
+   knobs and screws in (closed); the outer see-through (234 ml); the pour backwards, steady in ml (156, 78, 0 ml).
+   #mould-fill try has the stops, and per 0.1 s the ml in the cavity (and the time of Cycle the fill above reads).
+   A choice sets where the clip goes; its time follows at most VMAX s a second and AMAX s a second squared, so
+   every move starts and stops softly and a choice changed in flight goes on from the speed it has. Play, the
+   cursor, a card of the stages or Explode give the window back to Cycle, which takes it from its rest pose as it
+   does anyway. Asked for reduced motion, it is set at once. Without the clip in the file nothing is shown. */
+(function () {
+  var viewer = document.getElementById('mv-mould');
+  var data = document.getElementById('mould-fill');
+  var win = viewer && viewer.closest ? viewer.closest('.win') : null;
+  var col = win ? win.querySelector('.mv-parts') : null;
+  var TRY = null;
+  try { TRY = JSON.parse(data.textContent).try; } catch (e) { TRY = null; }
+  if (!viewer || !col || !TRY) return;
+  var CLIP = TRY.clip, D = TRY.duration, ST = TRY.stops, CYCLE = viewer.getAttribute('data-clip') || 'Cycle';
+  var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var VMAX = 1.6, AMAX = 3.0;
+  var GROUPS = [
+    { name: 'Mould', items: [['Open', 'open'], ['Closed', 'closed']] },
+    { name: 'Silicone', items: [['234 ml', 'full'], ['156 ml', 'ml156'], ['78 ml', 'ml78'], ['0 ml', 'empty']] }
+  ];
+  var u = 0, v = 0, goal = 0, stopNow = 'open', active = false, raf = 0, last = 0, built = false, title = null, box = null, out = null;
+  var buttons = [];
+
+  function at(list, x) {
+    var k = Math.max(0, x / TRY.dt), i = Math.min(Math.floor(k), list.length - 2), f = Math.min(k - i, 1);
+    return list[i] + (list[i + 1] - list[i]) * f;
+  }
+  /* the mould is open only at the rest pose; open or closed, it holds the cast face (234 ml) */
+  function pressed(stop) {
+    if (stop === 'open') return stopNow === 'open';
+    if (stop === 'closed') return stopNow !== 'open';
+    if (stop === 'full') return stopNow === 'open' || stopNow === 'closed' || stopNow === 'full';
+    return stopNow === stop;
+  }
+  function marks() {
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', pressed(b.getAttribute('data-stop')) ? 'true' : 'false'); });
+  }
+  function readout() {
+    if (!out) return;
+    var ml = Math.round(at(TRY.ml, u));
+    out.textContent = 'Cavity  ' + Math.round(TRY.cavity_ml) + ' ml\n';
+    var b = document.createElement('b');
+    b.textContent = 'Poured  ' + ml + ' ml';
+    out.appendChild(b);
+    out.setAttribute('aria-label', ml + ' millilitres poured of ' + Math.round(TRY.cavity_ml));
+  }
+  /* the pose: the clip at u, and the pins away while the model is not in its rest pose */
+  function paint() {
+    if (active) viewer.currentTime = Math.min(u, D - 1e-3);
+    var apart = active && u > 1e-4;
+    if (apart && !viewer.classList.contains('is-apart') && viewer.__hs) viewer.__hs.select(-1);
+    viewer.classList.toggle('is-apart', apart);
+    win.classList.toggle('is-apart', apart);
+    if (apart) viewer.dispatchEvent(new CustomEvent('hs-refresh'));
+    readout();
+  }
+  function tick(now) {
+    raf = 0;
+    var dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+    last = now;
+    var d = goal - u;
+    if (REDUCED) { u = goal; v = 0; }
+    else {
+      var want = (d < 0 ? -1 : 1) * Math.min(VMAX, Math.sqrt(2 * AMAX * Math.abs(d)));
+      var lim = AMAX * dt;
+      v += Math.max(-lim, Math.min(lim, want - v));
+      u += v * dt;
+      if ((goal - u) * d <= 0 || (Math.abs(goal - u) < 1e-3 && Math.abs(v) < 0.05)) { u = goal; v = 0; }
+    }
+    paint();
+    if (u !== goal || v !== 0) raf = window.requestAnimationFrame(tick);
+    else last = 0;
+  }
+  function run() { if (!raf) { last = 0; raf = window.requestAnimationFrame(tick); } }
+  function enter() {
+    if (active) return;
+    if (viewer.__explode) viewer.__explode.reset();
+    if (viewer.__clip) viewer.__clip.assemble();
+    try { viewer.animationCrossfadeDuration = 0; } catch (e) { /* older element */ }
+    viewer.animationName = CLIP;
+    try { viewer.pause(); } catch (e) { /* not ready */ }
+    if (viewer.__stage) viewer.__stage.hold();
+    active = true;
+    u = 0; v = 0;        /* the first frame of Try is the rest pose the element shows now */
+  }
+  function choose(stop) {
+    var first = !active;
+    enter();
+    goal = Math.max(0, Math.min(ST[stop], D - 1e-3));
+    stopNow = stop;
+    marks();
+    /* the element takes a new clip in on its next update */
+    if (first) (viewer.updateComplete || Promise.resolve()).then(run);
+    else run();
+  }
+  function leave() {
+    if (!active) return;
+    if (raf) window.cancelAnimationFrame(raf);
+    raf = 0; last = 0;
+    active = false;
+    u = v = goal = 0;
+    stopNow = 'open';
+    viewer.animationName = CYCLE;
+    try { viewer.pause(); } catch (e) { /* not ready */ }
+    if (viewer.__clip) viewer.__clip.assemble();
+    (viewer.updateComplete || Promise.resolve()).then(function () {
+      if (!active && viewer.__clip && viewer.animationName === CYCLE && !viewer.__clip.playing()) viewer.__clip.assemble();
+    });
+    marks();
+    paint();
+  }
+  /* Cycle's own controls take the window back first; the others leave the clip where it is */
+  var TAKE = '.clip-play, .clip-range, .step-play, .mv-explode';
+  function taking(ev) { var el = ev.target; return active && el && el.closest && el.closest(TAKE); }
+  ['pointerdown', 'click', 'input', 'keydown'].forEach(function (type) {
+    document.addEventListener(type, function (ev) {
+      if (!taking(ev)) return;
+      if (type === 'keydown' && !ev.target.closest('.clip-range')) return;
+      leave();
+    }, true);
+  });
+  win.addEventListener('click', function (ev) {
+    if (active && ev.target && ev.target.closest && ev.target.closest('.win-tools')) paint();
+  });
+  viewer.addEventListener('stage-reset', function () { if (active) window.requestAnimationFrame(paint); });
+
+  function build() {
+    if (built) return;
+    built = true;
+    title = document.createElement('span');
+    title.className = 'parts-t';
+    title.textContent = 'Try it';
+    box = document.createElement('div');
+    box.className = 'try';
+    var h = document.createElement('span');
+    h.className = 'try-hint';
+    h.textContent = 'Open or close the mould, or set how much silicone is in.';
+    box.appendChild(h);
+    GROUPS.forEach(function (gr) {
+      var n = document.createElement('span');
+      n.className = 'try-n';
+      n.textContent = gr.name;
+      var ul = document.createElement('ul');
+      ul.className = 'surf';
+      ul.setAttribute('aria-label', gr.name);
+      gr.items.forEach(function (it) {
+        var li = document.createElement('li');
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = it[0];
+        b.setAttribute('data-stop', it[1]);
+        b.addEventListener('click', function () { choose(it[1]); });
+        li.appendChild(b);
+        ul.appendChild(li);
+        buttons.push(b);
+      });
+      box.appendChild(n);
+      box.appendChild(ul);
+    });
+    out = document.createElement('div');
+    out.className = 'try-out';
+    out.setAttribute('role', 'status');
+    box.appendChild(out);
+    col.appendChild(title);
+    col.appendChild(box);
+    marks();
+    readout();
+  }
+  /* shown once the element has the clip */
+  function arm(tries) {
+    var list = viewer.availableAnimations || [];
+    if (!list.length && tries > 0) { window.requestAnimationFrame(function () { arm(tries - 1); }); return; }
+    if (list.indexOf(CLIP) < 0) { if (title) title.hidden = box.hidden = true; return; }
+    build();
+    title.hidden = box.hidden = false;
+  }
+  viewer.addEventListener('load', function () {
+    if (active) { active = false; u = v = goal = 0; stopNow = 'open'; marks(); }
+    window.requestAnimationFrame(function () { arm(120); });
+  });
+  if (viewer.loaded) arm(120);
 })();
 </script>
 
