@@ -2544,7 +2544,8 @@ model-viewer.is-tried .hs{display:none}
 .fig-b > svg.fg{display:block;width:100%;height:auto;overflow:visible}
 /* a drawing fills its box of 480: every drawing of a row has the same left edge, top and height (G1, G3) */
 .fig-b > svg.fg{max-width:var(--fig-w,480px)}
-.fig-1 > .fig-b > svg.fg{max-width:min(320px,100%)}  /* an old drawing of 320 is never enlarged, until its page is regenerated at 480 */
+.fig-b > svg.fg{max-width:min(480px,100%)}
+.fig-b > svg.fg[viewBox="0 0 320 240"]{max-width:min(320px,100%)}  /* an old drawing of 320 is never enlarged, until its page is regenerated at 480 */
 .fig-b > img{display:block;width:100%;height:auto;border-radius:var(--r-lg)}
 .fig-b > img{max-width:var(--fig-w,480px)}
 .fig-b > .eq,
