@@ -145,8 +145,8 @@
   --card-min:124px;                 /* the narrowest a card gets before the grid drops a column:
                                        five columns in the reading column, small tiles */
   --ring:2px;                       /* focus ring, inset, keyboard only */
-  --wheel-w:calc(var(--chip-w) / 2);  /* the window of a wheel (try it): half a chip, the value beside it */
-  --wheel-h:calc(var(--chip-h) * .6); /* and thin: 12 px at 1280, a knurled rod and not a block */
+  --wheel-w:var(--chip-w);           /* a wheel (try it) has the box of a chip (REVIEW_2 C1) */
+  --wheel-h:var(--chip-h);
 
   /* ---- metrics: time. A hover is a colour change, plus the one motion ---- */
   --t:120ms;
@@ -1396,7 +1396,7 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 .try[hidden]{display:none}
 .try-hint{font-size:var(--fs-xs);line-height:1.3;color:var(--text-4);margin-bottom:2px}
 .try-n{font-size:var(--fs-xs);line-height:1.3;color:var(--text-3);margin-top:3px}
-.try-row{display:grid;grid-template-columns:var(--chip-h) minmax(0,1fr) var(--chip-h);gap:var(--sp-1);align-items:center}
+.try-row{display:grid;grid-template-columns:var(--chip-h) minmax(0,1fr) var(--chip-h);gap:var(--sp-1);align-items:center;width:var(--chip-w);max-width:100%}
 .try-step{
   display:block;
   height:var(--chip-h);
@@ -1491,10 +1491,10 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   white-space:nowrap;
   text-align:center;
   color:var(--text-1);
-  font:500 11px/var(--chip-h) var(--font-mono);
+  font:400 var(--fs-xs)/var(--chip-h) var(--font);
   font-variant-numeric:tabular-nums;
 }
-.try-u{margin-left:.4em;color:var(--text-3)}
+.try-u{margin-left:.3em;color:var(--text-3)}
 .try-u.is-tight{margin-left:0}
 .try-row.is-off .try-num{color:var(--text-4)}
 /* the wheel: a short slot, then the value. Behind the slot a knurled cylinder seen edge on
@@ -1506,8 +1506,9 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
    than a block; the hand has the whole height of the row (.try-wheel). Under the pointer, under
    the hand and with the keyboard focus the body is one step lighter. No travel, no fill, no
    ends: nothing here says how far the value can go, the note of the stop does when it is reached */
-.try-row.is-wheel{grid-template-columns:var(--wheel-w) minmax(0,1fr);gap:var(--sp-2)}
-.try-row.is-wheel .try-num{text-align:left}
+/* the wheel has the whole box; its value sits on the line of its name, at the right edge of the box */
+.try-row.is-wheel{grid-template-columns:minmax(0,1fr);position:relative}
+.try-row.is-wheel .try-num{position:absolute;right:0;bottom:calc(100% + 3px);font-size:var(--fs-xs);line-height:1.3;color:var(--text-2)}
 .try-wheel{
   display:grid;
   align-items:center;
@@ -1520,14 +1521,24 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 }
 .try-wheel:focus-visible{box-shadow:none}
 .try-drum{
-  --wheel-c:color-mix(in srgb,var(--text-4) 30%,var(--control-hover));
-  --wheel-m:color-mix(in srgb,var(--text-4) 8%,var(--control-hover));
-  --wheel-e:var(--control);
   position:relative;
   height:var(--wheel-h);
   overflow:hidden;
-  border-radius:calc(var(--r-xs) - 1px);
-  background:linear-gradient(90deg,var(--wheel-e) 0,var(--wheel-m) 20%,var(--wheel-c) 50%,var(--wheel-m) 80%,var(--wheel-e) 100%);
+  border-radius:var(--r-xs);
+  background:var(--control);
+  transition:background-color var(--t);
+}
+/* the one fixed mark: the index, a 1 x 5 px tick in the accent at the top middle */
+.try-drum::before{
+  content:"";
+  position:absolute;
+  left:calc(50% - .5px);
+  top:0;
+  width:1px;
+  height:5px;
+  background:var(--accent);
+  z-index:1;
+  pointer-events:none;
 }
 .try-rib{
   position:absolute;
@@ -1535,23 +1546,15 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   bottom:0;
   left:0;
   width:1px;
-  background:var(--surface-0);
+  background:var(--text-1);
   opacity:0;
   pointer-events:none;
 }
 @media (hover:hover){
-  .try-row.is-wheel:not(.is-off) .try-wheel:hover .try-drum{
-    --wheel-c:color-mix(in srgb,var(--text-4) 46%,var(--control-hover));
-    --wheel-m:color-mix(in srgb,var(--text-4) 18%,var(--control-hover));
-    --wheel-e:var(--control-active);
-  }
+  .try-row.is-wheel:not(.is-off) .try-wheel:hover .try-drum{background:var(--control-hover)}
 }
 .try-row.is-turning .try-drum,
-.try-wheel:focus-visible .try-drum{
-  --wheel-c:color-mix(in srgb,var(--text-4) 46%,var(--control-hover));
-  --wheel-m:color-mix(in srgb,var(--text-4) 18%,var(--control-hover));
-  --wheel-e:var(--control-active);
-}
+.try-wheel:focus-visible .try-drum{background:var(--control-hover)}
 /* the ring of the keyboard focus, over the grooves */
 .try-wheel:focus-visible .try-drum::after{
   content:"";
@@ -1562,27 +1565,30 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   pointer-events:none;
 }
 .try-row.is-off .try-wheel{cursor:default}
-.try-row.is-off .try-drum{
-  --wheel-c:var(--control);
-  --wheel-m:var(--control);
-  --wheel-e:var(--control);
-}
-.try-row.is-off .try-rib{background:var(--surface-2)}
+.try-row.is-off .try-drum{background:var(--control)}
+.try-row.is-off .try-drum::before{background:var(--text-4)}
+.try-row.is-off .try-rib{background:var(--text-4)}
+/* the readout: at most two lines "name ... value", the name dim, the value at the right in tabular
+   figures; block 13 splits the lines a page writes. Only the result may be in the accent (b) */
 .try-out{
   margin-top:6px;
-  font:500 10px/1.45 var(--font-mono);
+  display:grid;
+  width:var(--chip-w);
+  max-width:100%;
+  font:400 var(--fs-xs)/1.45 var(--font);
   font-variant-numeric:tabular-nums;
   color:var(--text-2);
-  white-space:pre;
 }
-.try-out b{font-weight:600;color:var(--accent-text)}
+.try-l{display:flex;justify-content:space-between;gap:var(--sp-2);min-width:0}
+.try-l > span:first-child{color:var(--text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.try-l > span:last-child{white-space:nowrap}
+.try-out b{font-weight:400;color:var(--accent-text)}
 /* an input at one of its mechanical stops: which stop holds it, in words. Under the figures
    at the foot of the try, after the actions, so nothing moves when the note comes and goes
    (block 11; block 13 for a row with data-stop-min, data-stop-max) */
-.try-stop{font-size:var(--fs-xs);line-height:1.3;color:var(--text-3)}
-.try-stop[hidden],
-.try-stop:empty{display:none}
-.try .mv-part{margin-top:4px}
+.try-stop{display:none}
+.try .mv-part{margin-top:4px;width:var(--chip-w);max-width:100%}
+.try .mv-part[hidden]{display:none}
 /* an action of a try (Reset, Release) is a capsule with its word in the middle and no dot:
    a dot says on or off, and an action is neither. One that does keep a state (aria-pressed)
    is a switch and keeps the dot */
@@ -1600,11 +1606,11 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 .mv-parts .surf button:disabled{color:var(--text-4)}
 @media (pointer:coarse){
   .try-row{grid-template-columns:28px minmax(0,1fr) 28px}
-  .try-row.is-wheel{grid-template-columns:var(--wheel-w) minmax(0,1fr)}
+  .try-row.is-wheel{grid-template-columns:minmax(0,1fr)}
   .try-step,
   .try-v{height:28px;line-height:28px;border-radius:14px}
   .try-wheel{height:28px}
-  .try-drum{height:16px}
+  .try-drum{height:28px}
   .try-num{line-height:28px}
 }
 
@@ -2444,7 +2450,8 @@ model-viewer.is-tried .hs{display:none}
 .rp .rp-flow > li,
 .rp .fig-flow > li{display:flex;align-items:center}
 .rp .rp-flow > li + li::before,
-.rp .fig-flow > li + li::before{content:"\2192";margin:0 var(--sp-1);color:var(--text-4)}
+.rp .fig-flow > li{white-space:nowrap}
+.rp .fig-flow > li:not(:last-child)::after{content:"\2192";margin:0 var(--sp-1);color:var(--text-4)}
 .rp .fig-flow > li > span{padding:0 var(--sp-2)}
 .rp .fig-flow > li > .is-subject{color:var(--accent-text)}
 .rp .rp-flow button{

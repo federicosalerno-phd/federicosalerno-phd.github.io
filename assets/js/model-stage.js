@@ -3802,11 +3802,10 @@ function chipName(c) {
    min, max, disabled) the row follows in that call too. Nothing moves after the hand stops.
    window.tryControls.scan(root) makes the rows of a root that is not a chip column. */
 (function () {
-  var PITCH = 5;            /* px between two grooves in the middle of the wheel: a groove, a step */
-  var MARK = 5;             /* every fifth groove is twice as wide: what the eye follows */
-  var ARC = 62 * Math.PI / 180;  /* the slot shows this much of the cylinder each side of its
-                               middle, as a wheel standing out of a panel: the grooves close up
-                               toward the two ends and the ends cut them off */
+  var DTH = 9 * Math.PI / 180;   /* one line of knurl every 9 degrees of drum: a line, a step */
+  var ARC = Math.PI / 2;         /* the box shows the half of the drum that faces us: the lines close up
+                                    and fade (opacity 0.35 cos) toward the two edges, nothing cuts them */
+  var RIB = 0.35;                /* opacity of a line in the middle */
   var SIGN = 0.42;          /* the − and the + of a stepper are this long, of the height of their button */
   var HOLD_MS = 380;        /* a button held this long starts to repeat */
   var REPEAT_MS = 70;       /* then a step every this long */
@@ -3850,24 +3849,60 @@ function chipName(c) {
     b.style.setProperty('--sign-x', x / dpr + 'px');
     b.style.setProperty('--sign-y', y / dpr + 'px');
   }
-  /* the stops of the rows of one try, in one note at its foot */
-  function stops(row, text) {
-    var box = row.closest ? row.closest('.try') : null;
+  /* the stop notes at the foot of a try are gone (REVIEW_2 C6, 2026-12-11): a state that matters is a
+     line of the readout. The attributes data-stop-min and data-stop-max are still read, and ignored */
+  function stops() {}
+  /* Reset shows only once something has been moved (C7): a row away from the value it was made with,
+     or a choice of the try away from where it stood */
+  function tryOf(el) { return el && el.closest ? el.closest('.try') : null; }
+  function resetOf(box) {
+    var b = box.querySelectorAll('button'), i;
+    for (i = 0; i < b.length; i++) if (b[i].textContent.trim() === 'Reset') return b[i];
+    return null;
+  }
+  function chosen(box) {
+    return Array.prototype.map.call(box.querySelectorAll('.surf button'), function (b) { return b.getAttribute('aria-pressed'); }).join();
+  }
+  function moved(box) {
     if (!box) return;
-    var el = box.__stop;
-    if (!el) {
-      el = box.__stop = document.createElement('span');
-      el.className = 'try-stop';
-      el.setAttribute('role', 'status');
-      box.__stops = [];
-    }
-    if (el.parentNode !== box || el.nextSibling) box.appendChild(el);
-    var list = box.__stops, i, hit = false, all = [];
-    for (i = 0; i < list.length; i++) if (list[i].row === row) { list[i].text = text; hit = true; }
-    if (!hit) list.push({ row: row, text: text });
-    for (i = 0; i < list.length; i++) if (list[i].text && list[i].row.isConnected !== false) all.push(list[i].text + '.');
-    var t = all.join(' ');
-    if (el.textContent !== t) el.textContent = t;
+    var r = resetOf(box);
+    if (!r) return;
+    if (box.__chosen === undefined) box.__chosen = chosen(box);
+    var rows = box.querySelectorAll('.try-row'), m = chosen(box) !== box.__chosen;
+    for (var i = 0; !m && i < rows.length; i++) if (rows[i].__away && rows[i].__away()) m = true;
+    if (r.hidden === m) r.hidden = !m;
+  }
+  document.addEventListener('click', function (ev) {
+    var box = tryOf(ev.target);
+    if (box && resetOf(box)) window.setTimeout(function () { moved(box); }, 0);
+  }, true);
+  /* the readout (C5): the lines a page writes as "name   value" become a name on the left and the
+     value on the right, in the type of the site with tabular figures */
+  function lines(out) {
+    if (out.__own === out.textContent) return;
+    var t = out.textContent, frag = document.createDocumentFragment();
+    t.split('\n').forEach(function (ln) {
+      if (!ln.trim()) return;
+      var m = /^(.*?\S)\s{2,}(\S.*)$/.exec(ln) || /^(.*\D)\s+([\u2212+\-]?\d.*)$/.exec(ln);
+      var row = document.createElement('span'), a = document.createElement('span'), b = document.createElement('span');
+      row.className = 'try-l';
+      a.textContent = m ? m[1].trim() : ln.trim();
+      b.textContent = m ? m[2].trim() : '';
+      row.appendChild(a); row.appendChild(b);
+      frag.appendChild(row);
+    });
+    out.textContent = '';
+    out.appendChild(frag);
+    out.__own = out.textContent;
+  }
+  function readouts(root) {
+    var o = root.querySelectorAll ? root.querySelectorAll('.try-out') : [];
+    Array.prototype.forEach.call(o, function (out) {
+      if (out.__lines) return;
+      out.__lines = true;
+      lines(out);
+      if (window.MutationObserver) new MutationObserver(function () { lines(out); }).observe(out, { childList: true, characterData: true, subtree: true });
+    });
   }
 
   function upgrade(row) {
@@ -3884,7 +3919,7 @@ function chipName(c) {
     unit.className = 'try-u';
     out.appendChild(figs);
     out.appendChild(unit);
-    var wheel = null, drum = null, ribs = [], R = 0, HALFW = 0, dth = 0, res = 0, note = null, drag = null;
+    var wheel = null, drum = null, ribs = [], R = 0, HALFW = 0, res = 0, note = null, drag = null;
 
     function raw() { return VAL && VAL.get ? VAL.get.call(field) : field.value; }
     function setRaw(x) { if (VAL && VAL.set) VAL.set.call(field, x); else field.value = x; }
@@ -3923,18 +3958,17 @@ function chipName(c) {
       if (!ribs.length) return;
       var v = value(), ph = (v === null ? 0 : v / stepOf()) + res;
       var dpr = window.devicePixelRatio || 1, line = Math.max(1, Math.round(dpr)) / dpr;
-      var k0 = Math.ceil(ph - ARC / dth + 1e-9);
+      var k0 = Math.ceil(ph - ARC / DTH + 1e-9);
       for (var j = 0; j < ribs.length; j++) {
-        var k = k0 + j, th = (k - ph) * dth, el = ribs[j];
+        var k = k0 + j, th = (k - ph) * DTH, el = ribs[j];
         if (th >= ARC) {
           if (el.__o !== 0) { el.__o = 0; el.style.opacity = '0'; }
           continue;
         }
-        var wide = (((k % MARK) + MARK) % MARK === 0 ? 2 : 1) * line;
-        var x = Math.round((HALFW - R * Math.sin(th) - wide / 2) * dpr) / dpr;
-        var o = (0.45 + 0.55 * Math.cos(th)).toFixed(2);
+        var x = Math.round((HALFW - R * Math.sin(th) - line / 2) * dpr) / dpr;
+        var o = (RIB * Math.cos(th)).toFixed(3);
         if (el.__x !== x) { el.__x = x; el.style.left = x + 'px'; }
-        if (el.__w !== wide) { el.__w = wide; el.style.width = wide + 'px'; }
+        if (el.__w !== line) { el.__w = line; el.style.width = line + 'px'; }
         if (el.__o !== o) { el.__o = o; el.style.opacity = o; }
       }
     }
@@ -3942,9 +3976,8 @@ function chipName(c) {
       var w = drum.clientWidth;
       if (!w) return false;
       HALFW = w / 2;
-      R = HALFW / Math.sin(ARC);
-      dth = PITCH / R;
-      var n = Math.ceil(2 * ARC / dth) + 1;
+      R = HALFW;
+      var n = Math.ceil(2 * ARC / DTH) + 1;
       while (ribs.length < n) {
         var s = document.createElement('span');
         s.className = 'try-rib';
@@ -3984,6 +4017,7 @@ function chipName(c) {
         var s = atLo && sMin ? sMin : atHi && sMax ? sMax : '';
         if (s !== note) { note = s; stops(row, s); }
       }
+      moved(tryOf(row));
     }
     /* a new value: the field, the row, then the page, all in this call */
     function put(v) {
@@ -4004,6 +4038,8 @@ function chipName(c) {
       res = 0;
       put(snap(v0 + n * (fine ? fineOf() : stepOf()), fineOf()));
     }
+    /* the wheel: a fine step a notch or an arrow, ten with Shift */
+    function fineBy(n, ten) { stepBy(n * (ten ? 10 : 1), true); }
 
     /* the page writes the field when it likes (a clamp, a reset): the row follows in that call */
     if (VAL && VAL.get && VAL.set) {
@@ -4091,6 +4127,7 @@ function chipName(c) {
       drawn.push({ el: up, fn: signs });
     }
     var first = value(), rest = first === null ? null : first;
+    row.__away = function () { var v = value(); return rest !== null && v !== null && Math.abs(v - rest) > 1e-9; };
     function home() {
       var h = num(field.getAttribute('data-home'));
       return h !== null ? h : rest;
@@ -4108,7 +4145,7 @@ function chipName(c) {
         if (ev.button !== 0 || off() || !numeric()) return;
         var v = value();
         /* the press focuses the wheel as any press does: no ring from the mouse, the keys work after it */
-        drag = { id: ev.pointerId, x: ev.clientX, pos: v === null ? clamp(0) : v, moved: false };
+        drag = { id: ev.pointerId, x: ev.clientX, pos: v === null ? clamp(0) : v, moved: false, r: drum.getBoundingClientRect() };
         try { wheel.setPointerCapture(ev.pointerId); } catch (e) { /* an old browser */ }
       });
       wheel.addEventListener('pointermove', function (ev) {
@@ -4117,8 +4154,11 @@ function chipName(c) {
         if (!dx) return;
         drag.x = ev.clientX;
         if (!drag.moved) { drag.moved = true; row.classList.add('is-turning'); }
-        var s = stepOf();
-        drag.pos = clamp(drag.pos + dx / PITCH * s * (ev.shiftKey ? 0.1 : 1));
+        var s = stepOf(), mid = drag.r.left + drag.r.width / 2, lim = 0.98 * R;
+        var a0 = Math.asin(Math.max(-lim, Math.min(lim, mid - (ev.clientX - dx))) / R);
+        var a1 = Math.asin(Math.max(-lim, Math.min(lim, mid - ev.clientX)) / R);
+        /* the line under the pointer stays under it: the turn of the drum is the turn of that point */
+        drag.pos = clamp(drag.pos + (a0 - a1) / DTH * s * (ev.shiftKey ? 0.1 : 1));
         var v = clamp(snap(drag.pos, fineOf()));
         res = (drag.pos - v) / s;
         if (put(v)) {
@@ -4159,7 +4199,7 @@ function chipName(c) {
         var side = Math.abs(ev.deltaX) > Math.abs(ev.deltaY);
         roll += (side ? (ev.shiftKey ? -ev.deltaX : ev.deltaX) : -ev.deltaY) * k;
         var n = roll < 0 ? Math.ceil(roll / NOTCH) : Math.floor(roll / NOTCH);
-        if (n) { roll -= n * NOTCH; stepBy(n, ev.shiftKey); }
+        if (n) { roll -= n * NOTCH; fineBy(n, ev.shiftKey); }
       }, { passive: false });
       wheel.addEventListener('keydown', function (ev) {
         var n = 0;
@@ -4174,7 +4214,7 @@ function chipName(c) {
         }
         if (!n) return;
         ev.preventDefault();
-        stepBy(n, ev.shiftKey && Math.abs(n) === 1);
+        if (Math.abs(n) === 1) fineBy(n, ev.shiftKey); else stepBy(n / 10, false);
       });
       var again = function () { if (measure()) turn(); };
       if (window.ResizeObserver) new ResizeObserver(again).observe(wheel);
@@ -4190,6 +4230,10 @@ function chipName(c) {
     else if (root.closest) { var up = root.closest('.try-row'); if (up) upgrade(up); }
     var rows = root.querySelectorAll ? root.querySelectorAll('.try-row') : [];
     for (var i = 0; i < rows.length; i++) upgrade(rows[i]);
+    readouts(root.nodeType === 9 ? root : (tryOf(root) || root));
+    var boxes = root.querySelectorAll ? root.querySelectorAll('.try') : [];
+    for (i = 0; i < boxes.length; i++) moved(boxes[i]);
+    moved(tryOf(root));
   }
   window.tryControls = { scan: scan };
   function start() {
