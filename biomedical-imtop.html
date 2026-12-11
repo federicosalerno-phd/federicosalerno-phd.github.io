@@ -282,9 +282,9 @@
   function readout() {
     if (!out) return;
     var p = value(), lines = [];
-    if (RELIEF) lines.push('Rise ' + (RELIEF * p / 100).toFixed(1) + ' of ' + RELIEF.toFixed(1) + ' mm');
+    if (RELIEF) lines.push('Rise  ' + (RELIEF * p / 100).toFixed(1) + ' of ' + RELIEF.toFixed(1) + ' mm');
     out.textContent = lines.length ? lines.join('\n') + '\n' : '';
-    out.appendChild(make('b', '', p <= 0 ? 'Flat, as in the paper' : p >= 100 ? 'Curved to the sole, a concept' : 'Bent ' + Math.round(p) + '%'));
+    out.appendChild(make('b', '', 'Shape  ' + (p <= 0 ? 'flat' : p >= 100 ? 'curved' : 'bending')));
   }
   /* the pose: the clip at the time of the value, pins away while the model is not in its rest pose */
   function paint() {
