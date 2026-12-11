@@ -2525,12 +2525,13 @@ model-viewer.is-tried .hs{display:none}
 }
 .fig-c b{font-weight:var(--w-strong);color:var(--text-1)}
 /* where the figure comes from, after its sentence: the CAD, a figure of the article, the code */
-.fig-src{color:var(--text-4)}
+.fig-src{color:var(--text-4);display:inline-block;max-width:100%} /* never split with an orphan word: a short source moves to the next line whole (R6) */
 /* a drawing at its own size; a wide one never under four fifths of it: it scrolls in its box */
 .fig-b > svg.fg{display:block;width:100%;height:auto;overflow:visible}
-.fig-1 > .fig-b > svg.fg{max-width:calc(320 * var(--fg-u))}
-.fig-2 > .fig-b > svg.fg{max-width:calc(672 * var(--fg-u));min-width:538px}
-.fig-3 > .fig-b > svg.fg{max-width:calc(1024 * var(--fg-u));min-width:820px}
+/* a drawing fills the width of its box, so every drawing of a row has the same left edge, the same top and the
+   same height as its neighbours (layout audit R2, R3) */
+.fig-2 > .fig-b > svg.fg{min-width:538px}
+.fig-3 > .fig-b > svg.fg{min-width:820px}
 .fig-2 > .fig-b,
 .fig-3 > .fig-b{overflow-x:auto;overflow-y:hidden}
 .fig-b > img{display:block;width:100%;height:auto;border-radius:var(--r-lg)}
