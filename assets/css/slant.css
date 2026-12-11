@@ -2596,6 +2596,18 @@ model-viewer.is-tried .hs{display:none}
 .fig-b > .eq,
 .fig-b > .eqs,
 .fig-b > .win{margin:0}
+/* a block of equations or of a table keeps the space of a drawing, 480 x 240 (2 : 1 when narrower), so one-line
+   captions of a row stand at one height: a table from the top, equations centred in height, the number at x = 464 */
+.fig-b:has(> .eq, > .eqs, > .fig-tab){
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  max-width:var(--fig-w,480px);
+  aspect-ratio:2 / 1;
+}
+.fig-b:has(> .fig-tab){justify-content:flex-start}
+.fig-b > .eq,
+.fig-b:has(> .eq, > .eqs, > .fig-tab) > .eqs{padding:0 calc(100% / 30);box-sizing:border-box}  /* 16 of 480 at any width */
 /* an equation in a figure: normal weight, the size of the labels (REVIEW_1 A7) */
 .fig-b > .eq math,
 .fig-b > .eqs math{font-size:var(--fs-sm);font-weight:var(--w)}
