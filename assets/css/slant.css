@@ -2487,8 +2487,9 @@ model-viewer.is-tried .hs{display:none}
   grid-template-columns:repeat(2,var(--fig-w));
   column-gap:32px;
   row-gap:40px;
+  grid-auto-rows:1fr;           /* REVIEW_6 P6: one grid, every row as tall as the tallest block: one size of block */
   max-width:calc(2 * var(--fig-w) + 32px);
-  align-items:start;
+  align-items:stretch;
   margin-top:16px;
 }
 .rp .rp-sec ~ .rp-sec{margin-top:56px}
@@ -2497,8 +2498,7 @@ model-viewer.is-tried .hs{display:none}
 }
 .rp .fig{
   display:grid;
-  grid-row:span 3;
-  grid-template-rows:subgrid;
+  grid-template-rows:auto auto 1fr;   /* title row, drawing, caption (the caption takes what is left) */
   row-gap:0;
   min-width:0;
   margin:0;
