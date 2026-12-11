@@ -5,7 +5,8 @@
      1. the stage: click a render to orient, zoom, projection, turntable, the hand (every
         drag: turn on the left or the middle button, carry on the right);
      2. the parts: a chip per group of the model, .mv-part[data-group];
-     3. the callouts: numbered pins on the model, .hs, and their legend;
+     3. the callouts: numbered pins on the model, .hs, and their legend; or ONE LIST, when
+        the chips carry the numbers of the pins (.mv-part[data-spot]) and there is no legend;
      4. the clip: a model that carries an animation, model-viewer[data-clip], and the play
         buttons of the cards that name its stages;
      6. the names: the part under the pointer named beside it;
@@ -26,7 +27,18 @@
      <div class="win"> .win-bar  .win-tools (filled here)
        <div class="win-stage stage"><div class="mv-split"><model-viewer>..hotspots..</model-viewer>
          <ul class="shots">..</ul></div> .mv-parts  ul.legend </div>
-       .win-status </div> */
+       .win-status </div>
+   (ul.legend only in the pages not yet moved to the one list of PAGE_CONTRACT.md 4.4) */
+
+/* the name on a chip, without the number of its pin (the <b> of the one list, block 3) */
+function chipName(c) {
+  var t = '';
+  Array.prototype.forEach.call(c.childNodes, function (n) {
+    if (n.nodeType === 3) t += n.nodeValue;
+    else if (n.nodeName !== 'B') t += n.textContent;
+  });
+  return t.replace(/\s+/g, ' ').trim();
+}
 
 /* ---- 1. THE STAGE. Each render beside the model is a button that sends the model to the
    angle it was rendered at, in the near parallel projection of a drawing (model-viewer has
@@ -988,7 +1000,9 @@
     buttons.forEach(function (button) {
       var group = button.getAttribute('data-group');
       var key = null;
-      button.title = 'Select this part. The dot shows or hides it';
+      button.title = button.hasAttribute('data-spot')
+        ? 'Select this part. Its number shows or hides it'
+        : 'Select this part. The dot shows or hides it';
       button.addEventListener('keydown', function (event) { key = event.key; });
       button.addEventListener('click', function (event) {
         var toggle = event.detail === 0 ? key === ' ' || key === 'Spacebar' : cap(button, event);
@@ -1037,11 +1051,108 @@
    A model that plays a clip has its pins only while it is whole (the viewer carries
    .is-apart otherwise): a row of the legend clicked then puts the model together first. */
 (function () {
+  /* ONE LIST (2026-12-11 evening, Federico: the chips of the parts and the numbered key under
+     the model were two lists of the same things, «voglio una unica cosa tra le due che includa
+     tutto»). When the chips of a window carry the number of their pin, .mv-part[data-spot],
+     there is no key under the model and no card on it: the chip is the whole entry of its part
+     (the number in its left cap, the name, the switch) and the pin is its mark on the model,
+     tied to it by data-group. The two are one thing seen twice. The pointer or the keyboard
+     focus on either lights the other; a click on either selects the part (block 9), and the
+     pin of the part selected stays lit. The sentence of a part (data-note on its chip) stands
+     in the status bar of the window while the part is pointed at or selected, in place of the
+     sentence of the window, which keeps its room and comes back after: the bar never changes
+     height. Nothing else in the window is numbered. */
+  function oneList(win, viewer, spots, parts) {
+    var chipOf = {}, hot = null;
+    parts.forEach(function (b) { chipOf[b.getAttribute('data-group')] = b; });
+
+    var bar = win.querySelector('.win-status .status-text');
+    var rest = null, say = null, sayName = null, sayNote = null;
+    if (bar) {
+      rest = document.createElement('span');
+      rest.className = 'status-rest';
+      while (bar.firstChild) rest.appendChild(bar.firstChild);
+      say = document.createElement('span');
+      say.className = 'status-part';
+      say.hidden = true;
+      sayName = document.createElement('b');
+      sayNote = document.createTextNode('');
+      say.appendChild(sayName);
+      say.appendChild(sayNote);
+      bar.appendChild(rest);
+      bar.appendChild(say);
+      bar.classList.add('has-part');
+    }
+
+    function selected() {
+      var k = viewer.__pick ? viewer.__pick.key() : null;
+      return k && k.lastIndexOf('grp:', 0) === 0 ? k.slice(4) : null;
+    }
+    function paint() {
+      var sel = selected();
+      spots.forEach(function (el) {
+        var g = el.getAttribute('data-group');
+        el.classList.toggle('is-open', !el.hidden && !!g && (g === hot || g === sel));
+      });
+      parts.forEach(function (b) {
+        b.classList.toggle('is-lit', b.getAttribute('data-group') === hot);
+      });
+      if (!say) return;
+      var chip = chipOf[hot || sel];
+      var note = chip ? chip.getAttribute('data-note') : '';
+      if (note) {
+        sayName.textContent = chipName(chip);
+        sayNote.nodeValue = ' ' + note;
+      }
+      say.hidden = !note;
+      rest.classList.toggle('is-away', !!note);
+    }
+    function point(group) {
+      if (hot === group) return;
+      hot = group;
+      paint();
+    }
+    function tie(el, group, keyboardOnly) {
+      el.addEventListener('pointerenter', function (event) {
+        if (event.pointerType !== 'touch') point(group);   /* a finger has no hover */
+      });
+      el.addEventListener('pointerleave', function () { if (hot === group) point(null); });
+      el.addEventListener('focus', function () {
+        if (!keyboardOnly || el.matches(':focus-visible')) point(group);
+      });
+      el.addEventListener('blur', function () { if (hot === group) point(null); });
+    }
+
+    /* a chip pressed with the mouse keeps the focus: only the keyboard focus points */
+    parts.forEach(function (b) { tie(b, b.getAttribute('data-group'), true); });
+    spots.forEach(function (el) {
+      var pin = el.querySelector('.hs-pin');
+      var group = el.getAttribute('data-group');
+      if (!pin || !group || !chipOf[group]) return;
+      tie(pin, group, true);
+      /* the press must not reach camera-controls, which would turn the model under it */
+      pin.addEventListener('pointerdown', function (event) { event.stopPropagation(); });
+      pin.addEventListener('click', function (event) {
+        event.stopPropagation();
+        if (viewer.__pick) viewer.__pick.toggle('grp:' + group);
+      });
+    });
+
+    /* blocks 2 and 4 let go of the open callout through this: here, of what is pointed at */
+    viewer.__hs = { select: function (index) { if (index < 0) { hot = null; paint(); } } };
+    viewer.addEventListener('pick-change', paint);
+    viewer.addEventListener('hs-refresh', paint);
+    viewer.addEventListener('load', paint);
+    paint();
+  }
+
   Array.prototype.forEach.call(document.querySelectorAll('.win'), function (win) {
     var viewer = win.querySelector('model-viewer');
     if (!viewer) return;
     var spots = Array.prototype.slice.call(viewer.querySelectorAll('.hs'));
     if (!spots.length) return;
+    var numbered = Array.prototype.slice.call(win.querySelectorAll('.mv-part[data-group][data-spot]'));
+    if (numbered.length) { oneList(win, viewer, spots, numbered); return; }
     var rows = Array.prototype.slice.call(win.querySelectorAll('.legend button'));
     var waiting = false, arm = 18;
 
@@ -1605,7 +1716,7 @@
     try { map = build(JSON.parse(win.querySelector('.part-names').textContent)); } catch (e) { map = []; }
     var chips = {};
     Array.prototype.forEach.call(win.querySelectorAll('.mv-part[data-group]'), function (c) {
-      chips[c.getAttribute('data-group')] = c.textContent.replace(/\s+/g, ' ').trim();
+      chips[c.getAttribute('data-group')] = chipName(c);
     });
     function nameOf(m) {
       var n = (m && m.name) || '', i;
@@ -2294,7 +2405,7 @@
       if (key.lastIndexOf('grp:', 0) === 0) {
         var g = key.slice(4);
         chips.forEach(function (c) {
-          if (!n && c.getAttribute('data-group') === g) n = c.textContent.replace(/\s+/g, ' ').trim();
+          if (!n && c.getAttribute('data-group') === g) n = chipName(c);
         });
         if (!n && names) n = names.of({ name: 'grp--' + g + '--' });
       } else if (key.lastIndexOf('tool:', 0) === 0) {
@@ -2389,6 +2500,7 @@
       });
       label.textContent = current ? current.label : '';
       label.hidden = !current || !current.label;
+      viewer.dispatchEvent(new CustomEvent('pick-change'));
     }
 
     function select(key, mesh) {

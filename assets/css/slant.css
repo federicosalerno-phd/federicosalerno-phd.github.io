@@ -2103,6 +2103,51 @@ model-viewer.is-tried .hs{display:none}
   color:var(--accent-text);
 }
 
+/* ---- ONE LIST (model-stage.js block 3, 2026-12-11 evening; Federico: the chips of the parts
+   and the numbered key under the model were two lists of the same things). A part chip that
+   carries data-spot is the whole entry of its part: the number of its pin in the left cap,
+   where the dot was, then the name; the cap still shows or hides the part and the rest still
+   selects it. The number is the pin seen in its socket: the page's fill, concentric with the
+   cap two pixels inside it, the digit in the accent while the part is drawn and in text-4
+   when it is not. On the chip of the part selected the socket is the ink of the accent and the
+   digit the accent. A chip whose pin is under the pointer takes its own hover fill (.is-lit),
+   and a pin whose chip is pointed at or selected is the accent (.hs.is-open, as ever). The
+   sentence of the part stands in the status bar over the sentence of the window, which keeps
+   its room, so the bar does not change height. No key under the model, no card on it. */
+.mv-part[data-spot]{padding-left:calc(var(--chip-h) + var(--sp-1))}
+.mv-part[data-spot]::before{content:none}
+.mv-part > b{
+  position:absolute;
+  top:2px;
+  left:2px;
+  display:grid;
+  place-items:center;
+  width:calc(var(--chip-h) - 4px);
+  height:calc(var(--chip-h) - 4px);
+  border-radius:var(--round);
+  background:var(--surface-0);
+  color:var(--accent-text);
+  font-size:var(--pin-fs);
+  font-weight:var(--w-strong);
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+  transition:background-color var(--t),color var(--t);
+}
+.mv-part[aria-pressed="false"] > b{color:var(--text-4)}
+.mv-part.is-lit:not([aria-current="true"]){background:var(--control-hover);color:var(--text-1)}
+.mv-part[aria-pressed="true"].is-lit:not([aria-current="true"]){color:var(--accent-text)}
+.mv-part[aria-current="true"] > b{background:var(--on-accent);color:var(--accent-text)}
+.mv-part.is-dot > b{background:var(--surface-2);color:var(--accent-hover)}
+.mv-part[aria-pressed="false"].is-dot > b{color:var(--text-2)}
+.status-text.has-part{display:grid}
+.status-text.has-part > span{grid-area:1 / 1;min-width:0}
+.status-rest.is-away{visibility:hidden}
+.status-part[hidden]{display:none}
+.status-part > b{font-weight:var(--w-strong);color:var(--text-1)}
+@media (prefers-reduced-motion:reduce){
+  .mv-part > b{transition:none}
+}
+
 /* ---- the details under the scene: one system for every research page (2026-12-10, Federico:
    «use the same style for all the cards of Research and tools, the one with deep dives and extra
    schematics»). Under the window: the pull-quote, the board of cards (.steps-grid), then the deep
