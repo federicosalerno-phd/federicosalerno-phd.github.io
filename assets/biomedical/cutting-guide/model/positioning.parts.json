@@ -8,26 +8,26 @@
   "duration": 5.0,
   "rest_box": [
    [
-    -0.3286,
+    -0.333,
     -0.0153,
     -0.1719
    ],
    [
-    0.6644,
-    0.4838,
-    0.4922
+    0.6715,
+    0.6123,
+    0.6641
    ]
   ],
   "box": [
    [
-    -0.3286,
+    -0.333,
     -0.0153,
     -0.1719
    ],
    [
-    0.6644,
-    0.4838,
-    0.4922
+    0.6715,
+    0.6123,
+    0.6641
    ]
   ],
   "focus_box": [
@@ -182,10 +182,6 @@
   "tool--spheres.wheels--tracker--painted as built frame axis x | Marker frame": "Marker frame",
   "tool--spheres.wheels--tracker--painted as built frame axis y | Marker frame": "Marker frame",
   "tool--spheres.wheels--tracker--painted as built frame axis z | Marker frame": "Marker frame",
-  "tool--spheres--tracker--painted as built triangulation ray | Triangulation ray": "Triangulation ray",
-  "tool--spheres.new--tracker--painted as built triangulation ray | Triangulation ray": "Triangulation ray",
-  "tool--spheres.old--tracker--painted as built triangulation ray | Triangulation ray": "Triangulation ray",
-  "tool--spheres.wheels--tracker--painted as built triangulation ray | Triangulation ray": "Triangulation ray",
   "tool--spheres--tracker--painted as built black anodised | Tripod": "Tripod",
   "tool--spheres--tracker--painted as built aluminium | Tripod": "Tripod",
   "tool--spheres--tracker--painted as built steel | Tripod": "Tripod",

@@ -2448,7 +2448,9 @@
       toggle: function (key) { select(current && current.key === key ? null : key); },
       select: function (key) { select(key); },
       key: function () { return current ? current.key : null; },
-      centre: centre
+      centre: centre,
+      /* the mesh under a point, hidden parts looked through (block 11 asks) */
+      hit: function (x, y) { return hitAt(x, y); }
     };
 
     /* Escape lets go of the element of a model in view, and of nothing else: in a window it
@@ -2483,7 +2485,8 @@
        </script>
    written by drafts/research/tools/glb_clip_tracks.py, which checks every name against the
    glb and samples the clip for the ranges (its header has the format in full). A group is
-   live while the time of the clip is inside one of its spans (seconds) and its "on" node is
+   live while the time of the clip is inside one of its spans (seconds; "spans": null is the
+   whole clip) and its "on" node is
    drawn (scaled above nothing and its material not cleared by a chip: the beam, or the
    frame of a tracked marker, so a choice that hides the tracker hides its figures). Each
    point is a node of the model, plus "at" (metres, in the node's own axes): a sphere centre,
@@ -2792,39 +2795,11 @@
    stays; a press without a drag is a click as usual. Every change is eased (a critically
    damped spring, at most one turn a second of the part, so a value changed in flight goes
    on from the speed it has), never a jump; asked for reduced motion, it is set at once.
-   Without the scene symbol, or without the nodes, the controls are not shown. */
+   Without the scene symbol, or without the nodes, the controls are not shown.
+   THE LOOK of the controls (.try, .try-hint, .try-n, .try-row, .try-step, .try-v, .try-out and
+   .try .mv-part) is in /assets/css/slant.css (2026-12-11), so a page that builds the same controls
+   with a script of its own gets the same interface without this block. */
 (function () {
-  var CSS =
-    '.try{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr);gap:3px}' +
-    '.try[hidden]{display:none}' +
-    '.try-hint{font-size:var(--fs-xs,11px);line-height:1.3;color:var(--text-4,#6b7079);margin-bottom:2px}' +
-    '.try-n{font-size:var(--fs-xs,11px);line-height:1.3;color:var(--text-3,#8a8f98);margin-top:3px}' +
-    '.try-row{display:grid;grid-template-columns:var(--chip-h,20px) minmax(0,1fr) var(--chip-h,20px);gap:3px;align-items:center}' +
-    '.try-step{display:block;height:var(--chip-h,20px);width:100%;padding:0;border-radius:calc(var(--chip-h,20px) / 2);' +
-    'background:var(--control,#24262b);color:var(--text-2,#c9ccd2);font:600 13px/var(--chip-h,20px) var(--font,inherit);' +
-    'text-align:center;transition:background-color var(--t,120ms),color var(--t,120ms)}' +
-    '.try-step:hover,.try-step:focus-visible{background:var(--control-hover,#2c2f35);color:var(--text-1,#fff)}' +
-    '.try-step:active{background:var(--control-active,#33363d)}' +
-    '.try-step:disabled{color:var(--text-4,#6b7079);background:var(--control,#24262b)}' +
-    '.try-v{box-sizing:border-box;width:100%;min-width:0;height:var(--chip-h,20px);margin:0;padding:0 2px;border:0;' +
-    'border-radius:calc(var(--chip-h,20px) / 2);background:var(--surface-0,#0b0c0e);color:var(--text-1,#fff);text-align:center;' +
-    'font:500 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}' +
-    '.try-v::-webkit-outer-spin-button,.try-v::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}' +
-    '.try-v:focus{outline:none}' +
-    '.try-v:focus-visible{box-shadow:inset 0 0 0 var(--ring,2px) var(--accent-text,#5fd4c2)}' +
-    '.try-out{margin-top:6px;font:500 10px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;' +
-    'font-variant-numeric:tabular-nums;color:var(--text-2,#c9ccd2);white-space:pre}' +
-    '.try-out b{font-weight:600;color:var(--accent-text,#5fd4c2)}' +
-    '.try .mv-part{margin-top:4px}' +
-    '@media (pointer:coarse){.try-row{grid-template-columns:28px minmax(0,1fr) 28px}.try-step,.try-v{height:28px;line-height:28px}.try-step{border-radius:14px}.try-v{border-radius:14px}}';
-  var styled = false;
-  function style() {
-    if (styled) return;
-    styled = true;
-    var s = document.createElement('style');
-    s.textContent = CSS;
-    document.head.appendChild(s);
-  }
   function sceneOf(viewer) {
     var syms = Object.getOwnPropertySymbols(viewer);
     for (var i = 0; i < syms.length; i++) {
@@ -2844,7 +2819,6 @@
     var viewer = win ? win.querySelector('model-viewer') : null;
     var col = win ? win.querySelector('.mv-parts') : null;
     if (!viewer || !col || !spec || !spec.sets) return;
-    style();
     var KEY = spec.key || 'guide';
     var title = document.createElement('span');
     title.className = 'parts-t';
@@ -2920,7 +2894,7 @@
       });
     }
     function readout() {
-      if (!out || !setName) return;
+      if (!out || !setName || !Q) return;     /* a choice can come before the model */
       var set = spec.sets[setName], e = strokes(), B = bodyPose(set, e), R = set.readout;
       var N = new V().fromArray(R.plane_normal).normalize(), P0 = new V().fromArray(R.plane_point);
       var p = R.points.map(function (a) { return new V().fromArray(a).applyQuaternion(B.q).add(B.t); });
@@ -3091,11 +3065,16 @@
     /* a drag up or down on a part that turns works its input; a press with no drag stays a click */
     var drag = null, eat = false;
     function turningAt(x, y) {
-      if (!sc || !sc._model || typeof sc.hitFromPoint !== 'function' || !setName) return null;
-      var hit = null;
-      try { hit = sc.hitFromPoint(sc.getNDC(x, y), sc._model); } catch (e) { hit = null; }
+      if (!sc || !setName) return null;
+      /* the part drawn under the pointer: the versions share one place, so the hidden ones are
+         looked through (the hit of block 9) */
+      var obj = null;
+      if (viewer.__pick && viewer.__pick.hit) obj = viewer.__pick.hit(x, y);
+      else if (sc._model && typeof sc.hitFromPoint === 'function') {
+        try { var h = sc.hitFromPoint(sc.getNDC(x, y), sc._model); obj = h && h.object; } catch (e) { obj = null; }
+      }
       var set = spec.sets[setName];
-      for (var o = hit && hit.object; o; o = o.parent) {
+      for (var o = obj; o; o = o.parent) {
         for (var k = 0; k < set.nodes.length; k++) {
           var n = set.nodes[k];
           if (n.rule === 'helix' && n.rad && base[n.node] && base[n.node].node === o) return n;

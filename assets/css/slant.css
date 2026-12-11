@@ -42,6 +42,8 @@
   --font:'Segoe UI',system-ui,-apple-system,sans-serif;
   /* the name on the band, nothing else */
   --font-brand:'Abadi','Abadi MT Std','Segoe UI Variable Display','Selawik','Segoe UI',system-ui,sans-serif;
+  /* figures that must line up: the readouts of the try-it controls */
+  --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --fs-xs:clamp(10px,7.3px + .25vw,12.5px);        /* section label: 10.5 at 1280, 12 at 1920 */
   --fs-sm:clamp(11.5px,8.4px + .28125vw,14.5px);   /* notes, status bars, ghost buttons, a window's counter */
   --fs:clamp(13px,9.5px + .3125vw,16.5px);         /* body, rows, Back, card names: 13.5 to 15.5 */
@@ -1371,6 +1373,70 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 @media (prefers-reduced-motion:no-preference){
   .mv-part:focus-visible,
   .surf button:focus-visible{transform:scale(var(--grow))}
+}
+
+/* ---------------------------------------------------------------- try it: a mechanism of
+   the model worked by the visitor (block 11 of model-stage.js, or a script of the page that
+   builds the same controls). In the chip column, under their own .parts-t: a hint, then for
+   each input its name (.try-n) and a row of a step down, the value (a field) and a step up;
+   the readout in figures, Reset as a .mv-part at the foot. Steps and field are capsules of
+   chip height on the control fill, no outline: hover and press change the fill only, the
+   field shows its ring from the keyboard only. Larger rows for a finger. */
+.try{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+.try[hidden]{display:none}
+.try-hint{font-size:var(--fs-xs);line-height:1.3;color:var(--text-4);margin-bottom:2px}
+.try-n{font-size:var(--fs-xs);line-height:1.3;color:var(--text-3);margin-top:3px}
+.try-row{display:grid;grid-template-columns:var(--chip-h) minmax(0,1fr) var(--chip-h);gap:3px;align-items:center}
+.try-step{
+  display:block;
+  height:var(--chip-h);
+  width:100%;
+  padding:0;
+  border-radius:calc(var(--chip-h) / 2);
+  background:var(--control);
+  color:var(--text-2);
+  font:600 13px/var(--chip-h) var(--font);
+  text-align:center;
+  transition:background-color var(--t),color var(--t);
+}
+.try-step:hover,
+.try-step:focus-visible{background:var(--control-hover);color:var(--text-1)}
+.try-step:active{background:var(--control-active)}
+.try-step:disabled{color:var(--text-4);background:var(--control)}
+.try-v{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  height:var(--chip-h);
+  margin:0;
+  padding:0 2px;
+  border:0;
+  border-radius:calc(var(--chip-h) / 2);
+  background:var(--surface-0);
+  color:var(--text-1);
+  text-align:center;
+  font:500 11px/1 var(--font-mono);
+  font-variant-numeric:tabular-nums;
+  -moz-appearance:textfield;
+  appearance:textfield;
+}
+.try-v::-webkit-outer-spin-button,
+.try-v::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.try-v:focus{outline:none}
+.try-v:focus-visible{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
+.try-out{
+  margin-top:6px;
+  font:500 10px/1.45 var(--font-mono);
+  font-variant-numeric:tabular-nums;
+  color:var(--text-2);
+  white-space:pre;
+}
+.try-out b{font-weight:600;color:var(--accent-text)}
+.try .mv-part{margin-top:4px}
+@media (pointer:coarse){
+  .try-row{grid-template-columns:28px minmax(0,1fr) 28px}
+  .try-step,
+  .try-v{height:28px;line-height:28px;border-radius:14px}
 }
 
 /* ---------------------------------------------------------------- the legend: the names,
