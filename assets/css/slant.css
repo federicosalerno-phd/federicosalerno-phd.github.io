@@ -2450,47 +2450,46 @@ model-viewer.is-tried .hs{display:none}
 .rp .fig-flow{margin-top:0}
 .rp .rp-flow > li,
 .rp .fig-flow > li{display:flex;align-items:center}
-.rp .rp-flow > li + li::before,
 .rp .fig-flow > li{white-space:nowrap}
 .rp .fig-flow > li:not(:last-child)::after{content:"\2192";margin:0 var(--sp-1);color:var(--text-4)}
 .rp .fig-flow > li > span{padding:0 var(--sp-2)}
 .rp .fig-flow > li > .is-subject{color:var(--accent-text)}
+/* the line of the stages under Procedure is text that stays (REVIEW_5 K4): a sequence with thin arrows in the
+   secondary tone, no buttons; model-stage.js makes the old buttons inert */
+.rp .rp-flow > li{white-space:nowrap}
+.rp .rp-flow > li:not(:last-child)::after{content:"\2192";margin:0 var(--sp-1);color:var(--text-4)}
 .rp .rp-flow button{
-  height:var(--btn-sm-h);
+  height:auto;
   padding:0 var(--sp-2);
-  border-radius:var(--r);
   font-size:var(--fs-sm);
   font-weight:var(--w);
   line-height:var(--lh);
-  color:var(--text-2);
+  color:var(--text-3);
   white-space:nowrap;
-  transition:background-color var(--t),color var(--t),transform var(--t-grow) var(--ease-grow);
-}
-.rp .rp-flow button:hover,
-.rp .rp-flow button:focus-visible{background:var(--control-hover);color:var(--text-1)}
-.rp .rp-flow button:active{background:var(--control-active)}
-.rp .rp-flow button[aria-current]{color:var(--accent-text)}
-@media (hover:hover) and (prefers-reduced-motion:no-preference){
-  .rp .rp-flow button:hover{transform:scale(var(--grow))}
-}
-@media (prefers-reduced-motion:no-preference){
-  .rp .rp-flow button:focus-visible{transform:scale(var(--grow))}
+  background:none;
+  pointer-events:none;
+  cursor:default;
 }
 /* the grid of the figures (REVIEW_4 G1-G3): one size of figure in the whole site, a drawing of 480 x 240; two to
    a row, 32 px apart, on the left with the text: a block of 992 px at most that never grows with the window. A figure
    without a partner takes the left place. One column when two do not fit; under 480 px a figure shrinks in
    proportion, never above. Never three to a row */
 .rp-sec{container-type:inline-size}
+/* the block of a figure (REVIEW_5 K1-K2): no frame, no fill, one size: a title row of 20, 8, the drawing of 480 x
+   240, 8, two lines kept for the caption (40) even when it uses one. Two to a row, 32 apart; 40 between rows; 16 from
+   the label of the section to the first row; 56 from the last row to the next label. The same on every page */
 .rp .figs{
   --fig-w:480px;
   display:grid;
   grid-template-columns:repeat(2,var(--fig-w));
   column-gap:32px;
-  row-gap:0;
+  row-gap:40px;
   max-width:calc(2 * var(--fig-w) + 32px);
-  align-items:stretch;
-  margin-top:calc(var(--sp-4) - var(--slot));
+  align-items:start;
+  margin-top:16px;
 }
+.rp .rp-sec ~ .rp-sec,
+.rp .rp-sec ~ .rp-links{margin-top:56px}
 @container (max-width:991.98px){
   .rp .figs{grid-template-columns:minmax(0,var(--fig-w))}
 }
@@ -2500,23 +2499,66 @@ model-viewer.is-tried .hs{display:none}
   grid-template-rows:subgrid;
   row-gap:0;
   min-width:0;
-  margin:var(--slot) 0 0;
+  margin:0;
 }
 .rp .fig-2{grid-column:auto}  /* the old wide size: one size now (G1); the pages are being regenerated */
 .rp .fig-3{grid-column:1 / -1}  /* only a second window (contract 4.3) */
 /* equations in a figure (G7): from the margin of 16, the number on the edge at 464 */
 .fig-b > .eqs{max-width:var(--fig-w,480px);padding:0 16px;box-sizing:border-box}
 /* the title row: the title, and at its end on the right the clip phase it shows (REVIEW_1 A2) */
-.fig > .fig-hd{grid-row:1;min-width:0;display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2)}
-.fig > .fig-b{grid-row:2;min-width:0;margin-top:var(--sp-3)}
+.fig > .fig-hd{grid-row:1;min-width:0;height:20px;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2)}
+.fig > .fig-b{grid-row:2;min-width:0;margin-top:8px}
 .fig > .fig-c{grid-row:3}
 .fig-t{
   margin:0;
+  min-width:0;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
   font-size:var(--fs);
   font-weight:var(--w-strong);
-  line-height:var(--lh);
+  line-height:20px;
   color:var(--text-1);
 }
+/* no stage name beside a figure any more (K3): the old label is hidden until the pages are regenerated */
+.fig-ph{display:none!important}
+/* the play button of a drawing (REVIEW_5 L1): a round chip of 20, the fill of the chips, no border; a triangle in
+   the accent, 7 by 8, one pixel right for the eye; a square of 6 while the drawing moves (stop, back to rest).
+   It never grows. Not shown with reduced motion (block 14 of model-stage.js) */
+.fig-play{
+  position:relative;
+  flex:none;
+  width:var(--chip-h);
+  height:var(--chip-h);
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:var(--control);
+  cursor:pointer;
+  transition:background-color var(--t);
+}
+.fig-play::before{
+  content:"";
+  position:absolute;
+  left:calc(50% - 3.5px + 1px);
+  top:calc(50% - 4px);
+  border-style:solid;
+  border-width:4px 0 4px 7px;
+  border-color:transparent transparent transparent var(--accent);
+}
+.fig-play[aria-pressed="true"]::before{
+  left:calc(50% - 3px);
+  top:calc(50% - 3px);
+  width:6px;
+  height:6px;
+  border:0;
+  background:var(--accent);
+}
+.fig-play:hover{background:var(--control-hover)}
+.fig-play:active{background:var(--control-active)}
+.fig-play:focus{outline:none}
+.fig-play:focus-visible{box-shadow:0 0 0 var(--ring) var(--accent-text)}
+@media (prefers-reduced-motion:reduce){.fig-play{display:none}}
 /* the clip phase a figure of the procedure shows, with its play button (model-stage.js) */
 .fig-ph{
   display:flex;
@@ -2531,10 +2573,11 @@ model-viewer.is-tried .hs{display:none}
 }
 .fig-ph .step-play{margin:0}
 .fig-c{
-  margin-top:var(--sp-3);
+  margin-top:8px;
   max-width:var(--prose);
+  min-height:40px;
   font-size:var(--fs-sm);
-  line-height:var(--lh);
+  line-height:20px;
   color:var(--text-3);
 }
 .fig-c b{font-weight:var(--w-strong);color:var(--text-1)}
