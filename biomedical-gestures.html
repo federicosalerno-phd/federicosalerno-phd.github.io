@@ -669,6 +669,63 @@
 })();
 </script>
 <!-- try-clips:end -->
+<!-- glass-pass:start -->
+<script>
+/* Glass (2026-12-11): the glass of this scene is blended, not transmissive (transmission drew the whole scene twice
+   for it). A depth-only twin, drawn just before each glass mesh, keeps the glass to its front surface, as before. */
+(function () {
+  var NAMES = ["tracked hand"];
+  function sceneOf(v) {
+    var s = Object.getOwnPropertySymbols(v);
+    for (var i = 0; i < s.length; i++) if (s[i].description === 'scene') return v[s[i]];
+    return null;
+  }
+  function isGlass(m) {
+    if (!m || !m.name) return false;
+    for (var i = 0; i < NAMES.length; i++) if (m.name.indexOf(NAMES[i]) >= 0) return true;
+    return false;
+  }
+  function fix(v) {
+    var sc = sceneOf(v);
+    if (!sc) return;
+    var list = [];
+    sc.traverse(function (o) {
+      if (o.isMesh && !o.isSkinnedMesh && !o.userData.glassTwin && !o.userData.glassDone && !Array.isArray(o.material) &&
+          isGlass(o.material)) list.push(o);
+    });
+    list.forEach(function (o) {
+      var m = o.material, dm = m.clone();
+      dm.name = m.name + ' (depth)';
+      dm.colorWrite = false;
+      dm.depthWrite = true;
+      dm.transparent = true;
+      dm.opacity = 1;
+      var d = new o.constructor(o.geometry, dm);
+      if (o.morphTargetInfluences) {
+        d.morphTargetInfluences = o.morphTargetInfluences;
+        d.morphTargetDictionary = o.morphTargetDictionary;
+      }
+      d.name = o.name + ' (depth)';
+      d.renderOrder = o.renderOrder - 1;
+      d.userData.glassTwin = true;
+      d.userData.noHit = true;
+      d.raycast = function () {};
+      d.castShadow = d.receiveShadow = false;
+      d.frustumCulled = o.frustumCulled;
+      d.onBeforeRender = function () { dm.depthWrite = m.opacity > 0.001 && m.visible; dm.side = m.side; };
+      o.userData.glassDone = true;
+      o.add(d);
+    });
+    if (list.length && sc.queueRender) sc.queueRender();
+  }
+  var vs = document.querySelectorAll('model-viewer');
+  for (var i = 0; i < vs.length; i++) (function (v) {
+    v.addEventListener('load', function () { fix(v); });
+    if (v.loaded) fix(v);
+  })(vs[i]);
+})();
+</script>
+<!-- glass-pass:end -->
 <script src="/assets/js/mesh-field.js" defer></script>
 </body>
 </html>
