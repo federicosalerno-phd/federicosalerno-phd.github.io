@@ -145,8 +145,8 @@
   --card-min:124px;                 /* the narrowest a card gets before the grid drops a column:
                                        five columns in the reading column, small tiles */
   --ring:2px;                       /* focus ring, inset, keyboard only */
-  --wheel-w:64px;                    /* a wheel (try it): a thin rod, 64 x 10, its hand as tall as a chip (REVIEW_4 J) */
-  --wheel-h:10px;
+  --wheel-w:56px;                    /* a wheel (try it): a thin rod, 56 x 8, its hand as tall as a chip (REVIEW_6 S1) */
+  --wheel-h:8px;
 
   /* ---- metrics: time. A hover is a colour change, plus the one motion ---- */
   --t:120ms;
@@ -1529,14 +1529,14 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   border-radius:2px;
   background:var(--control);
 }
-/* the one fixed mark: the index, a 1 x 5 px tick in the accent at the top middle */
+/* the one fixed mark: the index, a 1 x 3 px tick in the accent at the top middle */
 .try-drum::before{
   content:"";
   position:absolute;
   left:calc(50% - .5px);
   top:0;
   width:1px;
-  height:4px;
+  height:3px;
   background:var(--accent);
   z-index:1;
   pointer-events:none;
@@ -1611,7 +1611,7 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   .try-step,
   .try-v{height:28px;line-height:28px;border-radius:14px}
   .try-wheel{height:28px}
-  .try-drum{height:12px}
+  .try-drum{height:10px}
   .try-num{line-height:28px}
 }
 
