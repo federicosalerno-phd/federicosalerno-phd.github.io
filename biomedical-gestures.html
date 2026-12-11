@@ -78,19 +78,6 @@
   <script type="module" src="https://unpkg.com/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
   <script src="/assets/js/model-tone.js" defer></script>
   <script src="/assets/js/model-stage.js" defer></script>
-  <style>
-    /* Gestures only: the colours of the app in the schematics, the three of the error and the yellow of the
-       requests. The schematics themselves are /assets/css/slant.css (.sch), as everything else. */
-    .sch{--app-far:#ff5c7a;--app-amb:#ffb547;--app-opt:#00e5a0;--app-req:#ffd54f}
-    .app-arc{fill:none;stroke:var(--app-opt);stroke-width:2.4}
-    .app-far{fill:var(--app-far)}
-    .app-amb{fill:var(--app-amb)}
-    .app-opt{fill:var(--app-opt)}
-    .app-req{fill:var(--app-req)}
-    .app-rq{fill:var(--app-req);font-size:17px;font-weight:var(--w-strong)}
-    .app-rq2{fill:var(--app-req);font-size:11px;font-weight:var(--w-strong)}
-    .app-hint{fill:var(--app-opt);font-size:var(--sch-fs)}
-  </style>
 </head>
 <body>
 <a class="skip" href="#works">Skip to the work</a>
@@ -116,12 +103,11 @@
     <!-- One work per page. The model is an illustration built for the page by
          drafts/research/tools/build_gestures_scene.py from a copy of the scene of the figures of
          the manuscript: operator (MakeHuman, CC0) on his rig, HoloLens 2, table, phantom, the guide
-         in the right hand, the windows and the reticle of the app where the app draws them. One
-         clip, Trial, is one trial of E1 in the modality G and the task GP, phase by phase; the
-         board shows the classifier of the study, lit with the units the real network activates on
-         the hand as drawn (net_weights.npz from the ONNX file). No Explode: nothing in the scene comes
-         apart that the whole view could show. Work under review: method only, no result on this page and no download. Written by
-         make_gestures_page.py. -->
+         in the right hand, the windows and the reticle of the app where the app draws them. The
+         clip Trial is one trial, phase by phase; the board shows the classifier of the study, lit
+         with the units the real network activates on the hand as drawn. Three more clips, Try up,
+         Try left and Try select, are the moves of the trial of the window. Work under review:
+         method only, no result on this page and no download. Written by make_gestures_page.py. -->
 
     <li class="work feature" id="gesture-commands">
       <div class="feature-grid">
@@ -145,98 +131,37 @@
           max-camera-orbit="Infinity 110deg 3600%"
           interaction-prompt="none" shadow-intensity="1" shadow-softness="0.6" exposure="0.75" tone-mapping="neutral" environment-image="/assets/env/studio.hdr" loading="eager">
           <div class="mv-poster" slot="poster">3D preview, loading</div>
-          <div class="hs hs-r" slot="hotspot-1" data-group="headset" data-position="-0.0912m 1.2309m 0.5792m" data-normal="-0.6244m 0.4384m 0.6465m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="1, HoloLens 2">1</button>
-            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">HoloLens 2</b><span class="hs-s">Tracks the free hand and the guide</span></span>
-          </div>
-          <div class="hs hs-r" slot="hotspot-2" data-group="operator" data-position="-0.1658m 0.9898m 0.6442m" data-normal="-0.6244m 0.4384m 0.6465m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="2, Operator">2</button>
-            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Operator</b><span class="hs-s">Guide in the right hand, the left free</span></span>
-          </div>
-          <div class="hs hs-l" slot="hotspot-3" data-group="operator" data-position="-0.1728m 0.8959m -0.1074m" data-normal="-0.6244m 0.4384m 0.6465m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="3, Free hand">3</button>
-            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Free hand</b><span class="hs-s">Waits on the rest square</span></span>
-          </div>
-          <div class="hs hs-r" slot="hotspot-4" data-group="guide" data-position="-0.0914m 0.9507m 0.0467m" data-normal="-0.6244m 0.4384m 0.6465m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="4, Cutting guide">4</button>
-            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Cutting guide</b><span class="hs-s">Tracked by its image target</span></span>
-          </div>
-          <div class="hs hs-l" slot="hotspot-5" data-group="holo" data-position="-0.1184m 0.9514m 0.0665m" data-normal="0.1278m 0.799m 0.5876m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="5, App reticle">5</button>
-            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">App reticle</b><span class="hs-s">On the marker, turned to the wearer</span></span>
-          </div>
-          <div class="hs hs-l" slot="hotspot-6" data-group="holo" data-position="-0.0692m 0.9156m -0.0556m" data-normal="-0.6244m 0.4384m 0.6465m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="6, Virtual guide">6</button>
-            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Virtual guide</b><span class="hs-s">Where the guide has to go</span></span>
-          </div>
-          <div class="hs hs-r" slot="hotspot-7" data-group="holo" data-position="0.1684m 1.0048m -0.3771m" data-normal="-0.2778m 0.1934m 0.941m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="7, App windows">7</button>
-            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">App windows</b><span class="hs-s">Components, guide, gesture commands</span></span>
-          </div>
-          <div class="hs hs-r" slot="hotspot-8" data-group="phantom" data-position="-0.0141m 1.0458m -0.0344m" data-normal="-0.6244m 0.4384m 0.6465m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="8, Phantom head">8</button>
-            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Phantom head</b><span class="hs-s">Printed skull under a silicone face</span></span>
-          </div>
-          <div class="hs hs-l" slot="hotspot-9" data-group="room" data-position="-0.2678m 0.75m -0.0191m" data-normal="0m 1m 0m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="9, Rest square">9</button>
-            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Rest square</b><span class="hs-s">14 cm, left of the phantom</span></span>
-          </div>
-          <div class="hs hs-l" slot="hotspot-10" data-group="ai" data-position="-1.0052m 1.5104m -0.6255m" data-normal="-0.3793m 0.1014m 0.9197m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="10, Hand joints">10</button>
-            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Hand joints</b><span class="hs-s">21 joints as 42 numbers</span></span>
-          </div>
-          <div class="hs hs-l" slot="hotspot-11" data-group="ai" data-position="-0.7924m 1.5751m -0.5448m" data-normal="-0.3793m 0.1014m 0.9197m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="11, Neural network">11</button>
-            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Neural network</b><span class="hs-s">42, 32, 16, 7</span></span>
-          </div>
-          <div class="hs hs-r" slot="hotspot-12" data-group="ai" data-position="-0.2606m 1.5203m -0.3195m" data-normal="-0.3793m 0.1014m 0.9197m">
-            <button type="button" class="hs-pin" aria-expanded="false" aria-label="12, Chain">12</button>
-            <svg class="hs-line" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path class="hs-casing" d="" /><path class="hs-stroke" d="" /></svg>
-            <span class="hs-box"><b class="hs-t">Chain</b><span class="hs-s">Confidence, vote, hold</span></span>
-          </div>
+          <div class="hs" slot="hotspot-1" data-group="joints" data-position="-0.1728m 0.8959m -0.1074m" data-normal="-0.6244m 0.4384m 0.6465m"><button type="button" class="hs-pin" aria-label="1, Hand joints">1</button></div>
+          <div class="hs" slot="hotspot-2" data-group="ai" data-position="-0.7924m 1.5751m -0.5448m" data-normal="-0.3793m 0.1014m 0.9197m"><button type="button" class="hs-pin" aria-label="2, Neural network">2</button></div>
+          <div class="hs" slot="hotspot-3" data-group="headset" data-position="-0.0912m 1.2309m 0.5792m" data-normal="-0.6244m 0.4384m 0.6465m"><button type="button" class="hs-pin" aria-label="3, HoloLens 2">3</button></div>
+          <div class="hs" slot="hotspot-4" data-group="guide" data-position="-0.0914m 0.9507m 0.0467m" data-normal="-0.6244m 0.4384m 0.6465m"><button type="button" class="hs-pin" aria-label="4, Cutting guide">4</button></div>
+          <div class="hs" slot="hotspot-5" data-group="operator" data-position="-0.1658m 0.9898m 0.6442m" data-normal="-0.6244m 0.4384m 0.6465m"><button type="button" class="hs-pin" aria-label="5, Operator">5</button></div>
+          <div class="hs" slot="hotspot-6" data-group="phantom" data-position="-0.0141m 1.0458m -0.0344m" data-normal="-0.6244m 0.4384m 0.6465m"><button type="button" class="hs-pin" aria-label="6, Phantom">6</button></div>
+          <div class="hs" slot="hotspot-7" data-group="room" data-position="-0.2678m 0.75m -0.0191m" data-normal="0m 1m 0m"><button type="button" class="hs-pin" aria-label="7, Table">7</button></div>
+          <div class="hs" slot="hotspot-8" data-group="holo" data-position="-0.1184m 0.9514m 0.0665m" data-normal="0.1278m 0.799m 0.5876m"><button type="button" class="hs-pin" aria-label="8, Holograms">8</button></div>
         </model-viewer>
         </div>
         <script type="application/json" class="clip-frames">[[0.0,1.0,-0.251,0.8456,0.0475,0.0],[0.167,1.0,-0.251,0.8456,0.0475,0.0],[0.333,1.0,-0.251,0.8456,0.0475,0.0],[0.5,1.0,-0.251,0.8456,0.0475,0.0],[0.667,1.0,-0.251,0.8456,0.0475,0.0],[0.833,1.0,-0.251,0.8456,0.0475,0.0],[1.0,1.0,-0.251,0.8456,0.0475,0.0],[1.167,1.0,-0.251,0.8456,0.0475,0.0],[1.333,1.0,-0.251,0.8456,0.0475,0.0],[1.5,1.0,-0.251,0.8456,0.0475,0.0],[1.667,1.0,-0.251,0.8456,0.0475,0.0],[1.833,1.0,-0.251,0.8456,0.0475,0.0],[2.0,1.0,-0.251,0.8456,0.0475,0.0],[2.167,1.0,-0.251,0.8456,0.0475,0.0],[2.333,0.8831,-0.2328,0.8509,0.0421,0.092],[2.5,0.5782,-0.1708,0.8688,0.0237,0.407],[2.667,0.3554,-0.0995,0.8895,0.0025,0.768],[2.833,0.264,-0.056,0.9021,-0.0104,0.989],[3.0,0.26,-0.0538,0.9027,-0.011,1.0],[3.167,0.26,-0.0538,0.9027,-0.011,1.0],[3.333,0.26,-0.0538,0.9027,-0.011,1.0],[3.5,0.26,-0.0538,0.9027,-0.011,1.0],[3.667,0.26,-0.0538,0.9027,-0.011,1.0],[3.833,0.26,-0.0538,0.9027,-0.011,1.0],[4.0,0.26,-0.0538,0.9027,-0.011,1.0],[4.167,0.26,-0.0538,0.9027,-0.011,1.0],[4.333,0.26,-0.0538,0.9027,-0.011,1.0],[4.5,0.26,-0.0538,0.9027,-0.011,1.0],[4.667,0.26,-0.0538,0.9027,-0.011,1.0],[4.833,0.26,-0.0538,0.9027,-0.011,1.0],[5.0,0.26,-0.0538,0.9027,-0.011,1.0],[5.167,0.26,-0.0538,0.9027,-0.011,1.0],[5.333,0.26,-0.0538,0.9027,-0.011,1.0],[5.5,0.26,-0.0538,0.9027,-0.011,1.0],[5.667,0.26,-0.0538,0.9027,-0.011,1.0],[5.833,0.26,-0.0538,0.9027,-0.011,1.0],[6.0,0.26,-0.0538,0.9027,-0.011,1.0],[6.167,0.26,-0.0538,0.9027,-0.011,1.0],[6.333,0.2944,-0.072,0.8974,-0.0056,0.908],[6.5,0.4497,-0.134,0.8795,0.0128,0.593],[6.667,0.7317,-0.2052,0.8588,0.0339,0.232],[6.833,0.985,-0.2488,0.8462,0.0468,0.011],[7.0,1.0,-0.251,0.8456,0.0475,0.0],[7.167,1.0,-0.251,0.8456,0.0475,0.0],[7.333,1.0,-0.251,0.8456,0.0475,0.0],[7.5,1.0,-0.251,0.8456,0.0475,0.0],[7.667,1.0,-0.251,0.8456,0.0475,0.0],[7.833,1.0,-0.251,0.8456,0.0475,0.0],[8.0,1.0,-0.251,0.8456,0.0475,0.0],[8.167,1.0,-0.251,0.8456,0.0475,0.0],[8.333,1.0,-0.251,0.8456,0.0475,0.0],[8.5,1.0,-0.251,0.8456,0.0475,0.0],[8.667,1.0,-0.251,0.8456,0.0475,0.0],[8.833,1.0,-0.251,0.8456,0.0475,0.0],[9.0,1.0,-0.251,0.8456,0.0475,0.0],[9.167,1.0,-0.251,0.8456,0.0475,0.0],[9.333,0.8696,-0.2514,0.8528,0.0456,0.092],[9.5,0.5402,-0.2529,0.8772,0.039,0.407],[9.667,0.3126,-0.2547,0.9053,0.0314,0.768],[9.833,0.2238,-0.2557,0.9225,0.0267,0.989],[10.0,0.22,-0.2558,0.9234,0.0265,1.0],[10.167,0.22,-0.2558,0.9234,0.0265,1.0],[10.333,0.22,-0.2558,0.9234,0.0265,1.0],[10.5,0.22,-0.2558,0.9234,0.0265,1.0],[10.667,0.22,-0.2558,0.9234,0.0265,1.0],[10.833,0.22,-0.2558,0.9234,0.0265,1.0],[11.0,0.22,-0.2558,0.9234,0.0265,1.0],[11.167,0.22,-0.2558,0.9234,0.0265,1.0],[11.333,0.22,-0.2558,0.9234,0.0265,1.0],[11.5,0.22,-0.2558,0.9234,0.0265,1.0],[11.667,0.2434,-0.3328,1.0041,-0.0589,1.0],[11.833,0.304,-0.5022,1.1817,-0.2468,1.0],[12.0,0.3939,-0.6714,1.3574,-0.4341,0.976],[12.167,0.42,-0.7485,1.44,-0.52,1.0],[12.333,0.42,-0.7485,1.44,-0.52,1.0],[12.5,0.42,-0.7485,1.44,-0.52,1.0],[12.667,0.42,-0.7485,1.44,-0.52,1.0],[12.833,0.42,-0.7485,1.44,-0.52,1.0],[13.0,0.42,-0.7485,1.44,-0.52,1.0],[13.167,0.42,-0.7485,1.44,-0.52,1.0],[13.333,0.42,-0.7485,1.44,-0.52,1.0],[13.5,0.42,-0.7485,1.44,-0.52,1.0],[13.667,0.41,-0.7076,1.44,-0.5031,1.0],[13.833,0.3888,-0.6175,1.44,-0.466,1.0],[14.0,0.3767,-0.5152,1.4255,-0.415,0.976],[14.167,0.36,-0.4864,1.44,-0.4119,1.0],[14.333,0.36,-0.4864,1.44,-0.4119,1.0],[14.5,0.36,-0.4864,1.44,-0.4119,1.0],[14.667,0.36,-0.4864,1.44,-0.4119,1.0],[14.833,0.36,-0.4864,1.44,-0.4119,1.0],[15.0,0.36,-0.4864,1.44,-0.4119,1.0],[15.167,0.36,-0.4864,1.44,-0.4119,1.0],[15.333,0.36,-0.4864,1.44,-0.4119,1.0],[15.5,0.36,-0.4864,1.44,-0.4119,1.0],[15.667,0.36,-0.4864,1.44,-0.4119,1.0],[15.833,0.36,-0.4864,1.44,-0.4119,1.0],[16.0,0.355,-0.4679,1.4169,-0.3947,1.0],[16.167,0.3273,-0.3477,1.2654,-0.2816,0.992],[16.333,0.3106,-0.1734,1.0291,-0.1042,0.927],[16.5,0.2706,-0.0664,0.9107,-0.0165,0.975],[16.667,0.26,-0.0538,0.9027,-0.011,1.0],[16.833,0.26,-0.0538,0.9027,-0.011,1.0],[17.0,0.26,-0.0538,0.9027,-0.011,1.0],[17.167,0.26,-0.0538,0.9027,-0.011,1.0],[17.333,0.26,-0.0538,0.9027,-0.011,1.0],[17.5,0.26,-0.0538,0.9027,-0.011,1.0],[17.667,0.26,-0.0538,0.9027,-0.011,1.0],[17.833,0.26,-0.0538,0.9027,-0.011,1.0],[18.0,0.26,-0.0538,0.9027,-0.011,1.0],[18.167,0.2613,-0.0549,0.9028,-0.0108,1.0],[18.333,0.3161,-0.0912,0.9011,-0.0025,0.929],[18.5,0.4195,-0.1463,0.8994,0.0098,0.835],[18.667,0.4229,-0.1594,0.908,0.0102,0.929],[18.833,0.4,-0.1548,0.913,0.0077,1.0],[19.0,0.4,-0.1548,0.913,0.0077,1.0],[19.167,0.4,-0.1548,0.913,0.0077,1.0],[19.333,0.4,-0.1548,0.913,0.0077,1.0],[19.5,0.4,-0.1548,0.913,0.0077,1.0],[19.667,0.4,-0.1548,0.913,0.0077,1.0],[19.833,0.4,-0.1548,0.913,0.0077,1.0],[20.0,0.4,-0.1548,0.913,0.0077,1.0],[20.167,0.4,-0.1548,0.913,0.0077,1.0],[20.333,0.4,-0.1548,0.913,0.0077,1.0],[20.5,0.4,-0.1548,0.913,0.0077,1.0],[20.667,0.4,-0.1548,0.913,0.0077,1.0],[20.833,0.4,-0.1548,0.913,0.0077,1.0],[21.0,0.4,-0.1548,0.913,0.0077,1.0],[21.167,0.4,-0.1548,0.913,0.0077,1.0],[21.333,0.4,-0.1548,0.913,0.0077,1.0],[21.5,0.4,-0.1548,0.913,0.0077,1.0],[21.667,0.4,-0.1548,0.913,0.0077,1.0],[21.833,0.4,-0.1548,0.913,0.0077,1.0],[22.0,0.4,-0.1548,0.913,0.0077,1.0],[22.167,0.4,-0.1548,0.913,0.0077,1.0],[22.333,0.4,-0.1548,0.913,0.0077,1.0],[22.5,0.4,-0.1548,0.913,0.0077,1.0],[22.667,0.4,-0.1548,0.913,0.0077,1.0],[22.833,0.4,-0.1548,0.913,0.0077,1.0],[23.0,0.4,-0.1548,0.913,0.0077,1.0],[23.167,0.4,-0.1548,0.913,0.0077,1.0],[23.333,0.4,-0.1548,0.913,0.0077,1.0],[23.5,0.4,-0.1548,0.913,0.0077,1.0],[23.667,0.4,-0.1548,0.913,0.0077,1.0],[23.833,0.4,-0.1548,0.913,0.0077,1.0],[24.0,0.4,-0.1548,0.913,0.0077,1.0],[24.167,0.4,-0.1548,0.913,0.0077,1.0],[24.333,0.4,-0.1548,0.913,0.0077,1.0],[24.5,0.4,-0.1548,0.913,0.0077,1.0],[24.667,0.4,-0.1548,0.913,0.0077,1.0],[24.833,0.4,-0.1548,0.913,0.0077,1.0],[25.0,0.4,-0.1548,0.913,0.0077,1.0],[25.167,0.4,-0.1548,0.913,0.0077,1.0],[25.333,0.4,-0.1548,0.913,0.0077,1.0],[25.5,0.4,-0.1548,0.913,0.0077,1.0],[25.667,0.4,-0.1548,0.913,0.0077,1.0],[25.833,0.4,-0.1548,0.913,0.0077,1.0],[26.0,0.4,-0.1548,0.913,0.0077,1.0],[26.167,0.4,-0.1548,0.913,0.0077,1.0],[26.333,0.4,-0.1548,0.913,0.0077,1.0],[26.5,0.4,-0.1548,0.913,0.0077,1.0],[26.667,0.4,-0.1548,0.913,0.0077,1.0],[26.833,0.4,-0.1548,0.913,0.0077,1.0],[27.0,0.4,-0.1548,0.913,0.0077,1.0],[27.167,0.4,-0.1548,0.913,0.0077,1.0],[27.333,0.4,-0.1548,0.913,0.0077,1.0],[27.5,0.4,-0.1548,0.913,0.0077,1.0],[27.667,0.4,-0.1548,0.913,0.0077,1.0],[27.833,0.4,-0.1548,0.913,0.0077,1.0],[28.0,0.4,-0.1548,0.913,0.0077,1.0],[28.167,0.4,-0.1548,0.913,0.0077,1.0],[28.333,0.4,-0.1548,0.913,0.0077,1.0],[28.5,0.4,-0.1548,0.913,0.0077,1.0],[28.667,0.4,-0.1548,0.913,0.0077,1.0],[28.833,0.4,-0.1548,0.913,0.0077,1.0],[29.0,0.4,-0.1548,0.913,0.0077,1.0],[29.167,0.4,-0.1548,0.913,0.0077,1.0],[29.333,0.4,-0.1548,0.913,0.0077,1.0],[29.5,0.4,-0.1548,0.913,0.0077,1.0],[29.667,0.4,-0.1548,0.913,0.0077,1.0],[29.833,0.4,-0.1548,0.913,0.0077,1.0],[30.0,0.4,-0.1548,0.913,0.0077,1.0],[30.167,0.4,-0.1548,0.913,0.0077,1.0],[30.333,0.4,-0.1548,0.913,0.0077,1.0],[30.5,0.4,-0.1548,0.913,0.0077,1.0],[30.667,0.4,-0.1548,0.913,0.0077,1.0],[30.833,0.4,-0.1548,0.913,0.0077,1.0],[31.0,0.4,-0.1548,0.913,0.0077,1.0],[31.167,0.4,-0.1548,0.913,0.0077,1.0],[31.333,0.4,-0.1548,0.913,0.0077,1.0],[31.5,0.4,-0.1548,0.913,0.0077,1.0],[31.667,0.4,-0.1548,0.913,0.0077,1.0],[31.833,0.4,-0.1548,0.913,0.0077,1.0],[32.0,0.4,-0.1548,0.913,0.0077,1.0],[32.167,0.4,-0.1548,0.913,0.0077,1.0],[32.333,0.4,-0.1548,0.913,0.0077,1.0],[32.5,0.4,-0.1548,0.913,0.0077,1.0],[32.667,0.4,-0.1548,0.913,0.0077,1.0],[32.833,0.4,-0.1548,0.913,0.0077,1.0],[33.0,0.4,-0.1548,0.913,0.0077,1.0],[33.167,0.4,-0.1548,0.913,0.0077,1.0],[33.333,0.4,-0.1548,0.913,0.0077,1.0],[33.5,0.4,-0.1548,0.913,0.0077,1.0],[33.667,0.4,-0.1548,0.913,0.0077,1.0],[33.833,0.4,-0.1548,0.913,0.0077,1.0],[34.0,0.4,-0.1548,0.913,0.0077,1.0],[34.167,0.4,-0.1548,0.913,0.0077,1.0],[34.333,0.4,-0.1548,0.913,0.0077,1.0],[34.5,0.4,-0.1548,0.913,0.0077,1.0],[34.667,0.4,-0.1548,0.913,0.0077,1.0],[34.833,0.4,-0.1548,0.913,0.0077,1.0],[35.0,0.4,-0.1548,0.913,0.0077,1.0],[35.167,0.3972,-0.1548,0.913,0.0077,1.0],[35.333,0.419,-0.1651,0.9058,0.012,0.893],[35.5,0.4138,-0.17,0.9024,0.014,0.842],[35.667,0.3539,-0.1583,0.9106,0.0092,0.964],[35.833,0.34,-0.1548,0.913,0.0077,1.0],[36.0,0.34,-0.1548,0.913,0.0077,1.0],[36.167,0.34,-0.1548,0.913,0.0077,1.0],[36.333,0.34,-0.1548,0.913,0.0077,1.0],[36.5,0.34,-0.1548,0.913,0.0077,1.0],[36.667,0.34,-0.1548,0.913,0.0077,1.0],[36.833,0.34,-0.1548,0.913,0.0077,1.0],[37.0,0.34,-0.1548,0.913,0.0077,1.0],[37.167,0.34,-0.1548,0.913,0.0077,1.0],[37.333,0.34,-0.1548,0.913,0.0077,1.0],[37.5,0.34,-0.1548,0.913,0.0077,1.0],[37.667,0.34,-0.1548,0.913,0.0077,1.0],[37.833,0.34,-0.1548,0.913,0.0077,1.0],[38.0,0.34,-0.1548,0.913,0.0077,1.0],[38.167,0.34,-0.1548,0.913,0.0077,1.0],[38.333,0.34,-0.1548,0.913,0.0077,1.0],[38.5,0.34,-0.1548,0.913,0.0077,1.0],[38.667,0.34,-0.1548,0.913,0.0077,1.0],[38.833,0.34,-0.1548,0.913,0.0077,1.0],[39.0,0.34,-0.1548,0.913,0.0077,1.0],[39.167,0.34,-0.1548,0.913,0.0077,1.0],[39.333,0.34,-0.1548,0.913,0.0077,1.0],[39.5,0.34,-0.1548,0.913,0.0077,1.0],[39.667,0.34,-0.1548,0.913,0.0077,1.0],[39.833,0.34,-0.1548,0.913,0.0077,1.0],[40.0,0.3561,-0.1589,0.9101,0.0094,0.957],[40.167,0.4783,-0.1852,0.8917,0.0203,0.684],[40.333,0.7108,-0.2205,0.8669,0.0349,0.316],[40.5,0.9547,-0.2468,0.8485,0.0458,0.043],[40.667,1.0,-0.251,0.8456,0.0475,0.0],[40.833,1.0,-0.251,0.8456,0.0475,0.0],[41.0,1.0,-0.251,0.8456,0.0475,0.0],[41.167,1.0,-0.251,0.8456,0.0475,0.0],[41.333,1.0,-0.251,0.8456,0.0475,0.0],[41.5,1.0,-0.251,0.8456,0.0475,0.0],[41.667,1.0,-0.251,0.8456,0.0475,0.0],[41.833,1.0,-0.251,0.8456,0.0475,0.0],[42.0,1.0,-0.251,0.8456,0.0475,0.0],[42.167,1.0,-0.251,0.8456,0.0475,0.0],[42.333,1.0,-0.251,0.8456,0.0475,0.0],[42.5,1.0,-0.251,0.8456,0.0475,0.0],[42.667,1.0,-0.251,0.8456,0.0475,0.0],[42.833,1.0,-0.251,0.8456,0.0475,0.0],[43.0,1.0,-0.251,0.8456,0.0475,0.0],[43.167,1.0,-0.251,0.8456,0.0475,0.0],[43.333,1.0,-0.251,0.8456,0.0475,0.0],[43.5,1.0,-0.251,0.8456,0.0475,0.0],[43.667,1.0,-0.251,0.8456,0.0475,0.0],[43.792,1.0,-0.251,0.8456,0.0475,0.0]]</script>
-        <script type="application/json" class="clip-phases">[[0.0,"Setup"],[2.5,"Place"],[6.21,"Hold"],[8.5,"Request"],[9.6,"Pose"],[12.0,"Recognise"],[16.4,"Command"],[18.5,"Repeat"],[35.45,"Confirm"],[40.1,"Next"]]</script>
-        <script type="application/json" class="part-names">[["*--headset--*tracking beam","Tracking, drawn"],["*--headset--*visor","HoloLens 2 visor"],["*--headset--*sensors","HoloLens 2 sensors"],["*--headset--*","HoloLens 2"],["*--holo--*hud ring","App reticle"],["*--holo--*hud dot","Error of the guide, ten times"],["*--holo--*hud arc","One second in tolerance"],["*--holo--*hud w_align","Align the guide"],["*--holo--*hud w_guide","Request GUIDE"],["*--holo--*hud w_nerve","Request NERVE"],["*--holo--*hud w_confirm","Request CONFIRM"],["*--holo--*hud w_hint","Hint: SELECT to confirm"],["*--holo--*hud w_done","Trial done"],["*--holo--*hud l_","Answer to the gesture"],["*--holo--*tracked box","Tracked guide"],["*--holo--*virtual guide","Virtual guide"],["*--holo--*hologram line","Virtual guide"],["*--holo--*window back","Back of a window"],["*--holo--*w_components","Components window"],["*--holo--*w_guide","Guide placement window"],["*--holo--*w_legend","Gesture commands window"],["*--guide--*image target","Image target"],["*--guide--*marker plate","Marker plate"],["*--guide--*","Cutting guide"],["*--joints--*left out","Joint left out"],["*--joints--*bone","Hand skeleton"],["*--joints--*","Tracked joint"],["*--operator--*tracked hand","Tracked hand"],["*--operator--*","Operator"],["*--ai--*recogniser","Gesture recogniser"],["*--ai--*unit firing","Unit that fires"],["*--ai--*connection","Connection that weighs most"],["*--ai--*bar other","Probability"],["*--ai--*joint on the board","Joint, as the network gets it"],["*--ai--*bone on the board","Hand, as the network gets it"],["*--ai--*black box","Recogniser board"],["*--ai--*link","Headset to recogniser"],["*--labels--*","Label of the page"],["*--phantom--*silicone","Silicone face"],["*--phantom--*printed bone","Printed skull and jaw"],["*--phantom--*splint*","Splint"],["*--phantom--*plasticine","Plasticine"],["*--phantom--*screw","Screw"],["*--phantom--*window frame","Window frame"],["*--phantom--*rubber foot*","Rubber foot"],["*--phantom--*","Phantom bench"],["*--room--*tape","Rest square"],["*--room--*table*","Table"],["*--room--*","Stool"]]</script>
-        <script type="application/json" class="try-clips">{"title":"Try it","hint":"Pick a pose of the left hand. The network of the study reads its joints.","label":"Left hand","idle":"rest","states":{"rest":[["Pose","lowered"],["Input","-"],["Layer 1","-"],["Layer 2","-"],["Output","-"]],"up":[["Pose","UP"],["Input","42"],["Layer 1","18/32"],["Layer 2","10/16"],["Output","UP",1]],"left":[["Pose","LEFT"],["Input","42"],["Layer 1","13/32"],["Layer 2","12/16"],["Output","LEFT",1]],"select":[["Pose","SELECT"],["Input","42"],["Layer 1","11/32"],["Layer 2","11/16"],["Output","SELECT",1]]},"moves":[{"clip":"Try up","from":"rest","to":"up","back":true,"hold":1.917,"marks":[[0,[["Pose","lowered"],["Input","-"],["Layer 1","-"],["Layer 2","-"],["Output","-"]]],[0.083,[["Pose","UP"],["Input","-"],["Layer 1","-"],["Layer 2","-"],["Output","-"]]],[1.542,[["Pose","UP"],["Input","42"],["Layer 1","-"],["Layer 2","-"],["Output","-"]]],[1.667,[["Pose","UP"],["Input","42"],["Layer 1","18/32"],["Layer 2","-"],["Output","-"]]],[1.792,[["Pose","UP"],["Input","42"],["Layer 1","18/32"],["Layer 2","10/16"],["Output","-"]]],[1.917,[["Pose","UP"],["Input","42"],["Layer 1","18/32"],["Layer 2","10/16"],["Output","UP",1]]]]},{"clip":"Try left","from":"rest","to":"left","back":true,"hold":3.0,"marks":[[0,[["Pose","lowered"],["Input","-"],["Layer 1","-"],["Layer 2","-"],["Output","-"]]],[0.083,[["Pose","LEFT"],["Input","-"],["Layer 1","-"],["Layer 2","-"],["Output","-"]]],[2.667,[["Pose","LEFT"],["Input","42"],["Layer 1","-"],["Layer 2","-"],["Output","-"]]],[2.75,[["Pose","LEFT"],["Input","42"],["Layer 1","13/32"],["Layer 2","-"],["Output","-"]]],[2.875,[["Pose","LEFT"],["Input","42"],["Layer 1","13/32"],["Layer 2","12/16"],["Output","-"]]],[3.0,[["Pose","LEFT"],["Input","42"],["Layer 1","13/32"],["Layer 2","12/16"],["Output","LEFT",1]]]]},{"clip":"Try select","from":"rest","to":"select","back":true,"hold":1.917,"marks":[[0,[["Pose","lowered"],["Input","-"],["Layer 1","-"],["Layer 2","-"],["Output","-"]]],[0.083,[["Pose","SELECT"],["Input","-"],["Layer 1","-"],["Layer 2","-"],["Output","-"]]],[1.542,[["Pose","SELECT"],["Input","42"],["Layer 1","-"],["Layer 2","-"],["Output","-"]]],[1.667,[["Pose","SELECT"],["Input","42"],["Layer 1","11/32"],["Layer 2","-"],["Output","-"]]],[1.792,[["Pose","SELECT"],["Input","42"],["Layer 1","11/32"],["Layer 2","11/16"],["Output","-"]]],[1.917,[["Pose","SELECT"],["Input","42"],["Layer 1","11/32"],["Layer 2","11/16"],["Output","SELECT",1]]]]}],"choices":[["rest","Lowered","Left hand lowered"],["up","UP","Left hand in the pose UP"],["left","LEFT","Left hand in the pose LEFT"],["select","SELECT","Left hand in the pose SELECT"]]}</script>
+        <script type="application/json" class="clip-phases">[[0.0,"Start"],[2.5,"Place"],[6.21,"Hold"],[8.5,"Request"],[9.6,"Pose"],[12.0,"Recognise"],[16.4,"Command"],[18.5,"Repeat"],[35.45,"Confirm"],[40.1,"Next"]]</script>
+        <script type="application/json" class="part-names">[["*--headset--*tracking beam","Tracking, drawn"],["*--headset--*visor","HoloLens 2 visor"],["*--headset--*sensors","HoloLens 2 sensors"],["*--headset--*","HoloLens 2"],["*--holo--*hud ring","App reticle"],["*--holo--*hud dot","Error of the guide, ten times"],["*--holo--*hud arc","One second in tolerance"],["*--holo--*hud w_align","Align the guide"],["*--holo--*hud w_guide","Request GUIDE"],["*--holo--*hud w_nerve","Request NERVE"],["*--holo--*hud w_confirm","Request CONFIRM"],["*--holo--*hud w_hint","Hint: SELECT to confirm"],["*--holo--*hud w_done","Trial done"],["*--holo--*hud l_","Answer to the gesture"],["*--holo--*tracked box","Tracked guide"],["*--holo--*virtual guide","Virtual guide"],["*--holo--*hologram line","Virtual guide"],["*--holo--*window back","Back of a window"],["*--holo--*w_components","Components window"],["*--holo--*w_guide","Guide placement window"],["*--holo--*w_legend","Gesture commands window"],["*--guide--*image target","Image target"],["*--guide--*marker plate","Marker plate"],["*--guide--*","Cutting guide"],["*--joints--*left out","Joint left out"],["*--joints--*bone","Hand skeleton"],["*--joints--*","Tracked joint"],["*--operator--*tracked hand","Tracked hand"],["*--operator--*","Operator"],["*--ai--*recogniser","Gesture recogniser"],["*--ai--*unit firing","Unit that fires"],["*--ai--*connection","Connection that weighs most"],["*--ai--*bar other","Probability"],["*--ai--*joint on the board","Joint, as the network gets it"],["*--ai--*bone on the board","Hand, as the network gets it"],["*--ai--*black box","Recogniser board"],["*--ai--*link","Headset to recogniser"],["*--labels--*","Label of the scene"],["*--phantom--*silicone","Silicone face"],["*--phantom--*printed bone","Printed skull and jaw"],["*--phantom--*splint*","Splint"],["*--phantom--*plasticine","Plasticine"],["*--phantom--*screw","Screw"],["*--phantom--*window frame","Window frame"],["*--phantom--*rubber foot*","Rubber foot"],["*--phantom--*","Phantom bench"],["*--room--*tape","Rest square"],["*--room--*table*","Table"],["*--room--*","Stool"]]</script>
         <div class="mv-parts">
           <span class="parts-t">Parts</span>
-          <button type="button" class="mv-part" data-group="phantom" aria-pressed="true">Phantom</button>
-          <button type="button" class="mv-part" data-group="guide" aria-pressed="true">Cutting guide</button>
-          <button type="button" class="mv-part" data-group="headset" aria-pressed="true">HoloLens 2</button>
-          <button type="button" class="mv-part" data-group="operator" aria-pressed="true">Operator</button>
-          <button type="button" class="mv-part" data-group="room" aria-pressed="true">Table</button>
-          <button type="button" class="mv-part" data-group="holo" aria-pressed="true">Holograms</button>
-          <button type="button" class="mv-part" data-group="joints" aria-pressed="true">Hand joints</button>
-          <button type="button" class="mv-part" data-group="ai" aria-pressed="true">AI on the headset</button>
-          <button type="button" class="mv-part" data-group="labels" aria-pressed="true">Labels</button>
+          <button type="button" class="mv-part" data-group="joints" data-spot="1" data-note="The 21 joints the headset tracks in the free hand." aria-pressed="true"><b>1</b>Hand joints</button>
+          <button type="button" class="mv-part" data-group="ai" data-spot="2" data-note="On the headset, drawn as a board: perceptron and command chain." aria-pressed="true"><b>2</b>Neural network</button>
+          <button type="button" class="mv-part" data-group="headset" data-spot="3" data-note="Tracks the free hand and the marker of the guide." aria-pressed="true"><b>3</b>HoloLens 2</button>
+          <button type="button" class="mv-part" data-group="guide" data-spot="4" data-note="Held on the jaw by the right hand, tracked by its marker." aria-pressed="true"><b>4</b>Cutting guide</button>
+          <button type="button" class="mv-part" data-group="operator" data-spot="5" data-note="Seated, the guide in the right hand, the left hand free." aria-pressed="true"><b>5</b>Operator</button>
+          <button type="button" class="mv-part" data-group="phantom" data-spot="6" data-note="Printed skull under a silicone face, on its bench." aria-pressed="true"><b>6</b>Phantom</button>
+          <button type="button" class="mv-part" data-group="room" data-spot="7" data-note="With the rest square, 14 cm, left of the phantom." aria-pressed="true"><b>7</b>Table</button>
+          <button type="button" class="mv-part" data-group="holo" data-spot="8" data-note="What the app draws: reticle, virtual guide, windows." aria-pressed="true"><b>8</b>Holograms</button>
+          <span class="parts-t">Try it</span>
+          <div class="try" id="gs-try">
+            <span class="try-hint">Pick a pose: the network of the study reads the joints.</span>
+            <span class="try-n">Left hand</span>
+            <ul class="surf"><li><button type="button" data-pose="rest" aria-pressed="true">Lowered</button></li><li><button type="button" data-pose="up" aria-pressed="false">UP</button></li><li><button type="button" data-pose="left" aria-pressed="false">LEFT</button></li><li><button type="button" data-pose="select" aria-pressed="false">CONFIRM (V)</button></li></ul>
+            <div class="try-out" role="status">Pose     lowered</div>
+          </div>
         </div>
-        <ul class="legend legend-2">
-          <li data-group="headset"><button type="button" data-spot="1" aria-pressed="false"><b>1</b><span>HoloLens 2<span class="legend-s">, Tracks the free hand and the guide</span></span></button></li>
-          <li data-group="operator"><button type="button" data-spot="2" aria-pressed="false"><b>2</b><span>Operator<span class="legend-s">, Guide in the right hand, the left free</span></span></button></li>
-          <li data-group="operator"><button type="button" data-spot="3" aria-pressed="false"><b>3</b><span>Free hand<span class="legend-s">, Waits on the rest square</span></span></button></li>
-          <li data-group="guide"><button type="button" data-spot="4" aria-pressed="false"><b>4</b><span>Cutting guide<span class="legend-s">, Tracked by its image target</span></span></button></li>
-          <li data-group="holo"><button type="button" data-spot="5" aria-pressed="false"><b>5</b><span>App reticle<span class="legend-s">, On the marker, turned to the wearer</span></span></button></li>
-          <li data-group="holo"><button type="button" data-spot="6" aria-pressed="false"><b>6</b><span>Virtual guide<span class="legend-s">, Where the guide has to go</span></span></button></li>
-          <li data-group="holo"><button type="button" data-spot="7" aria-pressed="false"><b>7</b><span>App windows<span class="legend-s">, Components, guide, gesture commands</span></span></button></li>
-          <li data-group="phantom"><button type="button" data-spot="8" aria-pressed="false"><b>8</b><span>Phantom head<span class="legend-s">, Printed skull under a silicone face</span></span></button></li>
-          <li data-group="room"><button type="button" data-spot="9" aria-pressed="false"><b>9</b><span>Rest square<span class="legend-s">, 14 cm, left of the phantom</span></span></button></li>
-          <li data-group="ai"><button type="button" data-spot="10" aria-pressed="false"><b>10</b><span>Hand joints<span class="legend-s">, 21 joints as 42 numbers</span></span></button></li>
-          <li data-group="ai"><button type="button" data-spot="11" aria-pressed="false"><b>11</b><span>Neural network<span class="legend-s">, 42, 32, 16, 7</span></span></button></li>
-          <li data-group="ai"><button type="button" data-spot="12" aria-pressed="false"><b>12</b><span>Chain<span class="legend-s">, Confidence, vote, hold</span></span></button></li>
-        </ul>
         <noscript><div class="mv-poster">The 3D preview requires JavaScript</div></noscript>
         </div>
         <div class="win-status">
@@ -244,106 +169,28 @@
         </div>
         </div>
         </div>
-
-        <div class="feature-text">
-          <h2 class="rp-lbl" id="how">How it works</h2>
-
-          <p class="dek-q">With one hand on the guide, a holographic button costs a look and a reach away from the jaw. Here the free hand gives the command and a network on the headset reads it. Below, one trial of the study, phase by phase, each with its play button.</p>
-
-          <div class="steps-wrap steps-open steps-grid">
-          <ol class="steps">
-            <li class="step" data-flow="0" data-phase="Setup"><p class="step-n">Setup</p>
-              <h3>Workspace layout</h3>
-              <figure class="sch"><svg width="320" height="150" viewBox="0 0 320 150" role="img" aria-label="Top view of the bench: the table, the phantom with the marker on the guide, the rest square to its left, the windows of the app beyond, the operator about 50 cm from the marker"><rect x="18" y="38" width="284" height="94" rx="6" class="sch-box"/><text x="26" y="124" class="sch-s" text-anchor="start">table</text><rect x="108" y="2" width="104" height="14" rx="3" class="sch-box2"/><text x="160" y="29" class="sch-s" text-anchor="middle">app windows: 0.8 m, 14&#176; up</text><ellipse cx="190" cy="64" rx="17" ry="19" class="sch-box2"/><text x="214" y="62" class="sch-s" text-anchor="start">phantom</text><rect x="176" y="86" width="10" height="10" rx="1.5" class="sch-acc"/><text x="197" y="95" class="sch-s" text-anchor="start">marker</text><text x="197" y="110" class="sch-s" text-anchor="start">on the guide</text><rect x="70" y="56" width="30" height="30" rx="2" class="sch-sq"/><text x="85" y="102" class="sch-s" text-anchor="middle">rest square</text><text x="85" y="117" class="sch-s" text-anchor="middle">14 cm</text><line x1="181" y1="136" x2="181" y2="99" class="sch-al sch-dash"/><text x="176" y="122" class="sch-a" text-anchor="end">&#8776; 50 cm</text><circle cx="181" cy="142" r="7" class="sch-op"/><text x="24" y="146" class="sch-s" text-anchor="start">top view, not to scale</text></svg></figure>
-              <div class="step-body">
-              <ol class="step-seq"><li><b>Register</b> the phantom once: look at the 47 mm marker fixed to it and press Ok. The model stays anchored to the room.</li><li><b>Move</b> the marker from the phantom to the guide.</li><li><b>Sit</b> about 50 cm from the marker, the guide in the right hand, the left hand on the rest square.</li></ol>
-              <p class="step-note">The eye tracker is calibrated for each operator and at the start of each day.</p>
-              </div>
-            </li>
-            <li class="step" data-flow="1" data-phase="Place"><p class="step-n">Place</p>
-              <h3>Guide positioning</h3>
-              <figure class="sch"><svg width="320" height="150" viewBox="0 -12 320 150" role="img" aria-label="The error of the guide from 12 mm down to 0: red over 7 mm, amber from 6 to 7, green under 6; the reticle with its dot"><text x="20" y="18" class="sch-s" text-anchor="start">positioning error</text><rect x="20" y="26" width="125" height="12" rx="2" class="app-opt"/><rect x="145" y="26" width="21" height="12" rx="0" class="app-amb"/><rect x="166" y="26" width="134" height="12" rx="2" class="app-far"/><text x="20" y="56" class="sch-s" text-anchor="start">0</text><text x="145" y="56" class="sch-s" text-anchor="middle">6</text><text x="166" y="56" class="sch-s" text-anchor="middle">7</text><text x="300" y="56" class="sch-s" text-anchor="end">12 mm</text><circle cx="48" cy="98" r="22" class="sch-ring"/><line x1="42" y1="98" x2="54" y2="98" class="sch-ln"/><line x1="48" y1="92" x2="48" y2="104" class="sch-ln"/><circle cx="57" cy="92" r="3.2" class="app-opt"/><text x="86" y="102" class="sch-s" text-anchor="start">dot: error magnified 10&#215;</text></svg></figure>
-              <div class="step-body">
-              <div class="step-fig"><p class="step-fig-n"><b>6 mm</b><span>tolerance</span></p><p class="step-fig-t">The box round the tracked guide and the dot of the reticle turn from <b>red</b> to <b>amber</b> to <b>green</b> as the guide reaches its planned pose, drawn as a green hologram.</p></div>
-              </div>
-            </li>
-            <li class="step" data-flow="2" data-phase="Hold"><p class="step-n">Hold</p>
-              <h3>Clock start</h3>
-              <figure class="sch"><svg width="320" height="150" viewBox="0 -20 320 150" role="img" aria-label="Timeline of the hold: 32 s from the start tone, four requests and the confirmation, at gaps of 5.5 to 7 s in random order"><rect x="20" y="44" width="280" height="10" rx="2" class="sch-box"/><line x1="68.125" y1="36" x2="68.125" y2="62" class="sch-al"/><circle cx="68.125" cy="49" r="4.2" class="sch-acc"/><line x1="120.625" y1="36" x2="120.625" y2="62" class="sch-al"/><circle cx="120.625" cy="49" r="4.2" class="sch-acc"/><line x1="177.5" y1="36" x2="177.5" y2="62" class="sch-al"/><circle cx="177.5" cy="49" r="4.2" class="sch-acc"/><line x1="238.75" y1="36" x2="238.75" y2="62" class="sch-al"/><circle cx="238.75" cy="49" r="4.2" class="sch-acc"/><line x1="300" y1="36" x2="300" y2="62" class="sch-al"/><circle cx="300" cy="49" r="4.2" class="app-req"/><polygon points="14,19 18,19 23,15 23,29 18,25 14,25" class="sch-acc"/><path d="M26 17 a7 7 0 0 1 0 10" class="sch-al"/><text x="36" y="26" class="sch-s" text-anchor="start">start tone, 660 Hz</text><text x="20" y="80" class="sch-s" text-anchor="start">0 s</text><text x="300" y="80" class="sch-s" text-anchor="end">32 s</text><text x="160" y="80" class="sch-s" text-anchor="middle">requests 1 to 4, then CONFIRM</text><text x="160" y="98" class="sch-s" text-anchor="middle">intervals 5.5, 6, 6.5, 7, 7 s, shuffled per trial</text></svg></figure>
-              <div class="step-body">
-              <p class="step-prose">Keep the guide still on the jaw. The requests run on a clock that starts once the guide is in tolerance.</p>
-              <ul class="spec"><li><b>1 s</b><span>in tolerance starts the clock</span></li><li><b>660 Hz</b><span>start tone</span></li><li><b>32 s</b><span>from the tone to CONFIRM</span></li><li><b>4 + 1</b><span>requests, then CONFIRM</span></li></ul>
-              <p class="step-note">The phantom is not touched after the registration.</p>
-              </div>
-            </li>
-            <li class="step" data-flow="3" data-phase="Request"><p class="step-n">Request</p>
-              <h3>Cue and response window</h3>
-              <figure class="sch"><svg width="320" height="150" viewBox="0 -10 320 150" role="img" aria-label="The request GUIDE above the reticle with an 880 Hz tone, and 5 s to answer"><circle cx="70" cy="92" r="24" class="sch-ring"/><line x1="64" y1="92" x2="76" y2="92" class="sch-ln"/><line x1="70" y1="86" x2="70" y2="98" class="sch-ln"/><circle cx="71" cy="92" r="3.2" class="app-opt"/><text x="70" y="52" class="app-rq" text-anchor="middle">GUIDE</text><text x="70" y="22" class="sch-s" text-anchor="middle">above the reticle</text><polygon points="150,45 154,45 159,41 159,55 154,51 150,51" class="sch-acc"/><path d="M162 43 a7 7 0 0 1 0 10" class="sch-al"/><text x="172" y="52" class="sch-t" text-anchor="start">880 Hz</text><rect x="150" y="82" width="150" height="8" rx="2" class="sch-box"/><rect x="150" y="82" width="94" height="8" rx="2" class="sch-acc"/><text x="150" y="108" class="sch-s" text-anchor="start">response window 5 s</text></svg></figure>
-              <div class="step-body">
-              <dl class="step-pair"><div><dt>Request</dt><dd>GUIDE or NERVE above the reticle with an 880 Hz tone, two of each per trial in random order.</dd></div><div><dt>Response</dt><dd>Within 5 s: the first command in that window closes the request, right or wrong. Then the word goes.</dd></div></dl>
-              </div>
-            </li>
-            <li class="step" data-flow="4" data-phase="Pose"><p class="step-n">Pose</p>
-              <h3>Gesture execution</h3>
-              <figure class="sch"><svg width="320" height="150" viewBox="0 0 320 150" role="img" aria-label="Top view: the free hand leaves the rest square, makes the pose to the side, out of the line from the eyes to the marker, and goes back"><ellipse cx="200" cy="30" rx="14" ry="17" class="sch-box2"/><rect x="194" y="52" width="10" height="10" rx="1.5" class="sch-acc"/><circle cx="200" cy="138" r="8" class="sch-op"/><line x1="200" y1="128" x2="200" y2="64" class="sch-al sch-dash"/><text x="207" y="100" class="sch-s" text-anchor="start">gaze line</text><rect x="48" y="92" width="30" height="30" rx="2" class="sch-sq"/><text x="63" y="138" class="sch-s" text-anchor="middle">rest square</text><line x1="70" y1="88" x2="109.78" y2="52.01" class="sch-al"/><polygon points="112,50 109.93,55.1 106.72,51.55" class="sch-acc"/><circle cx="122" cy="42" r="9" class="sch-acc"/><text x="122" y="22" class="sch-a" text-anchor="middle">pose, lateral</text><line x1="118" y1="56" x2="82.18" y2="89.94" class="sch-ln"/><polygon points="80,92 81.95,86.86 85.24,90.33" class="sch-lnf"/></svg></figure>
-              <div class="step-body">
-              <p class="step-prose">The left hand leaves the rest square, makes the pose to the side, out of the line between the eyes and the marker, and goes back to the square after the command.</p>
-              <p class="step-note">In the modality with buttons the same commands are on a panel 16 cm to the left of the jaw.</p>
-              </div>
-            </li>
-            <li class="step" data-flow="5" data-phase="Recognise"><p class="step-n">Recognise</p>
-              <h3>Multilayer perceptron</h3>
-              <figure class="sch"><svg width="320" height="150" viewBox="0 -17 320 150" role="img" aria-label="Pipeline: 21 joints, 42 numbers, layers of 32 and 16 units, 7 classes"><rect x="12" y="26" width="52" height="44" rx="5" class="sch-box"/><text x="38" y="52" class="sch-t" text-anchor="middle">21</text><text x="38" y="88" class="sch-s" text-anchor="middle">joints</text><rect x="78" y="26" width="46" height="44" rx="5" class="sch-box"/><text x="101" y="52" class="sch-t" text-anchor="middle">42</text><text x="101" y="88" class="sch-s" text-anchor="middle">inputs</text><rect x="138" y="26" width="46" height="44" rx="5" class="sch-box"/><text x="161" y="52" class="sch-t" text-anchor="middle">32</text><text x="161" y="88" class="sch-s" text-anchor="middle">units</text><rect x="198" y="26" width="46" height="44" rx="5" class="sch-box"/><text x="221" y="52" class="sch-t" text-anchor="middle">16</text><text x="221" y="88" class="sch-s" text-anchor="middle">units</text><rect x="258" y="26" width="46" height="44" rx="5" class="sch-box"/><text x="281" y="52" class="sch-t" text-anchor="middle">7</text><text x="281" y="88" class="sch-s" text-anchor="middle">classes</text><line x1="64" y1="48" x2="73" y2="48" class="sch-al"/><polygon points="76,48 71.05,50.39 71.05,45.61" class="sch-acc"/><line x1="124" y1="48" x2="133" y2="48" class="sch-al"/><polygon points="136,48 131.05,50.39 131.05,45.61" class="sch-acc"/><line x1="184" y1="48" x2="193" y2="48" class="sch-al"/><polygon points="196,48 191.05,50.39 191.05,45.61" class="sch-acc"/><line x1="244" y1="48" x2="253" y2="48" class="sch-al"/><polygon points="256,48 251.05,50.39 251.05,45.61" class="sch-acc"/><text x="160" y="108" class="sch-s" text-anchor="middle">inputs x, y per joint; batch norm and ReLU</text><text x="12" y="14" class="sch-s" text-anchor="start">per tracked frame, on HoloLens 2</text></svg></figure>
-              <div class="step-body">
-              <div class="step-fig"><p class="step-fig-n"><b>2,119</b><span>parameters</span></p><p class="step-fig-t">21 joints of the hand become <b>42</b> numbers; a multilayer perceptron with <b>32</b> and <b>16</b> units gives the probability of <b>7</b> classes, on the headset, for every tracked frame.</p></div>
-              <p class="step-note">In the scene, the highlighted units are those the study network activates for the hand pose shown.</p>
-              </div>
-            </li>
-            <li class="step" data-flow="6" data-phase="Command"><p class="step-n">Command</p>
-              <h3>Confidence and voting</h3>
-              <figure class="sch"><svg width="320" height="150" viewBox="0 0 320 150" role="img" aria-label="The chain: confidence over 0.70, three quarters of the last 7 votes, held 0.25 s, then the command"><text x="20" y="22" class="sch-s" text-anchor="start">confidence</text><rect x="20" y="28" width="220" height="8" rx="2" class="sch-box"/><rect x="20" y="28" width="210" height="8" rx="2" class="sch-acc"/><line x1="174" y1="22" x2="174" y2="42" class="sch-tick"/><text x="174" y="54" class="sch-s" text-anchor="middle">0.70</text><text x="20" y="72" class="sch-s" text-anchor="start">vote over the last 7 frames</text><circle cx="26" cy="84" r="5" class="sch-acc"/><circle cx="41" cy="84" r="5" class="sch-acc"/><circle cx="56" cy="84" r="5" class="sch-acc"/><circle cx="71" cy="84" r="5" class="sch-acc"/><circle cx="86" cy="84" r="5" class="sch-acc"/><circle cx="101" cy="84" r="5" class="sch-acc"/><circle cx="116" cy="84" r="5" class="sch-acc"/><text x="136" y="88" class="sch-s" text-anchor="start">&#8805; 0.75</text><text x="20" y="112" class="sch-s" text-anchor="start">hold time</text><rect x="20" y="118" width="220" height="8" rx="2" class="sch-acc"/><text x="240" y="112" class="sch-s" text-anchor="end">0.25 s</text><line x1="246" y1="122" x2="259" y2="122" class="sch-al"/><polygon points="262,122 257.05,124.39 257.05,119.61" class="sch-acc"/><rect x="262" y="106" width="54" height="30" rx="15" class="sch-acc"/><text x="289" y="125" class="sch-on" text-anchor="middle">UP</text></svg></figure>
-              <div class="step-body">
-              <ol class="step-seq"><li><b>0.70</b> confidence for the frame</li><li><b>0.75</b> of the last 7 votes to become the candidate, <b>0.55</b> to stay</li><li><b>0.25 s</b> held, then the command runs once</li><li><b>1.5 s</b> the answer under the request</li></ol>
-              </div>
-            </li>
-            <li class="step" data-flow="7" data-phase="Repeat"><p class="step-n">Repeat</p>
-              <h3>Guide and nerve toggles</h3>
-              <figure class="sch"><svg width="320" height="150" viewBox="0 -21 320 150" role="img" aria-label="Requests and poses of one trial: GUIDE and UP, NERVE and LEFT, twice each in random order, then CONFIRM and SELECT"><text x="37" y="39" class="app-rq2" text-anchor="middle">GUIDE</text><rect x="10" y="62" width="54" height="28" rx="14" class="sch-acc"/><text x="37" y="81" class="sch-on" text-anchor="middle">UP</text><text x="97" y="39" class="app-rq2" text-anchor="middle">NERVE</text><rect x="70" y="62" width="54" height="28" rx="14" class="sch-acc"/><text x="97" y="81" class="sch-on" text-anchor="middle">LEFT</text><text x="157" y="39" class="app-rq2" text-anchor="middle">GUIDE</text><rect x="130" y="62" width="54" height="28" rx="14" class="sch-acc"/><text x="157" y="81" class="sch-on" text-anchor="middle">UP</text><text x="217" y="39" class="app-rq2" text-anchor="middle">NERVE</text><rect x="190" y="62" width="54" height="28" rx="14" class="sch-acc"/><text x="217" y="81" class="sch-on" text-anchor="middle">LEFT</text><text x="277" y="39" class="app-rq2" text-anchor="middle">CONFIRM</text><rect x="250" y="62" width="54" height="28" rx="14" class="sch-acc"/><text x="277" y="81" class="sch-on" text-anchor="middle">SELECT</text><text x="10" y="12" class="sch-s" text-anchor="start">request</text><text x="10" y="104" class="sch-s" text-anchor="start">expected pose</text></svg></figure>
-              <div class="step-body">
-              <p class="step-prose">UP toggles the virtual guide and LEFT the nerve, so two of each leave both as they started.</p>
-              <p class="step-note">DOWN, RIGHT and CLOSE give no command in this task.</p>
-              </div>
-            </li>
-            <li class="step" data-flow="8" data-phase="Confirm"><p class="step-n">Confirm</p>
-              <h3>Trial acceptance</h3>
-              <figure class="sch"><svg width="320" height="150" viewBox="0 -7 320 150" role="img" aria-label="CONFIRM with a 1320 Hz tone and the hint SELECT to confirm; accepted only in tolerance; two seconds later the trial is done"><text x="70" y="16" class="app-hint" text-anchor="middle">SELECT to confirm</text><text x="70" y="44" class="app-rq" text-anchor="middle">CONFIRM</text><circle cx="70" cy="92" r="24" class="sch-ring"/><line x1="64" y1="92" x2="76" y2="92" class="sch-ln"/><line x1="70" y1="86" x2="70" y2="98" class="sch-ln"/><circle cx="71" cy="91" r="3.2" class="app-opt"/><circle cx="70" cy="92" r="29" class="app-arc"/><polygon points="150,45 154,45 159,41 159,55 154,51 150,51" class="sch-acc"/><path d="M162 43 a7 7 0 0 1 0 10" class="sch-al"/><text x="172" y="52" class="sch-t" text-anchor="start">1320 Hz</text><line x1="150" y1="92" x2="175" y2="92" class="sch-al"/><polygon points="178,92 173.05,94.39 173.05,89.61" class="sch-acc"/><text x="184" y="88" class="sch-t" text-anchor="start">accepted</text><text x="184" y="102" class="sch-s" text-anchor="start">only within tolerance</text><text x="150" y="128" class="sch-s" text-anchor="start">after 2 s: DONE, 990 Hz &#215; 2</text></svg></figure>
-              <div class="step-body">
-              <dl class="step-pair"><div><dt>Request</dt><dd>CONFIRM with a 1320 Hz tone; until then the confirmation is locked.</dd></div><div><dt>Acceptance</dt><dd>With SELECT, only if the guide is in tolerance. 2 s later the trial is done.</dd></div></dl>
-              </div>
-            </li>
-            <li class="step" data-flow="9" data-phase="Next"><p class="step-n">Next</p>
-              <h3>Study design</h3>
-              <figure class="sch"><svg width="320" height="150" viewBox="0 0 320 150" role="img" aria-label="The cells of a session: tasks GP and TG by modalities G, B and N, one trial each, in two blocks of three"><text x="64" y="20" class="sch-t" text-anchor="middle">G</text><text x="116" y="20" class="sch-t" text-anchor="middle">B</text><text x="168" y="20" class="sch-t" text-anchor="middle">N</text><text x="30" y="46" class="sch-t" text-anchor="end">GP</text><text x="30" y="84" class="sch-t" text-anchor="end">TG</text><rect x="42" y="28" width="44" height="30" rx="5" class="sch-acc"/><rect x="42" y="66" width="44" height="30" rx="5" class="sch-box"/><rect x="94" y="28" width="44" height="30" rx="5" class="sch-box"/><rect x="94" y="66" width="44" height="30" rx="5" class="sch-box"/><rect x="146" y="28" width="44" height="30" rx="5" class="sch-box"/><rect x="146" y="66" width="44" height="30" rx="5" class="sch-box"/><text x="200" y="40" class="sch-s" text-anchor="start">gestures, buttons,</text><text x="200" y="54" class="sch-s" text-anchor="start">no commands</text><text x="200" y="78" class="sch-s" text-anchor="start">guide positioning,</text><text x="200" y="92" class="sch-s" text-anchor="start">tool guidance</text><text x="10" y="122" class="sch-s" text-anchor="start">one trial per cell, two blocks of three</text><text x="10" y="140" class="sch-s" text-anchor="start">three sessions per round, Williams design</text></svg></figure>
-              <div class="step-body">
-              <p class="step-prose">Lift the guide and place it again: every trial is a new placement.</p>
-              <ul class="spec"><li><b>6</b><span>cells: two tasks, three modalities</span></li><li><b>18</b><span>trials per operator</span></li><li><b>72</b><span>requests per operator</span></li><li><b>3</b><span>log files</span></li></ul>
-              </div>
-            </li>
-          </ol>
-          </div>
-        </div>
+        <div class="feature-text"><p class="dek-q">With one hand on the guide, a holographic button costs a look and a reach away from the jaw. Here the free hand gives the command and a network on the headset reads it.</p></div>
       </div>
-
-      <h2 class="rp-lbl rp-deep" id="in-depth">In depth</h2>
-      <section class="sub" id="records">
-        <h3>Logging</h3>
-        <p class="lead">The app keeps three log files: one row per frame, one per command event and one per request.</p>
-<div class="sub-figs">
-<div class="obj"><p class="obj-t">Log files</p>
-<figure class="sch"><svg width="320" height="150" viewBox="0 -2 320 150" role="img" aria-label="Logging: frames, one row per frame with the pose and error of every target, gaze, head, raw prediction and both hands; commands, one row per command event, ignored gestures included; requests, one row per request with its outcome"><path d="M8 2 H34 L44 12 V46 H8 Z" class="sch-box2"/><path d="M34 2 V12 H44" class="sch-ln"/><text x="56" y="15" class="sch-t" text-anchor="start">Frames</text><text x="56" y="30" class="sch-s" text-anchor="start">one row per frame: pose and error of every</text><text x="56" y="44" class="sch-s" text-anchor="start">target, gaze, head, raw prediction, both hands</text><path d="M8 52 H34 L44 62 V96 H8 Z" class="sch-box2"/><path d="M34 52 V62 H44" class="sch-ln"/><text x="56" y="65" class="sch-t" text-anchor="start">Commands</text><text x="56" y="80" class="sch-s" text-anchor="start">one row per command event,</text><text x="56" y="94" class="sch-s" text-anchor="start">ignored gestures included</text><path d="M8 102 H34 L44 112 V146 H8 Z" class="sch-box2"/><path d="M34 102 V112 H44" class="sch-ln"/><text x="56" y="115" class="sch-t" text-anchor="start">Requests</text><text x="56" y="130" class="sch-s" text-anchor="start">one row per request,</text><text x="56" y="144" class="sch-s" text-anchor="start">with its outcome</text></svg></figure>
-<p class="key">Ignored gestures are logged with the command events; each request keeps its outcome.</p></div>
-</div>
-      </section>
+      <section class="rp-sec" id="setup" aria-labelledby="setup-t"><h2 class="rp-lbl" id="setup-t">Setup</h2><div class="figs">
+<figure class="fig fig-2" id="fig-setup-1"><div class="fig-hd"><h3 class="fig-t">Operator and phantom, top view</h3></div><div class="fig-b"><svg class="fg" viewBox="0 0 672 240" width="672" height="240" role="img" aria-label="The scene from above, to scale: the operator with the headset sits at the table in front of the phantom, the cutting guide in the right hand, the left hand raised in a pose, the windows of the app beyond the phantom"><g class="fg-ortho" data-view="top" data-k="157.023">
+<g data-group="room"><path class="fg-e" d="M285 180.4L287.3 180.2M374.7 198.9L372.3 197.4M320.7 219L320.2 221.4M323 222L323.5 219.6M370.8 199.9L372.9 201.1M287.1 177.3L284.6 177.5M373.8 201.2L372.7 200.5M283.9 178L285.2 177.9M286.2 175.8L286.8 175.7"/><path class="fg-o" d="M380.8 133.8L445.6 133.8 445.9 133.6 445.9 16.3 445.6 16 226.2 16 226.1 16.3 226.1 133.6 226.4 133.8 280.7 133.8M295.7 133.8L363.4 133.8M356.7 192.9L369.6 200.3 370.2 200.3 370.7 200 372.3 197.3 372.3 196.4 360.1 188.5M322.4 206.3L320 218.3 320.6 219 324 219.7 324.6 219.1 328 206.3M369.7 194.7L370.4 194.5 376.2 198.1 376.4 198.7 376 199.4 375.6 199.6 374.5 199.1 374.8 199.6 373.9 201.1 373.3 201.1 374.3 202 373.9 202.9 373.5 203.2 369.9 201.2 367.3 199.5 367.1 199.1M325.6 216.5L325.7 217 325.1 219.9 324 223.9 323.5 224 322.6 223.7 322.4 223.2 322.6 222.4 322.2 222.7 320.6 222.3 320.3 221.9 319.8 223 318.8 222.9 318.4 222.3 320 215.6 320.6 215.2M288.9 181.5L287.5 181.6 287.6 181.7 287.5 181.8 286.7 181.8 286.7 181.7 286.8 181.7 283.7 182 283.3 181.8 283.2 180.5 283.6 180.2 284.5 180.1 284.2 180.1 284 179.8 283.9 178.2 284 177.9 284.3 177.8 283.3 177.9 282.9 177.7 282.8 176.4 283.2 176.1 286.3 175.9M287.3 178.9L287.4 180.6 287.6 180.8 287.9 181 288.7 181M356.2 193.2L354.8 194.9 354.6 195.2M372.4 200.5L372.6 200.5 372.9 200.4 373.1 200.2 373.7 199.3 373.8 199 373.7 198.7 373.6 198.6M285.4 177.8L285.3 177.8 285 178.1 285 178.4 285.1 179.4 285.2 179.7 285.4 180 285.6 180M320.7 220.7L320.7 220.9 320.8 221.2 321.1 221.3 322.1 221.6 322.5 221.6 322.7 221.4 322.8 221.3M372.9 196.1L373 196 373.7 196.4 373.7 196.5 373.7 196.6M319.1 219.4L319 219.3 319.2 218.5 319.3 218.5"/></g>
+<g data-group="operator"><path class="fg-e" d="M324.9 144.3L324.1 144.4 322.8 144.9 321.7 144.6 321.2 144.7 320.5 145.2 319.1 146.8"/><path class="fg-o" d="M346.1 99.5L346.7 99 347.2 99.1 348.3 100.5 350.6 100.8 352.2 102.3 354.9 104 372.3 119.3 377 122.9 378.5 124.8 380.2 128.2 380.8 130.3 380.9 132.9 380.5 136.5 379.2 141.7 377 148.2 372.7 159.6 371.2 164.8 369.9 170.6 367.3 176.7 362.5 183.6 359.8 189.1 358.4 191.3 356.5 193.1 354.6 193.8 353 198.1 352.1 199.7 350 200.8 346.5 203.5 343.6 204.6 341 205.1 333.9 206.2 328.1 206.3 323.5 206.1 321.2 206.5 317.3 205.8 313.1 204.4 311 202.4 307.9 202 306 201 304.7 199.4 303.9 196.6 303.4 195.7 300.9 193.7 296.5 189.7 292.1 186.3 290.5 184.4 289 181.8 282.4 164.3 280.1 156.4 277.8 150 277.3 148.1 277.1 145.9 277.3 144.1 278.5 139.3 282.2 129.6 287.1 118.8 290.7 113.3 293.4 108M342.4 159.2L347.1 159.3 347.4 157.8 349.6 157 351.6 155.1 360.9 141.1 362 138.7 363.4 133.9 363.9 133.1 365.2 131.8 363.5 129.7 355.7 122.2 353.8 119.6 348.3 113.3 347 111.6 344.6 107.4 342.1 104.9 342.4 103.8M298.9 109.5L299.6 110.5 299.8 111.4 298.5 117.2 297.9 121.8 296.7 129.5 294.7 138.2 292.6 144.9 292.6 145.9 293.1 148.4 293.7 150.3 295.2 151.9 295.7 152.8 297.1 157.3 298.4 159.6 300.8 163 302.7 166.9 304.8 167.4 309.5 163.9 312.1 162.3M292.7 92L293.3 91.9 294 92.2 295.7 93.9 296.2 94.7 296.6 96.8 295.9 98.7 295.9 99.4 298 102.3 298.5 103.8 298.7 110 298.4 111.4 295.4 110.7 294.4 110.1 293.9 108.6 291.6 104.9 289.1 97.3 288.9 95.9 289.2 95.2 292.7 92M327.1 144L330 145.3 331.9 145.3 334.4 146.6 335.9 147.9 338.4 150.9 340 156 340.2 157.6 340.5 165.7 340.1 167.3 339.5 168.7M304.9 134L305.1 137.7 304.9 141.3 302.7 151 302.2 154.3 302 165.5M350.8 134L351.9 139.6 355 149.7M331.8 93L336.2 98.3 337.2 99 339.5 99.8 340.2 100.4 342.9 104.4M314.5 150.7L313.2 157.5 313.7 160.2 315.6 164.1 315.7 166M344.8 94.2L345.3 96.1 345.7 99.1 345.9 99.6 346.4 100.3M346.4 100.5L344.5 102.8 343.1 104.2M329.8 134L329.8 136.7M295.9 111.5L296.7 111.8 297.6 112M317.1 167.8L317.5 167.8 317.6 167.8 317.7 167.9 317.8 168.2 317.9 169M326.2 134L326.4 135.5M336 93.7L336.3 94 336.8 94.2 337.1 94.1 337.3 94M297.1 111.2L297.7 112M295.9 111L295.7 111.5M313.9 161.8L314.4 161.7M340.4 159.1L340.9 159.1M311.4 202.3L315.6 202.3 318.9 201.9 320.9 201.4 325.1 201.3 327.4 200.7 331.1 198.7 333 198 331.4 198.5M292.5 95.3L293.7 95.9 295.3 98.8 295.5 99.1M341.6 199.1L344 196.9 348.8 194.4 349.6 194.1 354.4 193.6M317.2 166.2L316.3 165.9 316.6 165.6 316.9 165.7 315.9 164.3M353.7 152.9L354.6 151.7 353.9 152.8M295.6 111.4L295.1 111.2 294.2 110.5 293.2 109.3 293.1 108.6 293.4 107.9M313.8 165.7L311.6 169.6 310.8 170.8M317.7 167.5L317.5 166.7 317.2 166.3 316.5 166.1 316.7 166.1"/></g>
+<g data-group="guide"><path class="fg-o" d="M328.8 92.4L331.2 93 330.1 97.2 322.5 95.3 323.6 91.2 326 91.7"/></g>
+<g data-group="joints"><path class="fg-o fg-a" d="M289.3 94.9L289.1 95 289 95.1 288.9 95.3 289 95.5"/></g>
+<g data-group="phantom"><path class="fg-o" d="M345.1 95.2L358.2 95.2 358.2 68.7 320.1 68.7 320.1 81M339.8 93.4L339.2 93.8 337.6 93.8 339.2 93.8 339.9 93.2 340.6 91.3 341.1 88.3 341.4 83.8 341.4 80 341 75.1 340.3 71.5 339.7 70.4 339 70.1 337.8 70 332.4 70.9 330.1 71.9 327.5 74.3 326.3 74.9 324.5 76.4 322 79.1 320.9 81.3 320.9 82.6 322.2 85 324.2 87.3 326.3 89 327.5 89.6 330.2 92 332.8 93.1 336 93.6M340.2 92.8L340.2 92.7 343.7 93.8 346.1 94.1 347.8 93.9 349.9 93 352.9 90.2 354.8 87.8 355.7 85.5 356.3 82.7 356.3 80.4 355.1 76.7 353.6 74.4 350.4 71.3 348.3 70.2 346.1 69.8 343.6 70.1 340.2 71.2M321 81.1L318.5 81 318.3 82.9 320.9 82.8 320.6 82.8M320.1 82.8L320.1 95.2 322.5 95.2M341.7 81.9L355.6 81.9M352.2 73L352.6 73.6 352.5 74.2 351.6 74.7 350.5 75 347.2 75.3 341 75.1M352.2 90.9L352.6 90.2 352.5 89.7 350.5 88.8 347.2 88.5 341 88.8M328.3 89.7L328 89.3 327.2 87.5 326.6 85.6 326.4 82.8M326.4 81.1L326.6 78.3 327.1 76.5 327.9 74.7M324.7 78.8L323.7 78.9 323 79.2 322.2 80.1M321.9 83.5L323 84.7 323.7 85.1 324.7 85.1M332.7 95.2L333.7 95.2"/></g>
+<g data-group="headset"><path class="fg-e" d="M333.7 143.4L333.3 143.1 331.6 142.2 329.8 141.6 329.6 141.5M323 174.7L323.8 174.4 327 175.2 329.8 175.4 332.4 175 334.8 174.2 337.1 173 338.1 172.1M339.8 170.4L340.6 169.4 342.4 166.3M342.8 172.4L339.7 175.4 336.7 177.3 334.6 178.2 332.5 178.7 327.4 178.8 327 179 326.8 180 326.3 180.2M312.8 145.9L312.7 145.6 312.5 145.4 312.2 145.4 311.9 145.5 310.8 147.4 309.9 149.4M331.8 140.6L331.7 140.4 331.5 140.2 330.5 139.7 329.3 139.3 327.3 139 327 139.1 326.9 139.4M335 178.7L335.2 179.1M336.2 178.6L337 178.3 336.7 177.8M336.3 178.5L336.1 178.1M335.6 178.3L335.8 178.8"/><path class="fg-o" d="M338.4 177.8L340.8 175.6 342.7 173.1 342.8 172.4 341.4 169.4 338.4 172.6 335.2 174.7 333.2 175.4 331.1 175.9 326 175.9 325.6 176.1 325.3 177.2 324.7 177.2 326.1 180.1 328.8 180.5 331 180.5 334 180.1 333.8 179.7 334.1 180 333.8 179.6 334.1 180 333.9 179.5 334.1 179.9 334 179.4 334.2 179.9 334 179.4 334.2 179.8 334 179.3 334.3 179.8 334.1 179.3 334.4 179.7 334.2 179.2 334.4 179.6 334.2 179.2 334.5 179.6 334.3 179.1 334.6 179.5 334.4 179 334.7 179.4 334.5 178.9 334.8 179.3 334.6 178.9 334.9 179.3 334.7 178.8 336.1 178.1 337 177.7 337.2 178.2 337.1 177.7 337.3 178.2 337.3 177.7 337.5 178.1 337.4 177.6 337.6 178.1 337.5 177.6 337.7 178.1 337.6 177.6 337.8 178 337.7 177.6 337.9 178 337.8 177.6 338 178 337.9 177.5 338.1 178 338 177.5 338.2 178 338 177.5 338.2 178 338 177.6 338.4 178 338.2 177.6 338.6 178.1M325.2 177.3L325.1 177.3 322.7 176.5 323 174.7 323.4 173.8 323.9 173.5 324.6 173.4 327.8 174.1 330.1 174.2 332.8 173.7 335.3 172.6 336.9 171.5 338.3 170.2 339.1 169.2M340.6 166.6L340.7 166.5 341.2 166.1 342.4 166.3 342.6 166.8 342.4 167.8 341.6 169.8M319.1 146.9L316.4 148.7 314.3 150.9 313.1 153 312.4 155.9 312.2 156 311.7 156.1 311.5 155.8 311.5 153.7 311.9 151.4 312.7 149.2 313.8 147.4 315.1 145.8 316.6 144.3 318.3 143.2 320.1 142.3 322.2 141.7 324.4 141.4 326.6 141.4 329.4 141.9 332 143 334.2 144.4 335.4 145.7 335.3 146.1 334.7 146.4 332.2 144.4M336.1 145.9L333.4 141.3 329.8 136.9 328.5 136.2 326.7 135.6 322.9 135.3 320.2 135.7 317.5 136.5 315 137.7 312.8 139.3 310.9 141.1 309.5 143.1 308.2 145.7 307.7 147.7M322.7 175.7L321.1 174.7 319.4 173.4 316.1 169.5 313.8 165.7 311.5 160.1 310.9 158 310.7 156 311.1 154M342.3 166.3L342.6 163.7 342.4 161 341.7 157.3 340.7 154.1 336.5 146.5 336.5 146.4M311.7 156.1L312.2 157.9 313.9 162.4 315.3 165.1M316 166.5L316.1 166.7 319.8 171.3 321.5 172.8 323.3 173.9M310.5 157.2L310.4 157.5 309.4 154.7 308.4 151.1 307.8 148.1M340.5 157.9L340.8 159 341.4 161.9 341.6 165.3 341.7 164.9 341.5 166.1M331.8 144.3L330.3 143.9 328.1 143.8 325.7 144.2M312 157.4L312 157.5 312 157.4 312 157.5 311.9 157.4 312 157.5 311.9 157.4 312 157.5 311.9 157.4 312 157.5 311.9 157.4 311.9 157.5 311.9 157.4 311.9 157.5 311.9 157.4 311.9 157.5 311.9 157.4 311.9 157.5 311.9 157.4 311.9 157.5M311.8 157.4L311.8 157.5 311.3 157.7 311.2 157.6 311 158.7 311.1 158.3M331.3 144.9L331.1 144.8 329.4 144.3M336.8 146.9L336.4 147.1 336.3 147 336.3 147.1 336.3 147 336.3 147.1 336.3 147 336.3 147.1 336.3 147 336.3 147.1 336.3 147 336.3 147.1 336.2 147 336.3 147.1 336.2 147 336.3 147.1 336.2 147.1 336.3 147.1 336.2 147.1 336.3 147.2 336.2 147.1 336.2 147.2 336.2 147.1 336.2 147.2 336.2 147.1 336.2 147.2 336.2 147.1 336.2 147.2 336.2 147.1 336.2 147.2 336.1 147.1 336.1 147.2 336 147.1 335.8 148.2 336 147M326.9 139.4L327 139.7 327.2 139.9 329.5 140.3 331.3 140.9 331.6 140.9 331.8 140.6M312.8 145.9L311.7 147.7 310.8 149.7 310.6 149.8 310.2 149.9 310 149.7 309.9 149.4M310.2 149.9L310.5 149.3"/></g>
+<g data-group="holo"><path class="fg-e" d="M326.1 92.3L326.3 91.4 326.5 91.3"/><path class="fg-o" d="M317.4 29L317.2 28 280.7 37.4 281 38.4 317.4 29M348 27.9L346.9 31.5 377 40.4 378.1 36.8 348 27.9M344.5 31.5L344.6 29.1 322.6 28.3 322.5 30.7 344.5 31.5M280.9 38.3L280.7 37.3M334.4 101.7L336.7 97.9 324.7 92.6 322.4 96.4 334.4 101.7M332.1 93.8L330.8 93.3M328.4 92.4L323 90.2 328.5 92.3M331.1 93.3L332.2 93.7 332.1 93.8M324.6 92.4L321.6 91.2 324.7 92.4M330 94.5L330.8 94.8 330.7 94.9M325.7 91.3L325.5 91.3 325.4 91M326.7 91L326.9 91 326.8 91.3 328.5 91.6 328.7 90.8 328.6 91 329.1 91.2 329.2 91.4 329.1 92 330 92.5 330.2 92.3M329.1 91.6L329 91.6 328.8 91.9 329.1 91.9 328.9 92.8 328.6 92.9 326.1 92.3 325.9 92.1 326.3 90.6 326.5 90.5 327 90.6 327.2 89.7M328.4 99.1L326.4 99.2 324.6 98.7 323.1 97.8 322.5 97.1 322 96.1 321.9 94.6 322.3 93.6 322.7 92.9 324.1 92.1 324.7 92M323.5 86.5L321.7 91.3 321.6 91.2 323.4 86.4M325.3 88.4L324.5 88.1 325 88.2 324.3 88 324.4 87.7 324.2 87.4 323.1 90.2 323 90.1 324 87.3M329.9 93L330.7 93.8 331.1 94.5 331.4 95.5M332.1 93.7L330.7 94.8 330.7 94.9 330.8 94.9 332.2 93.8 332.2 93.7 332.1 93.7M323 90.1L321.6 91.2 321.6 91.3 321.7 91.3 323 90.3M324.6 99.5L324.7 99.2 325.6 99.5 326 99.5 326 99.9 325 99.6 324.6 99.5M326 99.9L326 99.5 326.9 99.6 327.4 99.6 327.4 100 326.9 100 326 99.9M324.7 99.2L324.6 99.5 323.7 99.1 323.3 98.8 323.5 98.7M328.6 99.5L328.7 99.4 328.8 99.7 328.4 99.9 327.4 100M323.5 98.6L323.3 98.8 322.5 98.3 322.2 98 322.5 97.8 322.6 97.8M323 92L322.8 91.8 323.6 91.4 324 91.3 324.2 91.6M322.5 97.8L322.2 98 321.9 97.7 321.4 97 321.8 96.9M330.9 93.3L331.2 93.2 331.7 93.9 331.9 94.2 331.5 94.3 331.3 94 330.9 93.3M322.3 92.8L322.2 92.8 321.9 92.6 322.2 92.3 322.8 91.8 323.1 92.1M321.8 96.9L321.4 97 321.3 96.6 321 95.8 321.4 95.8 321.6 96.5 321.8 96.9M331.5 94.3L331.9 94.2 332.2 95 332.2 95.4 331.8 95.4 331.7 94.7 331.5 94.3M322.2 92.8L322 93.1 321.6 93.7 321.2 93.6 321.6 92.9 321.9 92.6 322.2 92.8M321.3 95.5L321.4 95.8 321 95.8 320.9 95.5 320.9 94.7 321.3 94.7 321.3 95.5M321.4 94.4L321.3 94.7 320.9 94.7 321 94.3 321.2 93.6 321.6 93.7 321.4 94.4M332.5 93L332.2 93.8 332.1 93.8 332.4 93M331.9 95.7L331.8 95.4 332.2 95.4 332.3 96M329.5 99.5L328.8 99.7 328.7 99.4"/></g>
+</g>
+<line x1="293.9" y1="90.5" x2="210.1" y2="90.5" class="fg-l"/><circle cx="293.9" cy="90.5" r="1.6" class="fg-fd"/><text x="205.1" y="94.5" class="fg-t" text-anchor="end">Table</text><line x1="292.9" y1="100.9" x2="210.1" y2="107.5" class="fg-l"/><circle cx="292.9" cy="100.9" r="1.6" class="fg-fk"/><text x="205.1" y="111.5" class="fg-ta" text-anchor="end">Hand joints</text><line x1="321.7" y1="184.4" x2="210.1" y2="184.4" class="fg-l"/><circle cx="321.7" cy="184.4" r="1.6" class="fg-fd"/><text x="205.1" y="188.4" class="fg-t" text-anchor="end">HoloLens 2</text><line x1="310" y1="194.7" x2="210.1" y2="201.4" class="fg-l"/><circle cx="310" cy="194.7" r="1.6" class="fg-fd"/><text x="205.1" y="205.4" class="fg-t" text-anchor="end">Operator</text><line x1="333.8" y1="88.1" x2="461.9" y2="88.1" class="fg-l"/><circle cx="333.8" cy="88.1" r="1.6" class="fg-fd"/><text x="466.9" y="92.1" class="fg-t">Phantom</text><line x1="321.6" y1="100.8" x2="461.9" y2="105.1" class="fg-l"/><circle cx="321.6" cy="100.8" r="1.6" class="fg-fd"/><text x="466.9" y="109.1" class="fg-t">Cutting guide</text><line x1="317.4" y1="103.9" x2="461.9" y2="122.1" class="fg-l"/><circle cx="317.4" cy="103.9" r="1.6" class="fg-fd"/><text x="466.9" y="126.1" class="fg-t">Holograms</text><line x1="8" y1="226" x2="86.5" y2="226" class="fg-d"/><line x1="8" y1="223" x2="8" y2="229" class="fg-d"/><line x1="86.5" y1="223" x2="86.5" y2="229" class="fg-d"/><text x="92.5" y="230" class="fg-s">500 mm</text></svg></div><figcaption class="fig-c">The right hand holds the guide on the mandible; the left is free for the commands. <span class="fig-src">From the scene.</span></figcaption></figure>
+</div></section>
+      <section class="rp-sec" id="procedure" aria-labelledby="procedure-t"><h2 class="rp-lbl" id="procedure-t">Procedure</h2><ol class="rp-flow" aria-label="Phases of the clip"><li><button type="button" data-phase="Start">Start</button></li><li><button type="button" data-phase="Place">Place</button></li><li><button type="button" data-phase="Hold">Hold</button></li><li><button type="button" data-phase="Request">Request</button></li><li><button type="button" data-phase="Pose">Pose</button></li><li><button type="button" data-phase="Recognise">Recognise</button></li><li><button type="button" data-phase="Command">Command</button></li><li><button type="button" data-phase="Repeat">Repeat</button></li><li><button type="button" data-phase="Confirm">Confirm</button></li><li><button type="button" data-phase="Next">Next</button></li></ol><div class="figs">
+<figure class="fig fig-2" id="fig-procedure-1" data-phase="Hold|Request|Pose|Recognise|Command|Repeat|Confirm"><div class="fig-hd"><p class="fig-ph">Hold to Confirm</p><h3 class="fig-t">Clock of a trial</h3></div><div class="fig-b"><svg class="fg" viewBox="0 0 672 240" width="672" height="240" role="img" aria-label="Time axis of a trial, 32 seconds from the start tone at 660 Hz: four requests with a tone at 880 Hz, each with 5 seconds to answer, then CONFIRM with a tone at 1320 Hz; the gaps are 5.5, 6, 6.5, 7 and 7 seconds in a new order every trial"><line x1="44" y1="128" x2="620" y2="128" class="fg-o"/><line x1="147" y1="122" x2="233" y2="122" class="fg-o fg-a"/><line x1="255" y1="122" x2="341" y2="122" class="fg-o fg-a"/><line x1="372" y1="122" x2="458" y2="122" class="fg-o fg-a"/><line x1="498" y1="122" x2="584" y2="122" class="fg-o fg-a"/><line x1="44" y1="116" x2="44" y2="133" class="fg-e"/><line x1="143" y1="116" x2="143" y2="133" class="fg-e"/><line x1="251" y1="116" x2="251" y2="133" class="fg-e"/><line x1="368" y1="116" x2="368" y2="133" class="fg-e"/><line x1="494" y1="116" x2="494" y2="133" class="fg-e"/><line x1="620" y1="116" x2="620" y2="133" class="fg-e"/><circle cx="143" cy="128" r="2.6" class="fg-fd"/><circle cx="251" cy="128" r="2.6" class="fg-fd"/><circle cx="368" cy="128" r="2.6" class="fg-fd"/><circle cx="494" cy="128" r="2.6" class="fg-fd"/><circle cx="620" cy="128" r="2.6" class="fg-fd"/><text x="44" y="150" class="fg-n" text-anchor="middle">0 s</text><text x="143" y="150" class="fg-n" text-anchor="middle">5.5</text><text x="251" y="150" class="fg-n" text-anchor="middle">11.5</text><text x="368" y="150" class="fg-n" text-anchor="middle">18</text><text x="494" y="150" class="fg-n" text-anchor="middle">25</text><text x="620" y="150" class="fg-n" text-anchor="middle">32 s</text><line x1="44" y1="116" x2="44" y2="62" class="fg-l"/><text x="44" y="54" class="fg-s">start tone, 660 Hz</text><line x1="143" y1="116" x2="143" y2="90" class="fg-l"/><text x="143" y="82" class="fg-s">request, 880 Hz</text><text x="149" y="114" class="fg-ta">5 s to answer</text><line x1="620" y1="116" x2="620" y2="62" class="fg-l"/><text x="620" y="54" class="fg-s" text-anchor="end">CONFIRM, 1320 Hz</text><text x="44" y="196" class="fg-s">gaps of 5.5, 6, 6.5, 7 and 7 s, in a new order every trial</text></svg></div><figcaption class="fig-c">The clock starts once the guide has been in tolerance, <b>6 mm</b>, for <b>1 s</b>. <span class="fig-src">From the protocol.</span></figcaption></figure>
+<figure class="fig fig-1" id="fig-procedure-2" data-phase="Command"><div class="fig-hd"><p class="fig-ph">Command</p><h3 class="fig-t">From a frame to a command</h3></div><div class="fig-b"><svg class="fg" viewBox="0 0 320 240" width="320" height="240" role="img" aria-label="A row of tracked frames, filled where the pose is read with a confidence of 0.70 or more; over the last 7 frames the pose needs 0.75 of the votes to enter and 0.55 to stay; held for 0.25 seconds it gives the command once; the answer is shown for 1.5 seconds"><text x="12" y="22" class="fg-s">frames of the hand tracking</text><circle cx="16" cy="35" r="2.4" class="fg-fk"/><text x="24" y="39" class="fg-s">pose read, confidence 0.70 or more</text><circle cx="22" cy="62" r="2.4" class="fg-fd"/><circle cx="34.5" cy="62" r="2.4" class="fg-fd"/><circle cx="47" cy="62" r="2.4" class="fg-fd"/><circle cx="59.5" cy="62" r="2.4" class="fg-fd"/><circle cx="72" cy="62" r="2.4" class="fg-fd"/><circle cx="84.5" cy="62" r="2.4" class="fg-fk"/><circle cx="97" cy="62" r="2.4" class="fg-fk"/><circle cx="109.5" cy="62" r="2.4" class="fg-fk"/><circle cx="122" cy="62" r="2.4" class="fg-fk"/><circle cx="134.5" cy="62" r="2.4" class="fg-fd"/><circle cx="147" cy="62" r="2.4" class="fg-fk"/><circle cx="159.5" cy="62" r="2.4" class="fg-fk"/><circle cx="172" cy="62" r="2.4" class="fg-fk"/><circle cx="184.5" cy="62" r="2.4" class="fg-fk"/><circle cx="197" cy="62" r="2.4" class="fg-fk"/><circle cx="209.5" cy="62" r="2.4" class="fg-fk"/><circle cx="222" cy="62" r="2.4" class="fg-fk"/><circle cx="234.5" cy="62" r="2.4" class="fg-fk"/><circle cx="247" cy="62" r="2.4" class="fg-fk"/><circle cx="259.5" cy="62" r="2.4" class="fg-fk"/><circle cx="272" cy="62" r="2.4" class="fg-fk"/><circle cx="284.5" cy="62" r="2.4" class="fg-fk"/><circle cx="297" cy="62" r="2.4" class="fg-fk"/><line x1="79.5" y1="72" x2="164.5" y2="72" class="fg-d"/><line x1="79.5" y1="68" x2="79.5" y2="72" class="fg-d"/><line x1="164.5" y1="68" x2="164.5" y2="72" class="fg-d"/><text x="79.5" y="88" class="fg-s">last 7 frames: 0.75 of the votes</text><text x="79.5" y="102" class="fg-s">to enter, 0.55 to stay</text><line x1="164.5" y1="132" x2="222" y2="132" class="fg-o fg-a"/><text x="214" y="147" class="fg-s" text-anchor="end">held 0.25 s</text><circle cx="222" cy="132" r="2.8" class="fg-fk"/><text x="222" y="122" class="fg-ta" text-anchor="middle">command, once</text><line x1="222" y1="132" x2="222" y2="178" class="fg-l"/><line x1="222" y1="178" x2="304" y2="178" class="fg-o"/><text x="304" y="196" class="fg-s" text-anchor="end">answer shown 1.5 s</text><text x="8" y="230" class="fg-s">not to scale</text></svg></div><figcaption class="fig-c">Confidence, vote and hold keep a passing hand from giving a command. <span class="fig-src">From the code.</span></figcaption></figure>
+</div></section>
+      <section class="rp-sec" id="processing" aria-labelledby="processing-t"><h2 class="rp-lbl" id="processing-t">Processing</h2><div class="figs">
+<figure class="fig fig-1" id="fig-processing-1"><div class="fig-hd"><h3 class="fig-t">Hand joints as network input</h3></div><div class="fig-b"><svg class="fg" viewBox="0 0 320 240" width="320" height="240" role="img" aria-label="The 21 joints of the left hand in the pose UP as the network gets them: x and y seen from the head, the wrist at the origin; the circle of radius 1 is the mean distance from the wrist to the five base joints"><path d="M178.6 171.1 A62 62 0 0 0 57.4 171.1" class="fg-c"/><path d="M118 184 L117.7 133.1 L118.8 108.3 L110.4 69.5 L110.1 36.1" class="fg-o fg-a"/><path d="M118 184 L119.5 90 L144.6 86.9 L154 102.3 L141.6 119.1" class="fg-o fg-a"/><path d="M118 184 L117.3 111.2 L150.9 110.4 L156.2 124.5 L135.3 136.1" class="fg-o fg-a"/><path d="M118 184 L119.2 129.2 L148.3 127.3 L156.6 136 L140.7 147.3" class="fg-o fg-a"/><path d="M118 184 L126.8 147.6 L147.2 143.8 L153.5 146.1 L147.8 152.6" class="fg-o fg-a"/><circle cx="118" cy="184" r="2.3" class="fg-fk"/><circle cx="117.7" cy="133.1" r="2.3" class="fg-fk"/><circle cx="118.8" cy="108.3" r="2.3" class="fg-fk"/><circle cx="110.4" cy="69.5" r="2.3" class="fg-fk"/><circle cx="110.1" cy="36.1" r="2.3" class="fg-fk"/><circle cx="119.5" cy="90" r="2.3" class="fg-fk"/><circle cx="144.6" cy="86.9" r="2.3" class="fg-fk"/><circle cx="154" cy="102.3" r="2.3" class="fg-fk"/><circle cx="141.6" cy="119.1" r="2.3" class="fg-fk"/><circle cx="117.3" cy="111.2" r="2.3" class="fg-fk"/><circle cx="150.9" cy="110.4" r="2.3" class="fg-fk"/><circle cx="156.2" cy="124.5" r="2.3" class="fg-fk"/><circle cx="135.3" cy="136.1" r="2.3" class="fg-fk"/><circle cx="119.2" cy="129.2" r="2.3" class="fg-fk"/><circle cx="148.3" cy="127.3" r="2.3" class="fg-fk"/><circle cx="156.6" cy="136" r="2.3" class="fg-fk"/><circle cx="140.7" cy="147.3" r="2.3" class="fg-fk"/><circle cx="126.8" cy="147.6" r="2.3" class="fg-fk"/><circle cx="147.2" cy="143.8" r="2.3" class="fg-fk"/><circle cx="153.5" cy="146.1" r="2.3" class="fg-fk"/><circle cx="147.8" cy="152.6" r="2.3" class="fg-fk"/><line x1="118" y1="184" x2="140.5" y2="184" class="fg-w"/><polygon points="144,184 138.5,186.4 138.5,181.6" class="fg-fd"/><text x="151" y="188" class="fg-s" text-anchor="middle">x</text><line x1="118" y1="184" x2="118" y2="206.5" class="fg-w"/><polygon points="118,210 115.6,204.5 120.4,204.5" class="fg-fd"/><text x="118" y="221" class="fg-s" text-anchor="middle">y</text><line x1="110.1" y1="36.1" x2="164.1" y2="42.1" class="fg-l"/><circle cx="110.1" cy="36.1" r="1.6" class="fg-fd"/><text x="169.1" y="46.1" class="fg-s">thumb tip</text><line x1="119.5" y1="90" x2="181.5" y2="84" class="fg-l"/><circle cx="119.5" cy="90" r="1.6" class="fg-fd"/><text x="186.5" y="88" class="fg-s">base joint</text><text x="108" y="188" class="fg-s" text-anchor="end">wrist</text><text x="184.6" y="175.1" class="fg-n">1</text><text x="12" y="24" class="fg-s">pose UP, 21 joints, 42 numbers</text><text x="8" y="230" class="fg-s">not to scale</text></svg></div><figcaption class="fig-c">Wrist at the origin; the unit is the mean distance to the <b>5</b> base joints (circle). <span class="fig-src">From the code.</span></figcaption></figure>
+<figure class="fig fig-2" id="fig-processing-2"><div class="fig-hd"><h3 class="fig-t">Multilayer perceptron</h3></div><div class="fig-b"><svg class="fg" viewBox="0 0 672 240" width="672" height="240" role="img" aria-label="The multilayer perceptron: 42 inputs, the x and y of the 21 joints, a layer of 32 units and one of 16, each with batch normalisation and ReLU, and 7 outputs through a softmax, the classes close, down, left, right, select, up and none; for the pose UP 17 of the 32 units and 9 of the 16 fire and the output is up"><line x1="141" y1="64.6" x2="279" y2="185.1" class="fg-e"/><line x1="141" y1="64.6" x2="279" y2="170.4" class="fg-e"/><line x1="141" y1="90.4" x2="279" y2="155.7" class="fg-e"/><line x1="141" y1="64.6" x2="279" y2="145.9" class="fg-e"/><line x1="141" y1="81.8" x2="279" y2="155.7" class="fg-e"/><line x1="141" y1="64.6" x2="279" y2="141" class="fg-e"/><line x1="141" y1="73.2" x2="279" y2="87" class="fg-e"/><line x1="141" y1="73.2" x2="279" y2="111.5" class="fg-e"/><line x1="141" y1="56" x2="279" y2="170.4" class="fg-e"/><line x1="141" y1="47.5" x2="279" y2="111.5" class="fg-e"/><line x1="141" y1="99" x2="279" y2="111.5" class="fg-e"/><line x1="141" y1="56" x2="279" y2="106.6" class="fg-e"/><line x1="141" y1="81.8" x2="279" y2="170.4" class="fg-e"/><line x1="141" y1="64.6" x2="279" y2="106.6" class="fg-e"/><line x1="141" y1="64.6" x2="279" y2="42.9" class="fg-e"/><line x1="141" y1="64.6" x2="279" y2="38" class="fg-e"/><line x1="285" y1="155.7" x2="423" y2="153.9" class="fg-e"/><line x1="285" y1="141" x2="423" y2="110.9" class="fg-e"/><line x1="285" y1="96.8" x2="423" y2="160" class="fg-e"/><line x1="285" y1="42.9" x2="423" y2="117.1" class="fg-e"/><line x1="285" y1="111.5" x2="423" y2="110.9" class="fg-e"/><line x1="285" y1="141" x2="423" y2="147.7" class="fg-e"/><line x1="285" y1="175.3" x2="423" y2="153.9" class="fg-e"/><line x1="285" y1="155.7" x2="423" y2="110.9" class="fg-e"/><line x1="285" y1="106.6" x2="423" y2="141.6" class="fg-e"/><line x1="285" y1="170.4" x2="423" y2="147.7" class="fg-e"/><line x1="285" y1="111.5" x2="423" y2="141.6" class="fg-e"/><line x1="285" y1="77.2" x2="423" y2="110.9" class="fg-e"/><line x1="285" y1="42.9" x2="423" y2="110.9" class="fg-e"/><line x1="285" y1="106.6" x2="423" y2="153.9" class="fg-e"/><line x1="429" y1="110.9" x2="543" y2="150" class="fg-e"/><line x1="429" y1="147.7" x2="543" y2="150" class="fg-e"/><line x1="429" y1="117.1" x2="543" y2="150" class="fg-e"/><line x1="429" y1="86.4" x2="543" y2="150" class="fg-e"/><line x1="429" y1="160" x2="543" y2="150" class="fg-e"/><circle cx="138" cy="26" r="1.4" class="fg-fd"/><circle cx="138" cy="30.3" r="1.4" class="fg-fd"/><circle cx="138" cy="34.6" r="1.4" class="fg-fd"/><circle cx="138" cy="38.9" r="1.4" class="fg-fd"/><circle cx="138" cy="43.2" r="1.4" class="fg-fd"/><circle cx="138" cy="47.5" r="1.4" class="fg-fd"/><circle cx="138" cy="51.8" r="1.4" class="fg-fd"/><circle cx="138" cy="56" r="1.4" class="fg-fd"/><circle cx="138" cy="60.3" r="1.4" class="fg-fd"/><circle cx="138" cy="64.6" r="1.4" class="fg-fd"/><circle cx="138" cy="68.9" r="1.4" class="fg-fd"/><circle cx="138" cy="73.2" r="1.4" class="fg-fd"/><circle cx="138" cy="77.5" r="1.4" class="fg-fd"/><circle cx="138" cy="81.8" r="1.4" class="fg-fd"/><circle cx="138" cy="86.1" r="1.4" class="fg-fd"/><circle cx="138" cy="90.4" r="1.4" class="fg-fd"/><circle cx="138" cy="94.7" r="1.4" class="fg-fd"/><circle cx="138" cy="99" r="1.4" class="fg-fd"/><circle cx="138" cy="103.3" r="1.4" class="fg-fd"/><circle cx="138" cy="107.6" r="1.4" class="fg-fd"/><circle cx="138" cy="111.9" r="1.4" class="fg-fd"/><circle cx="138" cy="116.1" r="1.4" class="fg-fd"/><circle cx="138" cy="120.4" r="1.4" class="fg-fd"/><circle cx="138" cy="124.7" r="1.4" class="fg-fd"/><circle cx="138" cy="129" r="1.4" class="fg-fd"/><circle cx="138" cy="133.3" r="1.4" class="fg-fd"/><circle cx="138" cy="137.6" r="1.4" class="fg-fd"/><circle cx="138" cy="141.9" r="1.4" class="fg-fd"/><circle cx="138" cy="146.2" r="1.4" class="fg-fd"/><circle cx="138" cy="150.5" r="1.4" class="fg-fd"/><circle cx="138" cy="154.8" r="1.4" class="fg-fd"/><circle cx="138" cy="159.1" r="1.4" class="fg-fd"/><circle cx="138" cy="163.4" r="1.4" class="fg-fd"/><circle cx="138" cy="167.7" r="1.4" class="fg-fd"/><circle cx="138" cy="172" r="1.4" class="fg-fd"/><circle cx="138" cy="176.2" r="1.4" class="fg-fd"/><circle cx="138" cy="180.5" r="1.4" class="fg-fd"/><circle cx="138" cy="184.8" r="1.4" class="fg-fd"/><circle cx="138" cy="189.1" r="1.4" class="fg-fd"/><circle cx="138" cy="193.4" r="1.4" class="fg-fd"/><circle cx="138" cy="197.7" r="1.4" class="fg-fd"/><circle cx="138" cy="202" r="1.4" class="fg-fd"/><circle cx="282" cy="38" r="1.7" class="fg-fk"/><circle cx="282" cy="42.9" r="1.7" class="fg-fk"/><circle cx="282" cy="47.8" r="1.7" class="fg-fk"/><circle cx="282" cy="52.7" r="1.7" class="fg-fk"/><circle cx="282" cy="57.6" r="1.7" class="fg-fd"/><circle cx="282" cy="62.5" r="1.7" class="fg-fd"/><circle cx="282" cy="67.4" r="1.7" class="fg-fd"/><circle cx="282" cy="72.3" r="1.7" class="fg-fk"/><circle cx="282" cy="77.2" r="1.7" class="fg-fk"/><circle cx="282" cy="82.1" r="1.7" class="fg-fd"/><circle cx="282" cy="87" r="1.7" class="fg-fk"/><circle cx="282" cy="91.9" r="1.7" class="fg-fd"/><circle cx="282" cy="96.8" r="1.7" class="fg-fk"/><circle cx="282" cy="101.7" r="1.7" class="fg-fd"/><circle cx="282" cy="106.6" r="1.7" class="fg-fk"/><circle cx="282" cy="111.5" r="1.7" class="fg-fk"/><circle cx="282" cy="116.5" r="1.7" class="fg-fd"/><circle cx="282" cy="121.4" r="1.7" class="fg-fd"/><circle cx="282" cy="126.3" r="1.7" class="fg-fd"/><circle cx="282" cy="131.2" r="1.7" class="fg-fd"/><circle cx="282" cy="136.1" r="1.7" class="fg-fd"/><circle cx="282" cy="141" r="1.7" class="fg-fk"/><circle cx="282" cy="145.9" r="1.7" class="fg-fk"/><circle cx="282" cy="150.8" r="1.7" class="fg-fd"/><circle cx="282" cy="155.7" r="1.7" class="fg-fk"/><circle cx="282" cy="160.6" r="1.7" class="fg-fd"/><circle cx="282" cy="165.5" r="1.7" class="fg-fd"/><circle cx="282" cy="170.4" r="1.7" class="fg-fk"/><circle cx="282" cy="175.3" r="1.7" class="fg-fk"/><circle cx="282" cy="180.2" r="1.7" class="fg-fk"/><circle cx="282" cy="185.1" r="1.7" class="fg-fk"/><circle cx="282" cy="190" r="1.7" class="fg-fd"/><circle cx="426" cy="68" r="2" class="fg-fd"/><circle cx="426" cy="74.1" r="2" class="fg-fk"/><circle cx="426" cy="80.3" r="2" class="fg-fd"/><circle cx="426" cy="86.4" r="2" class="fg-fk"/><circle cx="426" cy="92.5" r="2" class="fg-fd"/><circle cx="426" cy="98.7" r="2" class="fg-fd"/><circle cx="426" cy="104.8" r="2" class="fg-fd"/><circle cx="426" cy="110.9" r="2" class="fg-fk"/><circle cx="426" cy="117.1" r="2" class="fg-fk"/><circle cx="426" cy="123.2" r="2" class="fg-fk"/><circle cx="426" cy="129.3" r="2" class="fg-fd"/><circle cx="426" cy="135.5" r="2" class="fg-fd"/><circle cx="426" cy="141.6" r="2" class="fg-fk"/><circle cx="426" cy="147.7" r="2" class="fg-fk"/><circle cx="426" cy="153.9" r="2" class="fg-fk"/><circle cx="426" cy="160" r="2" class="fg-fk"/><circle cx="546" cy="60" r="2.4" class="fg-fd"/><circle cx="546" cy="78" r="2.4" class="fg-fd"/><circle cx="546" cy="96" r="2.4" class="fg-fd"/><circle cx="546" cy="114" r="2.4" class="fg-fd"/><circle cx="546" cy="132" r="2.4" class="fg-fd"/><circle cx="546" cy="150" r="2.4" class="fg-fk"/><circle cx="546" cy="168" r="2.4" class="fg-fd"/><text x="558" y="64" class="fg-s">CLOSE</text><text x="558" y="82" class="fg-s">DOWN</text><text x="558" y="100" class="fg-s">LEFT</text><text x="558" y="118" class="fg-s">RIGHT</text><text x="558" y="136" class="fg-s">SELECT</text><text x="558" y="154" class="fg-ta">UP</text><text x="558" y="172" class="fg-s">none</text><text x="138" y="224" class="fg-n" text-anchor="middle">42</text><text x="282" y="224" class="fg-n" text-anchor="middle">32</text><text x="426" y="224" class="fg-n" text-anchor="middle">16</text><text x="546" y="224" class="fg-n" text-anchor="middle">7</text><text x="124" y="110" class="fg-s" text-anchor="end">x and y of</text><text x="124" y="124" class="fg-s" text-anchor="end">the 21 joints</text><text x="282" y="22" class="fg-s" text-anchor="middle">batch norm, ReLU</text><text x="426" y="50" class="fg-s" text-anchor="middle">batch norm, ReLU</text><text x="546" y="42" class="fg-s" text-anchor="middle">softmax</text><text x="8" y="230" class="fg-s">not to scale</text></svg></div><figcaption class="fig-c">In the accent, the units that fire for the pose UP as drawn; <b>2,119</b> parameters. <span class="fig-src">From the model file.</span></figcaption></figure>
+</div></section>
     </li>
 
   </ol>
@@ -371,304 +218,152 @@
   </div>
 </footer>
 
-<!-- try-clips:start -->
+<!-- gs-try:start -->
 <script>
-/* Try it (2026-12-11): the visitor chooses a state of the scene and the model goes there. Besides the clip
-   of the page the file holds one clip per move between two states, cut from the same timeline
-   (drafts/research/tools/glb_try_clips.py): every move starts or ends in the pose the page opens on, the
-   last frame of the clip. A choice plays the moves that lead from where the scene stands to the state
-   chosen, forward, or backward where a move may be undone; a choice changed halfway turns the move back
-   if that is the shorter way. The time of the clip runs at its own pace and its speed grows or falls by
-   at most ACC a second, so nothing jumps, a turn back included; asked for reduced motion, the end is set
-   at once. Back in the pose the page opens on, the clip of the page takes the model again; its play
-   button, its cursor, its view button, Explode, a play button of the stages or a row of the legend first
-   put the model there at once. The controls (classes of block 11 of model-stage.js, in slant.css) go in the chip column
-   of the window under their own .parts-t, shown once the clips are in the file. */
+/* The trial of the window: a pose of the left hand. Each pose is a clip of the model that starts in the pose the page
+   opens on: the hand leaves the rest square, takes the pose and the board lights what the network gives for it. A
+   choice plays its clip at the pace of the clip and stops at its end; another choice first plays the hand back down,
+   twice as fast. The readout follows the time of the clip. Nothing eases toward a goal: the motion is the clip's. */
 (function () {
-  var ACC = 6;      /* clip seconds a second, gained or lost each second */
-  var FAST = 3;     /* through the still end of a move, when the scene has somewhere else to go */
-  function setup(el) {
-    var cfg;
-    try { cfg = JSON.parse(el.textContent); } catch (e) { return; }
-    var win = el.closest ? el.closest('.win') : null;
-    var viewer = win ? win.querySelector('model-viewer') : null;
-    var col = win ? win.querySelector('.mv-parts') : null;
-    if (!viewer || !col || !cfg.moves || !cfg.moves.length) return;
-    var CLIP = viewer.getAttribute('data-clip');
-    var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    var feature = win.closest ? win.closest('.feature') : null;
-
-    var title = document.createElement('span');
-    title.className = 'parts-t';
-    title.textContent = cfg.title || 'Try it';
-    var box = document.createElement('div');
-    box.className = 'try';
-    title.hidden = box.hidden = true;
-    if (cfg.hint) {
-      var hint = document.createElement('span');
-      hint.className = 'try-hint';
-      hint.textContent = cfg.hint;
-      box.appendChild(hint);
-    }
-    if (cfg.label) {
-      var name = document.createElement('span');
-      name.className = 'try-n';
-      name.textContent = cfg.label;
-      box.appendChild(name);
-    }
-    var list = document.createElement('ul');
-    list.className = 'surf';
-    list.setAttribute('aria-label', cfg.label || cfg.title || 'Try it');
-    var chips = cfg.choices.map(function (c) {
-      var li = document.createElement('li');
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = c[1];
-      b.setAttribute('aria-pressed', 'false');
-      if (c[2]) b.setAttribute('aria-label', c[2]);
-      b.addEventListener('click', function () { choose(c[0]); });
-      li.appendChild(b);
-      list.appendChild(li);
-      return { state: c[0], el: b };
-    });
-    box.appendChild(list);
-    var out = document.createElement('div');
-    out.className = 'try-out';
-    out.setAttribute('role', 'status');
-    box.appendChild(out);
-    col.appendChild(title);
-    col.appendChild(box);
-
-    /* the moves as edges, forward, and backward where a move may be undone */
-    var edges = [];
-    cfg.moves.forEach(function (m) {
-      edges.push({ m: m, from: m.from, to: m.to, dir: 1 });
-      if (m.back) edges.push({ m: m, from: m.to, to: m.from, dir: -1 });
-    });
-    function path(a, b) {
-      if (a === b) return [];
-      var prev = {}, seen = {}, queue = [a];
-      seen[a] = true;
-      while (queue.length) {
-        var s = queue.shift();
-        for (var i = 0; i < edges.length; i++) {
-          var e = edges[i];
-          if (e.from !== s || seen[e.to]) continue;
-          seen[e.to] = true;
-          prev[e.to] = e;
-          if (e.to === b) {
-            var p = [];
-            for (var x = b; x !== a; x = prev[x].from) p.unshift(prev[x]);
-            return p;
-          }
-          queue.push(e.to);
-        }
-      }
-      return null;
-    }
-
-    var on = false;          /* the model plays a clip of the try-it, not the clip of the page */
-    var here = cfg.idle;     /* the state the scene stands in, or the one the move playing left */
-    var want = cfg.idle;     /* the state chosen */
-    var edge = null, todo = [], loaded = null;
-    var t = 0, v = 0, dur = 0, raf = 0, last = 0, busy = false;
-
-    function pressed() {
-      chips.forEach(function (c) { c.el.setAttribute('aria-pressed', c.state === want ? 'true' : 'false'); });
-    }
-    function lines(rows) {
-      var w = 0;
-      rows.forEach(function (r) { w = Math.max(w, r[0].length); });
-      out.textContent = '';
-      rows.forEach(function (r, i) {
-        var s = r[0] + new Array(w - r[0].length + 4).join(' ') + r[1] + (i < rows.length - 1 ? '\n' : '');
-        if (r[2]) {
-          var b = document.createElement('b');
-          b.textContent = s;
-          out.appendChild(b);
-        } else {
-          out.appendChild(document.createTextNode(s));
-        }
-      });
-    }
-    /* the readout follows the time of the move both ways: the last mark at or before it */
-    function readout() {
-      var rows = cfg.states[here];
-      if (edge && edge.m.marks) {
-        edge.m.marks.forEach(function (mk) { if (mk[0] <= t + 1e-3) rows = mk[1]; });
-      } else if (edge && edge.dir > 0 && t >= dur - 1e-3) {
-        rows = cfg.states[edge.to];
-      }
-      lines(rows || []);
-    }
-
-    function apart(yes) {
-      viewer.classList.toggle('is-apart', yes);
-      win.classList.toggle('is-apart', yes);
-      if (yes && viewer.__hs) viewer.__hs.select(-1);
-      if (!yes) viewer.dispatchEvent(new CustomEvent('hs-refresh'));
-    }
-    function enter() {
-      if (on) return;
-      on = true;
-      if (viewer.__explode) viewer.__explode.reset();
-      if (viewer.__clip) viewer.__clip.assemble();
-      if (viewer.__stage) viewer.__stage.hold();
-      try { viewer.animationCrossfadeDuration = 0; } catch (e) { /* older element */ }
-      apart(true);
-    }
-    /* back to the clip of the page, on its last frame: the pose every move starts or ends in */
-    function leave() {
-      if (raf) window.cancelAnimationFrame(raf);
-      raf = 0;
-      edge = null; todo = []; v = 0; busy = false;
-      here = want = cfg.idle;
-      pressed();
-      readout();
-      if (!on) return;
-      on = false;
-      loaded = null;
-      viewer.animationName = CLIP;
-      try { viewer.pause(); } catch (e) { /* not ready */ }
-      if (viewer.__clip) viewer.__clip.assemble();
-      (viewer.updateComplete || Promise.resolve()).then(function () {
-        if (!on && viewer.__clip && viewer.animationName === CLIP && viewer.__clip.idle() && !viewer.__clip.playing()) viewer.__clip.assemble();
-      });
-      apart(false);
-    }
-    function load(name, then) {
-      if (loaded === name) { then(); return; }
-      busy = true;
-      viewer.animationName = name;
-      try { viewer.pause(); } catch (e) { /* not ready */ }
-      loaded = name;
-      (viewer.updateComplete || Promise.resolve()).then(function () {
-        busy = false;
-        if (!on || loaded !== name) return;
-        dur = viewer.duration || 0;
-        if (!(dur > 0)) { leave(); return; }
-        then();
-      });
-    }
-    function put() {
-      /* the element loops a clip: its very end would show the first frame, so a hair before it */
-      viewer.currentTime = Math.max(0, Math.min(t, dur - 1e-3));
-    }
-    function next() {
-      if (!todo.length) {
-        edge = null;
-        v = 0;
-        if (here === cfg.idle) { leave(); return; }
-        pressed();
-        readout();
-        return;
-      }
-      var e = todo.shift(), same = edge && edge.m === e.m;
-      if (!same) v = 0;
-      edge = e;
-      enter();
-      load(e.m.clip, function () {
-        if (!same) t = e.dir > 0 ? 0 : dur;
-        if (REDUCED) {
-          t = e.dir > 0 ? dur : 0;
-          put();
-          here = e.to;
-          next();
-          return;
-        }
-        put();
-        readout();
-        run();
-      });
-    }
-    function run() {
-      if (!raf) { last = 0; raf = window.requestAnimationFrame(tick); }
-    }
-    function tick(now) {
-      raf = 0;
-      if (!edge || busy) return;
-      var dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
-      last = now;
-      /* past hold the move only holds its end: that stretch goes fast backward, or forward with more to come */
-      var hold = edge.m.hold != null ? edge.m.hold : dur;
-      var quick = t > hold + 1e-3 && (edge.dir < 0 || todo.length > 0);
-      var goal = edge.dir * (quick ? FAST : 1) * (cfg.speed || 1);
-      var lim = ACC * dt;
-      v += Math.max(-lim, Math.min(lim, goal - v));
-      t = Math.max(0, Math.min(dur, t + v * dt));
-      put();
-      readout();
-      if (edge.dir > 0 ? t >= dur : t <= 0) {
-        here = edge.to;
-        next();
-        return;
-      }
-      raf = window.requestAnimationFrame(tick);
-    }
-    function choose(s) {
-      if (title.hidden) return;
-      want = s;
-      pressed();
-      if (edge) {
-        /* halfway: on to the end of the move, or back where it came from if that is the shorter way */
-        var ahead = path(edge.to, s);
-        var back = edge.dir > 0 && !edge.m.back ? null : path(edge.from, s);
-        if (back !== null && (ahead === null || back.length <= ahead.length)) {
-          edge = { m: edge.m, from: edge.to, to: edge.from, dir: -edge.dir };
-          todo = back;
-        } else {
-          todo = ahead || [];
-        }
-        readout();
-        if (!busy) run();
-        return;
-      }
-      var p = path(here, s);
-      if (!p || !p.length) { readout(); return; }
-      todo = p;
-      next();
-    }
-
-    /* what the page asks of its own clip puts the model back first */
-    function interrupt(ev) {
-      if (!on) return;
-      var x = ev.target;
-      if (!x || !x.closest || box.contains(x)) return;
-      var inWin = win.contains(x), inFeature = feature && feature.contains(x);
-      if ((inWin && (x.closest('.clip-play') || x.closest('.clip-view') || x.closest('.mv-explode') || x.closest('.legend button') ||
-                     x.closest('.hs-pin') || (x.matches && x.matches('input[type="range"]')))) ||
-          (inFeature && x.closest('.step-play'))) leave();
-    }
-    document.addEventListener('pointerdown', interrupt, true);
-    document.addEventListener('click', interrupt, true);
-    document.addEventListener('input', interrupt, true);
-    document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Enter' || ev.key === ' ') interrupt(ev);
-    }, true);
-
-    function arm(tries) {
-      var list = viewer.availableAnimations || [];
-      if (!list.length && tries > 0) { window.requestAnimationFrame(function () { arm(tries - 1); }); return; }
-      var ok = list.indexOf(CLIP) >= 0 && cfg.moves.every(function (m) { return list.indexOf(m.clip) >= 0; });
-      title.hidden = box.hidden = !ok;
-      pressed();
-      readout();
-    }
-    viewer.addEventListener('load', function () {
-      on = false; loaded = null; edge = null; todo = []; v = 0; busy = false;
-      if (raf) window.cancelAnimationFrame(raf);
-      raf = 0;
-      here = want = cfg.idle;
-      arm(120);
-    });
-    if (viewer.loaded) arm(120);
+  var CFG = {"rest":["Pose     lowered"],"moves":{"up":{"clip":"Try up","hold":1.917,"marks":[[0,["Pose     lowered"]],[0.083,["Pose     UP"]],[1.542,["Pose     UP","Input    42"]],[1.667,["Pose     UP","Input    42","Layer 1  18 of 32"]],[1.792,["Pose     UP","Input    42","Layer 1  18 of 32","Layer 2  10 of 16"]],[1.917,["Pose     UP","Input    42","Layer 1  18 of 32","Layer 2  10 of 16","<b>Output UP</b>"]]]},"left":{"clip":"Try left","hold":3.0,"marks":[[0,["Pose     lowered"]],[0.083,["Pose     LEFT"]],[2.667,["Pose     LEFT","Input    42"]],[2.75,["Pose     LEFT","Input    42","Layer 1  13 of 32"]],[2.875,["Pose     LEFT","Input    42","Layer 1  13 of 32","Layer 2  12 of 16"]],[3.0,["Pose     LEFT","Input    42","Layer 1  13 of 32","Layer 2  12 of 16","<b>Output LEFT</b>"]]]},"select":{"clip":"Try select","hold":1.917,"marks":[[0,["Pose     lowered"]],[0.083,["Pose     SELECT"]],[1.542,["Pose     SELECT","Input    42"]],[1.667,["Pose     SELECT","Input    42","Layer 1  11 of 32"]],[1.792,["Pose     SELECT","Input    42","Layer 1  11 of 32","Layer 2  11 of 16"]],[1.917,["Pose     SELECT","Input    42","Layer 1  11 of 32","Layer 2  11 of 16","<b>Output SELECT</b>"]]]}}};
+  var v = document.getElementById('mv-gestures'), box = document.getElementById('gs-try');
+  if (!v || !box) return;
+  var win = v.closest('.win'), out = box.querySelector('.try-out');
+  var chips = [].slice.call(box.querySelectorAll('button[data-pose]'));
+  var PAGE = v.getAttribute('data-clip'), BACK = 2;
+  var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var on = false, cur = null, want = 'rest', t = 0, dur = 0, loaded = null, busy = false, raf = 0, last = 0;
+  function pressed() { chips.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-pose') === want ? 'true' : 'false'); }); }
+  function readout() {
+    var rows = CFG.rest;
+    if (cur) CFG.moves[cur].marks.forEach(function (mk) { if (mk[0] <= t + 1e-3) rows = mk[1]; });
+    var html = rows.join('\n');
+    if (out.innerHTML !== html) out.innerHTML = html;
   }
-  function boot() { Array.prototype.forEach.call(document.querySelectorAll('script.try-clips'), setup); }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
+  function apart(yes) {
+    v.classList.toggle('is-apart', yes);
+    win.classList.toggle('is-apart', yes);
+    if (yes && v.__hs) v.__hs.select(-1);
+    if (!yes) v.dispatchEvent(new CustomEvent('hs-refresh'));
+  }
+  function enter() {
+    if (on) return;
+    on = true;
+    if (v.__explode) v.__explode.reset();
+    if (v.__clip) v.__clip.assemble();
+    if (v.__stage) v.__stage.hold();
+    try { v.animationCrossfadeDuration = 0; } catch (e) { /* older element */ }
+    apart(true);
+  }
+  function leave() {                    /* back to the clip of the page, on its last frame */
+    if (raf) window.cancelAnimationFrame(raf);
+    raf = 0; cur = null; t = 0; busy = false; want = 'rest';
+    pressed(); readout();
+    if (!on) return;
+    on = false; loaded = null;
+    v.animationName = PAGE;
+    try { v.pause(); } catch (e) { /* not ready */ }
+    if (v.__clip) v.__clip.assemble();
+    (v.updateComplete || Promise.resolve()).then(function () {
+      if (!on && v.__clip && v.animationName === PAGE && v.__clip.idle() && !v.__clip.playing()) v.__clip.assemble();
+    });
+    apart(false);
+  }
+  function put() { v.currentTime = Math.max(0, Math.min(t, dur - 1e-3)); }
+  function load(pose, then) {
+    var name = CFG.moves[pose].clip;
+    if (loaded === name) { then(); return; }
+    busy = true;
+    v.animationName = name;
+    try { v.pause(); } catch (e) { /* not ready */ }
+    loaded = name;
+    (v.updateComplete || Promise.resolve()).then(function () {
+      busy = false;
+      if (!on || loaded !== name) return;
+      dur = v.duration || 0;
+      if (!(dur > 0)) { leave(); return; }
+      then();
+    });
+  }
+  function tick(now) {
+    raf = 0;
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (busy) { raf = window.requestAnimationFrame(tick); return; }
+    if (cur && want !== cur) {                         /* down first */
+      t -= dt * BACK;
+      if (t <= 0) {
+        t = 0; put(); readout();
+        cur = null;
+        if (want === 'rest') { leave(); return; }
+      } else { put(); readout(); }
+      raf = window.requestAnimationFrame(tick);
+      return;
+    }
+    if (!cur) {
+      if (want === 'rest') { leave(); return; }
+      cur = want; t = 0;
+      load(cur, function () { put(); readout(); });
+      raf = window.requestAnimationFrame(tick);
+      return;
+    }
+    var end = CFG.moves[cur].hold;
+    if (t < end) {
+      t = REDUCED ? end : Math.min(end, t + dt);
+      put(); readout();
+      if (t < end) raf = window.requestAnimationFrame(tick);
+    }
+  }
+  function choose(pose) {
+    if (pose === want && (pose === 'rest' ? !on : true)) return;
+    want = pose;
+    pressed();
+    if (pose !== 'rest') enter();
+    if (!on) return;
+    if (!raf) { last = performance.now(); raf = window.requestAnimationFrame(tick); }
+  }
+  chips.forEach(function (b) { b.addEventListener('click', function () { choose(b.getAttribute('data-pose')); }); });
+  /* what the page asks of its own clip puts the model back first */
+  function interrupt(ev) {
+    if (!on) return;
+    var x = ev.target;
+    if (!x || !x.closest || box.contains(x)) return;
+    var feature = win.closest('.feature');
+    if ((win.contains(x) && (x.closest('.clip-play') || x.closest('.mv-explode') || (x.matches && x.matches('input[type="range"]')))) ||
+        (feature && feature.contains(x) && (x.closest('.rp-flow button') || x.closest('.fig-hd button')))) leave();
+  }
+  document.addEventListener('pointerdown', interrupt, true);
+  document.addEventListener('click', interrupt, true);
+  document.addEventListener('input', interrupt, true);
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') interrupt(ev); }, true);
+  v.addEventListener('load', function () {
+    if (raf) window.cancelAnimationFrame(raf);
+    raf = 0; on = false; loaded = null; cur = null; t = 0; busy = false; want = 'rest';
+    pressed(); readout();
+  });
 })();
 </script>
-<!-- try-clips:end -->
+<!-- gs-try:end -->
+<!-- gs-notes-off:start -->
+<script>
+(function () {
+  var mv = document.getElementById('mv-gestures');
+  if (!mv) return;
+  function off() {
+    ((mv.model && mv.model.materials) || []).forEach(function (m) {
+      if (!m.name || m.name.lastIndexOf('grp--labels--', 0) !== 0) return;
+      try {
+        var c = m.pbrMetallicRoughness.baseColorFactor;
+        m.setAlphaMode('BLEND');
+        m.pbrMetallicRoughness.setBaseColorFactor([c[0], c[1], c[2], 0]);
+      } catch (e) {}
+    });
+  }
+  if (mv.loaded) off();
+  mv.addEventListener('load', off);
+})();
+</script>
+<!-- gs-notes-off:end -->
 <!-- glass-pass:start -->
 <script>
 /* Glass (2026-12-11): the glass of this scene is blended, not transmissive (transmission drew the whole scene twice
