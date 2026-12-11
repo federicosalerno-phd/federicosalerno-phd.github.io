@@ -2475,7 +2475,6 @@ model-viewer.is-tried .hs{display:none}
 @media (prefers-reduced-motion:no-preference){
   .rp .rp-flow button:focus-visible{transform:scale(var(--grow))}
 }
-.rp .rp-flow + .figs{margin-top:calc(var(--sp-2) - var(--slot))}
 .rp .figs{
   display:grid;
   grid-template-columns:repeat(var(--rp-cols),minmax(0,1fr));
@@ -2493,7 +2492,8 @@ model-viewer.is-tried .hs{display:none}
 }
 .rp .fig-2{grid-column:span 2}
 .rp .fig-3{grid-column:1 / -1}
-.fig > .fig-hd{grid-row:1;min-width:0}
+/* the title row: the title, and at its end on the right the clip phase it shows (REVIEW_1 A2) */
+.fig > .fig-hd{grid-row:1;min-width:0;display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2)}
 .fig > .fig-b{grid-row:2;min-width:0;margin-top:var(--sp-3)}
 .fig > .fig-c{grid-row:3}
 .fig-t{
@@ -2508,8 +2508,9 @@ model-viewer.is-tried .hs{display:none}
   display:flex;
   align-items:center;
   gap:var(--sp-2);
-  min-height:var(--ct);
-  margin:0 0 var(--sp-1);
+  order:2;
+  flex:none;
+  margin:0;
   font-size:var(--fs-sm);
   line-height:var(--lh);
   color:var(--text-3);
@@ -2537,6 +2538,9 @@ model-viewer.is-tried .hs{display:none}
 .fig-b > .eq,
 .fig-b > .eqs,
 .fig-b > .win{margin:0}
+/* an equation in a figure: normal weight, the size of the labels (REVIEW_1 A7) */
+.fig-b > .eq math,
+.fig-b > .eqs math{font-size:var(--fs-sm);font-weight:var(--w)}
 /* a table of a figure: columns of figures, no rule; the head a step fainter */
 .fig-tab{border-collapse:collapse;font-size:var(--fs-sm);line-height:var(--lh);color:var(--text-2)}
 .fig-tab th,
@@ -2565,7 +2569,7 @@ model-viewer.is-tried .hs{display:none}
 .fg-a{stroke:var(--accent)}                                                       /* any of them on the subject */
 .fg-m{fill:var(--surface-0);stroke:none}          /* the body of a part, in the page's fill: it covers what is behind */
 .fg-f1{fill:var(--control);stroke:none}           /* a block of a diagram, a body cut by a section */
-.fg-f2{fill:var(--control-hover);stroke:none}     /* a second one beside it */
+.fg-f2{fill:var(--control);stroke:none}           /* one fill for every cut body, on every page (REVIEW_1 A5) */
 .fg-fa{fill:var(--accent-surface);stroke:none}    /* the same on the subject */
 .fg-fd{fill:var(--text-3);stroke:none}            /* an arrowhead, the dot of a leader, a point */
 .fg-fk{fill:var(--accent);stroke:none}            /* the same on the subject */
