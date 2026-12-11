@@ -3836,7 +3836,7 @@ function chipName(c) {
     unit.className = 'try-u';
     out.appendChild(figs);
     out.appendChild(unit);
-    var wheel = null, ribs = [], R = 0, HALFW = 0, dth = 0, res = 0, note = null, drag = null;
+    var wheel = null, drum = null, ribs = [], R = 0, HALFW = 0, dth = 0, res = 0, note = null, drag = null;
 
     function raw() { return VAL && VAL.get ? VAL.get.call(field) : field.value; }
     function setRaw(x) { if (VAL && VAL.set) VAL.set.call(field, x); else field.value = x; }
@@ -3891,7 +3891,7 @@ function chipName(c) {
       }
     }
     function measure() {
-      var w = wheel.clientWidth;
+      var w = drum.clientWidth;
       if (!w) return false;
       HALFW = w / 2;
       R = HALFW / Math.sin(ARC);
@@ -3900,10 +3900,10 @@ function chipName(c) {
       while (ribs.length < n) {
         var s = document.createElement('span');
         s.className = 'try-rib';
-        wheel.appendChild(s);
+        drum.appendChild(s);
         ribs.push(s);
       }
-      while (ribs.length > n) wheel.removeChild(ribs.pop());
+      while (ribs.length > n) drum.removeChild(ribs.pop());
       return true;
     }
     /* everything the row shows, from the field as it is now */
@@ -4013,6 +4013,10 @@ function chipName(c) {
     if (isWheel) {
       wheel = document.createElement('div');
       wheel.className = 'try-wheel';
+      /* the hand has the whole height of the row; what is drawn is the slim drum inside it */
+      drum = document.createElement('div');
+      drum.className = 'try-drum';
+      wheel.appendChild(drum);
       wheel.tabIndex = 0;
       wheel.setAttribute('role', 'slider');
       wheel.setAttribute('aria-orientation', 'horizontal');
