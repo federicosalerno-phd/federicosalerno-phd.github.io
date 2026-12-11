@@ -3687,7 +3687,14 @@ function chipName(c) {
    0.5 mm with a scale of the world below 1e-3 on its largest axis (a model drawn in
    millimetres under a scale of 0.001 keeps its true size, and stays); a skinned or instanced
    mesh only at zero. Only what this block left out is put back: a mesh
-   that something else hid stays hidden. The list of meshes is read once per model. */
+   that something else hid stays hidden. The list of meshes is read once per model.
+   OUT OF THE FRAME (2026-12-11, asked by the bench and the mould): model-viewer turns the
+   frustum culling of three.js off for every mesh, because a skinned mesh is culled wrongly,
+   so in a close-up the whole scene was drawn although most of it was outside the picture.
+   A RIGID mesh takes it back, with the bounding sphere of its own geometry: no skin, no
+   instances, no morph target, and no custom attribute (a name that begins with an underscore
+   is what a shader of the page moves vertices with). A page that moves the vertices of a mesh
+   in any other way sets userData.wide = true on it and it is always drawn. */
 (function () {
   Array.prototype.forEach.call(document.querySelectorAll('model-viewer'), function (viewer) {
     var sc = null, list = [], out = [], hooked = null;
@@ -3697,6 +3704,13 @@ function chipName(c) {
       return null;
     }
     function clear(m) { return !m || !m.visible || (m.transparent && m.opacity <= 0.001); }
+    function rigid(o) {
+      var g = o.geometry, a = g && g.attributes;
+      if (!o.isMesh || !a || !a.position || o.isSkinnedMesh || o.isInstancedMesh || (o.userData && o.userData.wide)) return false;
+      if (g.morphAttributes && g.morphAttributes.position && g.morphAttributes.position.length) return false;
+      for (var k in a) if (k.charAt(0) === '_') return false;
+      return true;
+    }
     function unseen(o) {
       var e = o.matrixWorld.elements;
       var a = e[0] * e[0] + e[1] * e[1] + e[2] * e[2], b = e[4] * e[4] + e[5] * e[5] + e[6] * e[6], c = e[8] * e[8] + e[9] * e[9] + e[10] * e[10];
@@ -3729,7 +3743,14 @@ function chipName(c) {
       out.forEach(function (o) { o.visible = true; });
       out = [];
       list = [];
-      sc.traverse(function (o) { if (o.isMesh || o.isLine || o.isPoints) list.push(o); });
+      sc.traverse(function (o) {
+        if (!(o.isMesh || o.isLine || o.isPoints)) return;
+        list.push(o);
+        if (!o.frustumCulled && rigid(o)) {
+          if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+          if (o.geometry.boundingSphere && isFinite(o.geometry.boundingSphere.radius)) o.frustumCulled = true;
+        }
+      });
       if (hooked === sc) return;
       hooked = sc;
       var before = sc.onBeforeRender;
