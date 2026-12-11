@@ -2366,7 +2366,8 @@ model-viewer.is-tried .hs{display:none}
 .fig-b > img{display:block;width:100%;height:auto;border-radius:var(--r-lg)}
 .fig-1 > .fig-b > img{max-width:calc(320 * var(--fg-u))}
 .fig-b > .eq,
-.fig-b > .eqs{margin:0}
+.fig-b > .eqs,
+.fig-b > .win{margin:0}
 /* a table of a figure: columns of figures, no rule; the head a step fainter */
 .fig-tab{border-collapse:collapse;font-size:var(--fs-sm);line-height:var(--lh);color:var(--text-2)}
 .fig-tab th,

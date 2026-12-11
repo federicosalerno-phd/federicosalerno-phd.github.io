@@ -1522,7 +1522,7 @@
       raf = window.requestAnimationFrame(tick);
     }
     var feature = win.closest ? win.closest('.feature') : null;
-    if (feature && phases.length && !win.closest('.sub')) {
+    if (feature && phases.length && !win.closest('.sub, .fig')) {
       Array.prototype.forEach.call(feature.querySelectorAll('.step[data-phase], .fig[data-phase]'), function (card) {
         var names = card.getAttribute('data-phase').split('|');
         var known = names.filter(function (n) { return phases.some(function (row) { return row[1] === n; }); });
