@@ -533,6 +533,7 @@
       });
     }
     var X = new V(1, 0, 0), Y = new V(0, 1, 0), q = new Q(), b;
+    var order = D.turn.concat([D.swing], D.hinges.map(function (h) { return h[0]; }), [D.lug], D.selector, [D.slide.node, D.ball.node]);
     D.hinges.forEach(function (h) {
       if (!(b = base[h[0]])) return;
       b.o.quaternion.copy(b.q).multiply(q.setFromAxisAngle(X, -cur.L * h[1] * Math.PI / 180));
@@ -550,6 +551,9 @@
     });
     if ((b = base[D.slide.node])) b.o.position.copy(b.p).lerp(new V().fromArray(D.slide.to), cur.p);
     if ((b = base[D.ball.node])) b.o.quaternion.copy(b.q).slerp(new Q().fromArray(D.ball.to), cur.p);
+    /* the render has already brought the world matrices up to date: the nodes written here are
+       brought up again, outermost first, so this frame draws them where they are now */
+    order.forEach(function (n) { if ((b = base[n])) b.o.updateMatrixWorld(true); });
   }
   /* the clip or the Explode takes the bench: the parts the clip does not move go back, and the
      trial starts over */

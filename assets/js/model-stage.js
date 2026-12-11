@@ -1,7 +1,7 @@
 /* The model of a work page: /biomedical-mould.html, -guide, -bench, -imtop. One file for
    the four of them because it is the same on each, like mesh-field.js and model-tone.js;
    the two older work pages (artifact, platform) still carry their own copy inline.
-   Eleven blocks, each working on what it finds in the page and silent when it finds nothing:
+   Twelve blocks, each working on what it finds in the page and silent when it finds nothing:
      1. the stage: click a render to orient, zoom, projection, turntable, the hand (every
         drag: turn on the left or the middle button, carry on the right);
      2. the parts: a chip per group of the model, .mv-part[data-group];
@@ -17,7 +17,9 @@
     10. the live coordinates: what a clip tracks, labelled with its coordinates in the
         frame of the system tracking it, script.clip-tracks;
     11. try it: the visitor works a mechanism of the model (wheels, screws) with steps,
-        a field or a drag, script.try-controls.
+        a field or a drag, script.try-controls;
+    12. what cannot be seen is not drawn: meshes at zero scale or fully transparent are left
+        out of each render (2026-12-11).
    Markup of a window:
      <div class="win"> .win-bar  .win-tools (filled here)
        <div class="win-stage stage"><div class="mv-split"><model-viewer>..hotspots..</model-viewer>
@@ -2008,7 +2010,12 @@
    turns the model; its place and its size stay those of the file, so a clip can still move it
    and switch it with its scale. The scene graph API of model-viewer has no hook for this: the
    block reaches the three.js scene behind the element and sets the rotation in onBeforeRender
-   of each mesh under such a node, just before the mesh is drawn. */
+   of each mesh under such a node, just before the mesh is drawn. Once per node and per render
+   (2026-12-11: on the artifact it was done again for every mesh of a label, each time walking
+   up to the root, 3 ms of every frame): the first mesh of the node to be drawn turns it, the
+   others find it turned. The rotations of the parent and of the camera are read from their
+   world matrices, which the render has just brought up to date (or a hook that moved the
+   parent since, as the turning lines of the artifact do). */
 (function () {
   function sceneOf(viewer) {
     var syms = Object.getOwnPropertySymbols(viewer);
@@ -2027,16 +2034,16 @@
     });
     nodes.forEach(function (node) {
       node.userData.facing = true;
-      var Q = node.quaternion.constructor;
-      var qParent = new Q(), qCam = new Q();
+      var Q = node.quaternion.constructor, V = node.position.constructor;
+      var qParent = new Q(), qCam = new Q(), p = new V(), s = new V(), done = -1, by = null;
       function face(renderer, sc, camera) {
-        if (node.parent) {
-          node.parent.updateWorldMatrix(true, false);
-          node.parent.getWorldQuaternion(qParent);
-        } else {
-          qParent.identity();
-        }
-        camera.getWorldQuaternion(qCam);
+        var stamp = renderer && renderer.info ? renderer.info.render.frame : -2;
+        if (stamp === done && camera === by && stamp !== -2) return;
+        done = stamp;
+        by = camera;
+        if (node.parent) node.parent.matrixWorld.decompose(p, qParent, s);
+        else qParent.identity();
+        camera.matrixWorld.decompose(p, qCam, s);
         node.quaternion.copy(qParent.invert().multiply(qCam));
         node.updateMatrixWorld(true);
       }
@@ -2608,6 +2615,23 @@
     var nodes = {}, sc = null, V = null, M4 = null, raf = 0, timer = 0, visible = true, side = 1, shown = false, colX = null;
     var cand = null, frames = 0, last = null;
     var MARK_R = 0.06, MARK_IN = 0.002, PAD = 3, DOT_R = 5;
+    /* the size of the viewer and its place in its parent, read again only when a size changes:
+       a rectangle read on every frame, after the clip has written its bar, forced a layout of
+       the page in every frame (2026-12-11) */
+    var geo = null, layerAt = '', capText = '';
+    function geometry() {
+      if (!geo) {
+        var r = viewer.getBoundingClientRect(), h = viewer.parentNode.getBoundingClientRect();
+        geo = { width: r.width, height: r.height, left: r.left - h.left, top: r.top - h.top };
+      }
+      return geo;
+    }
+    if ('ResizeObserver' in window) {
+      var watch = new window.ResizeObserver(function () { geo = null; });
+      watch.observe(viewer);
+      watch.observe(viewer.parentNode);
+    }
+    window.addEventListener('resize', function () { geo = null; });
     function arm() {
       sc = sceneOf(viewer);
       nodes = {};
@@ -2720,7 +2744,8 @@
       var live = [];
       if (!idle() && camera) {
         if (!wv) { wv = new V(); inv = new M4(); }
-        var rect = viewer.getBoundingClientRect(), W = rect.width, H = rect.height;
+        if (!('ResizeObserver' in window)) geo = null;
+        var rect = geometry(), W = rect.width, H = rect.height;
         labels.forEach(function (L) {
           var g = L.g, fr = nodes[g.frame], nd = nodes[L.p.node];
           if (!fr || !nd || !inSpan(g, t) || (g.on && !drawn(nodes[g.on])) || !drawn(nd)) return;
@@ -2746,23 +2771,35 @@
       loop(live.length > 0);
     }
     function place(live, rect, camera) {
-      var hr = viewer.parentNode.getBoundingClientRect(), W = rect.width, H = rect.height;
-      layer.style.left = (rect.left - hr.left) + 'px';
-      layer.style.top = (rect.top - hr.top) + 'px';
-      layer.style.width = W + 'px';
-      layer.style.height = H + 'px';
+      var W = rect.width, H = rect.height;
+      /* nothing is written that has not changed, and a box is measured once, when it first shows */
+      var at = rect.left + ',' + rect.top + ',' + W + ',' + H;
+      if (at !== layerAt) {
+        layerAt = at;
+        layer.style.left = rect.left + 'px';
+        layer.style.top = rect.top + 'px';
+        layer.style.width = W + 'px';
+        layer.style.height = H + 'px';
+      }
       var systems = [];
       labels.forEach(function (L) {
         var on = live.indexOf(L) >= 0;
-        L.box.style.display = on ? '' : 'none';
-        L.line.style.display = on ? '' : 'none';
-        L.dot.style.display = on ? '' : 'none';
+        if (on !== L.on) {
+          L.on = on;
+          L.box.style.display = L.line.style.display = L.dot.style.display = on ? '' : 'none';
+          if (on) L.bw = null;
+        }
         if (!on) L.y = null;
         else if (systems.indexOf(L.g.system) < 0) systems.push(L.g.system);
       });
-      cap.textContent = 'Live coordinates in the ' + systems.join(' and ') + ' frame, mm';
+      var words = 'Live coordinates in the ' + systems.join(' and ') + ' frame, mm';
+      if (words !== capText) { capText = words; cap.textContent = words; }
       var bw = 0, bh = 0, gap = 3, reach = 22, top = 4, bottom = H - 24;
-      live.forEach(function (L) { bw = Math.max(bw, L.box.offsetWidth); bh = Math.max(bh, L.box.offsetHeight); });
+      live.forEach(function (L) {
+        if (L.bw === null || L.bw === undefined) { L.bw = L.box.offsetWidth; L.bh = L.box.offsetHeight; }
+        bw = Math.max(bw, L.bw);
+        bh = Math.max(bh, L.bh);
+      });
       var K = keepOut(live, camera, W, H);
       /* the column stands beyond the points and their markers */
       var minX = Infinity, maxX = -Infinity;
@@ -3229,6 +3266,63 @@
     stage.addEventListener('click', function (ev) { if (eat) { ev.stopPropagation(); ev.preventDefault(); } }, true);
 
     viewer.addEventListener('load', function () { hooked = false; window.requestAnimationFrame(arm); });
+    if (viewer.loaded) arm();
+  });
+})();
+
+/* ---- 12. WHAT CANNOT BE SEEN IS NOT DRAWN (2026-12-11, Federico: «deve essere tutto
+   velocissimo ed iper fluido»). The clips switch parts on and off by scale (a key at zero,
+   STEP) and a chip hides its part by taking the alpha of its materials to zero: three.js
+   draws both all the same, every vertex, in the shadow pass and again in the transmission
+   pass of a glass. On the cutting guide that was 3.5 of 5.9 million triangles in every frame,
+   on the mould 1.8 of 7. Before each render of the scene, a mesh at zero scale on all three
+   axes, or whose every material is fully transparent, is left out of that render, and comes
+   back at the next one if it shows again. Only what this block left out is put back: a mesh
+   that something else hid stays hidden. The list of meshes is read once per model. */
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll('model-viewer'), function (viewer) {
+    var sc = null, list = [], out = [], hooked = null;
+    function sceneOf() {
+      var s = Object.getOwnPropertySymbols(viewer);
+      for (var i = 0; i < s.length; i++) if (s[i].description === 'scene') return viewer[s[i]];
+      return null;
+    }
+    function clear(m) { return !m || !m.visible || (m.transparent && m.opacity <= 0.001); }
+    function unseen(o) {
+      var e = o.matrixWorld.elements;
+      if (e[0] * e[0] + e[1] * e[1] + e[2] * e[2] < 1e-12 &&
+          e[4] * e[4] + e[5] * e[5] + e[6] * e[6] < 1e-12 &&
+          e[8] * e[8] + e[9] * e[9] + e[10] * e[10] < 1e-12) return true;
+      var m = o.material;
+      if (!Array.isArray(m)) return clear(m);
+      for (var i = 0; i < m.length; i++) if (!clear(m[i])) return false;
+      return true;
+    }
+    function cull() {
+      var i;
+      for (i = 0; i < out.length; i++) out[i].visible = true;
+      out.length = 0;
+      for (i = 0; i < list.length; i++) {
+        var o = list[i];
+        if (o.visible && unseen(o)) { o.visible = false; out.push(o); }
+      }
+    }
+    function arm() {
+      sc = sceneOf();
+      if (!sc || typeof sc.traverse !== 'function') return;
+      out.forEach(function (o) { o.visible = true; });
+      out = [];
+      list = [];
+      sc.traverse(function (o) { if (o.isMesh || o.isLine || o.isPoints) list.push(o); });
+      if (hooked === sc) return;
+      hooked = sc;
+      var before = sc.onBeforeRender;
+      sc.onBeforeRender = function () {
+        if (typeof before === 'function') before.apply(this, arguments);
+        try { cull(); } catch (e) { /* a mesh gone with its model */ }
+      };
+    }
+    viewer.addEventListener('load', function () { window.requestAnimationFrame(arm); });
     if (viewer.loaded) arm();
   });
 })();
