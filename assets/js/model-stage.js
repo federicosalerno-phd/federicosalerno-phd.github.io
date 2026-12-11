@@ -23,6 +23,8 @@
         out of each render (2026-12-11);
     13. the thumbwheel: every .try-row of a try, whoever built it, becomes a knurled wheel worked
         by a drag sideways, the mouse wheel, the trackpad or the arrow keys (2026-12-11).
+    14. fig-play: a drawing of the page moves in place when its round play button is pressed;
+        nothing here touches the scene (REVIEW_5 M, 2026-12-12).
    Markup of a window:
      <div class="win"> .win-bar  .win-tools (filled here)
        <div class="win-stage stage"><div class="mv-split"><model-viewer>..hotspots..</model-viewer>
@@ -1633,35 +1635,18 @@ function chipName(c) {
       last = window.performance.now();
       raf = window.requestAnimationFrame(tick);
     }
+    /* REVIEW_5 K4 (2026-12-12): nothing under the scene leads back to it. Figures and cards no longer play
+       stages of the clip and nothing scrolls the page; the line of the stages under Procedure is still text,
+       its buttons inert. playPart stays for the scene's own controls. */
     var feature = win.closest ? win.closest('.feature') : null;
-    if (feature && phases.length && !win.closest('.sub, .fig')) {
-      Array.prototype.forEach.call(feature.querySelectorAll('.step[data-phase], .fig[data-phase]'), function (card) {
-        var names = card.getAttribute('data-phase').split('|');
-        var known = names.filter(function (n) { return phases.some(function (row) { return row[1] === n; }); });
-        var head = card.querySelector('.step-n, .fig-ph');
-        if (!known.length || !head || head.querySelector('.step-play')) return;
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'ct step-play';
-        b.innerHTML = ICON_PLAY;
-        var text = 'Play it in the scene: ' + known.join(', ');
-        b.setAttribute('aria-label', text);
-        b.title = text;
-        b.addEventListener('click', function () { playPart(known); });
-        head.appendChild(b);
-      });
-      /* the line of the stages at the head of Procedure (ol.rp-flow, PAGE_CONTRACT.md 4.2): each
-         name plays its stage in the scene, and is the current one while the clip is there */
-      Array.prototype.forEach.call(feature.querySelectorAll('.rp-flow button[data-phase]'), function (b) {
-        var known = b.getAttribute('data-phase').split('|').filter(function (n) {
-          return phases.some(function (row) { return row[1] === n; });
-        });
-        if (!known.length) return;
-        b.title = 'Play it in the scene';
-        b.addEventListener('click', function () { playPart(known); });
-        flow.push([b, known]);
+    if (feature) {
+      Array.prototype.forEach.call(feature.querySelectorAll('.rp-flow button'), function (b) {
+        b.tabIndex = -1;
+        b.setAttribute('aria-disabled', 'true');
+        b.removeAttribute('title');
       });
     }
+    void playPart;
 
     /* the element builds the action of the clip when the model arrives, a moment before or
        after its load event: wait for the duration to be there, then open on the last frame */
@@ -4253,4 +4238,102 @@ function chipName(c) {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
+})();
+
+/* ---- 14. FIG-PLAY (REVIEW_5 M, 2026-12-12, Federico: «l'animazione deve essere direttamente nello schemino, non
+   nella finestra principale col 3D»). A figure with data-play="seconds" (2 to 6) and a button.fig-play in its title
+   row moves its own drawing: elements or groups of its svg.fg carry data-a = rot | mov | draw | fade and data-k =
+   keys "t values; t values" in seconds, linear between two keys (a law that is not linear comes as dense keys):
+     rot  degrees about data-o="cx cy" (units of the viewBox)      mov  dx dy in units of the viewBox
+     draw the drawn fraction 0-1 of the stroke                       fade opacity 0-1
+   Two channels on one piece are two nested groups. The cycle is closed: at the end every channel is back to its value
+   at 0, and when the run ends or is stopped the drawing is put back exactly as it was written (the drawing at rest,
+   the one its labels and leaders are right for). One drawing at a time; requestAnimationFrame, stopped at the end;
+   per frame only transform, opacity and stroke-dashoffset. Not shown with prefers-reduced-motion. Never the scene,
+   never a scroll, never another picture. */
+(function () {
+  'use strict';
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var current = null;
+  function keys(el) {
+    return (el.getAttribute('data-k') || '').split(';').map(function (row) {
+      return row.trim().split(/[\s,]+/).filter(Boolean).map(Number);
+    }).filter(function (row) { return row.length >= 2 && row.every(isFinite); });
+  }
+  function at(k, t) {
+    if (t <= k[0][0]) return k[0].slice(1);
+    for (var i = 1; i < k.length; i++) {
+      if (t <= k[i][0]) {
+        var a = k[i - 1], b = k[i], u = b[0] > a[0] ? (t - a[0]) / (b[0] - a[0]) : 1;
+        return a.slice(1).map(function (v, j) { return v + (b[j + 1] - v) * u; });
+      }
+    }
+    return k[k.length - 1].slice(1);
+  }
+  function setup(fig) {
+    var btn = fig.querySelector('.fig-play'), svg = fig.querySelector('svg.fg');
+    var dur = parseFloat(fig.getAttribute('data-play'));
+    if (!btn || !svg || !(dur > 0)) return;
+    if (reduce) { btn.hidden = true; return; }
+    var parts = Array.prototype.map.call(svg.querySelectorAll('[data-a]'), function (el) {
+      var o = (el.getAttribute('data-o') || '0 0').split(/[\s,]+/).map(Number);
+      var p = { el: el, a: el.getAttribute('data-a'), k: keys(el), o: o, t0: el.getAttribute('transform') || '',
+                op: el.style.opacity, len: 0 };
+      if (p.a === 'draw' && el.getTotalLength) { try { p.len = el.getTotalLength(); } catch (e) { p.len = 0; } }
+      return p;
+    }).filter(function (p) { return p.k.length; });
+    if (!parts.length) { btn.hidden = true; return; }
+    var raf = 0, start = 0;
+    function put(t) {
+      parts.forEach(function (p) {
+        var v = at(p.k, t);
+        if (p.a === 'rot') p.el.setAttribute('transform', (p.t0 ? p.t0 + ' ' : '') + 'rotate(' + v[0].toFixed(3) + ' ' + p.o[0] + ' ' + p.o[1] + ')');
+        else if (p.a === 'mov') p.el.setAttribute('transform', (p.t0 ? p.t0 + ' ' : '') + 'translate(' + v[0].toFixed(3) + ' ' + (v[1] || 0).toFixed(3) + ')');
+        else if (p.a === 'fade') p.el.style.opacity = Math.max(0, Math.min(1, v[0])).toFixed(3);
+        else if (p.a === 'draw' && p.len) {
+          p.el.style.strokeDasharray = p.len.toFixed(2) + ' ' + p.len.toFixed(2);
+          p.el.style.strokeDashoffset = (p.len * (1 - Math.max(0, Math.min(1, v[0])))).toFixed(2);
+        }
+      });
+    }
+    function rest() {
+      parts.forEach(function (p) {
+        if (p.t0) p.el.setAttribute('transform', p.t0); else p.el.removeAttribute('transform');
+        p.el.style.opacity = p.op || '';
+        p.el.style.strokeDasharray = '';
+        p.el.style.strokeDashoffset = '';
+      });
+    }
+    function stop() {
+      if (raf) window.cancelAnimationFrame(raf);
+      raf = 0;
+      rest();
+      btn.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('aria-label', 'Play the drawing');
+      if (current === ctl) current = null;
+    }
+    function tick(now) {
+      var t = (now - start) / 1000;
+      if (t >= dur) { stop(); return; }
+      put(t);
+      raf = window.requestAnimationFrame(tick);
+    }
+    function play() {
+      if (current && current !== ctl) current.stop();
+      current = ctl;
+      btn.setAttribute('aria-pressed', 'true');
+      btn.setAttribute('aria-label', 'Stop the drawing');
+      put(0);
+      start = window.performance.now();
+      raf = window.requestAnimationFrame(tick);
+    }
+    var ctl = { stop: stop, fig: fig };
+    btn.setAttribute('aria-pressed', 'false');
+    if (!btn.getAttribute('aria-label')) btn.setAttribute('aria-label', 'Play the drawing');
+    btn.addEventListener('click', function () { if (raf) stop(); else play(); });
+    fig.__figPlay = { play: play, stop: stop, put: put, dur: dur };
+  }
+  function scan() { Array.prototype.forEach.call(document.querySelectorAll('figure[data-play]'), setup); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan);
+  else scan();
 })();
