@@ -2397,6 +2397,9 @@ model-viewer.is-tried .hs{display:none}
 .rp .obj-shot{display:block;width:100%;height:auto;border-radius:var(--r-lg)}
 .rp .rp-links{margin-top:56px}  /* REVIEW_5 K2: 56 from the last row to the next label */
 .rp .rp-links .links{margin-top:0}
+/* the dated rights line (REVIEW_6 Q): the last line of the content of every page of research, after Links, and under
+   the grid of the index; secondary text, the same margin everywhere */
+.rights{margin:40px 0 0;max-width:var(--prose);font-size:var(--fs-xs);line-height:var(--lh);color:var(--text-3)}
 @media (max-width:1000px){.rp{--rp-cols:2}}
 @media (max-width:600px){.rp{--rp-cols:1}}
 
