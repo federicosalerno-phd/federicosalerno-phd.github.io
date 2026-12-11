@@ -145,6 +145,8 @@
   --card-min:124px;                 /* the narrowest a card gets before the grid drops a column:
                                        five columns in the reading column, small tiles */
   --ring:2px;                       /* focus ring, inset, keyboard only */
+  --wheel-w:calc(var(--chip-w) / 2);  /* the window of a wheel (try it): half a chip, the value beside it */
+  --wheel-rib:1.5px;                /* a ridge of its knurl, in the middle of the window */
 
   /* ---- metrics: time. A hover is a colour change, plus the one motion ---- */
   --t:120ms;
@@ -1383,16 +1385,25 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 
 /* ---------------------------------------------------------------- try it: a mechanism of
    the model worked by the visitor (block 11 of model-stage.js, or a script of the page that
-   builds the same controls). In the chip column, under their own .parts-t: a hint, then for
-   each input its name (.try-n) and a row of a step down, the value (a field) and a step up,
-   which block 13 of model-stage.js turns into a thumbwheel (below); the readout in figures, Reset as a .mv-part at the foot. Steps and field are capsules of
-   chip height on the control fill, no outline: hover and press change the fill only, the
-   field shows its ring from the keyboard only. Larger rows for a finger. */
+   builds the same rows). In the chip column, under their own .parts-t: a hint, then for each
+   input its name (.try-n) and a row (.try-row) that block 13 of model-stage.js turns into one
+   of two controls (2026-12-11 evening, drafts/research/PAGE_CONTRACT.md):
+   - a wheel (data-control="wheel"): a short window on a knurled cylinder seen edge on, the
+     value beside it in tabular figures with its unit. For the fine, continuous setting of a
+     real quantity, and nothing else;
+   - a stepper (data-control="step", and every row without the attribute): − value +, for
+     steps that are discrete or coarse.
+   A choice is a .surf chip. Then the readout in figures (.try-out) and the actions (Reset,
+   Release) as .mv-part at the foot. No outline anywhere: the controls are dark fills, hover
+   and press change the fill, the focus ring shows from the keyboard only. Nothing here is
+   animated but the colour of a fill: the ridges of the wheel are placed by the script in the
+   call that changes the value, with no transition; the one gradient is the shading of that
+   cylinder, between three fills of the palette. Larger rows for a finger. */
 .try{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
 .try[hidden]{display:none}
 .try-hint{font-size:var(--fs-xs);line-height:1.3;color:var(--text-4);margin-bottom:2px}
 .try-n{font-size:var(--fs-xs);line-height:1.3;color:var(--text-3);margin-top:3px}
-.try-row{display:grid;grid-template-columns:var(--chip-h) minmax(0,1fr) var(--chip-h);gap:3px;align-items:center}
+.try-row{display:grid;grid-template-columns:var(--chip-h) minmax(0,1fr) var(--chip-h);gap:var(--sp-1);align-items:center}
 .try-step{
   display:block;
   height:var(--chip-h);
@@ -1403,12 +1414,18 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   color:var(--text-2);
   font:600 13px/var(--chip-h) var(--font);
   text-align:center;
+  -webkit-user-select:none;
+  user-select:none;
+  touch-action:manipulation;
   transition:background-color var(--t),color var(--t);
 }
+.try-step[hidden]{display:none}
 .try-step:hover,
 .try-step:focus-visible{background:var(--control-hover);color:var(--text-1)}
 .try-step:active{background:var(--control-active)}
 .try-step:disabled{color:var(--text-4);background:var(--control)}
+/* the field carries the value and is not shown once the row is made; before that (no script)
+   it is a plain number field */
 .try-v{
   box-sizing:border-box;
   width:100%;
@@ -1430,6 +1447,60 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 .try-v::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .try-v:focus{outline:none}
 .try-v:focus-visible{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
+.try-row.is-ctl .try-v{display:none}
+/* the value: tabular figures, an English point, the unit a step fainter */
+.try-num{
+  display:block;
+  min-width:0;
+  overflow:hidden;
+  white-space:nowrap;
+  text-align:center;
+  color:var(--text-1);
+  font:500 11px/var(--chip-h) var(--font-mono);
+  font-variant-numeric:tabular-nums;
+}
+.try-u{margin-left:.4em;color:var(--text-3)}
+.try-u.is-tight{margin-left:0}
+.try-row.is-off .try-num{color:var(--text-4)}
+/* the wheel: the window, then the value. The ridges (.try-rib) are placed by the script at
+   x = R sin(angle) and thinned by cos(angle), so they crowd and fade toward the two sides as on
+   a cylinder; every fifth one is lighter. No travel, no fill, no ends */
+.try-row.is-wheel{grid-template-columns:var(--wheel-w) minmax(0,1fr);gap:var(--sp-2)}
+.try-row.is-wheel .try-num{text-align:left}
+.try-wheel{
+  position:relative;
+  height:var(--chip-h);
+  overflow:hidden;
+  border-radius:var(--r-xs);
+  background:linear-gradient(90deg,var(--surface-0) 0,var(--control) 24%,var(--control-hover) 50%,var(--control) 76%,var(--surface-0) 100%);
+  cursor:ew-resize;
+  touch-action:pan-y;
+  -webkit-user-select:none;
+  user-select:none;
+  outline:none;
+}
+.try-rib{
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:calc(var(--wheel-rib) / -2);
+  width:var(--wheel-rib);
+  background:var(--text-4);
+  opacity:0;
+  pointer-events:none;
+  transition:background-color var(--t);
+}
+.try-rib.is-mark{background:var(--text-2)}
+@media (hover:hover){
+  .try-row.is-wheel:not(.is-off) .try-wheel:hover .try-rib{background:var(--text-3)}
+  .try-row.is-wheel:not(.is-off) .try-wheel:hover .try-rib.is-mark{background:var(--text-1)}
+}
+.try-row.is-turning .try-rib{background:var(--text-3)}
+.try-row.is-turning .try-rib.is-mark{background:var(--text-1)}
+.try-wheel:focus-visible{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
+.try-row.is-off .try-wheel{cursor:default}
+.try-row.is-off .try-rib,
+.try-row.is-off .try-rib.is-mark{background:var(--control-hover)}
 .try-out{
   margin-top:6px;
   font:500 10px/1.45 var(--font-mono);
@@ -1438,9 +1509,12 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   white-space:pre;
 }
 .try-out b{font-weight:600;color:var(--accent-text)}
-/* an input at one of its mechanical stops: which stop holds it, in words, under the figures */
+/* an input at one of its mechanical stops: which stop holds it, in words. Under the figures
+   at the foot of the try, after the actions, so nothing moves when the note comes and goes
+   (block 11; block 13 for a row with data-stop-min, data-stop-max) */
 .try-stop{font-size:var(--fs-xs);line-height:1.3;color:var(--text-3)}
-.try-stop[hidden]{display:none}
+.try-stop[hidden],
+.try-stop:empty{display:none}
 .try .mv-part{margin-top:4px}
 /* a choice (a surface, a pose, a state of the scene) is a .surf chip under its .try-n name: one
    under the other beside the model, two to a row when the column is under it. Every choice of
@@ -1454,87 +1528,11 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 .mv-parts .surf button:disabled{color:var(--text-4)}
 @media (pointer:coarse){
   .try-row{grid-template-columns:28px minmax(0,1fr) 28px}
+  .try-row.is-wheel{grid-template-columns:var(--wheel-w) minmax(0,1fr)}
   .try-step,
   .try-v{height:28px;line-height:28px;border-radius:14px}
-}
-/* the thumbwheel (block 13 of model-stage.js, 2026-12-11): a row becomes a knurled wheel seen
-   edge on, as wide as the row and as tall as a chip, its ridges fading to the two sides where
-   the wheel turns away; the value sits on a small pill over its middle. The step buttons stay
-   in the row, hidden: the wheel presses them. No outline: hover and a turn lighten the fill and
-   the ridges, the focus ring shows from the keyboard only. */
-.try-row.is-wheel{display:block;position:relative;height:var(--chip-h)}
-.try-row.is-wheel .try-step{display:none}
-.try-wheel{
-  position:absolute;
-  inset:0;
-  overflow:hidden;
-  border-radius:calc(var(--chip-h) / 2);
-  background:var(--control);
-  cursor:ew-resize;
-  touch-action:pan-y;
-  -webkit-user-select:none;
-  user-select:none;
-  outline:none;
-  transition:background-color var(--t);
-}
-.try-knurl{
-  position:absolute;
-  top:3px;
-  bottom:3px;
-  left:0;
-  width:calc(100% + 10px);
-  background:repeating-linear-gradient(90deg,var(--text-4) 0 1px,transparent 1px 5px);
-  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 28%,#000 72%,transparent 100%);
-  mask-image:linear-gradient(90deg,transparent 0,#000 28%,#000 72%,transparent 100%);
-  opacity:.55;
-  will-change:transform;
-  pointer-events:none;
-  transition:opacity var(--t);
-}
-.try-row.is-wheel:not(.is-off) .try-wheel:hover,
-.is-turning .try-wheel{background:var(--control-hover)}
-.try-row.is-wheel:not(.is-off) .try-wheel:hover .try-knurl,
-.is-turning .try-knurl{opacity:.9}
-.try-wheel:focus-visible{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
-/* the value on its pill (.try-num: the digits the field declares, an English point); the field
-   lies on the same place, unseen, and shows only while a number is typed into it */
-.try-row.is-wheel .try-num,
-.try-row.is-wheel .try-v{
-  position:absolute;
-  top:2px;
-  bottom:2px;
-  left:50%;
-  width:54%;
-  height:auto;
-  line-height:normal;
-  transform:translateX(-50%);
-  border-radius:calc((var(--chip-h) - 4px) / 2);
-  background:var(--surface-0);
-  pointer-events:none;
-}
-.try-num{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  overflow:hidden;
-  white-space:nowrap;
-  color:var(--text-1);
-  font:500 11px/1 var(--font-mono);
-  font-variant-numeric:tabular-nums;
-}
-.try-row.is-wheel .try-v{opacity:0}
-.try-row.is-wheel .try-v:focus{opacity:1;pointer-events:auto;box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
-.try-row.is-off .try-wheel{cursor:default}
-.try-row.is-off .try-knurl{opacity:.25}
-.try-row.is-off .try-num{color:var(--text-4)}
-@media (pointer:coarse){
-  .try-row.is-wheel{height:28px}
-  .try-wheel{border-radius:14px}
-  .try-row.is-wheel .try-num,
-  .try-row.is-wheel .try-v{height:auto;border-radius:12px}
-}
-@media (prefers-reduced-motion:reduce){
-  .try-knurl{transition:none}
+  .try-wheel{height:28px}
+  .try-num{line-height:28px}
 }
 
 /* ---------------------------------------------------------------- the legend: the names,
@@ -2282,3 +2280,127 @@ model-viewer.is-tried .hs{display:none}
 .rp .rp-links .links{margin-top:0}
 @media (max-width:1000px){.rp{--rp-cols:2}}
 @media (max-width:600px){.rp{--rp-cols:1}}
+
+/* ---- the figures of a research page (2026-12-11 evening, Federico: the schematics were
+   «banali, dozzinali, solo per riempire lo spazio» and did not match the scene above them; the
+   structure must be «ferrea, ordinata, uguale per tutti»). The whole rule is in
+   drafts/research/PAGE_CONTRACT.md; this is its stylesheet. Under the window and the one
+   pull quote, a research page has up to five sections, always in this order and under these
+   labels: Setup, Geometry, Procedure, Processing, Result (section.rp-sec, h2.rp-lbl). A
+   section without true material is left out, never filled. Each holds its figures in the
+   three columns of the page (.figs): a figure is one, two or three columns wide (.fig-1,
+   .fig-2, .fig-3: drawings of 320, 672 and 1024 units, one unit a pixel at 1280 px) and
+   three rows it shares with the figures beside it (subgrid): its title, its body, its
+   caption. The body is a drawing (svg.fg), or equations, a table, a screenshot of the real
+   application. A drawing is made of the marks below and of nothing else: one weight for the
+   outline of a part, one thinner for inner edges, dimensions, leaders and centre lines, one
+   for paths and flows; dashes only for what is hidden, an axis, or a thing that is planned
+   and not there; the accent only on the subject of the figure; labels of 12 units, notes of
+   11, never on a line. No panel, no frame, no rule, no number in a circle. Drawings of
+   parts come from the model itself (drafts/research/tools/fig_ortho.py) and the marks from
+   drafts/research/tools/fig_sch.py, so every page is drawn by one hand. ---- */
+:root{
+  --fg-u:clamp(1px,.7px + .0234375vw,1.15px);  /* a unit of a drawing: 1 px at 1280, 1.15 at 1920 */
+  --fg-fs:12px;                     /* a label, in units of the drawing */
+  --fg-fs-s:11px;                   /* a note, a unit, "not to scale" */
+  --fg-w-o:1.4;                     /* the outline of a part */
+  --fg-w-e:.8;                      /* an inner edge, a dimension, a leader, a centre line */
+  --fg-w-p:1.2;                     /* a path, a flow */
+}
+.rp .rp-sec{margin-top:var(--slot-2)}
+.rp .rp-sec > .rp-lbl{margin-bottom:0}
+.rp .figs{
+  display:grid;
+  grid-template-columns:repeat(var(--rp-cols),minmax(0,1fr));
+  gap:0 var(--slot);
+  align-items:stretch;
+  margin-top:calc(var(--sp-4) - var(--slot));
+}
+.rp .fig{
+  display:grid;
+  grid-row:span 3;
+  grid-template-rows:subgrid;
+  row-gap:0;
+  min-width:0;
+  margin:var(--slot) 0 0;
+}
+.rp .fig-2{grid-column:span 2}
+.rp .fig-3{grid-column:1 / -1}
+.fig > .fig-hd{grid-row:1;min-width:0}
+.fig > .fig-b{grid-row:2;min-width:0;margin-top:var(--sp-3)}
+.fig > .fig-c{grid-row:3}
+.fig-t{
+  margin:0;
+  font-size:var(--fs);
+  font-weight:var(--w-strong);
+  line-height:var(--lh);
+  color:var(--text-1);
+}
+/* the clip phase a figure of the procedure shows, with its play button (model-stage.js) */
+.fig-ph{
+  display:flex;
+  align-items:center;
+  gap:var(--sp-2);
+  min-height:var(--ct);
+  margin:0 0 var(--sp-1);
+  font-size:var(--fs-sm);
+  line-height:var(--lh);
+  color:var(--text-3);
+}
+.fig-ph .step-play{margin:0}
+.fig-c{
+  margin-top:var(--sp-3);
+  max-width:var(--prose);
+  font-size:var(--fs-sm);
+  line-height:var(--lh);
+  color:var(--text-3);
+}
+.fig-c b{font-weight:var(--w-strong);color:var(--text-1)}
+/* a drawing at its own size; a wide one never under four fifths of it: it scrolls in its box */
+.fig-b > svg.fg{display:block;width:100%;height:auto;overflow:visible}
+.fig-1 > .fig-b > svg.fg{max-width:calc(320 * var(--fg-u))}
+.fig-2 > .fig-b > svg.fg{max-width:calc(672 * var(--fg-u));min-width:538px}
+.fig-3 > .fig-b > svg.fg{max-width:calc(1024 * var(--fg-u));min-width:820px}
+.fig-2 > .fig-b,
+.fig-3 > .fig-b{overflow-x:auto;overflow-y:hidden}
+.fig-b > img{display:block;width:100%;height:auto;border-radius:var(--r-lg)}
+.fig-1 > .fig-b > img{max-width:calc(320 * var(--fg-u))}
+.fig-b > .eq,
+.fig-b > .eqs{margin:0}
+/* a table of a figure: columns of figures, no rule; the head a step fainter */
+.fig-tab{border-collapse:collapse;font-size:var(--fs-sm);line-height:var(--lh);color:var(--text-2)}
+.fig-tab th,
+.fig-tab td{padding:var(--sp-1) var(--sp-4) var(--sp-1) 0;text-align:left;font-weight:var(--w);vertical-align:baseline}
+.fig-tab thead th{font-size:var(--fs-xs);color:var(--text-4)}
+.fig-tab .n{text-align:right;font-variant-numeric:tabular-nums}
+.fig-tab b{font-weight:var(--w-strong);color:var(--text-1)}
+/* the marks of a drawing */
+.fg text{font-family:var(--font)}
+.fg-o,
+.fg-e,
+.fg-h,
+.fg-c,
+.fg-d,
+.fg-l,
+.fg-p,
+.fg-w{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fg-o{stroke:var(--text-2);stroke-width:var(--fg-w-o)}                            /* the outline of a part */
+.fg-e{stroke:var(--text-3);stroke-width:var(--fg-w-e)}                            /* an inner edge */
+.fg-h{stroke:var(--text-4);stroke-width:var(--fg-w-e);stroke-dasharray:3 2.5}     /* a hidden edge */
+.fg-c{stroke:var(--text-4);stroke-width:var(--fg-w-e);stroke-dasharray:10 2.5 2 2.5}  /* an axis, a centre line */
+.fg-d{stroke:var(--text-3);stroke-width:var(--fg-w-e)}                            /* a dimension and its two extension lines */
+.fg-l{stroke:var(--text-4);stroke-width:var(--fg-w-e)}                            /* a leader */
+.fg-p{stroke:var(--text-3);stroke-width:var(--fg-w-p);stroke-dasharray:5 3}       /* a path; what is planned, virtual, not there */
+.fg-w{stroke:var(--text-3);stroke-width:var(--fg-w-p)}                            /* a flow: data, a sequence */
+.fg-a{stroke:var(--accent)}                                                       /* any of them on the subject */
+.fg-m{fill:var(--surface-0);stroke:none}          /* the body of a part, in the page's fill: it covers what is behind */
+.fg-f1{fill:var(--control);stroke:none}           /* a block of a diagram, a body cut by a section */
+.fg-f2{fill:var(--control-hover);stroke:none}     /* a second one beside it */
+.fg-fa{fill:var(--accent-surface);stroke:none}    /* the same on the subject */
+.fg-fd{fill:var(--text-3);stroke:none}            /* an arrowhead, the dot of a leader, a point */
+.fg-fk{fill:var(--accent);stroke:none}            /* the same on the subject */
+.fg-t{fill:var(--text-2);font-size:var(--fg-fs)}                                   /* a name */
+.fg-s{fill:var(--text-3);font-size:var(--fg-fs-s)}                                 /* a note, a unit */
+.fg-n{fill:var(--text-1);font-size:var(--fg-fs);font-variant-numeric:tabular-nums} /* a figure: a dimension, a value */
+.fg-ta{fill:var(--accent-text);font-size:var(--fg-fs);font-weight:var(--w-strong)} /* the name or the figure of the subject */
+@media (max-width:1000px){.rp .fig-2{grid-column:1 / -1}}

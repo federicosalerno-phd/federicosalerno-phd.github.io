@@ -1490,8 +1490,9 @@
       playing: function () { return playing; }
     };
 
-    /* PLAY A PART (2026-12-10). A card of the stages under the window that names stages of
-       this clip, data-phase="Registration|Alignment", gets a play button beside its number: it
+    /* PLAY A PART (2026-12-10). A card of the stages under the window (.step, its head .step-n)
+       or a figure of the procedure (.fig, its head .fig-ph: PAGE_CONTRACT.md) that names stages of
+       this clip, data-phase="Registration|Alignment", gets a play button beside its label: it
        plays those stages in the scene, from the start of the first to the start of the stage
        after the last, and stops there. The window is brought into view first if it is not,
        in one jump: nothing scrolls smoothly on this site. */
@@ -1522,10 +1523,10 @@
     }
     var feature = win.closest ? win.closest('.feature') : null;
     if (feature && phases.length && !win.closest('.sub')) {
-      Array.prototype.forEach.call(feature.querySelectorAll('.step[data-phase]'), function (card) {
+      Array.prototype.forEach.call(feature.querySelectorAll('.step[data-phase], .fig[data-phase]'), function (card) {
         var names = card.getAttribute('data-phase').split('|');
         var known = names.filter(function (n) { return phases.some(function (row) { return row[1] === n; }); });
-        var head = card.querySelector('.step-n');
+        var head = card.querySelector('.step-n, .fig-ph');
         if (!known.length || !head || head.querySelector('.step-play')) return;
         var b = document.createElement('button');
         b.type = 'button';
@@ -3161,14 +3162,16 @@
    into the nodes just before the scene is drawn, on top of what the element's own animation
    wrote (an Explode moves the parts by translation only, so the two add up).
    THE CONTROLS go in the chip column of the window (.mv-parts), under their own .parts-t: for
-   each input its name, a step down, the value (a field: clicks, or degrees of turn), a step
-   up, a row that block 13 turns into a thumbwheel (the field carries data-per-px and
-   data-key-step for it, and its min and max follow the stops); then the readout (each stroke from the planned setting, then the slot against the
-   planned plane: offset along its normal in mm, tilt in degrees) and Reset, which goes back
-   to the planned setting. A drag up or down on a part that turns works its input, the camera
-   stays; a press without a drag is a click as usual. Every change is eased (a critically
-   damped spring, at most one turn a second of the part, so a value changed in flight goes
-   on from the speed it has), never a jump; asked for reduced motion, it is set at once.
+   each input its name and a row of block 13 (the field holds clicks, or degrees of turn; its
+   min and max follow the stops): a wheel, or − value + when the set or the script says
+   "control": "step". "unit" may give "step" (units for a ridge of the wheel or a press: 1 for
+   clicks, 15 for degrees) and "fine" (the finest change of a drag: 1). Then the readout (each
+   stroke from the planned setting, then the slot against the planned plane: offset along its
+   normal in mm, tilt in degrees) and Reset, which goes back to the planned setting. A drag up
+   or down on a part that turns works its input, the camera stays; a press without a drag is
+   a click as usual. NO INERTIA (2026-12-11 evening, Federico: «non devono andare avanti per
+   inerzia»): a change is written into the nodes and the readout in the call that brings it,
+   and the scene is drawn in that frame; nothing follows, eases or settles afterwards.
    Without the scene symbol, or without the nodes, the controls are not shown.
    THE LOOK of the controls (.try, .try-hint, .try-n, .try-row, .try-step, .try-v, .try-out and
    .try .mv-part) is in /assets/css/slant.css (2026-12-11), so a page that builds the same controls
@@ -3182,9 +3185,7 @@
     return null;
   }
   function clean(name) { return String(name).replace(/\s/g, '_').replace(/[\[\]\.:\/]/g, ''); }
-  var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var W0 = 14;            /* the spring, rad/s: about a third of a second to settle */
-  var DRAG_PX = 10;       /* a drag of this many pixels is one step */
+  var DRAG_PX = 10;       /* a drag of this many pixels on a part is one step */
 
   Array.prototype.forEach.call(document.querySelectorAll('script.try-controls'), function (el) {
     var spec;
@@ -3203,9 +3204,9 @@
     col.appendChild(title);
     col.appendChild(box);
 
-    var sc = null, V = null, Q = null, setName = null, raf = 0, last = 0, rows = [], out = null, stopNote = null;
+    var sc = null, V = null, Q = null, setName = null, rows = [], out = null, stopNote = null;
     var base = {};          /* node name -> {node, p, q: as loaded, mix: what the animation last wrote, w: what we wrote} */
-    var state = {};         /* set name -> {u: units now, v: units/s, goal: units} */
+    var state = {};         /* set name -> {u: units now, goal: the same (one value, no follower)} */
     var hooked = false;
 
     function units(set, i, mm) { return (mm - set.unit.zero_mm[i]) / set.unit.mm; }
@@ -3249,12 +3250,16 @@
       L.why = [g <= lo ? wl : null, g >= hi ? wh : null];
       return L;
     }
-    function stepOf(set) { return set.unit.name === 'click' ? 1 : 30; }
-    function vmax(set) { return 360 / (set.unit.deg || 1); }      /* one turn a second */
+    function isStep(set) { return (set.control || spec.control) === 'step'; }
+    /* units for a press of − or +, a ridge of the wheel, 10 px of drag on the part */
+    function stepOf(set) {
+      if (set.unit.step > 0) return set.unit.step;
+      return set.unit.name === 'click' ? 1 : isStep(set) ? 30 : 15;
+    }
     function stateOf(name) {
       if (!state[name]) {
         var s0 = spec.sets[name].unit.start.slice();
-        state[name] = { u: s0.slice(), v: [0, 0, 0], goal: s0.slice() };
+        state[name] = { u: s0.slice(), goal: s0.slice() };
       }
       return state[name];
     }
@@ -3345,31 +3350,13 @@
       if (sc && sc.queueRender) sc.queueRender();
       readout();
     }
-    function tick(now) {
-      raf = 0;
-      if (!setName) return;
-      var set = spec.sets[setName], st = stateOf(setName), VM = vmax(set);
-      var dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60, moving = false;
-      last = now;
-      for (var i = 0; i < 3; i++) {
-        var d = st.goal[i] - st.u[i];
-        if (REDUCED || (Math.abs(d) < 2e-3 && Math.abs(st.v[i]) < 2e-2)) { st.u[i] = st.goal[i]; st.v[i] = 0; continue; }
-        st.v[i] += (W0 * W0 * d - 2 * W0 * st.v[i]) * dt;
-        st.v[i] = Math.max(-VM, Math.min(VM, st.v[i]));
-        st.u[i] += st.v[i] * dt;
-        moving = true;
-      }
-      draw();
-      if (moving) raf = window.requestAnimationFrame(tick);
-      else last = 0;
-    }
-    function run() { if (!raf) { last = 0; raf = window.requestAnimationFrame(tick); } }
+    /* a new value of input i: the nodes, the readout and the draw, in this call */
     function setGoal(i, u) {
       if (!setName) return;
       var set = spec.sets[setName], st = stateOf(setName), lim = limits(set, i);
-      st.goal[i] = Math.max(lim[0], Math.min(lim[1], u));
+      st.goal[i] = st.u[i] = Math.max(lim[0], Math.min(lim[1], u));
       fields();
-      run();
+      draw();
     }
     function fields() {
       if (!setName) return;
@@ -3382,8 +3369,7 @@
         r.field.max = String(lim[1]);
         r.field.setAttribute('aria-label', set.inputs[i].name + ', ' + (set.unit.name === 'click' ? 'clicks' : 'degrees') +
           ' from the planned setting, ' + lim[0] + ' to ' + lim[1]);
-        r.down.disabled = g <= lim[0];
-        r.up.disabled = g >= lim[1];
+        if (r.down) { r.down.disabled = g <= lim[0]; r.up.disabled = g >= lim[1]; }
       });
     }
     function build() {
@@ -3404,8 +3390,9 @@
         var name = document.createElement('span');
         name.className = 'try-n';
         name.textContent = inp.name + ', ' + word;
-        var row = document.createElement('div');
+        var row = document.createElement('div'), wheel = !isStep(set);
         row.className = 'try-row';
+        row.setAttribute('data-control', wheel ? 'wheel' : 'step');
         function stepper(sign) {
           var b = document.createElement('button');
           b.type = 'button';
@@ -3415,18 +3402,20 @@
           b.addEventListener('click', function () { setGoal(i, Math.round(stateOf(setName).goal[i]) + sign * stepOf(set)); });
           return b;
         }
-        var down = stepper(-1), up = stepper(1);
+        var down = wheel ? null : stepper(-1), up = wheel ? null : stepper(1);
         var field = document.createElement('input');
         field.type = 'number';
         field.className = 'try-v';
-        field.step = click ? '1' : 'any';
+        field.step = String(stepOf(set));
         field.min = String(lim[0]);
         field.max = String(lim[1]);
         field.setAttribute('inputmode', click ? 'numeric' : 'decimal');
-        /* the thumbwheel (block 13): a click every 8 px of drag, or 3 degrees a pixel (a turn in 120 px);
-           an arrow key is a step, as the buttons */
-        field.setAttribute('data-per-px', click ? '0.125' : '3');
-        field.setAttribute('data-key-step', String(stepOf(set)));
+        /* block 13: a ridge of the wheel is a step; a wheel that clicks moves by whole clicks, a
+           screw by whole degrees */
+        field.setAttribute('data-fine', String(set.unit.fine > 0 ? set.unit.fine : 1));
+        field.setAttribute('data-digits', '0');
+        field.setAttribute('data-sign', 'always');
+        field.setAttribute('data-home', '0');
         field.setAttribute('aria-label', inp.name + ', ' + word + ' from the planned setting, ' + lim[0] + ' to ' + lim[1]);
         field.addEventListener('change', function () {
           var v = parseFloat(field.value);
@@ -3435,9 +3424,9 @@
         });
         field.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') field.blur(); });
         field.addEventListener('blur', fields);
-        row.appendChild(down);
+        if (down) row.appendChild(down);
         row.appendChild(field);
-        row.appendChild(up);
+        if (up) row.appendChild(up);
         box.appendChild(name);
         box.appendChild(row);
         rows.push({ field: field, down: down, up: up });
@@ -3446,11 +3435,6 @@
       out.className = 'try-out';
       out.setAttribute('role', 'status');
       box.appendChild(out);
-      stopNote = document.createElement('div');
-      stopNote.className = 'try-stop';
-      stopNote.setAttribute('role', 'status');
-      stopNote.hidden = true;
-      box.appendChild(stopNote);
       var reset = document.createElement('button');
       reset.type = 'button';
       reset.className = 'mv-part';
@@ -3458,11 +3442,18 @@
       reset.setAttribute('aria-pressed', 'false');
       reset.setAttribute('aria-label', 'Back to the planned setting');
       reset.addEventListener('click', function () {
-        for (var i = 0; i < 3; i++) stateOf(setName).goal[i] = 0;
+        var st = stateOf(setName);
+        for (var i = 0; i < 3; i++) st.goal[i] = st.u[i] = 0;
         fields();
-        run();
+        draw();
       });
       box.appendChild(reset);
+      /* the stops, in words, at the foot: nothing moves when the note comes and goes */
+      stopNote = document.createElement('div');
+      stopNote.className = 'try-stop';
+      stopNote.setAttribute('role', 'status');
+      stopNote.hidden = true;
+      box.appendChild(stopNote);
       fields();
       readout();
     }
@@ -3629,264 +3620,387 @@
   });
 })();
 
-/* ---- 13. THE THUMBWHEEL (2026-12-11, Federico: «rotella al posto di − e +»). Every row of a
-   try, whoever built it (block 11, or a script of the page: a .try-row with a .try-step down,
-   the value in a .try-v field and a .try-step up), becomes a thumbwheel: a knurled wheel seen
-   edge on that fills the row, the value on a small pill over its middle. It is worked by
-   - a drag sideways on it (mouse, pen or finger; a finger that goes up or down scrolls the page),
-   - the mouse wheel or a swipe of the trackpad over it (not while the page is being scrolled,
-     nor in the first 250 ms after the pointer came over it, unless it has the focus),
-   - the arrow keys when it has the focus (Shift: ten steps; Page Up and Down: ten steps; Home
-     and End: the two ends; Enter: type a number),
-   and a click on the value still lets one type a number. What it does is what the row did:
-   for a field of numbers with a min and a max it writes the new value in the field and sends
-   "change" (once a frame at most), and the script of the page clamps, rounds or refuses it as
-   before; for any other field it presses the step buttons, which stay in the row, hidden. So
-   a page needs no change. Optional attributes of the field:
-     data-per-px    units of the field for a pixel of drag (else its step for 8 px, else a 400th
-                    of its range);
-     data-key-step  units for an arrow key (else its step, else 8 pixels of drag);
-     data-digits    decimals shown on the wheel (else none: a whole number).
-   The wheel shows the value on a pill of its own, .try-num, with those digits, an English point
-   and a true minus, whatever the field holds inside (a continuous value, tenths) and whatever
-   the language of the browser (Chrome writes a number field with a comma in Italy); the field
-   itself shows only while a number is typed into it. Every write of the page into the field
-   (field.value = ...) reaches the pill at once.
-   min and max may change while it is worked (the stops of block 11 move with the other
-   inputs): they are read at every move. The knurl moves with the value, eased, so it stops
-   where the value stops. A disabled field makes the wheel inert. role slider, its value, range
-   and label read from the field. */
+/* ---- 13. THE CONTROLS OF A TRY (2026-12-11 evening, Federico: the wheel of the morning was «un
+   mix mascherato di slider», and «nessuna isteresi e nessuna inerzia fra il comando e il
+   modello»). A row of a try, whoever built it (block 11, or the script of a page), is
+       <div class="try-row" data-control="wheel|step"><input class="try-v" type="number" ...></div>
+   The field carries the value and is not shown: min, max, value, disabled, and
+     step            what one ridge of the wheel, one press of − or +, one arrow key and one notch
+                     of the mouse wheel are worth (data-step when the field keeps step="any");
+     data-fine       the finest change of a drag on the wheel (default a tenth of the step; the
+                     step itself for a wheel that clicks); Shift makes a drag ten times slower
+                     and an arrow key or a notch one fine change;
+     data-digits     decimals shown (default those of the fine change, or of the step);
+     data-unit       a symbol written after the value: mm, °, %; a longer unit stays in the name;
+     data-sign       "always": a plus before a positive value;
+     data-home       where a double click on the wheel goes back to (default the value the row
+                     was made with);
+     data-stop-min, data-stop-max   what holds the value at that end, in words: shown while the
+                     value is there, in one note at the foot of the try (.try-stop), after the
+                     actions, so nothing moves when it comes and goes.
+   THE WHEEL (data-control="wheel"): a short window on a knurled cylinder seen edge on. The
+   ridges are drawn where a cylinder has them, x = R sin(angle), closer and thinner toward the
+   two sides, and they turn with the value, one ridge a step, every fifth one lighter so that a
+   single step is seen. No cursor travels, no bar fills, no end is drawn. It is worked by a drag
+   along it (pointer capture, a fixed gain: the ridge under the hand stays under the hand), the
+   mouse wheel and the arrow keys (a step each; Page Up and Down ten), Home and End (the two
+   ends), a double click (home). At an end it stops dead. Only a continuous, fine setting of a
+   real quantity is a wheel.
+   THE STEPPER (data-control="step", and every row without the attribute): − value +, a step a
+   press, repeated while the button is held. A row that brings its own two .try-step buttons
+   keeps them and their listeners (the pages written before this block): the block only
+   repeats their click while they are held.
+   NO INERTIA: the value is written in the field inside the event, and "input" and "change"
+   leave at once, in that call; the ridges and the figures are redrawn in the same call. A page
+   answers "change" by setting its nodes and asking for a render in that same call, never
+   through a spring, an ease or a follower; when it writes the field itself (field.value = x,
+   min, max, disabled) the row follows in that call too. Nothing moves after the hand stops.
+   window.tryControls.scan(root) makes the rows of a root that is not a chip column. */
 (function () {
-  var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var PERIOD = 5;           /* px between two ridges of the knurl (as in slant.css) */
-  var PX_STEP = 12;         /* px of drag for a press of a step button */
-  var HOVER_MS = 250;       /* a wheel rolled over it before this, after the pointer came in, scrolls the page */
-  var SCROLL_MS = 400;      /* nor while the page is scrolling */
+  var PITCH = 5;            /* px between two ridges in the middle of the wheel: a ridge, a step */
+  var MARK = 5;             /* every fifth ridge is the lighter one */
+  var HOLD_MS = 380;        /* a button held this long starts to repeat */
+  var REPEAT_MS = 70;       /* then a step every this long */
+  var NOTCH = 100;          /* what a notch of a mouse wheel scrolls, px: a step */
+  var HOVER_MS = 250;       /* a mouse wheel rolled sooner than this after the pointer came in scrolls the page */
+  var SCROLL_MS = 400;      /* and so does one rolled while the page is scrolling */
+  var HALF = Math.PI / 2;
+  var WATCH = ['min', 'max', 'step', 'disabled', 'aria-label', 'data-step', 'data-fine', 'data-digits',
+    'data-unit', 'data-sign', 'data-stop-min', 'data-stop-max'];
+  var VAL = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
   var lastScroll = 0;
   window.addEventListener('scroll', function () { lastScroll = performance.now(); }, { passive: true, capture: true });
   function num(x) { var v = parseFloat(x); return isFinite(v) ? v : null; }
-  function upgrade(row) {
-    if (row.__wheel) return;
-    var st = row.querySelectorAll('.try-step'), field = row.querySelector('.try-v');
-    if (st.length < 2 || !field) return;
-    row.__wheel = true;
-    var down = st[0], up = st[st.length - 1];
-    var wheel = document.createElement('div'), knurl = document.createElement('span');
-    wheel.className = 'try-wheel';
-    knurl.className = 'try-knurl';
-    wheel.appendChild(knurl);
-    wheel.tabIndex = 0;
-    wheel.setAttribute('role', 'slider');
-    wheel.setAttribute('aria-orientation', 'horizontal');
-    row.insertBefore(wheel, row.firstChild);
-    var pill = document.createElement('span');
-    pill.className = 'try-num';
-    pill.setAttribute('aria-hidden', 'true');
-    row.insertBefore(pill, field);
-    row.classList.add('is-wheel');
-    field.tabIndex = -1;                    /* the wheel takes the focus; a click on the value gives it to the field */
+  function decimals(q) {
+    var s = String(+Number(q).toFixed(6)), i = s.indexOf('.');
+    return i < 0 ? 0 : Math.min(6, s.length - i - 1);
+  }
+  function snap(v, q) { return Math.round(v / q) * q; }
+  /* the stops of the rows of one try, in one note at its foot */
+  function stops(row, text) {
+    var box = row.closest ? row.closest('.try') : null;
+    if (!box) return;
+    var el = box.__stop;
+    if (!el) {
+      el = box.__stop = document.createElement('span');
+      el.className = 'try-stop';
+      el.setAttribute('role', 'status');
+      box.__stops = [];
+    }
+    if (el.parentNode !== box || el.nextSibling) box.appendChild(el);
+    var list = box.__stops, i, hit = false, all = [];
+    for (i = 0; i < list.length; i++) if (list[i].row === row) { list[i].text = text; hit = true; }
+    if (!hit) list.push({ row: row, text: text });
+    for (i = 0; i < list.length; i++) if (list[i].text && list[i].row.isConnected !== false) all.push(list[i].text + '.');
+    var t = all.join(' ');
+    if (el.textContent !== t) el.textContent = t;
+  }
 
-    function numeric() {
-      return field.type === 'number' && num(field.min) !== null && num(field.max) !== null && num(field.max) >= num(field.min);
-    }
-    function perPx() {
-      var d = num(field.getAttribute('data-per-px'));
-      if (d) return d;
-      var s = num(field.step);
-      if (s) return s / 8;
-      return Math.max(1e-6, (num(field.max) - num(field.min)) / 400);
-    }
-    function quantum() {
-      var s = num(field.step);
-      if (s) return s;
-      return Math.pow(10, Math.floor(Math.log(perPx()) / Math.LN10));
-    }
-    function keyStep() {
-      var k = num(field.getAttribute('data-key-step'));
-      if (k) return k;
-      var s = num(field.step);
-      if (s) return s;
-      return Math.max(1, Math.round(perPx() * 8 / quantum())) * quantum();
-    }
-    function value() { return num(field.value); }
+  function upgrade(row) {
+    if (row.__try) return;
+    var field = row.querySelector('.try-v');
+    if (!field) return;
+    row.__try = true;
+    var isWheel = row.getAttribute('data-control') === 'wheel';
+    var old = row.querySelectorAll('.try-step');
+    var down = old.length > 1 ? old[0] : null, up = old.length > 1 ? old[old.length - 1] : null;
+    var own = !down;                          /* the buttons are made here */
+    var out = document.createElement('output'), figs = document.createTextNode(''), unit = document.createElement('span');
+    out.className = 'try-num';
+    unit.className = 'try-u';
+    out.appendChild(figs);
+    out.appendChild(unit);
+    var wheel = null, ribs = [], R = 0, dth = 0, res = 0, note = null, drag = null;
+
+    function raw() { return VAL && VAL.get ? VAL.get.call(field) : field.value; }
+    function setRaw(x) { if (VAL && VAL.set) VAL.set.call(field, x); else field.value = x; }
+    function lo() { return num(field.min); }
+    function hi() { return num(field.max); }
+    function clamp(v) { return Math.max(lo(), Math.min(hi(), v)); }
+    function numeric() { return field.type === 'number' && lo() !== null && hi() !== null && hi() >= lo(); }
     function off() { return field.disabled; }
-    /* the value as the wheel shows it: the digits of the field, a point, a minus sign */
-    function text() {
-      var v = pend != null ? pend : value();
-      if (field.type !== 'number' || v === null) return field.value;
-      var d = num(field.getAttribute('data-digits')), t;
-      d = d === null ? 0 : Math.max(0, Math.min(6, Math.round(d)));
-      t = Math.abs(v).toFixed(d);
-      return (v < 0 && Number(t) !== 0 ? '\u2212' : '') + t;
+    function value() { return num(raw()); }
+    function stepOf() {
+      var s = num(field.getAttribute('data-step')) || num(field.step) || num(field.getAttribute('data-key-step'));
+      return s && s > 0 ? s : Math.max(1e-6, (hi() - lo()) / 100);
     }
-    /* a page writes the field when it likes (its goal every frame, Reset): the pill follows */
-    var VAL = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    function fineOf() {
+      var f = num(field.getAttribute('data-fine'));
+      if (f && f > 0) return f;
+      return isWheel ? stepOf() / 10 : stepOf();
+    }
+    function digits() {
+      var d = num(field.getAttribute('data-digits'));
+      if (d !== null) return Math.max(0, Math.min(6, Math.round(d)));
+      return own || isWheel ? decimals(isWheel ? fineOf() : stepOf()) : 0;
+    }
+    /* the value as the row shows it: its digits, an English point, a true minus */
+    function text() {
+      var v = value();
+      if (field.type !== 'number' || v === null) return raw();
+      var t = Math.abs(v).toFixed(digits()), zero = Number(t) === 0;
+      if (v < 0 && !zero) return '−' + t;
+      return (v > 0 && !zero && field.getAttribute('data-sign') === 'always' ? '+' : '') + t;
+    }
+    /* the ridges, where the cylinder has them for the value and for what the hand holds of the next change */
+    function turn() {
+      if (!ribs.length) return;
+      var v = value(), ph = (v === null ? 0 : v / stepOf()) + res;
+      var k0 = Math.ceil(ph - HALF / dth + 1e-9);
+      for (var j = 0; j < ribs.length; j++) {
+        var k = k0 + j, th = (k - ph) * dth, el = ribs[j], c = Math.cos(th);
+        if (th >= HALF || c < 0.03) {
+          if (el.__o !== 0) { el.__o = 0; el.style.opacity = '0'; }
+          continue;
+        }
+        el.__o = 1;
+        el.style.transform = 'translate3d(' + (R - R * Math.sin(th)).toFixed(2) + 'px,0,0) scaleX(' + c.toFixed(3) + ')';
+        el.style.opacity = c.toFixed(3);
+        var mark = ((k % MARK) + MARK) % MARK === 0;
+        if (el.__m !== mark) { el.__m = mark; el.classList.toggle('is-mark', mark); }
+      }
+    }
+    function measure() {
+      var w = wheel.clientWidth;
+      if (!w) return false;
+      R = w / 2;
+      dth = PITCH / R;
+      var n = Math.ceil(Math.PI / dth) + 1;
+      while (ribs.length < n) {
+        var s = document.createElement('span');
+        s.className = 'try-rib';
+        wheel.appendChild(s);
+        ribs.push(s);
+      }
+      while (ribs.length > n) wheel.removeChild(ribs.pop());
+      return true;
+    }
+    /* everything the row shows, from the field as it is now */
+    function sync() {
+      var tx = text(), u = field.getAttribute('data-unit') || '', v = value(), o = off(), n = numeric();
+      var atLo = n && v !== null && v <= lo() + 1e-9, atHi = n && v !== null && v >= hi() - 1e-9;
+      if (figs.nodeValue !== tx) figs.nodeValue = tx;
+      if (unit.textContent !== u) {
+        unit.textContent = u;
+        unit.classList.toggle('is-tight', u === '°' || u === '%' || u === '');
+      }
+      if (row.classList.contains('is-off') !== o) row.classList.toggle('is-off', o);
+      if (own && down) { down.disabled = o || atLo; up.disabled = o || atHi; }
+      var label = field.getAttribute('aria-label') || '';
+      if (wheel) {
+        if (n) {
+          wheel.setAttribute('aria-valuemin', String(lo()));
+          wheel.setAttribute('aria-valuemax', String(hi()));
+          if (v !== null) wheel.setAttribute('aria-valuenow', String(v));
+        }
+        wheel.setAttribute('aria-valuetext', tx + (u ? ' ' + u : ''));
+        if (label) wheel.setAttribute('aria-label', label);
+        if (o) wheel.setAttribute('aria-disabled', 'true'); else wheel.removeAttribute('aria-disabled');
+        turn();
+      } else if (label) {
+        out.setAttribute('aria-label', label + ': ' + tx + (u ? ' ' + u : ''));
+      }
+      var sMin = field.getAttribute('data-stop-min'), sMax = field.getAttribute('data-stop-max');
+      if (sMin !== null || sMax !== null || note !== null) {
+        var s = atLo && sMin ? sMin : atHi && sMax ? sMax : '';
+        if (s !== note) { note = s; stops(row, s); }
+      }
+    }
+    /* a new value: the field, the row, then the page, all in this call */
+    function put(v) {
+      if (off() || !numeric()) return false;
+      v = clamp(v);
+      var v0 = value();
+      if (v0 !== null && Math.abs(v - v0) < 1e-9) return false;
+      setRaw(String(+v.toFixed(6)));
+      sync();
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+      return true;
+    }
+    function stepBy(n, fine) {
+      if (off() || !numeric()) return;
+      var v0 = value();
+      if (v0 === null) v0 = clamp(0);
+      res = 0;
+      put(snap(v0 + n * (fine ? fineOf() : stepOf()), fineOf()));
+    }
+
+    /* the page writes the field when it likes (a clamp, a reset): the row follows in that call */
     if (VAL && VAL.get && VAL.set) {
       try {
         Object.defineProperty(field, 'value', {
           configurable: true,
           get: function () { return VAL.get.call(field); },
-          set: function (x) { VAL.set.call(field, x); if (pill) { pill.textContent = text(); live(); } }
+          set: function (x) { VAL.set.call(field, x); sync(); }
         });
-      } catch (e) { /* the pill then follows at the next move */ }
+      } catch (e) { /* the row then follows at its next change */ }
     }
-    var acc = 0, pend = null, pendTxt = '', sent = 0, ph = 0, shown = 0, raf = 0, wake = 0, lastT = 0;
-    /* the value goes in again just before "change": a page that redraws its field every frame
-       (the goal it holds) would otherwise send its own value back */
-    function send() {
-      sent = 0;
-      if (pend === null) return;
-      field.value = pendTxt;
-      pend = null;
-      field.dispatchEvent(new Event('change', { bubbles: true }));
+    if (window.MutationObserver) {
+      new MutationObserver(sync).observe(field, { attributes: true, attributeFilter: WATCH });
     }
-    function put(v) {
-      var q = quantum(), dec = Math.max(0, Math.min(6, -Math.floor(Math.log(q) / Math.LN10 + 1e-9)));
-      pend = v;
-      pendTxt = field.value = v.toFixed(dec);
-      if (!sent) { sent = 1; window.requestAnimationFrame(send); }
+
+    /* a button held repeats its own click; the click the release sends was done at the press */
+    function hold(b) {
+      var t1 = 0, t2 = 0, swallow = false;
+      function fire() { if (b.disabled) stop(); else b.click(); }
+      function stop() {
+        window.clearTimeout(t1);
+        window.clearInterval(t2);
+        t1 = t2 = 0;
+        window.removeEventListener('pointerup', release, true);
+        window.removeEventListener('pointercancel', release, true);
+      }
+      function release() { stop(); window.setTimeout(function () { swallow = false; }, 0); }
+      b.addEventListener('pointerdown', function (ev) {
+        if (ev.button !== 0 || b.disabled || t1 || t2) return;
+        var touch = ev.pointerType === 'touch';       /* a finger may be scrolling: its first step waits for the click */
+        if (!touch) { swallow = true; fire(); }
+        t1 = window.setTimeout(function () {
+          t1 = 0;
+          swallow = true;
+          if (touch) fire();
+          t2 = window.setInterval(fire, REPEAT_MS);
+        }, HOLD_MS);
+        window.addEventListener('pointerup', release, true);
+        window.addEventListener('pointercancel', release, true);
+      });
+      row.addEventListener('click', function (ev) {
+        if (swallow && ev.isTrusted && (ev.target === b || b.contains(ev.target))) { ev.stopPropagation(); ev.preventDefault(); }
+      }, true);
     }
-    /* move by dpx pixels of drag; the part that moved the value turns the knurl */
-    function move(dpx) {
-      if (!dpx || off()) return;
-      if (numeric()) {
-        var p = perPx(), q = quantum(), lo = num(field.min), hi = num(field.max);
-        var v0 = pend !== null ? pend : value();
-        if (v0 === null) v0 = Math.max(lo, Math.min(hi, 0));
-        acc += dpx * p;
-        var whole = (acc < 0 ? Math.ceil(acc / q - 1e-9) : Math.floor(acc / q + 1e-9)) * q;
-        if (!whole) return;
-        var v = Math.max(lo, Math.min(hi, v0 + whole));
-        acc = v === v0 + whole ? acc - whole : 0;         /* at an end, nothing is kept for later */
-        v = Math.round(v / q) * q;
-        if (v !== v0) put(v);
-      } else {
-        acc += dpx;
-        while (Math.abs(acc) >= PX_STEP) {
-          var b = acc > 0 ? up : down;
-          if (b.disabled) { acc = 0; break; }
-          b.click();
-          ph += acc > 0 ? PX_STEP : -PX_STEP;
-          acc -= acc > 0 ? PX_STEP : -PX_STEP;
+    function button(sign) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'try-step';
+      b.textContent = sign < 0 ? '−' : '+';
+      b.addEventListener('click', function (ev) { stepBy(sign, ev.shiftKey); });
+      return b;
+    }
+
+    row.classList.add('is-ctl');
+    if (isWheel) {
+      wheel = document.createElement('div');
+      wheel.className = 'try-wheel';
+      wheel.tabIndex = 0;
+      wheel.setAttribute('role', 'slider');
+      wheel.setAttribute('aria-orientation', 'horizontal');
+      out.setAttribute('aria-hidden', 'true');
+      if (down) down.hidden = up.hidden = true;
+      row.classList.add('is-wheel');
+      row.insertBefore(wheel, row.firstChild);
+      row.insertBefore(out, wheel.nextSibling);
+    } else {
+      if (own) {
+        down = button(-1);
+        up = button(1);
+        row.insertBefore(down, row.firstChild);
+        row.appendChild(up);
+      }
+      row.insertBefore(out, down.nextSibling);
+      hold(down);
+      hold(up);
+    }
+    var first = value(), rest = first === null ? null : first;
+    function home() {
+      var h = num(field.getAttribute('data-home'));
+      return h !== null ? h : rest;
+    }
+    function label() {
+      /* the buttons made here are named after the field */
+      var name = field.getAttribute('aria-label') || '';
+      if (own && down && name) { down.setAttribute('aria-label', name + ', down'); up.setAttribute('aria-label', name + ', up'); }
+    }
+    label();
+
+    if (wheel) {
+      /* a drag along the wheel: the value under the hand, kept between the two ends */
+      wheel.addEventListener('pointerdown', function (ev) {
+        if (ev.button !== 0 || off() || !numeric()) return;
+        var v = value();
+        /* the press focuses the wheel as any press does: no ring from the mouse, the keys work after it */
+        drag = { id: ev.pointerId, x: ev.clientX, pos: v === null ? clamp(0) : v, moved: false };
+        try { wheel.setPointerCapture(ev.pointerId); } catch (e) { /* an old browser */ }
+      });
+      wheel.addEventListener('pointermove', function (ev) {
+        if (!drag || ev.pointerId !== drag.id) return;
+        var dx = ev.clientX - drag.x;
+        if (!dx) return;
+        drag.x = ev.clientX;
+        if (!drag.moved) { drag.moved = true; row.classList.add('is-turning'); }
+        var s = stepOf();
+        drag.pos = clamp(drag.pos + dx / PITCH * s * (ev.shiftKey ? 0.1 : 1));
+        var v = clamp(snap(drag.pos, fineOf()));
+        res = (drag.pos - v) / s;
+        if (put(v)) {
+          /* the page may have refused it (a stop that moved): the hand holds what the field holds */
+          var got = value();
+          if (got !== null && Math.abs(got - v) > 1e-9) drag.pos = clamp(got);
+          else return;
         }
-      }
-      live();
-    }
-    function steps(n) {
-      if (off()) return;
-      if (numeric()) {
-        acc = 0;
-        move(n * keyStep() / perPx());
-      } else {
-        for (var i = 0; i < Math.abs(n); i++) {
-          var b = n > 0 ? up : down;
-          if (b.disabled) break;
-          b.click();
-          ph += n > 0 ? PX_STEP : -PX_STEP;
-        }
-        live();
-      }
-    }
-    /* the knurl and the slider attributes follow the value, eased (the page may change it: Reset, a typed number) */
-    function frame(now) {
-      raf = 0;
-      var dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 1 / 60;
-      lastT = now;
-      if (numeric()) {
-        var v = pend !== null ? pend : value();
-        if (v !== null) ph = v / perPx();
-        wheel.setAttribute('aria-valuemin', field.min);
-        wheel.setAttribute('aria-valuemax', field.max);
-        if (v !== null) wheel.setAttribute('aria-valuenow', String(v));
-      }
-      var tx = text();
-      if (pill.textContent !== tx) pill.textContent = tx;
-      wheel.setAttribute('aria-valuetext', tx);
-      wheel.setAttribute('aria-label', field.getAttribute('aria-label') || 'Value');
-      if (off()) { wheel.setAttribute('aria-disabled', 'true'); row.classList.add('is-off'); }
-      else { wheel.removeAttribute('aria-disabled'); row.classList.remove('is-off'); }
-      var d = ph - shown;
-      shown = REDUCED || Math.abs(d) < 0.05 || Math.abs(d) > 400 ? ph : shown + d * Math.min(1, dt * 30);
-      var x = ((shown % PERIOD) + PERIOD) % PERIOD - PERIOD;
-      knurl.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
-      if (Math.abs(ph - shown) > 0.01 || now < wake) raf = window.requestAnimationFrame(frame);
-      else lastT = 0;
-    }
-    function live(ms) {
-      wake = Math.max(wake, performance.now() + (ms || 600));
-      if (!raf) raf = window.requestAnimationFrame(frame);
-    }
-
-    /* drag: the pointer is captured; a press that does not move is a click (on the value: type a number) */
-    var drag = null;
-    wheel.addEventListener('pointerdown', function (ev) {
-      if (ev.button !== 0 || document.activeElement === field || off()) return;
-      drag = { id: ev.pointerId, x: ev.clientX, moved: false, touch: ev.pointerType === 'touch' };
-      acc = 0;
-      if (!drag.touch) { ev.preventDefault(); wheel.focus({ preventScroll: true }); }
-      try { wheel.setPointerCapture(ev.pointerId); } catch (e) { /* an old browser */ }
-    });
-    wheel.addEventListener('pointermove', function (ev) {
-      if (!drag || ev.pointerId !== drag.id) return;
-      var dx = ev.clientX - drag.x;
-      if (!drag.moved && Math.abs(dx) < 3) return;
-      drag.moved = true;
-      row.classList.add('is-turning');
-      drag.x = ev.clientX;
-      move(dx);
-    });
-    function end(ev) {
-      if (!drag || ev.pointerId !== drag.id) return;
-      var click = !drag.moved;
-      drag = null;
-      row.classList.remove('is-turning');
-      try { wheel.releasePointerCapture(ev.pointerId); } catch (e) { /* already */ }
-      if (click && ev.type === 'pointerup') {
-        var r = field.getBoundingClientRect();
-        if (ev.clientX >= r.left - 4 && ev.clientX <= r.right + 4) edit();
-      }
-    }
-    function edit() { field.tabIndex = 0; field.focus(); if (field.select) field.select(); }
-    wheel.addEventListener('pointerup', end);
-    wheel.addEventListener('pointercancel', end);
-    field.addEventListener('blur', function () { field.tabIndex = -1; live(); });
-    field.addEventListener('change', function () { if (pend === null) live(); });
-
-    /* the mouse wheel and the trackpad: what would move the page under the fingers turns the wheel */
-    var inAt = 0;
-    wheel.addEventListener('pointerenter', function () { inAt = performance.now(); });
-    wheel.addEventListener('wheel', function (ev) {
-      var now = performance.now();
-      if (off() || (document.activeElement !== wheel && (now - inAt < HOVER_MS || now - lastScroll < SCROLL_MS))) return;
-      ev.preventDefault();
-      var k = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 100 : 1;
-      var dx = ev.deltaX * k, dy = ev.deltaY * k;
-      var d = Math.abs(dx) > Math.abs(dy) ? -dx : -dy;   /* fingers to the left, the wheel to the left, as a drag */
-      move(Math.max(-60, Math.min(60, d)) * 0.5);
-    }, { passive: false });
-
-    wheel.addEventListener('keydown', function (ev) {
-      var n = 0;
-      if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp') n = 1;
-      else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') n = -1;
-      else if (ev.key === 'PageUp') n = 10;
-      else if (ev.key === 'PageDown') n = -10;
-      else if ((ev.key === 'Home' || ev.key === 'End') && numeric()) {
+        drag.pos = clamp(drag.pos);
+        var now = value();
+        res = now === null ? 0 : (drag.pos - now) / s;
+        turn();
+      });
+      var end = function (ev) {
+        if (!drag || (ev && ev.pointerId !== drag.id)) return;
+        var id = drag.id;
+        drag = null;
+        res = 0;
+        row.classList.remove('is-turning');
+        try { wheel.releasePointerCapture(id); } catch (e) { /* already */ }
+        turn();
+      };
+      wheel.addEventListener('pointerup', end);
+      wheel.addEventListener('pointercancel', end);
+      wheel.addEventListener('lostpointercapture', end);
+      wheel.addEventListener('dblclick', function () {
+        var h = home();
+        if (h !== null && !off() && numeric()) { res = 0; put(h); }
+      });
+      /* the mouse wheel and the trackpad: a notch, a step */
+      var inAt = 0, roll = 0;
+      wheel.addEventListener('pointerenter', function () { inAt = performance.now(); roll = 0; });
+      wheel.addEventListener('wheel', function (ev) {
+        var now = performance.now();
+        if (off() || !numeric() || (document.activeElement !== wheel && (now - inAt < HOVER_MS || now - lastScroll < SCROLL_MS))) return;
         ev.preventDefault();
-        if (!off()) { put(num(ev.key === 'Home' ? field.min : field.max)); live(); }
-        return;
-      } else if (ev.key === 'Enter') { ev.preventDefault(); if (!off()) edit(); return; }
-      if (!n) return;
-      ev.preventDefault();
-      steps(ev.shiftKey ? n * 10 : n);
-    });
-    live(50);
+        var k = ev.deltaMode === 1 ? NOTCH / 3 : ev.deltaMode === 2 ? NOTCH : 1;
+        var side = Math.abs(ev.deltaX) > Math.abs(ev.deltaY);
+        roll += (side ? (ev.shiftKey ? -ev.deltaX : ev.deltaX) : -ev.deltaY) * k;
+        var n = roll < 0 ? Math.ceil(roll / NOTCH) : Math.floor(roll / NOTCH);
+        if (n) { roll -= n * NOTCH; stepBy(n, ev.shiftKey); }
+      }, { passive: false });
+      wheel.addEventListener('keydown', function (ev) {
+        var n = 0;
+        if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp') n = 1;
+        else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') n = -1;
+        else if (ev.key === 'PageUp') n = 10;
+        else if (ev.key === 'PageDown') n = -10;
+        else if (ev.key === 'Home' || ev.key === 'End') {
+          ev.preventDefault();
+          if (!off() && numeric()) { res = 0; put(ev.key === 'Home' ? lo() : hi()); }
+          return;
+        }
+        if (!n) return;
+        ev.preventDefault();
+        stepBy(n, ev.shiftKey && Math.abs(n) === 1);
+      });
+      if (window.ResizeObserver) new ResizeObserver(function () { if (measure()) turn(); }).observe(wheel);
+      measure();
+    }
+    sync();
   }
+
   function scan(root) {
+    if (!root || root.nodeType !== 1 && root.nodeType !== 9) return;
     if (root.classList && root.classList.contains('try-row')) upgrade(root);
+    else if (root.closest) { var up = root.closest('.try-row'); if (up) upgrade(up); }
     var rows = root.querySelectorAll ? root.querySelectorAll('.try-row') : [];
     for (var i = 0; i < rows.length; i++) upgrade(rows[i]);
   }
+  window.tryControls = { scan: scan };
   function start() {
     scan(document);
     if (!window.MutationObserver) return;
@@ -3897,7 +4011,7 @@
         for (var j = 0; j < a.length; j++) if (a[j].nodeType === 1) scan(a[j]);
       }
     });
-    Array.prototype.forEach.call(document.querySelectorAll('.mv-parts'), function (c) {
+    Array.prototype.forEach.call(document.querySelectorAll('.mv-parts, [data-try-root]'), function (c) {
       mo.observe(c, { childList: true, subtree: true });
     });
   }
