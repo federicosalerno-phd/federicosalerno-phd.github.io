@@ -14,8 +14,8 @@
      8. facing the view: the nodes named bb-- always face the camera;
      9. the selection: a click, a tap or a chip selects an element, which glows and is
         what a turn goes round (2026-12-10);
-    10. the live coordinates: what a clip tracks, labelled with its coordinates in the
-        frame of the system tracking it, script.clip-tracks;
+    10. the live coordinates: what a clip tracks, with its coordinates in the frame of the
+        system tracking it, in small callouts tied to its markers, script.clip-tracks;
     11. try it: the visitor works a mechanism of the model (wheels, screws) with steps,
         a field or a drag, script.try-controls;
     12. what cannot be seen is not drawn: meshes at zero scale or fully transparent are left
@@ -2504,30 +2504,42 @@
    reaches it): the point in the axes of the "frame" node, turned by "axes" (rows: the
    displayed x, y, z from the glTF axes of the node; the default makes a frame built as a
    camera, x right, y up and looking along -z, read x right, y down, z forward, the way a
-   vision system reports), in millimetres. So they are the scene's own, not a sampled copy.
-   THE LABELS: one small dark panel per point, no border, a bar of the accent on its left,
-   the name and three lines of tabular figures. They stand in one column beside the points
-   they belong to (right of them, or left when there is no room), never over each other,
-   each tied to its point by a hairline ending on a dot; once, at the foot of the stage, the
-   system and the unit. A label never covers a marker (2026-12-11, Federico: nothing out of
-   place): the marker of a point is every drawn mesh of marker size (a radius of 60 mm at most)
-   whose box holds the point, so the pattern of an ArUco, a sphere, a board, not the tool or
-   the face it sits on; the column stands beyond those meshes and the boxes step above or
-   below any of them that is still in the way, in every frame. Nothing is drawn while the clip is idle (put together, not played)
-   or another animation (Explode) is in, or away from the spans, nor without the scene symbol. */
+   vision system reports), in whole millimetres ("digits" is kept in the format and no
+   longer read: 2026-12-11, Federico, «molti meno decimali»). So they are the scene's own,
+   not a sampled copy.
+   THE CALLOUTS (2026-12-11, Federico: «molto più ordinato e meno invasivo, molto più
+   raggruppato», each tied to its own marker and moving with it): a dot of the accent on
+   every point; the points of a group that lie together (within "cluster" metres of each
+   other, 0.09 when the format leaves it out: the four spheres of a marker, not the tip of
+   the tool they ride on) share one callout, a thin diagonal leader from the dot nearest the
+   way it goes, then a short horizontal shelf with the rows above it, one per point, the name
+   and x, y, z, no panel (an outline of the page colour keeps them legible on a face); once, at the foot of the stage, the system and the unit. A callout
+   takes one of 24 places round its points (four diagonals, six lengths), the cheapest:
+   never over a marker (the marker of a point is every drawn mesh of marker size, a radius
+   of 60 mm at most, whose box holds the point: the pattern of an ArUco, a sphere, a board,
+   not the tool or the face it sits on), a dot, another callout or its leader, never out of
+   the stage, then, as far as it can, over no other small thing near the points (a ball, a
+   screw), then the place it had, the shorter leader and the outer side of the scene. It
+   moves with its points in every frame; a change of place takes 240 ms, a slide along the
+   leader or, to another side, a fade out and in (a slide across would pass over the marker),
+   and none follows another before it is over. Text sizes
+   are read once, when a callout first shows and after a resize, never in a frame. Nothing is
+   drawn while the clip is idle (put together, not played) or another animation (Explode) is
+   in, or away from the spans, nor without the scene symbol. */
 (function () {
   var CSS =
     '.trk-layer{position:absolute;pointer-events:none;overflow:hidden;z-index:2}' +
     '.trk-layer svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}' +
-    '.trk-layer line{stroke:var(--text-3,#8a8f98);stroke-width:1}' +
-    '.trk-layer circle{fill:var(--accent,#2bb3a0)}' +
-    '.trk-box{position:absolute;left:0;top:0;box-sizing:border-box;padding:2px 6px 3px 5px;' +
-    'background:var(--surface-1,#141518);border-left:2px solid var(--accent,#2bb3a0);color:var(--text-2,#c9ccd2);' +
-    'font:500 10px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;' +
-    'font-variant-numeric:tabular-nums;white-space:pre}' +
-    '.trk-box b{font-weight:700;color:var(--accent-text,#5fd4c2)}' +
-    '.trk-cap{position:absolute;left:8px;bottom:6px;font:500 10px/1.2 var(--font,inherit);color:var(--text-3,#8a8f98)}' +
-    '@media (max-width:599px){.trk-box{font-size:9px;padding:1px 4px 2px 4px}.trk-cap{font-size:9px}}';
+    '.trk-layer path{fill:none;stroke:var(--text-3,#A0A0AA);stroke-width:1;stroke-opacity:.75}' +
+    '.trk-layer path.trk-u{stroke:var(--surface-0,#0D0D0F);stroke-width:3;stroke-opacity:.5}' +
+    '.trk-layer circle{fill:var(--accent,#3FBFB0);stroke:var(--surface-0,#0D0D0F);stroke-width:1;stroke-opacity:.6}' +
+    '.trk-call{position:absolute;left:0;top:0;color:var(--text-2,#C8C8D0);' +
+    'font:500 10px/12px var(--font-mono,ui-monospace,Consolas,monospace);font-variant-numeric:tabular-nums;' +
+    'white-space:pre;--trk-h:var(--surface-0,#0D0D0F);text-shadow:-1px 0 var(--trk-h),1px 0 var(--trk-h),0 -1px var(--trk-h),' +
+    '0 1px var(--trk-h),-1px -1px 1px var(--trk-h),1px 1px 1px var(--trk-h),0 0 3px var(--trk-h)}' +
+    '.trk-call b{font-weight:600;color:var(--accent-text,#3FBFB0)}' +
+    '.trk-cap{position:absolute;left:8px;bottom:6px;font:500 10px/1.2 var(--font,inherit);color:var(--text-3,#A0A0AA)}' +
+    '@media (max-width:599px){.trk-call{font-size:9px;line-height:11px}.trk-cap{font-size:9px}}';
   var styled = false;
   function style() {
     if (styled) return;
@@ -2563,6 +2575,17 @@
     });
     return mats === 0 || seen > 0;
   }
+  /* a whole number of millimetres, the minus a true one */
+  function fmt(v) {
+    var n = Math.round(v);
+    return (n < 0 ? '−' : '') + Math.abs(n);
+  }
+  /* the places of a callout: four diagonals, each with six lengths of leader (pixels past its
+     own markers, on a wide stage and on a phone; the long ones, dearer, for a close view, where
+     a marker can fill half the stage) */
+  var DIRS = [[1, -1], [-1, -1], [1, 1], [-1, 1]], S2 = Math.SQRT1_2, SLIDE = 240;
+  var LENS = [[10, 26, 48, 80, 130, 200], [8, 20, 36, 60, 100, 150]], LEN_COST = [0, 20, 40, 120, 200, 300];
+  var NL = LENS[0].length, PLACES = DIRS.length * NL;
 
   Array.prototype.forEach.call(document.querySelectorAll('script.clip-tracks'), function (el) {
     var spec;
@@ -2571,7 +2594,7 @@
     var viewer = win ? win.querySelector('model-viewer') : null;
     if (!viewer || !spec || !spec.groups || !spec.groups.length) return;
     var AX = spec.axes || [[1, 0, 0], [0, 0, 1], [0, -1, 0]];
-    var DIG = spec.digits === undefined ? 1 : spec.digits;
+    var JOIN = spec.cluster || 0.09;
     style();
     var host = viewer.parentNode;
     if (window.getComputedStyle(host).position === 'static') host.style.position = 'relative';
@@ -2581,43 +2604,34 @@
     layer.hidden = true;
     var NS = 'http://www.w3.org/2000/svg';
     var svg = document.createElementNS(NS, 'svg');
+    var lines = document.createElementNS(NS, 'g');
+    svg.appendChild(lines);
     layer.appendChild(svg);
     var cap = document.createElement('div');
     cap.className = 'trk-cap';
     layer.appendChild(cap);
     host.appendChild(layer);
 
-    var labels = [];
-    spec.groups.forEach(function (g) {
-      var w = 0;
-      g.points.forEach(function (p) { w = Math.max(w, p.name.length); });
-      g.points.forEach(function (p) {
-        var box = document.createElement('div');
-        box.className = 'trk-box';
-        box.style.display = 'none';
-        var head = document.createElement('b');
-        head.textContent = (p.name + '        ').slice(0, w);
-        var body = document.createTextNode('');
-        box.appendChild(head);
-        box.appendChild(body);
-        layer.appendChild(box);
-        var line = document.createElementNS(NS, 'line');
+    /* the points, each with its dot; the callouts are made when their points first meet */
+    var points = [];
+    spec.groups.forEach(function (g, gi) {
+      g.points.forEach(function (p, pi) {
         var dot = document.createElementNS(NS, 'circle');
-        dot.setAttribute('r', '2.2');
-        line.style.display = 'none';
+        dot.setAttribute('r', '2');
         dot.style.display = 'none';
-        svg.appendChild(line);
         svg.appendChild(dot);
-        labels.push({ g: g, p: p, pad: new Array(w + 1).join(' '), box: box, body: body, line: line, dot: dot, text: '', y: null });
+        points.push({ g: g, gi: gi, p: p, pi: pi, dot: dot, on: false, cx: '', cy: '' });
       });
     });
+    var calls = {}, callList = [];
 
-    var nodes = {}, sc = null, V = null, M4 = null, raf = 0, timer = 0, visible = true, side = 1, shown = false, colX = null;
+    var nodes = {}, sc = null, V = null, M4 = null, raf = 0, timer = 0, visible = true, shown = false;
     var cand = null, frames = 0, last = null;
     var MARK_R = 0.06, MARK_IN = 0.002, PAD = 3, DOT_R = 5;
     /* the size of the viewer and its place in its parent, read again only when a size changes:
        a rectangle read on every frame, after the clip has written its bar, forced a layout of
-       the page in every frame (2026-12-11) */
+       the page in every frame (2026-12-11); a new size may be a new type size too, so the
+       callouts are measured again */
     var geo = null, layerAt = '', capText = '';
     function geometry() {
       if (!geo) {
@@ -2626,12 +2640,13 @@
       }
       return geo;
     }
+    function resized() { geo = null; callList.forEach(function (C) { C.bw = null; }); }
     if ('ResizeObserver' in window) {
-      var watch = new window.ResizeObserver(function () { geo = null; });
+      var watch = new window.ResizeObserver(resized);
       watch.observe(viewer);
       watch.observe(viewer.parentNode);
     }
-    window.addEventListener('resize', function () { geo = null; });
+    window.addEventListener('resize', resized);
     function arm() {
       sc = sceneOf(viewer);
       nodes = {};
@@ -2659,17 +2674,17 @@
       }
       return false;
     }
-    function fmt(v) {
-      var s = Math.abs(v).toFixed(DIG);
-      s = (v < 0 && Number(s) !== 0 ? '−' : ' ') + s;
-      return ('        ' + s).slice(-7);
-    }
     function hide() {
       if (!shown) return;
       shown = false;
       layer.hidden = true;
-      colX = null;
-      labels.forEach(function (L) { L.y = null; });
+      points.forEach(function (L) { if (L.on) { L.on = false; L.dot.style.display = 'none'; } });
+      callList.forEach(function (C) {
+        if (C.on) { C.on = false; C.box.style.display = C.path.style.display = 'none'; }
+        C.sel = -1;
+        C.from = null;
+        C.tl = 0;
+      });
     }
     /* (.is-apart is no test: block 4 sets it whenever the clip is away from its end) */
     function idle() {
@@ -2694,7 +2709,7 @@
       return Math.max(Math.hypot(e[0], e[1], e[2]), Math.hypot(e[4], e[5], e[6]), Math.hypot(e[8], e[9], e[10]));
     }
     /* the marker of a point: the drawn meshes of marker size whose box holds it; looked for
-       when the label comes on and five times a second after, kept in between (it moves with
+       when the point comes on and five times a second after, kept in between (it moves with
        its point) */
     function markerOf(L, at) {
       if (L.near && frames - L.nearAt < 12) return L.near;
@@ -2713,26 +2728,61 @@
       L.nearAt = frames;
       return near;
     }
+    /* the other small things seen near the points (a ball, a screw, a sphere of another
+       marker, a label of the scene): a callout had rather not cover them either; looked for
+       five times a second, within 260 pixels of a point */
+    var soft = null, softAt = 0;
+    function smallNear(live, camera, W, H) {
+      if (soft && frames - softAt < 12) return soft;
+      soft = [];
+      softAt = frames;
+      var c = new V();
+      candidates().forEach(function (m) {
+        var bs = m.geometry.boundingSphere, r = bs.radius * maxScale(m);
+        if (!(r > 0.002) || r > MARK_R) return;
+        c.copy(bs.center).applyMatrix4(m.matrixWorld).project(camera);
+        if (c.z > 1 || c.z < -1) return;
+        var x = (c.x + 1) / 2 * W, y = (1 - c.y) / 2 * H;
+        for (var i = 0; i < live.length; i++) {
+          if (Math.abs(live[i].sx - x) < 260 && Math.abs(live[i].sy - y) < 260) {
+            if (!drawn(m)) return;
+            /* a label of the scene (block 8) counts four times: words over words */
+            var o = m, w = 1;
+            while (o && w === 1) { if (/^bb--/.test(o.name)) w = 4; o = o.parent; }
+            m.__trkW = w;
+            soft.push(m);
+            return;
+          }
+        }
+      });
+      return soft;
+    }
     /* where nothing may go: a disc for each marker mesh (its bounding sphere seen from the
-       camera) and one round each point */
+       camera) and one round each point, each with the point it belongs to; and, softer, a
+       disc for each small thing near them */
     function keepOut(live, camera, W, H) {
       var K = [], seen = [], c = new V(), up = new V(), q = new V();
       up.setFromMatrixColumn(camera.matrixWorld, 1).normalize();
+      function disc(m, L) {
+        var bs = m.geometry.boundingSphere, r = bs.radius * maxScale(m);
+        c.copy(bs.center).applyMatrix4(m.matrixWorld);
+        q.copy(up).multiplyScalar(r).add(c);
+        c.project(camera);
+        q.project(camera);
+        if (c.z > 1 || c.z < -1) return;
+        var x = (c.x + 1) / 2 * W, y = (1 - c.y) / 2 * H, r = Math.hypot((q.x + 1) / 2 * W - x, (1 - q.y) / 2 * H - y);
+        /* (a screw a few pixels wide under a figure hides nothing) */
+        if (L || r >= 4) K.push({ x: x, y: y, r: r, of: L, soft: !L, w: L ? 1 : m.__trkW || 1 });
+      }
       live.forEach(function (L) {
-        K.push({ x: L.sx, y: L.sy, r: DOT_R });
+        K.push({ x: L.sx, y: L.sy, r: DOT_R, of: L, soft: false });
         markerOf(L, L.wp).forEach(function (m) {
           if (seen.indexOf(m) >= 0 || !drawn(m)) return;
           seen.push(m);
-          var bs = m.geometry.boundingSphere, r = bs.radius * maxScale(m);
-          c.copy(bs.center).applyMatrix4(m.matrixWorld);
-          q.copy(up).multiplyScalar(r).add(c);
-          c.project(camera);
-          q.project(camera);
-          if (c.z > 1 || c.z < -1) return;
-          var x = (c.x + 1) / 2 * W, y = (1 - c.y) / 2 * H;
-          K.push({ x: x, y: y, r: Math.hypot((q.x + 1) / 2 * W - x, (1 - q.y) / 2 * H - y) });
+          disc(m, L);
         });
       });
+      smallNear(live, camera, W, H).forEach(function (m) { if (seen.indexOf(m) < 0) disc(m, null); });
       return K;
     }
     function frame() {
@@ -2746,19 +2796,18 @@
         if (!wv) { wv = new V(); inv = new M4(); }
         if (!('ResizeObserver' in window)) geo = null;
         var rect = geometry(), W = rect.width, H = rect.height;
-        labels.forEach(function (L) {
+        points.forEach(function (L) {
           var g = L.g, fr = nodes[g.frame], nd = nodes[L.p.node];
           if (!fr || !nd || !inSpan(g, t) || (g.on && !drawn(nodes[g.on])) || !drawn(nd)) return;
           nd.updateWorldMatrix(true, false);
           fr.updateWorldMatrix(true, false);
           var at = L.p.at || [0, 0, 0];
           wv.set(at[0], at[1], at[2]).applyMatrix4(nd.matrixWorld);
+          if (!L.wp) L.wp = new V();
+          L.wp.copy(wv);
           var pw = wv.clone();
-          L.wp = wv.clone();
           wv.applyMatrix4(inv.copy(fr.matrixWorld).invert());
-          var c = [0, 1, 2].map(function (i) { return 1000 * (AX[i][0] * wv.x + AX[i][1] * wv.y + AX[i][2] * wv.z); });
-          var text = ' x' + fmt(c[0]) + '\n' + L.pad + ' y' + fmt(c[1]) + '\n' + L.pad + ' z' + fmt(c[2]);
-          if (text !== L.text) { L.body.nodeValue = text; L.text = text; }
+          L.mm = [0, 1, 2].map(function (i) { return 1000 * (AX[i][0] * wv.x + AX[i][1] * wv.y + AX[i][2] * wv.z); });
           pw.project(camera);
           if (pw.z > 1 || pw.z < -1) return;
           L.sx = (pw.x + 1) / 2 * W;
@@ -2767,122 +2816,252 @@
         });
         if (live.length) place(live, rect, camera);
       }
-      if (!live.length) { hide(); labels.forEach(function (L) { L.near = null; }); }
+      if (!live.length) { hide(); soft = null; points.forEach(function (L) { L.near = null; }); }
       loop(live.length > 0);
     }
+    /* the points of a group that lie together, by single linkage: the groups of point
+       indices; worked out once for each set of live points (a marker is rigid) */
+    function clusters(ps) {
+      var n = ps.length, up = ps.map(function (_, i) { return i; });
+      function root(i) { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }
+      for (var i = 0; i < n; i++) {
+        for (var j = i + 1; j < n; j++) if (ps[i].wp.distanceTo(ps[j].wp) < JOIN) up[root(j)] = root(i);
+      }
+      var out = {}, keys = [];
+      ps.forEach(function (L, i) {
+        var r = root(i);
+        if (!out[r]) { out[r] = []; keys.push(r); }
+        out[r].push(L);
+      });
+      return keys.map(function (r) { return out[r]; });
+    }
+    function make(id, members) {
+      var box = document.createElement('div');
+      box.className = 'trk-call';
+      box.style.display = 'none';
+      var nw = 0;
+      members.forEach(function (m) { nw = Math.max(nw, m.p.name.length); });
+      var rows = members.map(function (m, i) {
+        var b = document.createElement('b');
+        b.textContent = (m.p.name + '        ').slice(0, nw);
+        var tx = document.createTextNode('');
+        box.appendChild(b);
+        box.appendChild(tx);
+        return { m: m, tx: tx, text: '', end: i < members.length - 1 ? '\n' : '' };
+      });
+      layer.appendChild(box);
+      var under = document.createElementNS(NS, 'path');
+      under.setAttribute('class', 'trk-u');
+      var path = document.createElementNS(NS, 'path');
+      var both = document.createElementNS(NS, 'g');
+      both.style.display = 'none';
+      both.appendChild(under);
+      both.appendChild(path);
+      lines.appendChild(both);
+      var C = { id: id, members: members, rows: rows, box: box, path: both, line: path, under: under, on: false, bw: null, bh: 0,
+        sel: -1, from: null, t0: 0, tl: 0, lenE: null, op: '', d: '', tf: '', cw: [1, 1, 1], wantK: -1, wantT: 0, bad: [], costs: [] };
+      calls[id] = C;
+      callList.push(C);
+      return C;
+    }
+    /* where a callout stands in place k: the dot its leader leaves (the point furthest that way,
+       blended over a few pixels so it never jumps), the elbow past every marker of its own the
+       leader meets, the rows above the shelf on the outer side of the elbow */
+    function at(C, k, K, small) {
+      var d = DIRS[(k / NL) | 0], ux = d[0] * S2, uy = d[1] * S2, ms = C.members;
+      var top = -Infinity, sw = 0, ax = 0, ay = 0, i;
+      for (i = 0; i < ms.length; i++) top = Math.max(top, ux * ms[i].sx + uy * ms[i].sy);
+      for (i = 0; i < ms.length; i++) {
+        var w = Math.exp((ux * ms[i].sx + uy * ms[i].sy - top) / 3);
+        sw += w; ax += w * ms[i].sx; ay += w * ms[i].sy;
+      }
+      ax /= sw; ay /= sw;
+      var t0 = 0;
+      K.forEach(function (c) {
+        if (ms.indexOf(c.of) < 0) return;
+        var vx = ax - c.x, vy = ay - c.y, R = c.r + PAD, b = vx * ux + vy * uy, cc = vx * vx + vy * vy - R * R;
+        if (b * b - cc > 0) t0 = Math.max(t0, -b + Math.sqrt(b * b - cc));
+      });
+      return build(C, k, ax, ay, t0 + LENS[small ? 1 : 0][k % NL]);
+    }
+    function build(C, k, ax, ay, len) {
+      var d = DIRS[(k / NL) | 0], ex = ax + d[0] * S2 * len, ey = ay + d[1] * S2 * len;
+      var P = { ax: ax, ay: ay, ex: ex, ey: ey, bx: d[0] > 0 ? ex + 2 : ex - 2 - C.bw, by: ey - C.bh - 1, len: len };
+      /* when no place fits the stage, the rows are pushed in and the shelf goes with them */
+      var g = geo || { width: Infinity, height: Infinity }, bx = P.bx;
+      P.bx = Math.max(4, Math.min(bx, g.width - 4 - C.bw));
+      P.ey = Math.max(4 + C.bh + 1, Math.min(ey, g.height - 22));
+      P.by = P.ey - C.bh - 1;
+      P.out = Math.abs(P.bx - bx) + Math.abs(P.ey - ey);
+      return P;
+    }
+    /* the share of a segment inside a rectangle (Liang-Barsky): whether it crosses it */
+    function crosses(x1, y1, x2, y2, r) {
+      var t0 = 0, t1 = 1, dx = x2 - x1, dy = y2 - y1;
+      var p = [-dx, dx, -dy, dy], q = [x1 - r.x, r.x + r.w - x1, y1 - r.y, r.y + r.h - y1];
+      for (var i = 0; i < 4; i++) {
+        if (p[i] === 0) { if (q[i] < 0) return false; continue; }
+        var s = q[i] / p[i];
+        if (p[i] < 0) { if (s > t1) return false; if (s > t0) t0 = s; }
+        else { if (s < t0) return false; if (s < t1) t1 = s; }
+      }
+      return true;
+    }
+    function cost(C, k, P, K, placed, W, H) {
+      var r = { x: P.bx - 1, y: P.by - 1, w: C.bw + 2, h: C.bh + 2 }, s = 0, i;
+      if (P.out > 0.5) s += 3000 + 60 * P.out;
+      var soft = 0;
+      for (i = 0; i < K.length; i++) {
+        var c = K[i], qx = Math.max(r.x, Math.min(c.x, r.x + r.w)), qy = Math.max(r.y, Math.min(c.y, r.y + r.h));
+        var dip = c.r + (c.soft ? 0 : PAD) - Math.hypot(c.x - qx, c.y - qy);
+        if (dip > 0) { if (c.soft) soft += (60 + 6 * dip) * Math.min(1, c.r / 10) * c.w; else s += 500 + 30 * dip; }
+      }
+      for (i = 0; i < placed.length; i++) {
+        var o = placed[i], ow = Math.min(r.x + r.w, o.x + o.w) - Math.max(r.x, o.x), oh = Math.min(r.y + r.h, o.y + o.h) - Math.max(r.y, o.y);
+        if (ow > -3 && oh > -3) s += 800 + Math.max(0, ow) * Math.max(0, oh);
+        if (crosses(P.ax, P.ay, P.ex, P.ey, o)) s += 300;
+        if (crosses(o.ax, o.ay, o.ex, o.ey, r)) s += 300;
+      }
+      /* (what is wrong so far is wrong for good: a place in that state is left at once) */
+      C.bad[k] = s > 0;
+      s += soft + LEN_COST[k % NL];
+      if (DIRS[(k / NL) | 0][1] > 0) s += 12;
+      var cx = 0;
+      C.members.forEach(function (m) { cx += m.sx / C.members.length; });
+      if ((cx - W / 2) * DIRS[(k / NL) | 0][0] < 0) s += 25;
+      if (C.sel >= 0 && k !== C.sel) s += ((k / NL) | 0) === ((C.sel / NL) | 0) ? 60 : 200;
+      return s;
+    }
+    function ease(x) { return x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x); }
     function place(live, rect, camera) {
-      var W = rect.width, H = rect.height;
-      /* nothing is written that has not changed, and a box is measured once, when it first shows */
-      var at = rect.left + ',' + rect.top + ',' + W + ',' + H;
-      if (at !== layerAt) {
-        layerAt = at;
+      var W = rect.width, H = rect.height, now = window.performance.now(), small = W < 600;
+      /* nothing is written that has not changed, and a callout is measured once, when it
+         first shows */
+      var pos = rect.left + ',' + rect.top + ',' + W + ',' + H;
+      if (pos !== layerAt) {
+        layerAt = pos;
         layer.style.left = rect.left + 'px';
         layer.style.top = rect.top + 'px';
         layer.style.width = W + 'px';
         layer.style.height = H + 'px';
       }
-      var systems = [];
-      labels.forEach(function (L) {
+      if (!shown) { shown = true; layer.hidden = false; }
+      points.forEach(function (L) {
         var on = live.indexOf(L) >= 0;
-        if (on !== L.on) {
-          L.on = on;
-          L.box.style.display = L.line.style.display = L.dot.style.display = on ? '' : 'none';
-          if (on) L.bw = null;
-        }
-        if (!on) L.y = null;
-        else if (systems.indexOf(L.g.system) < 0) systems.push(L.g.system);
+        if (on !== L.on) { L.on = on; L.dot.style.display = on ? '' : 'none'; }
+        if (!on) return;
+        var x = L.sx.toFixed(1), y = L.sy.toFixed(1);
+        if (x !== L.cx) { L.cx = x; L.dot.setAttribute('cx', x); }
+        if (y !== L.cy) { L.cy = y; L.dot.setAttribute('cy', y); }
       });
-      var words = 'Live coordinates in the ' + systems.join(' and ') + ' frame, mm';
-      if (words !== capText) { capText = words; cap.textContent = words; }
-      var bw = 0, bh = 0, gap = 3, reach = 22, top = 4, bottom = H - 24;
-      live.forEach(function (L) {
-        if (L.bw === null || L.bw === undefined) { L.bw = L.box.offsetWidth; L.bh = L.box.offsetHeight; }
-        bw = Math.max(bw, L.bw);
-        bh = Math.max(bh, L.bh);
-      });
-      var K = keepOut(live, camera, W, H);
-      /* the column stands beyond the points and their markers */
-      var minX = Infinity, maxX = -Infinity;
-      K.forEach(function (d) { minX = Math.min(minX, d.x - d.r); maxX = Math.max(maxX, d.x + d.r); });
-      live.sort(function (a, b) { return a.sy - b.sy; });
-      var want = live.map(function (L) { return L.sy - bh / 2; });
-      /* the stretches of a column at x that a disc takes */
-      function blocked(x) {
-        var F = [];
-        K.forEach(function (d) {
-          var dx = d.x < x ? x - d.x : d.x > x + bw ? d.x - x - bw : 0, R = d.r + PAD;
-          if (dx >= R) return;
-          var h = Math.sqrt(R * R - dx * dx);
-          F.push([d.y - h, d.y + h]);
+      /* the callouts of this frame, group by group */
+      var byG = {}, systems = [], want = [];
+      live.forEach(function (L) { (byG[L.gi] = byG[L.gi] || []).push(L); });
+      Object.keys(byG).forEach(function (gi) {
+        var ps = byG[gi], g = ps[0].g;
+        if (systems.indexOf(g.system) < 0) systems.push(g.system);
+        var key = ps.map(function (L) { return L.pi; }).join(',');
+        var cache = g.__cl || (g.__cl = {});
+        if (!cache[key]) cache[key] = clusters(ps).map(function (ms) { return ms.map(function (L) { return L.pi; }); });
+        cache[key].forEach(function (ids) {
+          var id = gi + ':' + ids.join(',');
+          want.push(calls[id] || make(id, ids.map(function (pi) {
+            for (var i = 0; i < ps.length; i++) if (ps[i].pi === pi) return ps[i];
+          })));
         });
-        return F;
-      }
-      function hit(F, y) {
-        for (var i = 0; i < F.length; i++) if (F[i][0] < y + bh && F[i][1] > y) return F[i];
-        return null;
-      }
-      /* the boxes in order, each as near its point as the others and the discs let it be: down
-         first, and up from the foot when that runs out of the frame; null when neither fits */
-      function stack(x) {
-        var F = blocked(x), ys = [], i, f, y, n = want.length;
-        for (i = 0; i < n; i++) {
-          y = Math.max(want[i], top, i ? ys[i - 1] + bh + gap : -Infinity);
-          while ((f = hit(F, y))) y = f[1];
-          ys.push(y);
-        }
-        if (ys[n - 1] + bh <= bottom) return ys;
-        for (i = n - 1; i >= 0; i--) {
-          y = Math.min(want[i], bottom - bh, i < n - 1 ? ys[i + 1] - bh - gap : Infinity);
-          while ((f = hit(F, y))) y = f[0] - bh;
-          if (y < top) return null;
-          ys[i] = y;
-        }
-        return ys;
-      }
-      var hold = function (sd) { return sd > 0 ? Math.min(W - 4 - bw, maxX + reach) : Math.max(4, minX - reach - bw); };
-      /* the column opens on the outer side of what it labels, away from the middle of the
-         scene, so it covers the empty margin and not the model; it keeps its side while it
-         fits there and changes side at once, never gliding over the scene */
-      var mid = 0;
-      live.forEach(function (L) { mid += L.sx / live.length; });
-      if (!shown) { shown = true; layer.hidden = false; side = mid < W / 2 ? -1 : 1; colX = null; }
-      var x = hold(side), ys = stack(x);
-      if (!ys) {
-        var ys2 = stack(hold(-side));
-        if (ys2) { side = -side; x = hold(side); ys = ys2; colX = null; }
-      }
-      if (!ys) {
-        /* no room anywhere: the plain column, the boxes only kept apart */
-        ys = want.slice();
-        for (var j = 1; j < ys.length; j++) ys[j] = Math.max(ys[j], ys[j - 1] + bh + gap);
-      }
-      /* the column and the boxes glide to their places, unless a step of the glide would put
-         a box over a disc: then they go straight there */
-      var gx = colX === null ? x : colX + (x - colX) * 0.25;
-      if (Math.abs(gx - x) < 0.25) gx = x;
-      var F = blocked(gx);
-      var gys = live.map(function (L, k) {
-        var y = L.y === null ? ys[k] : L.y + (ys[k] - L.y) * 0.3;
-        return Math.abs(y - ys[k]) < 0.25 ? ys[k] : y;
       });
-      var free = function (y, k) { return !hit(F, y) && (!k || y >= gys[k - 1] + bh + gap - 0.5); };
-      var clear = gys.every(free);
-      if (!clear && gx !== x) { gx = x; F = blocked(x); clear = gys.every(free); }
-      if (!clear) gys = ys;
-      colX = gx;
-      live.forEach(function (L, k) {
-        var y = gys[k];
-        L.y = y;
-        L.box.style.transform = 'translate(' + gx.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
-        var ex = side > 0 ? gx : gx + bw, ey = y + bh / 2;
-        L.line.setAttribute('x1', L.sx.toFixed(1));
-        L.line.setAttribute('y1', L.sy.toFixed(1));
-        L.line.setAttribute('x2', ex.toFixed(1));
-        L.line.setAttribute('y2', ey.toFixed(1));
-        L.dot.setAttribute('cx', L.sx.toFixed(1));
-        L.dot.setAttribute('cy', L.sy.toFixed(1));
+      var words = 'Live coordinates (x, y, z) in the ' + systems.join(' and ') + ' frame, mm';
+      if (words !== capText) { capText = words; cap.textContent = words; }
+      callList.forEach(function (C) {
+        var on = want.indexOf(C) >= 0;
+        if (on === C.on) return;
+        C.on = on;
+        C.box.style.display = C.path.style.display = on ? '' : 'none';
+        if (on) C.bw = null;
+        else { C.sel = -1; C.from = null; C.tl = 0; C.wantK = -1; }
       });
-      last = { x: gx, w: bw, h: bh, ys: gys, K: K };
+      /* the figures first, then the sizes of the new callouts, read together; a column is as
+         wide as its widest figure since the callout showed, so it only widens, and seldom */
+      want.forEach(function (C) {
+        var f = C.rows.map(function (row) { return row.m.mm.map(fmt); });
+        if (C.bw === null) C.cw = [1, 1, 1];
+        f.forEach(function (r) {
+          r.forEach(function (x, i) { if (x.length > C.cw[i]) { C.cw[i] = x.length; C.bw = null; } });
+        });
+        C.rows.forEach(function (row, j) {
+          var text = '', i;
+          for (i = 0; i < 3; i++) text += ('       ' + f[j][i]).slice(-C.cw[i] - 2);
+          text += row.end;
+          if (text !== row.text) { row.text = text; row.tx.nodeValue = text; }
+        });
+      });
+      want.forEach(function (C) {
+        if (C.bw === null) { C.bw = C.box.offsetWidth; C.bh = C.box.offsetHeight; }
+      });
+      var K = keepOut(live, camera, W, H), placed = [];
+      want.forEach(function (C) {
+        var best = -1, bc = Infinity, P = null, k, Q, s;
+        C.costs = [];
+        C.bad = [];
+        for (k = 0; k < PLACES; k++) {
+          Q = at(C, k, K, small);
+          s = cost(C, k, Q, K, placed, W, H);
+          C.costs.push(Math.round(s));
+          if (s < bc) { bc = s; best = k; P = Q; }
+        }
+        /* a new place only when the last change is over; a longer or shorter leader slides
+           to it, a new side fades out where it stood and in where it goes (a slide across
+           would pass over the marker); both stay on the points in every frame, and the
+           leader takes the length of its place smoothly, 90 ms */
+        var dt = C.tl ? now - C.tl : 0, D = null, e, op = 1;
+        C.tl = now;
+        if (C.from !== null && now - C.t0 >= SLIDE) C.from = null;
+        if (C.from !== null) best = C.sel;
+        /* and, while the place it has is still clear, only a better place that stays the best
+           for 300 ms: a scene in motion does not toss it about */
+        if (C.sel >= 0 && best !== C.sel && !C.bad[C.sel]) {
+          if (C.wantK !== best) { C.wantK = best; C.wantT = now; }
+          if (now - C.wantT < 300) best = C.sel;
+        }
+        if (best === C.sel) C.wantK = -1;
+        if (C.sel < 0) C.lenE = null;
+        else if (best !== C.sel) { C.from = C.sel; C.t0 = now; }
+        C.sel = best;
+        P = at(C, best, K, small);
+        if (C.from !== null) {
+          e = ease((now - C.t0) / SLIDE);
+          var O = at(C, C.from, K, small);
+          if (((C.from / NL) | 0) === ((best / NL) | 0)) D = build(C, best, P.ax, P.ay, O.len + (P.len - O.len) * e);
+          else if (e < 0.45) { D = O; op = 1 - e / 0.45; }
+          else { D = P; op = (e - 0.45) / 0.55; }
+          C.lenE = P.len;
+        } else {
+          /* (eased, and at most 12 pixels a frame: a marker that comes into a close view
+             sends its callout out calmly) */
+          C.lenE = C.lenE === null ? P.len : C.lenE + Math.max(-12, Math.min(12, (P.len - C.lenE) * (1 - Math.exp(-dt / 90))));
+          if (Math.abs(C.lenE - P.len) < 0.05) C.lenE = P.len;
+          D = build(C, best, P.ax, P.ay, C.lenE);
+        }
+        var moving = C.from !== null;
+        var opacity = op >= 1 ? '' : op.toFixed(2);
+        if (opacity !== C.op) { C.op = opacity; C.box.style.opacity = C.path.style.opacity = opacity; }
+        C.shown = D;
+        C.moving = moving;
+        placed.push({ x: P.bx - 1, y: P.by - 1, w: C.bw + 2, h: C.bh + 2, ax: P.ax, ay: P.ay, ex: P.ex, ey: P.ey });
+        var tf = 'translate(' + D.bx.toFixed(1) + 'px,' + D.by.toFixed(1) + 'px)';
+        if (tf !== C.tf) { C.tf = tf; C.box.style.transform = tf; }
+        var x1 = Math.min(D.ex, D.bx), x2 = Math.max(D.ex, D.bx + C.bw);
+        var dd = 'M' + D.ax.toFixed(1) + ' ' + D.ay.toFixed(1) + 'L' + D.ex.toFixed(1) + ' ' + D.ey.toFixed(1) +
+          'M' + x1.toFixed(1) + ' ' + D.ey.toFixed(1) + 'H' + x2.toFixed(1);
+        if (dd !== C.d) { C.d = dd; C.line.setAttribute('d', dd); C.under.setAttribute('d', dd); }
+      });
+      last = {
+        boxes: want.map(function (C) {
+          var D = C.shown;
+          return { id: C.id, x: D.bx, y: D.by, w: C.bw, h: C.bh, ax: D.ax, ay: D.ay, ex: D.ex, ey: D.ey, place: C.sel, moving: C.moving, costs: C.costs };
+        }),
+        K: K.map(function (c) { return { x: c.x, y: c.y, r: c.r, soft: c.soft }; })
+      };
     }
     /* every frame while something is live, else a look four times a second */
     function loop(fast) {
@@ -2899,16 +3078,45 @@
         if (visible) loop(false);
       }).observe(viewer);
     }
-    function start() { arm(); loop(true); }
+    /* (the scene may not hold its nodes yet when the element says it has loaded: tried again
+       for a few seconds) */
+    var tries = 0;
+    function start() {
+      arm();
+      if (sc) { tries = 0; loop(true); } else if (tries++ < 20) window.setTimeout(start, 300);
+    }
     viewer.addEventListener('load', function () { window.requestAnimationFrame(start); });
     if (viewer.loaded) start();
-    /* for the checks of the build (drafts/research): the state, and a frame on demand */
-    viewer.__tracks = {
-      state: function () { return { scene: !!sc, visible: visible, raf: !!raf, timer: !!timer, shown: shown, idle: idle(), side: side, x: colX }; },
-      /* the last placing: the column, the boxes and the discs they keep off */
+    /* for the checks of the build (drafts/research): the state, and a frame on demand; a
+       window may carry more than one script.clip-tracks (the platform: the scanner, then the
+       lens), so viewer.__tracks speaks for all of them */
+    var mine = {
+      state: function () { return { scene: !!sc, visible: visible, raf: !!raf, timer: !!timer, shown: shown, idle: idle(), callouts: callList.length }; },
+      /* the last placing: the callouts (box, leader from (ax, ay) to the elbow (ex, ey), place
+         0-23, the cost of each place, sliding or not) and the discs they keep off (soft: small
+         things it had rather not cover) */
       layout: function () { return shown ? last : null; },
       frame: function () { if (raf) window.cancelAnimationFrame(raf); raf = 0; if (timer) window.clearTimeout(timer); timer = 0; frame(); }
     };
+    if (!viewer.__trackList) {
+      var all = viewer.__trackList = [];
+      viewer.__tracks = {
+        state: function () { return all.length === 1 ? all[0].state() : all.map(function (x) { return x.state(); }); },
+        layout: function () {
+          var out = null;
+          all.forEach(function (x) {
+            var l = x.layout();
+            if (!l) return;
+            if (!out) out = { boxes: [], K: [] };
+            out.boxes = out.boxes.concat(l.boxes);
+            out.K = out.K.concat(l.K);
+          });
+          return out;
+        },
+        frame: function () { all.forEach(function (x) { x.frame(); }); }
+      };
+    }
+    viewer.__trackList.push(mine);
   });
 })();
 
@@ -3277,7 +3485,12 @@
    pass of a glass. On the cutting guide that was 3.5 of 5.9 million triangles in every frame,
    on the mould 1.8 of 7. Before each render of the scene, a mesh at zero scale on all three
    axes, or whose every material is fully transparent, is left out of that render, and comes
-   back at the next one if it shows again. Only what this block left out is put back: a mesh
+   back at the next one if it shows again. Many clips switch a part off at a scale of 1e-4
+   rather than 0 (IMTOP: 1135 draw calls, 142 to 459 without them), so a mesh is also left out
+   when it has shrunk to nothing in the world: its bounding sphere under 0.05 mm, or under
+   0.5 mm with a scale of the world below 1e-3 on its largest axis (a model drawn in
+   millimetres under a scale of 0.001 keeps its true size, and stays); a skinned or instanced
+   mesh only at zero. Only what this block left out is put back: a mesh
    that something else hid stays hidden. The list of meshes is read once per model. */
 (function () {
   Array.prototype.forEach.call(document.querySelectorAll('model-viewer'), function (viewer) {
@@ -3290,9 +3503,16 @@
     function clear(m) { return !m || !m.visible || (m.transparent && m.opacity <= 0.001); }
     function unseen(o) {
       var e = o.matrixWorld.elements;
-      if (e[0] * e[0] + e[1] * e[1] + e[2] * e[2] < 1e-12 &&
-          e[4] * e[4] + e[5] * e[5] + e[6] * e[6] < 1e-12 &&
-          e[8] * e[8] + e[9] * e[9] + e[10] * e[10] < 1e-12) return true;
+      var a = e[0] * e[0] + e[1] * e[1] + e[2] * e[2], b = e[4] * e[4] + e[5] * e[5] + e[6] * e[6], c = e[8] * e[8] + e[9] * e[9] + e[10] * e[10];
+      if (a < 1e-12 && b < 1e-12 && c < 1e-12) return true;
+      var g = o.geometry;
+      if (g && o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh) {
+        if (!g.boundingSphere && g.attributes && g.attributes.position) g.computeBoundingSphere();
+        if (g.boundingSphere) {
+          var k = Math.sqrt(Math.max(a, b, c)), r = g.boundingSphere.radius * k;
+          if (r < 5e-5 || (k < 1e-3 && r < 5e-4)) return true;
+        }
+      }
       var m = o.material;
       if (!Array.isArray(m)) return clear(m);
       for (var i = 0; i < m.length; i++) if (!clear(m[i])) return false;
