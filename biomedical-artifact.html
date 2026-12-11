@@ -1767,8 +1767,9 @@
    them (beam_end, seven morph targets). Every pose comes from the build (drafts/research/tools/build_artifact_scene.py,
    info "try", in script.art-try): the tool in each of the 39 divots, at rest on the board, the head and its neck,
    the heights of the artifact and of the board on a grid of 3 mm, and points of the tool, which a way must keep 2 mm
-   over those heights; if it does not, the hand lifts higher. A divot chosen in flight: the hand brakes along the way
-   it is on and goes from there. The readout is the tip in the local frame (origin L1, x towards L2), in mm, once the
+   over those heights; if it does not, the hand lifts higher. The arcs from where the tool rests are chosen in idle
+   time, so a click starts the move at once; a divot chosen in flight: the hand brakes along the way it is on and goes
+   from there, on an arc chosen on the click. Nothing is planned inside a frame. The readout is the tip in the local frame (origin L1, x towards L2), in mm, once the
    point is taken. The nodes are written after the element's animation, before the draw, only while the clip is at
    rest: playing the clip or Explode puts the tool back on the board. Asked for reduced motion, every move is a cut.
    Written by drafts/research/tools/artifact_try.py, from drafts/research/src/artifact/page/try.js. */
@@ -1853,13 +1854,32 @@
       HB[j * HG.nx + i] = m;
     }
   })();
-  function hAt(x, y) {
-    var i = Math.floor((x - HG.x0) / HG.d), j = Math.floor((y - HG.y0) / HG.d);
-    return i >= 0 && j >= 0 && i < HG.nx && j < HG.ny ? HB[j * HG.nx + i] / 1000 : 0;
-  }
   /* the tool lies on the board; the hand lifts it straight up by LIFT_BOARD before it turns it, and lays it down
      the same way (nothing is over the place where it lies) */
   var TP = D.tool_pts, MARGIN = 0.002, NEAR = 0.012, NEAR_BOARD = 0.03, LIFT_BOARD = 0.04;
+  /* the same test, without a single allocation in the loop: the points in flat arrays (FAR: the ones more than 14 mm
+     from the centre of the ball), the heights with the margin added, and the highest of them, over which a point
+     needs no lookup */
+  var NP = TP.length, PX = new Float64Array(NP), PY = new Float64Array(NP), PZ = new Float64Array(NP), FAR = new Uint8Array(NP);
+  TP.forEach(function (p, i) { PX[i] = p[0]; PY[i] = p[1]; PZ[i] = p[2]; FAR[i] = len(p) >= 0.014 ? 1 : 0; });
+  var HM = new Float64Array(HB.length), HTOP = MARGIN, GX0 = HG.x0, GY0 = HG.y0, GID = 1 / HG.d, GNX = HG.nx, GNY = HG.ny;
+  for (var hi_ = 0; hi_ < HB.length; hi_++) { HM[hi_] = HB[hi_] / 1000 + MARGIN; HTOP = Math.max(HTOP, HM[hi_]); }
+  function hits(c, q, near) {
+    var w = q[0], x = q[1], y = q[2], z = q[3];
+    var m00 = 1 - 2 * (y * y + z * z), m01 = 2 * (x * y - w * z), m02 = 2 * (x * z + w * y);
+    var m10 = 2 * (x * y + w * z), m11 = 1 - 2 * (x * x + z * z), m12 = 2 * (y * z - w * x);
+    var m20 = 2 * (x * z - w * y), m21 = 2 * (y * z + w * x), m22 = 1 - 2 * (x * x + y * y);
+    var cx = c[0], cy = c[1], cz = c[2];
+    for (var i = 0; i < NP; i++) {
+      if (near && !FAR[i]) continue;
+      var px = PX[i], py = PY[i], pz = PZ[i], gz = cz + m20 * px + m21 * py + m22 * pz;
+      if (gz >= HTOP) continue;
+      var gi = Math.floor((cx + m00 * px + m01 * py + m02 * pz - GX0) * GID);
+      var gj = Math.floor((cy + m10 * px + m11 * py + m12 * pz - GY0) * GID);
+      if (gz < (gi >= 0 && gj >= 0 && gi < GNX && gj < GNY ? HM[gj * GNX + gi] : MARGIN)) return true;
+    }
+    return false;
+  }
 
   /* ---- a way: a line out of the start along its axis, a cubic arc, a line down the axis of the goal. The point
      carried is the ball, or the grip of the hand when the board is at one end (the hand takes the tool there by
@@ -1891,7 +1911,7 @@
     }
     var s1 = len(sub(A1, A0)), s2 = s1 + run[N], L = s2 + len(sub(pB, B1));
     return { pv: pv, qA: qA, qB: qB, A0: A0, A1: A1, B1: B1, pB: pB, pts: pts, run: run, s1: s1, s2: s2, L: L,
-             goal: goal, fromBoard: !!st.fromBoard, fromAxis: !!(st.lineTo || st.axis) };
+             goal: goal, fromBoard: !!st.fromBoard, fromAxis: !!(st.lineTo || st.axis), scale: scale, rise: rise };
   }
   function poseAt(w, s) {
     var p, q;
@@ -1907,38 +1927,59 @@
   }
   /* the poses of the arc, every 2.5 mm of the way and every half degree of the turn: how many put a point of the
      tool under the heights (the ball and the foot of the stem may go below them by a divot, which they enter);
-     with first, at the first one */
-  function misses(w, first) {
+     with first, at the first one. Coarse to fine (every 16th pose, then the ones between...): an arc that does not
+     clear is found out early, the set of poses is the same; with cap, the count stops there */
+  function misses(w, first, cap) {
     var turn = 2 * Math.acos(clamp(Math.abs(qdot(w.qA, w.qB)), 0, 1)) / RAD;
     var NS = clamp(Math.ceil(Math.max((w.s2 - w.s1) / 0.0025, turn * 2)), 48, 320), bad = 0;
-    for (var k = 0; k <= NS; k++) {
+    for (var stp = 16; stp >= 1; stp >>= 1) for (var k = stp === 16 ? 0 : stp; k <= NS; k += stp === 16 ? 16 : 2 * stp) {
       var s = w.s1 + (w.s2 - w.s1) * k / NS, fromStart = s - w.s1, toEnd = w.s2 - s;
       var nearEnd = (w.fromAxis && !w.fromBoard && fromStart < NEAR) || (!w.goal.park && toEnd < NEAR);
       var ps = poseAt(w, s);
-      for (var i = 0; i < TP.length; i++) {
-        var p = TP[i];
-        if (nearEnd && len(p) < 0.014) continue;
-        var g = add(ps.c, rot(ps.q, p));
-        if (g[2] < hAt(g[0], g[1]) + MARGIN) { bad++; break; }
-      }
-      if (bad && first) return bad;
+      if (hits(ps.c, ps.q, nearEnd)) bad++;
+      if ((bad && first) || bad >= cap) return bad;
     }
     return bad;
   }
   var SCALES = [1, 1.3, 1.7, 2.2], RISES = [0, 0.008, 0.017, 0.028, 0.042, 0.06, 0.085, 0.12];
-  function plan(st, goal) {
-    var cands = [];
-    SCALES.forEach(function (sc_) { RISES.forEach(function (r) { cands.push(makeWay(st, goal, sc_, r)); }); });
-    cands.sort(function (a, b) { return a.L - b.L; });
-    var w = null, i;
-    for (i = 0; i < cands.length && !w; i++) if (!misses(cands[i], true)) w = cands[i];
-    if (!w) {                           /* none clear (not met with the scene of the build): the one that misses least */
-      var best = Infinity;
-      for (i = 0; i < cands.length; i++) { var m = misses(cands[i], false); if (m < best) { best = m; w = cands[i]; } }
-    }
+  /* choosing an arc is a job done a little at a time, one arc tested per step (well under 2 ms): the shortest that
+     clears, or, if none does (not met with the scene of the build), the one that misses least. The arcs chosen from
+     a divot or the board at rest are kept by the pair (from, to), the only thing the test depends on: they are
+     chosen in idle time after the tool comes to rest (warm), so a click from rest only draws its arc again */
+  var CHOSEN = {};
+  function job(st, goal, from) {
+    var J = { st: st, goal: goal, key: from ? from.k + ':' + goal.k : '', w: null, cands: null, i: 0, fb: false, best: Infinity, pick: null };
+    var hit = J.key && CHOSEN[J.key];
+    if (hit) ready(J, makeWay(st, goal, hit[0], hit[1]));
+    return J;
+  }
+  function ready(J, w) {
+    if (J.key) CHOSEN[J.key] = [w.scale, w.rise];
     w.prof = { s0: 0, D: w.L, v0: 0, T: clamp(0.9 + 3.2 * w.L, 1.2, 3.0) };
     w.t = 0;
-    return w;
+    J.w = w;
+  }
+  function run(J, ms) {
+    var t0 = window.performance.now();
+    if (!J.w && !J.cands) {
+      J.cands = [];
+      SCALES.forEach(function (sc_) { RISES.forEach(function (r) { J.cands.push(makeWay(J.st, J.goal, sc_, r)); }); });
+      J.cands.sort(function (a, b) { return a.L - b.L; });
+    }
+    while (!J.w) {
+      var c = J.cands[J.i];
+      if (!J.fb) {
+        if (!c) { J.fb = true; J.i = 0; continue; }
+        if (!misses(c, true)) { ready(J, c); break; }
+      } else {
+        if (!c) { ready(J, J.pick); break; }
+        var m = misses(c, false, J.best);
+        if (m < J.best) { J.best = m; J.pick = c; }
+      }
+      J.i++;
+      if (window.performance.now() - t0 >= ms) break;
+    }
+    return J.w;
   }
   /* the length run at time t of the profile in force: one quintic from (s0, v0) to (s0 + D, 0), no pull at either
      end (from rest over the whole way; or, when the goal changes in flight, a brake along the way from the speed it
@@ -2005,31 +2046,68 @@
     v = add(v, mul(a, dt));
     return [add(x, mul(v, dt)), v];
   }
-  /* where a new way starts, the tool at rest: in a divot or on the board, or on a way it has braked on */
-  function stateNow(goalNext) {
-    if (!way) return { c: tool.c, q: tool.q, fromBoard: at.park, axis: at.n, hov: at.park ? LIFT_BOARD : HOV };
-    var s = runAt(way, way.t), fromBoard = way.fromBoard && s < way.s1 + NEAR_BOARD;
+  /* where a new way starts, the tool at rest: in a divot or on the board, or where a brake along a way ends */
+  function restState(t) {
+    return { c: t.c.slice(), q: same(t.q, tool.q), fromBoard: t.park, axis: t.n, hov: t.park ? LIFT_BOARD : HOV };
+  }
+  function brakeState(w, goalNext) {
+    var s = w.prof.s0 + w.prof.D, ps = poseAt(w, s), fromBoard = w.fromBoard && s < w.s1 + NEAR_BOARD;
     var pv = (goalNext.park || fromBoard) ? GRIP : ZERO;
-    var st = { c: tool.c, q: tool.q, fromBoard: fromBoard };
-    if (s < way.s1 && way.pv === pv) st.lineTo = way.A1;
-    else if (s > way.s2) { st.axis = way.goal.n; st.hov = s - way.s2; }   /* back up the axis it was coming down: a
-                                                                            straight carry, every point as far */
+    var st = { c: ps.c, q: ps.q, fromBoard: fromBoard };
+    if (s < w.s1 && w.pv === pv) st.lineTo = w.A1;
+    else if (s > w.s2) { st.axis = w.goal.n; st.hov = s - w.s2; }    /* back up the axis it was coming down: a
+                                                                         straight carry, every point as far */
     return st;
   }
-  function start(target) {
-    way = plan(stateNow(target), target);
+  function braked(w) { return w.prof.s0 + w.prof.D >= w.L - 1e-7; }    /* the brake ends at the goal of the way */
+  /* the arc after a brake, started on the click: none if the brake ends where it was asked to */
+  function afterJob(w, target) {
+    if (braked(w)) return target === w.goal ? null : job(restState(w.goal), target, w.goal);
+    return job(brakeState(w, target), target, null);
+  }
+  /* the job of the next arc runs in short tasks between the frames (a few ms in all), never inside a frame; if it
+     is not ready when the brake ends, the tool waits there, still */
+  var nextJ = null, slicing = false, chan = window.MessageChannel ? new window.MessageChannel() : null;
+  function slices() {
+    if (slicing || !nextJ || nextJ.w) return;
+    slicing = true;
+    if (chan) chan.port2.postMessage(0); else window.setTimeout(slice, 0);
+  }
+  function slice() {
+    slicing = false;
+    if (!nextJ || nextJ.w) return;
+    run(nextJ, 4);
+    if (nextJ.w) { begin(); kick(); } else slices();
+  }
+  if (chan) chan.port1.onmessage = slice;
+  function begin() {                     /* from rest: the arc starts as soon as it is chosen */
+    if (way || !nextJ || !nextJ.w) return;
+    way = nextJ.w; nextJ = null;
     if (REDUCED) way.t = way.prof.T;
   }
   /* a goal: from rest, a way to it; in flight, the hand brakes along the way it is on (about a fifth of a second
      for every metre a second of speed, at most 0.45 s) and goes on from there, so no turn is ever sharp; a goal
      changed while braking only changes where it goes next */
   function go(target) {
-    if (way && way.next) { way.next = target; goal = target; taken = false; show(); return; }
+    if (way && way.next) {
+      if (target !== way.next) { way.next = target; nextJ = afterJob(way, target); slices(); }
+      goal = target; taken = false; show(); return;
+    }
+    if (!way && nextJ) {                 /* at rest, an arc still being chosen */
+      if (target === nextJ.goal) return;
+      nextJ = null;
+    }
     if (target === goal && (way || at === target)) return;
     goal = target;
     taken = false;
     if (!way) {
-      if (at !== target) start(target);
+      if (at !== target) {
+        unwarm();
+        nextJ = job(restState(at), target, at);
+        run(nextJ, 6);
+        begin();
+        slices();
+      }
     } else {
       var s = runAt(way, way.t), v = speedAt(way, way.t), R = way.L - s;
       var Tb = clamp(v / 1.2, 0.2, 0.45), Db = v * Tb / 2;
@@ -2037,9 +2115,48 @@
       way.prof = { s0: s, D: Db, v0: v, T: Tb };
       way.t = REDUCED ? Tb : 0;
       way.next = target;
+      nextJ = afterJob(way, target);
+      slices();
     }
     show();
     kick();
+  }
+  /* idle time at rest: the arcs from here to every other target, never in a frame */
+  var warmQ = [], warmJ = null, warmId = 0, warmFrom = null;
+  var idle = window.requestIdleCallback ? function (f) { return window.requestIdleCallback(f, { timeout: 1500 }); }
+                                        : function (f) { return window.setTimeout(function () { f(null); }, 50); };
+  var unidle = window.cancelIdleCallback ? function (id) { window.cancelIdleCallback(id); } : function (id) { window.clearTimeout(id); };
+  function warm() {
+    unwarm();
+    if (way || nextJ || !nodes) return;
+    warmFrom = at;
+    /* the next and the previous divot first (the + and - buttons), then the first of each surface, then the rest */
+    var order = [at.k + 1, at.k - 1].concat(GROUPS.map(function (g) { return g[1]; }));
+    for (var k = 0; k < T.length; k++) order.push(k);
+    order.push(-1);
+    var seen = {};
+    order.forEach(function (k) {
+      var t = k < 0 ? PARK : T[k];
+      if (!t || seen[k] || t === at || CHOSEN[at.k + ':' + k]) return;
+      seen[k] = true;
+      warmQ.push(t);
+    });
+    if (warmQ.length) warmId = idle(warmSlice);
+  }
+  function unwarm() { if (warmId) unidle(warmId); warmId = 0; warmQ = []; warmJ = null; }
+  function warmSlice(dl) {
+    warmId = 0;
+    if (way || nextJ || at !== warmFrom) return;
+    var t0 = window.performance.now(), budget = dl ? Math.min(8, dl.timeRemaining() - 1) : 4;
+    while ((warmQ.length || warmJ) && window.performance.now() - t0 < budget) {
+      if (!warmJ) {
+        var t = warmQ.shift();
+        if (CHOSEN[at.k + ':' + t.k]) continue;
+        warmJ = job(restState(at), t, at);
+      }
+      if (run(warmJ, budget - (window.performance.now() - t0))) warmJ = null;
+    }
+    if (warmQ.length || warmJ) warmId = idle(warmSlice);
   }
 
   /* ---- the controls, in the chip column under their own title */
@@ -2148,7 +2265,7 @@
       if (viewer.__stage) viewer.__stage.hold();
       active = true;
       tool = { c: PARK.c.slice(), q: PARK.q.slice() };
-      way = null; at = PARK; goal = PARK; taken = false; pop = null;
+      way = null; nextJ = null; at = PARK; goal = PARK; taken = false; pop = null;
       head = headRest();
       nodes.based = false;
       settleUntil = need ? window.performance.now() + 800 : 0;
@@ -2163,15 +2280,15 @@
       way.t = Math.min(way.prof.T, way.t + dt);
       var ps = poseAt(way, runAt(way, way.t));
       tool = { c: ps.c, q: ps.q };
-      if (way.t >= way.prof.T && way.next) {
-        var nx = way.next;
-        if (way.prof.s0 + way.prof.D >= way.L - 1e-7) {
-          at = way.goal;
-          tool = { c: at.c.slice(), q: same(at.q, tool.q) };
-          way = null;
-        }
-        if (!way && at === nx) { taken = !at.park; if (taken) pop = { node: nodes.points[at.k], t: 0 }; show(); }
-        else start(nx);
+      if (way.t >= way.prof.T && way.next) {             /* the brake is over: on along the arc chosen meanwhile */
+        var old = way;
+        if (!nextJ || nextJ.w) {
+          if (braked(old)) { at = old.goal; tool = { c: at.c.slice(), q: same(at.q, tool.q) }; }
+          way = nextJ ? nextJ.w : null;
+          nextJ = null;
+          if (way) way.t = REDUCED ? way.prof.T : 0;
+          else { taken = !at.park; if (taken) pop = { node: nodes.points[at.k], t: 0 }; show(); warm(); }
+        }                                                  /* else held still where the brake ended, a few ms */
       } else if (way.t >= way.prof.T) {
         at = way.goal;
         tool = { c: at.c.slice(), q: same(at.q, tool.q) };
@@ -2179,6 +2296,7 @@
         taken = !at.park;
         if (taken) pop = { node: nodes.points[at.k], t: 0 };
         show();
+        warm();
       }
       busy = true;
     }
@@ -2203,7 +2321,7 @@
       pop.t += dt;
       if (pop.t >= 0.5 || REDUCED) pop.t = 0.5; else busy = true;
     }
-    if (!way && at.park && !busy) {
+    if (!way && !nextJ && at.park && !busy) {
       /* back on the board, the head at rest: the clip's own last frame, nothing to write any more */
       finish();
       return false;
@@ -2265,8 +2383,9 @@
   function finish() {
     restNodes();
     active = false;
-    way = null; at = PARK; goal = PARK; taken = false; pop = null;
+    way = null; nextJ = null; at = PARK; goal = PARK; taken = false; pop = null;
     show();
+    warm();
     if (sc && sc.queueRender) sc.queueRender();
   }
   function stop() {
@@ -2297,9 +2416,10 @@
     }
     title.hidden = box.hidden = false;
     show();
+    warm();
   }
   viewer.addEventListener('load', function () {
-    active = false; way = null; at = PARK; goal = PARK; taken = false; pop = null;
+    active = false; way = null; nextJ = null; at = PARK; goal = PARK; taken = false; pop = null;
     window.requestAnimationFrame(arm);
   });
   if (viewer.loaded) arm();
