@@ -3137,7 +3137,19 @@
                 "rad": rad per mm, "move": [m per mm]} | {"node": NAME, "rule": "body"}]
      "body": {"powers": [[a, b, c], ...], "coef": [[...] x 6]}
      "readout": {"points": [3 points at rest], "plane_point": [..], "plane_normal": [..]}
+     "stops": {"why": [the name of each stop], "tables": [for input i: {"others": [j, k],
+               "a": [strokes of j], "b": [strokes of k], "lo": [[mm]], "hi": [[mm]],
+               "lo_why": [[index in why]], "hi_why": [[...]]}]}             (optional)
    All in the axes of the glb and in metres; a stroke is in mm. Unit 0 is the planned setting.
+   THE STOPS (2026-12-11, Federico: «ci sono dei finecorsa meccanici come le teste delle viti,
+   i gambi hanno lunghezza limitata»): without "stops" an input goes from min_mm to max_mm.
+   With them, its two ends depend on where the other two are (a tilted plate meets the
+   support sooner, a ball runs to the end of its groove): for input i, lo and hi over the
+   grid a x b of the strokes of the other two, read by bilinear interpolation at their set
+   values (a null cell, out of reach, is left out of the mix), within min_mm .. max_mm. A
+   value already past an end (the mix is not exact) may stay, and only come back. At an end
+   the readout says which stop holds it ("Screw 1 stops: head 1 on the support"). The build
+   (build_guide_scene.py, from drafts/research/tools/guide_stops.py) reads them from the CAD.
    A "helix" node turns about its axis through its point by rad per mm of its input and moves
    by "move" per mm (a wheel turns in place, a strut slides, a screw does both); a "body" node
    moves with the pose the three strokes give: a cubic in the strokes whose six outputs are the
@@ -3188,17 +3200,51 @@
     col.appendChild(title);
     col.appendChild(box);
 
-    var sc = null, V = null, Q = null, setName = null, raf = 0, last = 0, rows = [], out = null;
+    var sc = null, V = null, Q = null, setName = null, raf = 0, last = 0, rows = [], out = null, stopNote = null;
     var base = {};          /* node name -> {node, p, q: as loaded, mix: what the animation last wrote, w: what we wrote} */
     var state = {};         /* set name -> {u: units now, v: units/s, goal: units} */
     var hooked = false;
 
     function units(set, i, mm) { return (mm - set.unit.zero_mm[i]) / set.unit.mm; }
     function stroke(set, i, u) { return set.unit.zero_mm[i] + u * set.unit.mm; }
+    /* the two ends of input i in mm, with the other two where they are set, and the stop at each */
+    function ends(set, i) {
+      var inp = set.inputs[i], S = set.stops, T = S && S.tables && S.tables[i];
+      var r = { lo: inp.min_mm, hi: inp.max_mm, wl: null, wh: null };
+      if (!T) return r;
+      var st = stateOf(setName);
+      function cell(ax, x) {
+        var n = ax.length, m;
+        if (x <= ax[0]) return [0, 0];
+        if (x >= ax[n - 1]) return [n - 2, 1];
+        for (m = 0; m < n - 2 && x > ax[m + 1]; m++) { /* find the cell */ }
+        return [m, (x - ax[m]) / (ax[m + 1] - ax[m])];
+      }
+      var A = cell(T.a, stroke(set, T.others[0], st.goal[T.others[0]]));
+      var B = cell(T.b, stroke(set, T.others[1], st.goal[T.others[1]]));
+      var lo = 0, hi = 0, w = 0, bw = -1, ba = 0, bb = 0, da, db;
+      for (da = 0; da < 2; da++) {
+        for (db = 0; db < 2; db++) {
+          var a = A[0] + da, b = B[0] + db, k = (da ? A[1] : 1 - A[1]) * (db ? B[1] : 1 - B[1]);
+          if (T.lo[a][b] === null || T.hi[a][b] === null) continue;
+          lo += k * T.lo[a][b]; hi += k * T.hi[a][b]; w += k;
+          if (k > bw) { bw = k; ba = a; bb = b; }
+        }
+      }
+      if (w <= 0) return r;
+      r.lo = Math.max(inp.min_mm, lo / w); r.hi = Math.min(inp.max_mm, hi / w);
+      r.wl = S.why[T.lo_why[ba][bb]] || null; r.wh = S.why[T.hi_why[ba][bb]] || null;
+      return r;
+    }
+    /* the ends in units (whole clicks, whole degrees), the stop at each; a value set past an end stays */
     function limits(set, i) {
-      var a = units(set, i, set.inputs[i].min_mm), b = units(set, i, set.inputs[i].max_mm);
-      var lo = Math.min(a, b), hi = Math.max(a, b);
-      return set.unit.name === 'click' ? [Math.ceil(lo - 1e-6), Math.floor(hi + 1e-6)] : [Math.ceil(lo), Math.floor(hi)];
+      var E = ends(set, i), a = units(set, i, E.lo), b = units(set, i, E.hi), lo, hi, wl, wh;
+      if (a <= b) { lo = a; hi = b; wl = E.wl; wh = E.wh; } else { lo = b; hi = a; wl = E.wh; wh = E.wl; }
+      lo = Math.ceil(lo - 1e-6); hi = Math.floor(hi + 1e-6);
+      var g = Math.round(stateOf(setName).goal[i]);
+      var L = [Math.min(lo, g), Math.max(hi, g)];
+      L.why = [g <= lo ? wl : null, g >= hi ? wh : null];
+      return L;
     }
     function stepOf(set) { return set.unit.name === 'click' ? 1 : 30; }
     function vmax(set) { return 360 / (set.unit.deg || 1); }      /* one turn a second */
@@ -3270,6 +3316,25 @@
       var a = document.createElement('b');
       a.textContent = 'Slot ' + sg(off, 3) + ' mm\nTilt  ' + tilt.toFixed(2) + '°';
       out.appendChild(a);
+      if (stopNote) {
+        /* one sentence a stop: "Screw 1 stops: ...", "Screws 1 and 3 stop: ..." when one contact holds several */
+        var by = {}, order = [];
+        set.inputs.forEach(function (inp, i) {
+          var w = limits(set, i).why, k = w[0] || w[1];
+          if (!k) return;
+          if (!by[k]) { by[k] = []; order.push(k); }
+          by[k].push(inp.name);
+        });
+        var notes = order.map(function (k) {
+          var N = by[k], m = N.map(function (s) { return /^(\D+?)\s*(\d+)$/.exec(s); });
+          var same = N.length > 1 && m.every(function (x) { return x && x[1] === m[0][1]; });
+          var L = same ? m.map(function (x) { return x[2]; }) : N;
+          var who = L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1] : L[0];
+          return (same ? m[0][1] + 's ' : '') + who + (N.length > 1 ? ' stop: ' : ' stops: ') + k + '.';
+        });
+        stopNote.textContent = notes.join(' ');
+        stopNote.hidden = !notes.length;
+      }
       out.setAttribute('aria-label', 'Slot ' + off.toFixed(3) + ' millimetres from the planned plane, tilt ' + tilt.toFixed(2) + ' degrees');
     }
     function draw() {
@@ -3316,7 +3381,7 @@
     function build() {
       box.innerHTML = '';
       rows = [];
-      out = null;
+      out = stopNote = null;
       if (!setName) return;
       var set = spec.sets[setName], click = set.unit.name === 'click';
       var word = click ? 'clicks' : 'degrees';
@@ -3369,6 +3434,11 @@
       out.className = 'try-out';
       out.setAttribute('role', 'status');
       box.appendChild(out);
+      stopNote = document.createElement('div');
+      stopNote.className = 'try-stop';
+      stopNote.setAttribute('role', 'status');
+      stopNote.hidden = true;
+      box.appendChild(stopNote);
       var reset = document.createElement('button');
       reset.type = 'button';
       reset.className = 'mv-part';

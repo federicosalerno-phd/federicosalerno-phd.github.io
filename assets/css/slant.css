@@ -1438,6 +1438,9 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   white-space:pre;
 }
 .try-out b{font-weight:600;color:var(--accent-text)}
+/* an input at one of its mechanical stops: which stop holds it, in words, under the figures */
+.try-stop{font-size:var(--fs-xs);line-height:1.3;color:var(--text-3)}
+.try-stop[hidden]{display:none}
 .try .mv-part{margin-top:4px}
 /* a choice (a surface, a pose, a state of the scene) is a .surf chip under its .try-n name: one
    under the other beside the model, two to a row when the column is under it. Every choice of
