@@ -215,7 +215,6 @@
       text-transform:uppercase;
       color:var(--accent-text);
     }
-    .part-n span{margin-left:var(--sp-1);color:var(--text-3)}
     .part h2{
       margin-top:var(--sp-1);
       font-size:var(--fs);
@@ -325,64 +324,25 @@
     .vdim-r .v-lbl{left:calc(var(--sp-2) + var(--sp-1))}
     .anat .cap{margin-left:var(--gut);margin-right:var(--gut)}
 
-    /* the sliders of the band: SlantUI's wide row, the name and the value over the track */
-    .anat-ctl{
+    /* the try of the band: the three wheels of the site in a row (slant.css, section try it;
+       block 13 of model-stage.js makes them), each as wide as a chip, and the Reset chip */
+    .anat-ctl.try{
       margin:var(--sp-4) var(--gut) 0;
-      display:grid;
-      grid-template-columns:repeat(3,minmax(0,1fr));
+      display:flex;
+      flex-wrap:wrap;
+      align-items:flex-end;
       gap:var(--sp-2) var(--slot);
     }
-    .ui-sl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
-    .ui-sl-l{font-size:var(--fs);line-height:var(--lh);color:var(--text-3)}
-    .ui-sl-v{
-      font-size:var(--fs);
-      font-weight:var(--w-strong);
-      line-height:var(--lh);
-      color:var(--text-1);
-      font-variant-numeric:tabular-nums;
-      text-align:right;
-    }
-    .ui-range{
-      grid-column:1 / -1;
-      display:block;
-      width:100%;
-      height:var(--ct);
-      margin:0;
-      padding:0;
-      background:none;
-      -webkit-appearance:none;
-      appearance:none;
-      cursor:pointer;
-      touch-action:pan-y;
-    }
-    .ui-range::-webkit-slider-runnable-track{height:var(--track);border-radius:var(--pill);background:var(--control)}
-    .ui-range::-moz-range-track{height:var(--track);border-radius:var(--pill);background:var(--control)}
-    .ui-range::-webkit-slider-thumb{
-      -webkit-appearance:none;
-      appearance:none;
-      width:var(--thumb);
-      height:var(--thumb);
-      margin-top:calc((var(--track) - var(--thumb)) / 2);
-      border:0;
-      border-radius:var(--round);
-      background:var(--accent);
-      transition:background-color var(--t);
-    }
-    .ui-range::-moz-range-thumb{width:var(--thumb);height:var(--thumb);border:0;border-radius:var(--round);background:var(--accent)}
-    .ui-range:hover::-webkit-slider-thumb{background:var(--accent-hover)}
-    .ui-range:hover::-moz-range-thumb{background:var(--accent-hover)}
-    .ui-range:active::-webkit-slider-thumb{background:var(--accent-active)}
-    .ui-range:active::-moz-range-thumb{background:var(--accent-active)}
-    .ui-range:focus-visible{box-shadow:none}
-    .ui-range:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 var(--ring) var(--surface-0),0 0 0 calc(2 * var(--ring)) var(--accent-text)}
-    .ui-range:focus-visible::-moz-range-thumb{box-shadow:0 0 0 var(--ring) var(--surface-0),0 0 0 calc(2 * var(--ring)) var(--accent-text)}
-    .anat-reset{grid-column:1 / -1;justify-self:end;margin-top:var(--sp-2)}
+    .anat-ctl > .parts-t{flex:0 0 100%}
+    .anat-w{display:grid;gap:3px;width:var(--chip-w)}
+    .anat-w > .try-n{margin-top:0}
+    .anat-ctl > .mv-part{width:var(--chip-w);margin-top:0}
 
     /* ---------------------------------------------------------------- 02 colour */
     .pals{
       display:grid;
-      grid-template-columns:repeat(4,minmax(0,1fr));
-      gap:var(--sp-1);
+      grid-template-columns:repeat(auto-fill,var(--chip-w));
+      gap:var(--sp-1) var(--sp-2);
     }
     /* the chip of slant.css (.mv-part): its dot on the centre of the left cap, the name from
        --chip-pad-l, aligned left. Here the dot is the palette's own accent, a sample and not a
@@ -934,7 +894,8 @@
       scrollbar-width:none;
     }
     .install::-webkit-scrollbar{display:none}
-    .part .spec{margin-top:var(--slot)}
+    .part .fig-tab{margin-top:var(--sp-2)}
+    .install + .cap{margin-top:var(--sp-2)}
     .part .pair{margin-top:var(--slot);max-width:var(--prose)}
 
     /* a line at the bottom, and then gone */
@@ -1009,7 +970,7 @@
     }
     @media (prefers-reduced-motion:reduce){
       .ui-tab,.tn,.pal,.ui-cell,.ui-btn,.ui-combo,.ui-toggle,.ui-box,.ui-choice,.ui-stcell,
-      .ui-sd,.ui-toast,.ui-spinb button,.ui-range::-webkit-slider-thumb{transition:none}
+      .ui-sd,.ui-toast,.ui-spinb button{transition:none}
       .ui-spin,.ui-sd.is-busy{animation:none}
       .ui-fill.is-unknown,
       .sp-bar i{animation:none;transform:translateX(100%)}
@@ -1028,14 +989,12 @@
     @media (max-width:600px){
       :root{--k:1;--gut:32px;--role-lbl:64px}
       .part{margin-top:var(--slot-2)}
-      .anat-ctl{grid-template-columns:minmax(0,1fr);gap:var(--sp-3)}
       .vdim-l .v-line{right:var(--sp-1)}
       .vdim-r .v-line{left:var(--sp-1)}
       .vdim-l .v-tick{right:calc(var(--sp-1) - var(--tick) / 2)}
       .vdim-r .v-tick{left:calc(var(--sp-1) - var(--tick) / 2)}
       .vdim-l .v-lbl{right:calc(var(--sp-1) + var(--sp-1))}
       .vdim-r .v-lbl{left:calc(var(--sp-1) + var(--sp-1))}
-      .pals{grid-template-columns:repeat(2,minmax(0,1fr))}
       .ui-screens{grid-template-columns:minmax(0,1fr)}
       .ui-choices{--choice-w:calc(var(--stcell-w) - var(--slot))}
       .rail .clip-range{flex-basis:var(--slot-2)}
@@ -1072,8 +1031,10 @@
   </div>
 </nav>
 
-<main class="wrap">
+<main class="wrap rp">
   <header class="intro">
+    <a class="back" href="/biomedical.html">Back to Research and tools</a>
+    <p class="kind">Software &#183; Python UI library</p>
     <h1>SlantUI</h1>
     <p class="lede">The interface library this site is drawn from.</p>
     <p class="dek">A Python library that gives a desktop app its whole window: an oblique title band,
@@ -1086,9 +1047,10 @@
 
   <!-- ============================================================ 01 the band -->
   <section class="part" id="band" aria-labelledby="band-t">
-    <p class="part-n">01<span>The band</span></p>
-    <h2 id="band-t">One shape across the whole width</h2>
-    <p class="part-lead">It never stops, it only gets thinner, and the slope always starts where the name ends.</p>
+    <p class="part-n">01</p>
+    <h2 id="band-t">Title band</h2>
+    <p class="part-lead">The band spans the whole width of the window: full height under the name, a slope
+      where the name ends, a thin strip to the right edge.</p>
 
     <figure class="anat go" id="anat">
       <div class="anat-stage">
@@ -1123,29 +1085,29 @@
         a <b id="cap-t">28</b> px strip on the right. The slope starts where the name ends:
         here, <b id="cap-x">0</b> px in.</figcaption>
 
-      <div class="anat-ctl" id="anat-ctl">
-        <label class="ui-sl"><span class="ui-sl-l">Thin end</span><span class="ui-sl-v" id="sv-thin">28 px</span>
-          <input type="range" class="ui-range" id="sl-thin" min="12" max="40" step="1" value="28"></label>
-        <label class="ui-sl"><span class="ui-sl-l">Slope</span><span class="ui-sl-v" id="sv-slant">38 px</span>
-          <input type="range" class="ui-range" id="sl-slant" min="0" max="110" step="1" value="38"></label>
-        <label class="ui-sl"><span class="ui-sl-l">Joints</span><span class="ui-sl-v" id="sv-join">8 px</span>
-          <input type="range" class="ui-range" id="sl-join" min="0" max="20" step="1" value="8"></label>
-        <button type="button" class="ui-btn ui-btn-2 ui-btn-sm anat-reset" id="anat-reset" disabled>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 5.5 4 11 9.5 11"/><path d="M4.6 15a8 8 0 1 0 1.2-7"/></svg><span>Back to the metrics</span></button>
+      <div class="anat-ctl try" id="anat-ctl">
+        <span class="parts-t">Try it</span>
+        <div class="anat-w"><span class="try-n">Thin end</span>
+          <div class="try-row" data-control="wheel"><input class="try-v" type="number" id="sl-thin" min="12" max="40" step="1" data-fine="1" value="28" data-unit="px" aria-label="Height of the thin end, pixels"></div></div>
+        <div class="anat-w"><span class="try-n">Slope</span>
+          <div class="try-row" data-control="wheel"><input class="try-v" type="number" id="sl-slant" min="0" max="110" step="1" data-fine="1" value="38" data-unit="px" aria-label="Length of the slope, pixels"></div></div>
+        <div class="anat-w"><span class="try-n">Joints</span>
+          <div class="try-row" data-control="wheel"><input class="try-v" type="number" id="sl-join" min="0" max="20" step="1" data-fine="1" value="8" data-unit="px" aria-label="Radius of the joints, pixels"></div></div>
+        <button type="button" class="mv-part" id="anat-reset" disabled>Reset</button>
       </div>
     </figure>
   </section>
 
   <!-- ============================================================ 02 colour -->
   <section class="part" id="colour" aria-labelledby="colour-t">
-    <p class="part-n">02<span>Colour</span></p>
-    <h2 id="colour-t">One switch repaints the whole window</h2>
+    <p class="part-n">02</p>
+    <h2 id="colour-t">Colour</h2>
     <p class="part-lead">Every fill and every ink is a colour role, and a palette gives each role its
       value. Pick a palette and this page follows, band included, until you leave it.</p>
 
     <div class="gap go stack" id="colour-live">
       <div class="spc" id="palettes">
-        <p class="sec-lbl">Eight palettes</p>
+        <p class="sec-lbl">Palettes</p>
         <div class="pals" role="group" aria-label="Palette">
           <button type="button" class="pal" data-pal="teal-dark" aria-pressed="true"><i></i><span>Teal Dark</span></button>
           <button type="button" class="pal" data-pal="gold-dark" aria-pressed="false"><i></i><span>Gold Dark</span></button>
@@ -1160,7 +1122,7 @@
       </div>
 
       <div class="spc" id="roles-spc">
-        <p class="sec-lbl">Thirty one roles</p>
+        <p class="sec-lbl">Colour roles</p>
         <div class="roles" id="roles">
           <p class="role-t">Surfaces</p>
           <div class="role-strip">
@@ -1218,13 +1180,15 @@
     </div>
 
     <div class="spc gap go" id="audit">
-      <p class="sec-lbl">The contrast audit, on this palette</p>
-      <ul class="spec">
-        <li><b id="au-pairs">110</b><span id="au-pairs-c">pairs measured, none under the floor</span></li>
-        <li><b id="au-body">4.81:1</b><span id="au-body-c">lowest for text: ok-text on control-hover, floor 4.5:1</span></li>
-        <li><b id="au-minor">3.20:1</b><span id="au-minor-c">lowest for text-4: on control-hover, floor 3.0:1</span></li>
-        <li><b id="au-fill">5.06:1</b><span id="au-fill-c">lowest on a fill: on-status on err, floor 4.5:1</span></li>
-      </ul>
+      <p class="sec-lbl">Contrast audit of this palette</p>
+      <table class="fig-tab">
+        <tbody>
+          <tr><td class="n"><b id="au-pairs">110</b></td><td id="au-pairs-c">pairs measured, none under the floor</td></tr>
+          <tr><td class="n"><b id="au-body">4.81:1</b></td><td id="au-body-c">lowest for text: ok-text on control-hover, floor 4.5:1</td></tr>
+          <tr><td class="n"><b id="au-minor">3.20:1</b></td><td id="au-minor-c">lowest for text-4: on control-hover, floor 3.0:1</td></tr>
+          <tr><td class="n"><b id="au-fill">5.06:1</b></td><td id="au-fill-c">lowest on a fill: on-status on err, floor 4.5:1</td></tr>
+        </tbody>
+      </table>
       <p class="cap">Every text role on every surface it may land on, measured here the way the tests
         measure it. An audit runs with the tests and fails on any pair of colours under the floor.</p>
       <p class="cap">A new palette takes five colours: a base, an accent, a text colour, ok and err.
@@ -1234,11 +1198,11 @@
 
   <!-- ============================================================ 03 widgets -->
   <section class="part" id="widgets" aria-labelledby="widgets-t">
-    <p class="part-n">03<span>Widgets</span></p>
-    <h2 id="widgets-t">One of each, live</h2>
-    <p class="part-lead">Rail of steps, toolbar, side panel, buttons, fields, dropdowns, sliders,
-      switches, chips, cards and progress bars, drawn by the library's own rules from the roles
-      above. Press, drag and type.</p>
+    <p class="part-n">03</p>
+    <h2 id="widgets-t">Widgets</h2>
+    <p class="part-lead">Rail of steps, toolbar, side panel, buttons, fields, dropdowns, switches,
+      chips, cards and progress bars, drawn by the library's own rules from the roles above.
+      Press and type.</p>
     <p class="note">The rail is the strip at the top of this page: the step you are on is an accent
       pill, a finished one keeps its number in the accent, one not reached yet fades.</p>
 
@@ -1350,8 +1314,8 @@
 
   <!-- ============================================================ 04 screens -->
   <section class="part" id="screens" aria-labelledby="screens-t">
-    <p class="part-n">04<span>Screens</span></p>
-    <h2 id="screens-t">Where an application starts</h2>
+    <p class="part-n">04</p>
+    <h2 id="screens-t">Screens</h2>
     <p class="part-lead">A start page of large choices, each a sign, a name and one short line, over
       cells that say how things stand. Before it, the loading screen: the brand in a ring, a figure,
       a line saying what is happening and a thin bar.</p>
@@ -1395,29 +1359,26 @@
 
   <!-- ============================================================ 05 install -->
   <section class="part" id="install" aria-labelledby="install-t">
-    <p class="part-n">05<span>Install</span></p>
-    <h2 id="install-t">Use it</h2>
+    <p class="part-n">05</p>
+    <h2 id="install-t">Installation</h2>
     <code class="install">pip install "slantui[shell]"</code>
-    <p class="obj-cap">Python 3.10 or later. Windows first, still in alpha.</p>
-    <ul class="spec">
-      <li><b>31</b><span>colour roles</span></li>
-      <li><b>8</b><span>palettes, dark and light</span></li>
-      <li><b>5</b><span>colours build a new palette</span></li>
-      <li><b>3</b><span>targets: Qt, WPF, Unity</span></li>
-    </ul>
+    <p class="cap">Python 3.10 or later. Windows first, still in alpha.</p>
     <dl class="pair">
       <dt>The licence</dt>
       <dd>MIT. The credit line, Layout by Federico Salerno, stays on screen.</dd>
       <dt>Other toolkits</dt>
       <dd>The same tokens export to WPF and to Unity's UI Toolkit, or as plain JSON.</dd>
     </dl>
+  </section>
+
+  <section class="rp-links" id="links" aria-labelledby="links-t">
+    <h2 class="rp-lbl" id="links-t">Links</h2>
     <ul class="links">
       <li><a href="https://github.com/federicosalerno-phd/SlantUI" target="_blank" rel="noopener">Repository, GitHub</a></li>
       <li><a href="https://pypi.org/project/slantui/" target="_blank" rel="noopener">Package, PyPI</a></li>
     </ul>
   </section>
 
-  <a class="back" href="/biomedical.html">Back to Research and tools</a>
 </main>
 
 <footer class="foot" id="foot">
@@ -1741,9 +1702,6 @@
       text($('cap-h'), String(D.h));
       text($('cap-s'), String(V.sl));
       text($('cap-t'), String(V.th));
-      text($('sv-thin'), V.th + ' px');
-      text($('sv-slant'), V.sl + ' px');
-      text($('sv-join'), V.jn + ' px');
       $('anat-reset').disabled = V.th === D.th && V.sl === D.sl && V.jn === D.jn;
     }
     function bandPlace() {
@@ -2172,10 +2130,7 @@
       phaseEl.textContent = '';
       var i = tour.idx;
       if (i < 0) { range.removeAttribute('aria-valuetext'); return; }
-      var b = document.createElement('b');
-      b.textContent = (i < 9 ? '0' : '') + (i + 1);
-      phaseEl.appendChild(b);
-      phaseEl.appendChild(document.createTextNode(PHASES[i].name));
+      phaseEl.textContent = PHASES[i].name;
       range.setAttribute('aria-valuetext', (i + 1) + ' of ' + PHASES.length + ', ' + PHASES[i].name);
     }
     function playIcon() {
@@ -2262,15 +2217,11 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { bandAll(true); });
     window.addEventListener('resize', function () { bandAll(true); if (comboOpen) placePop(); spy(); });
     if ('ResizeObserver' in window) new ResizeObserver(function () { bandAll(true); }).observe(B.band);
-    /* the tour starts by itself once, a moment after the page, unless the page was opened on
-       a part, the visitor has already touched it, or the system asks for less motion */
-    if (!reduce.matches && !window.location.hash) {
-      setTimeout(function () {
-        if (!tour.touched && !tour.playing && document.visibilityState === 'visible' && tour.t >= tour.dur) tourPlay();
-      }, 1400);
-    }
+    /* the tour never starts by itself (2026-12-11): the page opens still, as every clip of the
+       site does, and nothing scrolls it but the visitor; the play button of the rail starts it */
   })();
 </script>
+<script src="/assets/js/model-stage.js" defer></script>
 <script src="/assets/js/mesh-field.js" defer></script>
 </body>
 </html>
