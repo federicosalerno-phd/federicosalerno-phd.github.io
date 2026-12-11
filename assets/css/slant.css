@@ -1286,7 +1286,7 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 }
 .mv-parts > .parts-t{margin-bottom:var(--sp-1)}
 .mv-parts > .parts-t ~ .parts-t{margin-top:var(--sp-4)}
-.mv-parts > .surf{grid-column:1 / -1;grid-template-columns:subgrid;margin-top:0}
+.mv-parts > .surf{grid-column:1 / -1;grid-template-columns:subgrid;column-gap:normal;margin-top:0}
 .stage:has(> .mv-parts){
   display:grid;
   grid-template-columns:minmax(0,1fr) calc(var(--chip-w) + 2 * var(--sp-3));
@@ -1439,6 +1439,16 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 }
 .try-out b{font-weight:600;color:var(--accent-text)}
 .try .mv-part{margin-top:4px}
+/* a choice (a surface, a pose, a state of the scene) is a .surf chip under its .try-n name: one
+   under the other beside the model, two to a row when the column is under it. Every choice of
+   the chip column, here or a group of its own (.ptr), shows the one chosen in the accent and
+   the others in text-3, as the parts. */
+.try .surf{margin-top:0;grid-template-columns:repeat(auto-fill,var(--chip-w));column-gap:var(--sp-2)}
+.mv-parts .surf button[aria-pressed="true"]{color:var(--accent-text)}
+.mv-parts .surf button[aria-pressed="false"]{color:var(--text-3)}
+.mv-parts .surf button[aria-pressed="false"]:hover,
+.mv-parts .surf button[aria-pressed="false"]:focus-visible{color:var(--text-1)}
+.mv-parts .surf button:disabled{color:var(--text-4)}
 @media (pointer:coarse){
   .try-row{grid-template-columns:28px minmax(0,1fr) 28px}
   .try-step,

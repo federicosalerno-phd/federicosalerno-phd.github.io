@@ -355,10 +355,11 @@
 
 <script>
 /* Try it (2026-12-11): the printed patch bent by the visitor, from flat, as the paper prints it, to the curve of the
-   sole, the concept of this page. A cursor in the chip column under its own .parts-t, with the readout of the try
-   controls (.try, .try-out). It moves the clip Build between two of its own times, both in script.imtop-try: the
+   sole, the concept of this page. In the chip column under its own .parts-t, the controls of every Try it (.try,
+   2026-12-11 comparison pass): the name, a row of a step down, the value in % and a step up (steps of 10), the
+   readout (.try-out) and Reset. It moves the clip Build between two of its own times, both in script.imtop-try: the
    moment the flat patch touches the sole in the middle of the wound, and the moment it has taken the curve; the
-   section of the sole at the wound, beside the foot, shows the same patch bending. The time follows the cursor at
+   section of the sole at the wound, beside the foot, shows the same patch bending. The time follows the value at
    most VMAX of the way a second and AMAX a second squared, so a move starts and stops softly. Play, the cursor of
    the clip, a card of the stages or Explode give the window back to the clip, and so does Reset. Asked for reduced
    motion, it is set at once. Written by drafts/research/tools/imtop_try.py, from drafts/research/src/imtop/page/try.js. */
@@ -373,7 +374,7 @@
   var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var VMAX = 1.25, AMAX = 4.0;
   var u = 0, v = 0, goal = 0, active = false, raf = 0, last = 0, built = false;
-  var title, box, range, out, reset;
+  var title, box, field, down, up, out, reset;
 
   function make(tag, cls, text) {
     var n = document.createElement(tag);
@@ -387,20 +388,25 @@
     if (p >= 100) return ['Curved', 'like the sole'];
     return ['Bent ' + p + ' %', 'towards the sole'];
   }
+  /* the readout as on every page (block 11 of model-stage.js): the result in bold, last */
   function readout() {
     if (!out) return;
     var w = words(u);
     out.textContent = '';
-    out.appendChild(make('b', '', w[0]));
-    out.appendChild(document.createTextNode('\n' + w[1]));
+    out.appendChild(make('b', '', w[0] + '\n' + w[1]));
     out.setAttribute('aria-label', 'Patch ' + w[0].toLowerCase() + ', ' + w[1]);
   }
   function slider() {
-    if (!range) return;
+    if (!field) return;
     var p = Math.round(goal * 100);
-    if (document.activeElement !== range) range.value = String(p);
-    range.style.setProperty('--p', String(goal));
-    range.setAttribute('aria-valuetext', words(goal).join(', '));
+    if (document.activeElement !== field) field.value = String(p);
+    down.disabled = p <= 0;
+    up.disabled = p >= 100;
+  }
+  function step(sign) {
+    var p = Math.round(goal * 100) / 10;
+    var n = sign > 0 ? Math.floor(p + 1e-6) + 1 : Math.ceil(p - 1e-6) - 1;
+    choose(Math.max(0, Math.min(10, n)) / 10);
   }
   /* the pose: the clip at its time, and the pins away while the model is not in its rest pose */
   function paint() {
@@ -491,20 +497,34 @@
     built = true;
     title = make('span', 'parts-t', 'Try it');
     box = make('div', 'try');
-    box.appendChild(make('span', 'try-hint', 'Bend the printed patch from flat, as in the paper, to the curve of the sole (a concept). The section beside the foot shows it.'));
-    box.appendChild(make('span', 'try-n', 'Patch'));
-    range = make('input', 'clip-range');
-    range.type = 'range';
-    range.min = '0';
-    range.max = '100';
-    range.step = '1';
-    range.value = '0';
-    range.style.width = '100%';
-    range.style.flex = 'none';
-    range.setAttribute('aria-label', 'Patch shape, from flat (0) to the curve of the sole (100)');
-    range.addEventListener('input', function () { choose(parseFloat(range.value) / 100); });
-    range.addEventListener('change', function () { slider(); });
-    box.appendChild(range);
+    box.appendChild(make('span', 'try-hint', 'Bend the printed patch from flat, as in the paper, to the curve of the sole (a concept).'));
+    box.appendChild(make('span', 'try-n', 'Bend, %'));
+    var row = make('div', 'try-row');
+    down = make('button', 'try-step', '\u2212');
+    up = make('button', 'try-step', '+');
+    down.type = up.type = 'button';
+    down.setAttribute('aria-label', 'Bend, 10 % less');
+    up.setAttribute('aria-label', 'Bend, 10 % more');
+    down.addEventListener('click', function () { step(-1); });
+    up.addEventListener('click', function () { step(1); });
+    field = make('input', 'try-v');
+    field.type = 'number';
+    field.min = '0';
+    field.max = '100';
+    field.step = 'any';
+    field.value = '0';
+    field.setAttribute('inputmode', 'decimal');
+    field.setAttribute('aria-label', 'Bend in %, from flat (0) to the curve of the sole (100)');
+    field.addEventListener('change', function () {
+      var v = parseFloat(field.value);
+      if (isFinite(v)) choose(v / 100); else slider();
+    });
+    field.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') field.blur(); });
+    field.addEventListener('blur', slider);
+    row.appendChild(down);
+    row.appendChild(field);
+    row.appendChild(up);
+    box.appendChild(row);
     out = make('div', 'try-out');
     out.setAttribute('role', 'status');
     box.appendChild(out);

@@ -2111,18 +2111,18 @@
     if (document.activeElement !== field) field.value = g.park ? '' : g.name;
     down.disabled = g.k <= 0;
     up.disabled = g.k >= T.length - 1;
-    out.textContent = '';
+    /* the readout as on every page (block 11 of model-stage.js): what is read in plain, the result in bold last */
     var head1 = g.park ? 'On the board' : 'Point ' + g.name;
-    out.appendChild(make('b', '', head1));
-    var lines = g.park ? 'choose a divot' : g.surf;
+    out.textContent = head1 + '\n' + (g.park ? 'choose a divot' : g.surf) + '\n';
+    var fig;
     if (!g.park && taken) {
-      lines += '\nx' + fmt(g.xyz[0]) + '\ny' + fmt(g.xyz[1]) + '\nz' + fmt(g.xyz[2]);
+      fig = 'x' + fmt(g.xyz[0]) + '\ny' + fmt(g.xyz[1]) + '\nz' + fmt(g.xyz[2]);
       out.setAttribute('aria-label', head1 + ', ' + g.surf + ', in the local frame: x ' + g.xyz[0].toFixed(1) + ', y ' + g.xyz[1].toFixed(1) + ', z ' + g.xyz[2].toFixed(1) + ' mm');
     } else {
-      lines += '\nx       \u2013\ny       \u2013\nz       \u2013';
+      fig = 'x       \u2013\ny       \u2013\nz       \u2013';
       out.setAttribute('aria-label', g.park ? 'The pointer is on the board' : head1 + ', ' + g.surf + ', on the way');
     }
-    out.appendChild(document.createTextNode('\n' + lines));
+    out.appendChild(make('b', '', fig));
     var m = moved();
     viewer.classList.toggle('is-tried', m);
     win.classList.toggle('is-tried', m);

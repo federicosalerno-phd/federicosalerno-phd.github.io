@@ -743,11 +743,11 @@
       r.up.disabled = goal[k] >= LIM[k][1] - 1e-6;
     });
     var t = tipL(cur.p);
-    out.textContent = '';
+    /* the readout as on every page (block 11 of model-stage.js): what is read in plain, the result in bold last */
+    out.textContent = 'Tip in {L}, mm\n';
     var b = document.createElement('b');
-    b.textContent = 'Tip in {L}, mm';
+    b.textContent = 'x ' + fmt(t[0], 1) + '\ny ' + fmt(t[1], 1) + '\nz ' + fmt(t[2], 1);
     out.appendChild(b);
-    out.appendChild(document.createTextNode('\nx ' + fmt(t[0], 1) + '\ny ' + fmt(t[1], 1) + '\nz ' + fmt(t[2], 1)));
     out.setAttribute('aria-label', 'Tip in the lens frame, millimetres: x ' + t[0].toFixed(1) + ', y ' + t[1].toFixed(1) + ', z ' + t[2].toFixed(1));
     var m = moved();
     viewer.classList.toggle('is-tried', m);
