@@ -2395,7 +2395,7 @@ model-viewer.is-tried .hs{display:none}
 .rp .sub-figs > .obj > :nth-child(3){grid-row:3}
 .rp .sub .win + .sub-figs{margin-top:0}
 .rp .obj-shot{display:block;width:100%;height:auto;border-radius:var(--r-lg)}
-.rp .rp-links{margin-top:var(--slot-2)}
+.rp .rp-links{margin-top:56px}  /* REVIEW_5 K2: 56 from the last row to the next label */
 .rp .rp-links .links{margin-top:0}
 @media (max-width:1000px){.rp{--rp-cols:2}}
 @media (max-width:600px){.rp{--rp-cols:1}}
@@ -2457,6 +2457,9 @@ model-viewer.is-tried .hs{display:none}
 /* the line of the stages under Procedure is text that stays (REVIEW_5 K4): a sequence with thin arrows in the
    secondary tone, no buttons; model-stage.js makes the old buttons inert */
 .rp .rp-flow > li{white-space:nowrap}
+/* the line as written by fig_sch.phases(): plain names, no buttons; it starts on the column of the text */
+.rp .rp-flow:not(:has(button)){margin-left:0;color:var(--text-3)}
+.rp .rp-flow:not(:has(button)) > li:not(:last-child)::after{margin:0 var(--sp-2)}
 .rp .rp-flow > li:not(:last-child)::after{content:"\2192";margin:0 var(--sp-1);color:var(--text-4)}
 .rp .rp-flow button{
   height:auto;
@@ -2488,8 +2491,7 @@ model-viewer.is-tried .hs{display:none}
   align-items:start;
   margin-top:16px;
 }
-.rp .rp-sec ~ .rp-sec,
-.rp .rp-sec ~ .rp-links{margin-top:56px}
+.rp .rp-sec ~ .rp-sec{margin-top:56px}
 @container (max-width:991.98px){
   .rp .figs{grid-template-columns:minmax(0,var(--fig-w))}
 }
