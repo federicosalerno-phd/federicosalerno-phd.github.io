@@ -2484,20 +2484,25 @@ model-viewer.is-tried .hs{display:none}
 /* the block of a figure (REVIEW_5 K1-K2): no frame, no fill, one size: a title row of 20, 8, the drawing of 480 x
    240, 8, two lines kept for the caption (40) even when it uses one. Two to a row, 32 apart; 40 between rows; 16 from
    the label of the section to the first row; 56 from the last row to the next label. The same on every page */
+/* REVIEW_6 P-bis: the grid is exactly as wide as the window above it (same edges, the section is the window's width),
+   six blocks of one size in full rows: three columns from 1384 px of grid, two from 720, one below; 32 between
+   columns, 40 between rows; every row as tall as the tallest block. A block fills its column: the drawing 2 : 1 at
+   width 100%, title and caption as wide as the drawing */
 .rp .figs{
-  --fig-w:480px;
   display:grid;
-  grid-template-columns:repeat(2,var(--fig-w));
+  grid-template-columns:repeat(3,minmax(0,1fr));
   column-gap:32px;
   row-gap:40px;
-  grid-auto-rows:1fr;           /* REVIEW_6 P6: one grid, every row as tall as the tallest block: one size of block */
-  max-width:calc(2 * var(--fig-w) + 32px);
+  grid-auto-rows:1fr;
   align-items:stretch;
   margin-top:16px;
 }
 .rp .rp-sec ~ .rp-sec{margin-top:56px}
-@container (max-width:991.98px){
-  .rp .figs{grid-template-columns:minmax(0,var(--fig-w))}
+@container (max-width:1383.98px){
+  .rp .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container (max-width:719.98px){
+  .rp .figs{grid-template-columns:minmax(0,1fr)}
 }
 .rp .fig{
   display:grid;
@@ -2509,7 +2514,7 @@ model-viewer.is-tried .hs{display:none}
 .rp .fig-2{grid-column:auto}  /* the old wide size: one size now (G1); the pages are being regenerated */
 .rp .fig-3{grid-column:1 / -1}  /* only a second window (contract 4.3) */
 /* equations in a figure (G7): from the margin of 16, the number on the edge at 464 */
-.fig-b > .eqs{max-width:var(--fig-w,480px);padding:0 16px;box-sizing:border-box}
+.fig-b > .eqs{box-sizing:border-box}
 /* the title row: the title, and at its end on the right the clip phase it shows (REVIEW_1 A2) */
 .fig > .fig-hd{grid-row:1;min-width:0;height:20px;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2)}
 .fig > .fig-b{grid-row:2;min-width:0;margin-top:8px}
@@ -2579,7 +2584,7 @@ model-viewer.is-tried .hs{display:none}
 .fig-ph .step-play{margin:0}
 .fig-c{
   margin-top:8px;
-  max-width:var(--prose);
+  max-width:none;
   min-height:40px;
   font-size:var(--fs-sm);
   line-height:20px;
@@ -2591,11 +2596,9 @@ model-viewer.is-tried .hs{display:none}
 /* a drawing at its own size; a wide one never under four fifths of it: it scrolls in its box */
 .fig-b > svg.fg{display:block;width:100%;height:auto;overflow:visible}
 /* a drawing fills its box of 480: every drawing of a row has the same left edge, top and height (G1, G3) */
-.fig-b > svg.fg{max-width:var(--fig-w,480px)}
-.fig-b > svg.fg{max-width:min(480px,100%)}
-.fig-b > svg.fg[viewBox="0 0 320 240"]{max-width:min(320px,100%)}  /* an old drawing of 320 is never enlarged, until its page is regenerated at 480 */
+.fig-b > svg.fg{max-width:none}
 .fig-b > img{display:block;width:100%;height:auto;border-radius:var(--r-lg)}
-.fig-b > img{max-width:var(--fig-w,480px)}
+.fig-b > img{max-width:none}
 .fig-b > .eq,
 .fig-b > .eqs,
 .fig-b > .win{margin:0}
@@ -2605,7 +2608,7 @@ model-viewer.is-tried .hs{display:none}
   display:flex;
   flex-direction:column;
   justify-content:center;
-  max-width:var(--fig-w,480px);
+  max-width:none;
   aspect-ratio:2 / 1;
 }
 .fig-b:has(> .fig-tab){justify-content:flex-start}
