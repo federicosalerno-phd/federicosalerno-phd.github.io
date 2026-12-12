@@ -131,6 +131,8 @@
     }
     @media (max-width:600px){
       .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      /* two to a row on a phone: a long field wraps instead of being cut (REVIEW_6 U1) */
+      .work-card .card-meta{white-space:normal;overflow-wrap:anywhere}
     }
   </style>
   <!-- preload:start (add_preload.py) -->
