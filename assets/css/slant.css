@@ -2650,7 +2650,7 @@ model-viewer.is-tried .hs{display:none}
 .fg-fd{fill:var(--text-3);stroke:none}            /* an arrowhead, the dot of a leader, a point */
 .fg-fk{fill:var(--accent);stroke:none}            /* the same on the subject */
 .fg-t{fill:var(--text-2);font-size:var(--fg-fs)}                                   /* a name */
-.fg-s{fill:var(--text-3);font-size:var(--fg-fs-s)}                                 /* a note, a unit */
+.fg-s{fill:var(--text-3);font-size:var(--fg-fs-s);font-variant-numeric:tabular-nums} /* a note, a unit */
 .fg-n{fill:var(--text-1);font-size:var(--fg-fs);font-variant-numeric:tabular-nums} /* a figure: a dimension, a value */
 .fg-ta{fill:var(--accent-text);font-size:var(--fg-fs);font-weight:var(--w-strong)} /* the name or the figure of the subject */
 @media (max-width:1000px){.rp .fig-2{grid-column:1 / -1}}

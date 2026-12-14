@@ -25,6 +25,8 @@
         by a drag sideways, the mouse wheel, the trackpad or the arrow keys (2026-12-11).
     14. fig-play: a drawing of the page moves in place when its round play button is pressed;
         nothing here touches the scene (REVIEW_5 M, 2026-12-12).
+    15. soft beams: a beam exported as nested shells is drawn as its outer shell with the light
+        of all of them computed in the shader, continuous, no rings (2026-12-14).
    Markup of a window:
      <div class="win"> .win-bar  .win-tools (filled here)
        <div class="win-stage stage"><div class="mv-split"><model-viewer>..hotspots..</model-viewer>
@@ -4350,4 +4352,649 @@ function chipName(c) {
   function scan() { Array.prototype.forEach.call(document.querySelectorAll('figure[data-play]'), setup); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan);
   else scan();
+})();
+
+/* ---- 15. SOFT BEAMS (2026-12-14, Federico: «tutti i fasci ora sono discretizzati ... Vietatissimo: continuo e
+   fluido»). A beam of a scene (what a visor or a camera looks at, the field of a tracker, a light) is exported as N
+   shells one inside the other, open cones or pyramids from one apex, each with the same faint alpha: a ray through
+   the beam crosses twice every shell whose scale s is above the smallest scale sigma it passes at, so the light
+   steps up by two layers at every silhouette and the steps show as rings. Here the shells are read once per model
+   and only the outer one is drawn: its fragment computes, in the shader, the smallest sigma along its own view ray
+   (golden section on a convex function: the gauge of the cross-section, divided by the depth) and takes the count of
+   shells it would have crossed as a smooth function of it, N smoothstep((1 - sigma) / (1 - inner)), whose mean is
+   the mean of the staircase; the alpha is 1 - (1 - a)^count, a the alpha of the material and of the vertex as
+   before, plus a dither of half a level against the banding of 8 bits. Colour, light, form and rules are the
+   file's. A mesh is a beam when its material blends at an alpha of at most 0.25 and its geometry is at least three
+   nested shells about one apex: the apex is the point shared by every triangle, or the least-squares point of the
+   planes of the faces (a frustum); the cross-section, at unit depth along the axis, is fitted as a parallelogram
+   (four corners) or a rounded rectangle (a circle and a square are both). Several beams in one mesh (the scan
+   lights of the platform) each keep their own frame. A beam whose shells move by morph targets (the foot on a
+   marker) has its frame fitted again, by least squares on the outer shell, before each render in which the targets
+   changed. Everything per beam travels in vertex attributes, so meshes may share a material. Nothing changes when
+   the geometry is not read as shells. ?beams=raw in the address keeps the file as it is (before and after). */
+(function () {
+  'use strict';
+  if (/[?&]beams=raw\b/.test(window.location.search)) return;
+  if (typeof WeakMap !== 'function') return;
+  var MAX_ALPHA = 0.25;
+  var STATE = new WeakMap();   /* geometry -> its beams, or false when it is not read as beams */
+
+  function sceneOf(viewer) {
+    var s = Object.getOwnPropertySymbols(viewer);
+    for (var i = 0; i < s.length; i++) if (s[i].description === 'scene') return viewer[s[i]];
+    return null;
+  }
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function norm(a) { var l = Math.sqrt(dot(a, a)) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+  /* 3 x 3, row major */
+  function inv3(m) {
+    var a = m[0], b = m[1], c = m[2], d = m[3], e = m[4], f = m[5], g = m[6], h = m[7], i = m[8];
+    var A = e * i - f * h, B = f * g - d * i, C = d * h - e * g, det = a * A + b * B + c * C;
+    if (!isFinite(det) || Math.abs(det) < 1e-30) return null;
+    var k = 1 / det;
+    return [A * k, (c * h - b * i) * k, (b * f - c * e) * k, B * k, (a * i - c * g) * k, (c * d - a * f) * k,
+      C * k, (b * g - a * h) * k, (a * e - b * d) * k];
+  }
+  function mv3(m, v) { return [m[0] * v[0] + m[1] * v[1] + m[2] * v[2], m[3] * v[0] + m[4] * v[1] + m[5] * v[2], m[6] * v[0] + m[7] * v[1] + m[8] * v[2]]; }
+
+  /* the point nearest, in least squares weighted by area, to the planes of the given triangles */
+  function planesPoint(P, tris) {
+    var S = [0, 0, 0, 0, 0, 0, 0, 0, 0], r = [0, 0, 0], ws = 0, rows = [];
+    for (var t = 0; t < tris.length; t += 3) {
+      var a = P[tris[t]], n = cross(sub(P[tris[t + 1]], a), sub(P[tris[t + 2]], a)), w = Math.sqrt(dot(n, n));
+      if (!(w > 0)) continue;
+      var u = [n[0] / w, n[1] / w, n[2] / w], d = dot(u, a);
+      for (var i = 0; i < 3; i++) { for (var j = 0; j < 3; j++) S[i * 3 + j] += w * u[i] * u[j]; r[i] += w * u[i] * d; }
+      ws += w; rows.push(u, d, w);
+    }
+    if (!ws) return null;
+    var Si = inv3(S);
+    if (!Si) return null;
+    var A = mv3(Si, r), e2 = 0;
+    for (var k = 0; k < rows.length; k += 3) { var q = dot(rows[k], A) - rows[k + 1]; e2 += rows[k + 2] * q * q; }
+    return { A: A, rms: Math.sqrt(e2 / ws) };
+  }
+
+  /* the gauge of the rounded rectangle (hx, hy, corner r) at (x, y): the scale at which its outline passes there */
+  function gauge(x, y, hx, hy, r) {
+    x = Math.abs(x); y = Math.abs(y);
+    var s0 = Math.max(x / hx, y / hy);
+    if (r <= 0) return s0;
+    var a = hx - r, b = hy - r;
+    if (x > s0 * a && y > s0 * b) {
+      var A = a * a + b * b - r * r, B = x * a + y * b, C = x * x + y * y;
+      return C / (B + Math.sqrt(Math.max(B * B - A * C, 0)));
+    }
+    return s0;
+  }
+
+  /* 2D convex hull (monotone chain) of [x, y] points; counter-clockwise */
+  function hull(pts) {
+    var p = pts.slice().sort(function (u, v) { return u[0] - v[0] || u[1] - v[1]; });
+    if (p.length < 3) return p;
+    function cr(o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }
+    var lo = [], up = [], i;
+    for (i = 0; i < p.length; i++) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p[i]) <= 0) lo.pop(); lo.push(p[i]); }
+    for (i = p.length - 1; i >= 0; i--) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p[i]) <= 0) up.pop(); up.push(p[i]); }
+    lo.pop(); up.pop();
+    return lo.concat(up);
+  }
+
+  /* the cross-section of a beam, from the vectors d from the apex to the vertices of its outer shell. A section is
+     a plane {d . n = 1} and an outline in it; P - A = x E1 + y E2 + b C, with b = 1 on that plane, C on it at the
+     centre of the outline, and the outline the rounded rectangle (hx, hy, r) in (x, y). Four corners: the
+     parallelogram of the four far vertices, in their own plane (a foot laid on a tilted marker: hx = hy = 1, r = 0).
+     Else the rounded rectangle of least area, in the plane across the axis or, when it fits badly there (a frame
+     seen at a slant), in the plane, tilted up to 50 degrees, where it fits best. */
+  function section(dirs, axis) {
+    function basis(n) {
+      var t0 = Math.abs(n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
+      var u = norm(cross(n, t0));
+      return [u, cross(n, u)];
+    }
+    function project(n, e) {
+      return dirs.map(function (d) { var k = 1 / dot(d, n); return [dot(d, e[0]) * k, dot(d, e[1]) * k]; });
+    }
+    /* corners are looked for on the far end (a frustum: the rings near the apex are not copies of it) */
+    var far2 = 0;
+    dirs.forEach(function (d) { far2 = Math.max(far2, dot(d, d)); });
+    var all = dirs;
+    dirs = dirs.filter(function (d) { return dot(d, d) >= 0.64 * far2; });
+    var E0 = basis(axis), pts0 = project(axis, E0), span = 0;
+    pts0.forEach(function (p) { span = Math.max(span, Math.abs(p[0]), Math.abs(p[1])); });
+    var h = hull(pts0), tol = span * 1e-3, corners = [];
+    /* corners of the hull: drop the points that lie on a straight run */
+    for (var i = 0; i < h.length; i++) {
+      var a = h[(i + h.length - 1) % h.length], b = h[i], c = h[(i + 1) % h.length];
+      var ab = [b[0] - a[0], b[1] - a[1]], bc = [c[0] - b[0], c[1] - b[1]];
+      var l1 = Math.hypot(ab[0], ab[1]), l2 = Math.hypot(bc[0], bc[1]);
+      if (l1 < tol || l2 < tol) continue;
+      if (Math.abs(ab[0] * bc[1] - ab[1] * bc[0]) / (l1 * l2) > 0.02) corners.push(b);
+    }
+    if (corners.length === 4) {
+      /* the far vertex at each corner (a frustum has a ring at every depth) */
+      var H = corners.map(function (q) {
+        var best = null, bl = -1;
+        for (var k = 0; k < dirs.length; k++) {
+          if (Math.hypot(pts0[k][0] - q[0], pts0[k][1] - q[1]) > span * 0.02) continue;
+          var l = dot(dirs[k], dirs[k]);
+          if (l > bl) { bl = l; best = dirs[k]; }
+        }
+        return best;
+      });
+      var Cq = [0, 1, 2].map(function (j) { return (H[0][j] + H[1][j] + H[2][j] + H[3][j]) / 4; });
+      var E1q = [0, 1, 2].map(function (j) { return (H[0][j] - H[1][j] + H[3][j] - H[2][j]) / 4; });
+      var E2q = [0, 1, 2].map(function (j) { return (H[0][j] - H[3][j] + H[1][j] - H[2][j]) / 4; });
+      return { C: Cq, E1: E1q, E2: E2q, hx: 1, hy: 1, r: 0, fit: 0, kind: 'quad' };
+    }
+    dirs = all;
+    /* the rounded rectangle in the plane across n: least area box (turn by `step` degrees, then a twentieth of a
+       degree about the best), corner radius from the reach along the diagonal; fit = the worst |gauge - 1| */
+    function rounded(n, step, refine) {
+      for (var q = 0; q < dirs.length; q++) if (!(dot(dirs[q], n) > 0)) return { fit: Infinity };
+      var e = basis(n), pts = project(n, e);
+      function box(th) {
+        var c = Math.cos(th), s = Math.sin(th), x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+        for (var k = 0; k < pts.length; k++) {
+          var x = pts[k][0] * c + pts[k][1] * s, y = -pts[k][0] * s + pts[k][1] * c;
+          if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        }
+        return { th: th, area: (x1 - x0) * (y1 - y0), cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, hx: (x1 - x0) / 2, hy: (y1 - y0) / 2 };
+      }
+      var best = box(0), d, bx;
+      for (d = step; d < 90; d += step) { bx = box(d * Math.PI / 180); if (bx.area < best.area * (1 - 1e-9)) best = bx; }
+      var th0 = best.th, fine = step > 1 ? step : 1;
+      if (refine) for (d = -20; d <= 20; d++) { bx = box(th0 + d * fine * Math.PI / 3600); if (bx.area < best.area * (1 - 1e-9)) best = bx; }
+      var c = Math.cos(best.th), s = Math.sin(best.th), diag = 0;
+      var loc = pts.map(function (p) {
+        var x = p[0] * c + p[1] * s - best.cx, y = -p[0] * s + p[1] * c - best.cy;
+        diag = Math.max(diag, Math.abs(x) + Math.abs(y));
+        return [x, y];
+      });
+      var r = Math.max(0, Math.min(best.hx, best.hy, (best.hx + best.hy - diag) / (2 - Math.SQRT2)));
+      if (r < 0.02 * Math.min(best.hx, best.hy)) r = 0;
+      var fit = 0;
+      loc.forEach(function (p) { fit = Math.max(fit, Math.abs(gauge(p[0], p[1], best.hx, best.hy, r) - 1)); });
+      var e1 = e[0], e2 = e[1];
+      var f1 = [e1[0] * c + e2[0] * s, e1[1] * c + e2[1] * s, e1[2] * c + e2[2] * s];
+      var f2 = [-e1[0] * s + e2[0] * c, -e1[1] * s + e2[1] * c, -e1[2] * s + e2[2] * c];
+      var C = [n[0] + f1[0] * best.cx + f2[0] * best.cy, n[1] + f1[1] * best.cx + f2[1] * best.cy, n[2] + f1[2] * best.cx + f2[2] * best.cy];
+      return { C: C, E1: f1, E2: f2, hx: best.hx, hy: best.hy, r: r, fit: fit, kind: 'round' };
+    }
+    var out = rounded(axis, 1, true);
+    if (out.fit <= 0.01) return out;
+    /* a slanted plane: search its tilt, coarse then fine */
+    function tilted(tx, ty) {
+      var n = norm([axis[0] + E0[0][0] * tx + E0[1][0] * ty, axis[1] + E0[0][1] * tx + E0[1][1] * ty, axis[2] + E0[0][2] * tx + E0[1][2] * ty]);
+      return n;
+    }
+    var bestT = [0, 0], bestF = out.fit, ix, iy, rr;
+    for (ix = -10; ix <= 10; ix++) for (iy = -10; iy <= 10; iy++) {
+      if (!ix && !iy) continue;
+      rr = rounded(tilted(Math.tan(ix * 5 * Math.PI / 180), Math.tan(iy * 5 * Math.PI / 180)), 5, false);
+      if (rr.fit < bestF) { bestF = rr.fit; bestT = [ix * 5, iy * 5]; }
+    }
+    var c0 = bestT.slice();
+    for (ix = -5; ix <= 5; ix++) for (iy = -5; iy <= 5; iy++) {
+      var ax = c0[0] + ix, ay = c0[1] + iy;
+      rr = rounded(tilted(Math.tan(ax * Math.PI / 180), Math.tan(ay * Math.PI / 180)), 3, true);
+      if (rr.fit < bestF) { bestF = rr.fit; bestT = [ax, ay]; }
+    }
+    rr = rounded(tilted(Math.tan(bestT[0] * Math.PI / 180), Math.tan(bestT[1] * Math.PI / 180)), 1, true);
+    rr.tilt = bestT;
+    return rr.fit < out.fit ? rr : out;
+  }
+
+  /* the frame of a beam: P - A = x E1 + y E2 + b C; Minv takes P - A to (x, y, b) */
+  function frameOf(A, sec) {
+    var M = [sec.E1[0], sec.E2[0], sec.C[0], sec.E1[1], sec.E2[1], sec.C[1], sec.E1[2], sec.E2[2], sec.C[2]];
+    return inv3(M);
+  }
+
+  /* read a geometry as beams, or return null */
+  /* the vertices as the morph targets put them at the influences infl (none: as in the file) */
+  function posed(geo, infl) {
+    var pa = geo.attributes.position, mt = geo.morphAttributes.position || [], rel = geo.morphTargetsRelative, P = new Array(pa.count);
+    for (var i = 0; i < pa.count; i++) {
+      var p = [pa.getX(i), pa.getY(i), pa.getZ(i)];
+      if (infl) for (var k = 0; k < mt.length; k++) {
+        var w = infl[k] || 0;
+        if (!w) continue;
+        if (rel) { p[0] += w * mt[k].getX(i); p[1] += w * mt[k].getY(i); p[2] += w * mt[k].getZ(i); }
+        else { p[0] += w * (mt[k].getX(i) - pa.getX(i)); p[1] += w * (mt[k].getY(i) - pa.getY(i)); p[2] += w * (mt[k].getZ(i) - pa.getZ(i)); }
+      }
+      P[i] = p;
+    }
+    return P;
+  }
+
+  function analyse(geo, infl) {
+    function no(w) { analyse.why = w; return null; }
+    analyse.why = 0;
+    var pa = geo.attributes.position;
+    if (!pa || pa.count < 9 || pa.count > 60000) return no(1);
+    var n = pa.count, P = posed(geo, infl), i, j, t;
+    var idx = geo.index ? Array.prototype.slice.call(geo.index.array) : null;
+    if (!idx) { idx = []; for (i = 0; i < n; i++) idx.push(i); }
+    var nt = idx.length / 3;
+    if (nt < 9) return no(2);
+    var lo = [1e30, 1e30, 1e30], hi = [-1e30, -1e30, -1e30];
+    P.forEach(function (p) { for (var k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]); } });
+    var size = Math.sqrt(dot(sub(hi, lo), sub(hi, lo)));
+    if (!(size > 0)) return no(3);
+    var eps = size * 1e-5;
+    /* the apex: a point every triangle touches (a fan), else the point of the planes (a frustum) */
+    function key(p) { return Math.round(p[0] / eps) + ',' + Math.round(p[1] / eps) + ',' + Math.round(p[2] / eps); }
+    var touch = {}, bestK = null, bestN = 0;
+    for (t = 0; t < nt; t++) {
+      var seen = {};
+      for (j = 0; j < 3; j++) {
+        var kk = key(P[idx[t * 3 + j]]);
+        if (seen[kk]) continue;
+        seen[kk] = 1;
+        touch[kk] = (touch[kk] || 0) + 1;
+        if (touch[kk] > bestN) { bestN = touch[kk]; bestK = kk; }
+      }
+    }
+    var A = null, fan = false, isApex = new Uint8Array(n);
+    if (bestN >= nt * 0.98) {
+      for (i = 0; i < n; i++) if (key(P[i]) === bestK) { isApex[i] = 1; if (!A) A = P[i].slice(); }
+      fan = true;
+    } else {
+      var pp = planesPoint(P, idx);
+      if (!pp || pp.rms > size * 1e-2) return no(4);
+      A = pp.A;
+      for (i = 0; i < n; i++) if (Math.sqrt(dot(sub(P[i], A), sub(P[i], A))) < size * 1e-4) isApex[i] = 1;
+    }
+    /* the shells: connected pieces once the apex is taken out */
+    var par = new Int32Array(n);
+    for (i = 0; i < n; i++) par[i] = i;
+    function find(x) { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; }
+    function join(a, b) { if (isApex[a] || isApex[b]) return; a = find(a); b = find(b); if (a !== b) par[a] = b; }
+    for (t = 0; t < nt; t++) { join(idx[t * 3], idx[t * 3 + 1]); join(idx[t * 3 + 1], idx[t * 3 + 2]); join(idx[t * 3 + 2], idx[t * 3]); }
+    /* vertices split by flat normals are one point of the shell */
+    var at = {};
+    for (i = 0; i < n; i++) {
+      if (isApex[i]) continue;
+      var pk = key(P[i]);
+      if (at[pk] === undefined) at[pk] = i; else join(i, at[pk]);
+    }
+    var comps = {}, list = [];
+    for (i = 0; i < n; i++) {
+      if (isApex[i]) continue;
+      var root = find(i), d = sub(P[i], A), l = Math.sqrt(dot(d, d));
+      if (!(l > eps)) continue;
+      if (!comps[root]) { comps[root] = { verts: [], sum: [0, 0, 0] }; list.push(comps[root]); }
+      comps[root].verts.push(i);
+      comps[root].sum[0] += d[0] / l; comps[root].sum[1] += d[1] / l; comps[root].sum[2] += d[2] / l;
+    }
+    if (list.length < 3) return no(5);
+    list.forEach(function (c) {
+      c.axis = norm(c.sum);
+      var mx = 0;
+      c.verts.forEach(function (v) { mx = Math.max(mx, Math.acos(Math.min(1, dot(norm(sub(P[v], A)), c.axis)))); });
+      c.ang = mx;
+    });
+    /* shells about one axis are one beam */
+    list.sort(function (a, b) { return b.ang - a.ang; });
+    var beams = [];
+    list.forEach(function (c) {
+      for (var k = 0; k < beams.length; k++) {
+        var bm = beams[k];
+        if (Math.acos(Math.min(1, dot(c.axis, bm.axis))) <= 0.3 * bm.ang + 1e-4) { bm.comps.push(c); c.beam = bm; return; }
+      }
+      var nb = { axis: c.axis, ang: c.ang, comps: [c] };
+      c.beam = nb;
+      beams.push(nb);
+    });
+    for (var q = 0; q < beams.length; q++) if (beams[q].comps.length < 3) return no(6);
+    var out = [];
+    for (q = 0; q < beams.length; q++) {
+      var B = beams[q], outer = B.comps[0];
+      /* the section from the far part of the outer shell: near the apex a frustum is not a cone */
+      var dv = outer.verts.map(function (v) { return sub(P[v], A); }), far = 0;
+      dv.forEach(function (d) { far = Math.max(far, dot(d, d)); });
+      var sec = section(dv.filter(function (d) { return dot(d, d) >= 0.0225 * far; }), B.axis);
+      var Mi = frameOf(A, sec);
+      if (!Mi) return no(7);
+      var scales = [], blo = 1e30, bhi = -1e30, spread = 0;
+      B.comps.forEach(function (c) { c.verts.forEach(function (v) { var b = mv3(Mi, sub(P[v], A))[2]; blo = Math.min(blo, b); bhi = Math.max(bhi, b); }); });
+      B.comps.forEach(function (c) {
+        var g = [];
+        c.verts.forEach(function (v) {
+          var w = mv3(Mi, sub(P[v], A));
+          if (w[2] >= 0.15 * bhi) g.push(gauge(w[0] / w[2], w[1] / w[2], sec.hx, sec.hy, sec.r));
+        });
+        if (!g.length) g.push(0);
+        g.sort(function (a, b) { return a - b; });
+        c.s = g[g.length >> 1];
+        spread = Math.max(spread, (g[g.length - 1] - g[0]) / (c.s || 1));
+        scales.push(c.s);
+      });
+      if (!(blo > -1e-6 * bhi) || !(bhi > 0)) return no(8);
+      scales.sort(function (a, b) { return b - a; });
+      var s1 = scales[0], inner = scales[scales.length - 1] / s1;
+      if (!(inner < 0.95) || spread > 0.35) return no(9);
+      B.comps.sort(function (a, b) { return b.s - a.s; });
+      outer = B.comps[0];
+      out.push({ A: A, Mi: Mi, sec: sec, hx: sec.hx * s1, hy: sec.hy * s1, r: sec.r * s1, N: scales.length, inner: inner,
+        blo: fan ? 0 : Math.max(0, blo), bhi: bhi, outer: outer, comps: B.comps, spread: spread, kind: sec.kind, outline: sec.fit, tilt: sec.tilt });
+    }
+    return { P: P, idx: idx, A: A, fan: fan, isApex: isApex, beams: out };
+  }
+
+  var VERT_HEAD = 'attribute vec3 beamA;\nattribute vec3 beamR0;\nattribute vec3 beamR1;\nattribute vec3 beamR2;\n' +
+    'attribute vec4 beamShape;\nattribute vec4 beamRange;\nvarying vec3 vBeamP;\nvarying vec4 vBeamO;\n' +
+    'varying vec4 vBeamShape;\nvarying vec4 vBeamRange;\n';
+  var VERT_BODY = [
+    '{',
+    '  vec3 sbL = transformed - beamA;',
+    '  vBeamP = vec3(dot(beamR0, sbL), dot(beamR1, sbL), dot(beamR2, sbL));',
+    '  mat4 sbI = inverse(modelViewMatrix);',
+    '  if (isPerspectiveMatrix(projectionMatrix)) {',
+    '    vec3 sbO = (sbI * vec4(0.0, 0.0, 0.0, 1.0)).xyz - beamA;',
+    '    vBeamO = vec4(dot(beamR0, sbO), dot(beamR1, sbO), dot(beamR2, sbO), 1.0);',
+    '  } else {',
+    '    vec3 sbD = (sbI * vec4(0.0, 0.0, -1.0, 0.0)).xyz;',
+    '    vBeamO = vec4(dot(beamR0, sbD), dot(beamR1, sbD), dot(beamR2, sbD), 0.0);',
+    '  }',
+    '  vBeamShape = beamShape;',
+    '  vBeamRange = beamRange;',
+    '}'].join('\n');
+  /* THE COUNT along one view line. The shells a line crosses are the total variation of C(sigma) along the part of
+     it inside the beam, C(sigma) = N smoothstep((1 - sigma) / (1 - inner)) the shells above sigma: going in from
+     sigma_in down to the least sigma_m, then out to sigma_out (1 at a wall, less at an open end or at the eye).
+     Only the outer shell is drawn, so the fragment where the line meets the wall says its half, and also the other
+     half when the line leaves (or comes in) through an open end, where nothing is drawn: no edge where a wall gives
+     way to an open end, and none at a silhouette, where the inside of the line shrinks to nothing. A material
+     that drew one side of each shell (SB_SINGLE) counted the shells only on the way in. */
+  var FRAG_HEAD = 'varying vec3 vBeamP;\nvarying vec4 vBeamO;\nvarying vec4 vBeamShape;\nvarying vec4 vBeamRange;\n' + [
+    'float sbGauge(vec2 q) {',
+    '  q = abs(q);',
+    '  vec2 h = vBeamShape.xy; float r = vBeamShape.z;',
+    '  float s0 = max(q.x / h.x, q.y / h.y);',
+    '  vec2 ab = h - vec2(r);',
+    '  if (r > 0.0 && q.x > s0 * ab.x && q.y > s0 * ab.y) {',
+    '    float A = dot(ab, ab) - r * r, B = dot(q, ab), C = dot(q, q);',
+    '    return C / max(B + sqrt(max(B * B - A * C, 0.0)), 1e-20);',
+    '  }',
+    '  return s0;',
+    '}',
+    'void sbClip(float f0, float f1, inout float lo, inout float hi) {',
+    '  if (abs(f1) < 1e-20) { if (f0 > 0.0) { lo = 1.0; hi = 0.0; } return; }',
+    '  float r = -f0 / f1;',
+    '  if (f1 > 0.0) hi = min(hi, r); else lo = max(lo, r);',
+    '}',
+    'vec3 sbP; vec3 sbDir;',
+    'float sbSig(float t) { vec3 p = sbP + t * sbDir; return p.z > 1e-9 * vBeamRange.z ? sbGauge(p.xy / p.z) : 1e9; }',
+    'float sbC(float s) { float t = clamp((1.0 - s) / max(1.0 - vBeamRange.x, 1e-3), 0.0, 1.0); return vBeamShape.w * t * t * (3.0 - 2.0 * t); }',
+    /* where sigma crosses 1 between a (outside) and b (inside) */
+    'float sbEdge(float a, float b) {',
+    '  for (int i = 0; i < 14; i++) { float m = 0.5 * (a + b); if (sbSig(m) >= 1.0) a = m; else b = m; }',
+    '  return 0.5 * (a + b);',
+    '}',
+    'float sbCount() {',
+    '  sbP = vBeamP;',
+    '  sbDir = vBeamO.w > 0.5 ? sbP - vBeamO.xyz : vBeamO.xyz;',
+    '  vec3 P = sbP, D = sbDir;',
+    '  float lo = -1e9, hi = 1e9;',
+    '  if (vBeamO.w > 0.5) lo = -0.9999;',
+    '  float hx = vBeamShape.x * 1.002, hy = vBeamShape.y * 1.002;',
+    '  sbClip(vBeamRange.y - P.z, -D.z, lo, hi);',
+    '  sbClip(P.z - vBeamRange.z, D.z, lo, hi);',
+    '  sbClip(P.x - hx * P.z, D.x - hx * D.z, lo, hi);',
+    '  sbClip(-P.x - hx * P.z, -D.x - hx * D.z, lo, hi);',
+    '  sbClip(P.y - hy * P.z, D.y - hy * D.z, lo, hi);',
+    '  sbClip(-P.y - hy * P.z, -D.y - hy * D.z, lo, hi);',
+    '  if (!(hi > lo)) return 0.0;',
+    '  float a = lo, b = hi;',
+    '  float c = b - 0.6180339887 * (b - a), d = a + 0.6180339887 * (b - a);',
+    '  float fc = sbSig(c), fd = sbSig(d);',
+    '  for (int i = 0; i < 22; i++) {',
+    '    if (fc < fd) { b = d; d = c; fd = fc; c = b - 0.6180339887 * (b - a); fc = sbSig(c); }',
+    '    else { a = c; c = d; fc = fd; d = a + 0.6180339887 * (b - a); fd = sbSig(d); }',
+    '  }',
+    '  float tm = fc < fd ? c : d, sm = min(fc, fd);',
+    '  if (sm >= 1.0) return 0.0;',
+    '  float sLo = sbSig(lo), sHi = sbSig(hi);',
+    '  bool capIn = sLo < 1.0, capOut = sHi < 1.0;',
+    '  float tIn = capIn ? lo : sbEdge(lo, tm), tOut = capOut ? hi : sbEdge(hi, tm);',
+    '  float hIn = max(sbC(sm) - sbC(capIn ? sLo : 1.0), 0.0), hOut = max(sbC(sm) - sbC(capOut ? sHi : 1.0), 0.0);',
+    '  bool entry = abs(tIn) <= abs(tOut);',
+    '#ifdef SB_SINGLE',
+    '  return entry ? hIn : (capIn ? hIn : 0.0);',
+    '#else',
+    '  return entry ? hIn + (capOut ? hOut : 0.0) : hOut + (capIn ? hIn : 0.0);',
+    '#endif',
+    '}'].join('\n') + '\n';
+  var FRAG_BODY = [
+    '{',
+    '  float sbN = sbCount();',
+    '  float sbA0 = clamp(diffuseColor.a, 0.0, 0.999);',
+    '  float sbA = 1.0 - pow(1.0 - sbA0, sbN);',
+    /* interleaved gradient noise: about half a level of the output, against the bands of 8 bits */
+    '  float sbD = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;',
+    '  float sbL = max(max(gl_FragColor.r, gl_FragColor.g), max(gl_FragColor.b, 0.5));',
+    '  gl_FragColor.a = sbA > 0.0 ? clamp(sbA + sbD / (255.0 * sbL), 0.0, 1.0) : 0.0;',
+    '}'].join('\n');
+
+  function compileHook(prev, single) {
+    var hook = function (shader, renderer) {
+      if (typeof prev === 'function') prev.call(this, shader, renderer);
+      if (shader.vertexShader.indexOf('vBeamP') >= 0) return;
+      shader.vertexShader = VERT_HEAD + shader.vertexShader.replace('#include <project_vertex>',
+        '#include <project_vertex>\n' + VERT_BODY);
+      shader.fragmentShader = (single ? '#define SB_SINGLE\n' : '') + FRAG_HEAD +
+        shader.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + FRAG_BODY);
+    };
+    hook.soft = true;
+    return hook;
+  }
+  /* both sides of the outer shell are drawn: the line may meet it only on its way out */
+  function patchMaterial(m) {
+    if (m.onBeforeCompile && m.onBeforeCompile.soft) return;
+    var prevKey = m.customProgramCacheKey, single = m.side !== 2;
+    m.onBeforeCompile = compileHook(m.onBeforeCompile, single);
+    m.customProgramCacheKey = function () {
+      return (typeof prevKey === 'function' ? prevKey.call(this) : '') + '|soft-beam-2' + (single ? 's' : 'd');
+    };
+    m.side = 2;
+    m.needsUpdate = true;
+  }
+
+  /* write the frame of beam b into the attributes, for its vertices */
+  function writeFrame(geo, b, A, Mi) {
+    var at = geo.attributes, verts = b.all;
+    for (var k = 0; k < verts.length; k++) {
+      var v = verts[k];
+      at.beamA.setXYZ(v, A[0], A[1], A[2]);
+      at.beamR0.setXYZ(v, Mi[0], Mi[1], Mi[2]);
+      at.beamR1.setXYZ(v, Mi[3], Mi[4], Mi[5]);
+      at.beamR2.setXYZ(v, Mi[6], Mi[7], Mi[8]);
+    }
+    at.beamA.needsUpdate = at.beamR0.needsUpdate = at.beamR1.needsUpdate = at.beamR2.needsUpdate = true;
+  }
+
+  function prepare(geo, info, THREE_BA) {
+    var n = geo.attributes.position.count;
+    function attr(k) { return new THREE_BA(new Float32Array(n * k), k); }
+    ['beamA', 'beamR0', 'beamR1', 'beamR2'].forEach(function (nm) { geo.setAttribute(nm, attr(3)); });
+    geo.setAttribute('beamShape', attr(4));
+    geo.setAttribute('beamRange', attr(4));
+    var owner = new Int32Array(n).fill(-1), keep = [], idx = info.idx, P = info.P;
+    info.beams.forEach(function (b, bi) {
+      var inOuter = {};
+      b.outer.verts.forEach(function (v) { inOuter[v] = 1; });
+      b.all = [];
+      b.comps.forEach(function (c) { c.verts.forEach(function (v) { owner[v] = bi; b.all.push(v); }); });
+      b.tris = [];
+      for (var t = 0; t < idx.length; t += 3) {
+        var tri = [idx[t], idx[t + 1], idx[t + 2]], hit = false, other = false;
+        for (var j = 0; j < 3; j++) {
+          if (info.isApex[tri[j]]) continue;
+          if (inOuter[tri[j]]) hit = true; else other = true;
+        }
+        if (hit && !other) { b.tris.push(tri[0], tri[1], tri[2]); keep.push(tri[0], tri[1], tri[2]); }
+      }
+      /* the apex vertices of this beam's outer triangles carry its frame; one apex vertex in two beams cannot */
+      for (var u = 0; u < b.tris.length; u++) {
+        var v = b.tris[u];
+        if (!info.isApex[v]) continue;
+        if (owner[v] >= 0 && owner[v] !== bi) throw new Error('apex shared by two beams');
+        if (owner[v] !== bi) { owner[v] = bi; b.all.push(v); }
+      }
+      var sh = geo.attributes.beamShape, rg = geo.attributes.beamRange;
+      b.all.forEach(function (v) {
+        sh.setXYZW(v, b.hx, b.hy, b.r, b.N);
+        rg.setXYZW(v, b.inner, b.blo, b.bhi, 1);
+      });
+      writeFrame(geo, b, b.A, b.Mi);
+      /* for a refit under morph targets: the outer vertices with their coordinates in the frame of the file */
+      b.fit = b.outer.verts.map(function (v) { return { v: v, phi: mv3(b.Mi, sub(P[v], b.A)) }; });
+      var S = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+      b.fit.forEach(function (f) { for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) S[i * 3 + j] += f.phi[i] * f.phi[j]; });
+      b.G = inv3(S);
+      b.apexV = -1;
+      for (var w = 0; w < b.tris.length; w++) if (info.isApex[b.tris[w]]) { b.apexV = b.tris[w]; break; }
+    });
+    geo.setIndex(keep);
+    return keep.length / 3;
+  }
+
+  /* the frame again under the morph targets of the mesh: apex (its vertex, or the planes of the outer shell) and the
+     affine map, by least squares, from the coordinates of the file to the outer vertices as they are drawn now */
+  function refit(mesh) {
+    var geo = mesh.geometry, st = STATE.get(geo), infl = mesh.morphTargetInfluences;
+    if (!st || !infl || !st.morph) return;
+    var same = st.last && st.last.length === infl.length;
+    for (var i = 0; same && i < infl.length; i++) if (st.last[i] !== infl[i]) same = false;
+    if (same) return;
+    st.last = Array.prototype.slice.call(infl);
+    var base = geo.attributes.position, mt = geo.morphAttributes.position, rel = geo.morphTargetsRelative;
+    function at(v) {
+      var p = [base.getX(v), base.getY(v), base.getZ(v)], s = 0;
+      for (var k = 0; k < mt.length; k++) {
+        var w = infl[k] || 0;
+        if (!w) continue;
+        if (rel) { p[0] += w * mt[k].getX(v); p[1] += w * mt[k].getY(v); p[2] += w * mt[k].getZ(v); }
+        else { s += w; p[0] += w * (mt[k].getX(v) - base.getX(v)); p[1] += w * (mt[k].getY(v) - base.getY(v)); p[2] += w * (mt[k].getZ(v) - base.getZ(v)); }
+      }
+      return p;
+    }
+    st.info.beams.forEach(function (b) {
+      if (!b.G) return;
+      var A;
+      if (b.apexV >= 0) A = at(b.apexV);
+      else {
+        var Pm = {}, tris = b.tris;
+        for (var t = 0; t < tris.length; t++) if (!Pm[tris[t]]) Pm[tris[t]] = at(tris[t]);
+        var pp = planesPoint(Pm, tris);
+        if (!pp) return;
+        A = pp.A;
+      }
+      var Y = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+      b.fit.forEach(function (f) {
+        var d = sub(at(f.v), A);
+        for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) Y[r * 3 + c] += d[r] * f.phi[c];
+      });
+      var F = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+      for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) {
+        var s = 0;
+        for (var k = 0; k < 3; k++) s += Y[r * 3 + k] * b.G[k * 3 + c];
+        F[r * 3 + c] = s;
+      }
+      var Mi = inv3(F);
+      if (Mi) writeFrame(geo, b, A, Mi);
+    });
+  }
+
+  /* influences of the morph targets of mesh o at a few times of the clips of the scene */
+  function trackPoses(sc, o) {
+    var clips = [], out = [];
+    function add(list) { if (list) Array.prototype.forEach.call(list, function (c) { if (c && c.tracks && clips.indexOf(c) < 0) clips.push(c); }); }
+    add(sc.animations);
+    if (sc.animationsByName && sc.animationsByName.forEach) sc.animationsByName.forEach(function (c) { add([c]); });
+    if (sc._model) add(sc._model.animations);
+    var nt = o.morphTargetInfluences.length;
+    clips.forEach(function (c) {
+      c.tracks.forEach(function (tr) {
+        if (tr.name !== o.name + '.morphTargetInfluences' && tr.name !== o.uuid + '.morphTargetInfluences') return;
+        var n = tr.times.length;
+        [0.5, 0.25, 0.75, 0.1, 0.9, 0.4, 0.6, 0.05, 0.95].forEach(function (f) {
+          var k = Math.min(n - 1, Math.round(f * (n - 1)));
+          out.push(Array.prototype.slice.call(tr.values, k * nt, k * nt + nt));
+        });
+      });
+    });
+    return out;
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('model-viewer'), function (viewer) {
+    var hooked = null, morphing = [];
+    var report = viewer.__softBeams = { meshes: [], skipped: [] };
+    function arm() {
+      var sc = sceneOf(viewer);
+      if (!sc || typeof sc.traverse !== 'function') return;
+      var users = new Map(), geoUsers = new Map(), cands = [];
+      sc.traverse(function (o) {
+        if (!o.isMesh || !o.geometry) return;
+        var ms = Array.isArray(o.material) ? o.material : [o.material];
+        ms.forEach(function (m) { if (m) { if (!users.has(m)) users.set(m, []); users.get(m).push(o); } });
+        if (!geoUsers.has(o.geometry)) geoUsers.set(o.geometry, []);
+        geoUsers.get(o.geometry).push(o);
+        var m = o.material;
+        if (Array.isArray(m) || !m || !m.transparent || !(m.opacity <= MAX_ALPHA) || o.isSkinnedMesh || o.isInstancedMesh) return;
+        if (STATE.get(o.geometry) === false) return;
+        cands.push(o);
+      });
+      cands.forEach(function (o) {
+        var geo = o.geometry;
+        var st = STATE.get(geo);
+        if (!st) {
+          var info = null, why = '', pos = geo.attributes.position;
+          if (pos && !pos.isInterleavedBufferAttribute) {
+            /* a beam moved by morph targets is read where it is open: as drawn now, as in the file, or at a few
+               times of its track (the file may hold it flat, edge-on) */
+            var poses = [null];
+            if (o.morphTargetInfluences && o.morphTargetInfluences.length) poses = [Array.prototype.slice.call(o.morphTargetInfluences), null].concat(trackPoses(sc, o));
+            for (var pi = 0; pi < poses.length && !info; pi++) {
+              try { info = analyse(geo, poses[pi]); } catch (e) { why = String(e && e.message); }
+            }
+          }
+          if (!info) { STATE.set(geo, false); report.skipped.push(o.name + ' (' + (why || analyse.why) + ')'); return; }
+          var kept;
+          try { kept = prepare(geo, info, pos.constructor); } catch (e) {
+            ['beamA', 'beamR0', 'beamR1', 'beamR2', 'beamShape', 'beamRange'].forEach(function (nm) { geo.deleteAttribute(nm); });
+            STATE.set(geo, false); report.skipped.push(o.name + ' (' + e.message + ')'); return;
+          }
+          st = { info: info, morph: !!(geo.morphAttributes.position && geo.morphAttributes.position.length),
+            shared: geoUsers.get(geo).length > 1 };
+          STATE.set(geo, st);
+          report.meshes.push({ name: o.name, material: o.material.name, fan: info.fan, triangles: kept,
+            beams: info.beams.map(function (b) { return { N: b.N, inner: +b.inner.toFixed(3), hx: +b.hx.toPrecision(4), hy: +b.hy.toPrecision(4), r: +b.r.toPrecision(4), spread: +b.spread.toFixed(3), kind: b.kind, outline: +(+b.outline).toFixed(4), tilt: b.tilt }; }),
+            morph: st.morph, shared: st.shared });
+        }
+        /* a material is patched only if every mesh that draws with it is a beam */
+        var m = o.material, all = users.get(m) || [];
+        var ok = all.every(function (x) { return !!STATE.get(x.geometry); });
+        if (ok) patchMaterial(m);
+        if (st.morph && !st.shared && morphing.indexOf(o) < 0) morphing.push(o);
+      });
+      if (hooked === sc) return;
+      hooked = sc;
+      var before = sc.onBeforeRender;
+      sc.onBeforeRender = function () {
+        if (typeof before === 'function') before.apply(this, arguments);
+        for (var i = 0; i < morphing.length; i++) {
+          var o = morphing[i];
+          if (!o.parent || !o.visible) continue;
+          try { refit(o); } catch (e) { /* a mesh gone with its model */ }
+        }
+      };
+    }
+    viewer.addEventListener('load', function () { morphing = []; window.requestAnimationFrame(arm); });
+    if (viewer.loaded) arm();
+  });
 })();
