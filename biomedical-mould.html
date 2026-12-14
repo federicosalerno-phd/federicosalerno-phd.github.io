@@ -389,16 +389,46 @@
     m.needsUpdate = true;
   }
 
+  /* The see-through copy is a blended material, which three.js draws without writing depth: the shell then paints
+     its own hidden faces (the far flange, the inside of the cavity, the foot of the wall at the temple) over the near
+     ones in the order of its triangles, a white sliver at the temple when it is opaque (the cover, Cycle 14 s). A
+     depth-only copy of the same mesh, drawn just before it, keeps only its nearest skin: the shell reads as one
+     surface at any opacity, and what is inside it shows through as before. */
+  function depthTwin(o, m) {
+    if (o.userData.ghostDepth || !o.geometry) return;
+    var d = m.clone();
+    d.name = 'ghost depth';
+    d.colorWrite = false;
+    d.depthWrite = true;
+    d.transparent = true;
+    d.opacity = 1;
+    d.polygonOffset = true;          /* a hair behind the skin, so the skin itself always passes */
+    d.polygonOffsetFactor = 1;
+    d.polygonOffsetUnits = 1;
+    var t = new o.constructor(o.geometry, d);
+    t.name = o.name + ' (depth)';
+    t.userData.bmProxy = t.userData.noHit = true;
+    t.raycast = function () {};
+    t.frustumCulled = o.frustumCulled;
+    t.onBeforeRender = function () { d.depthWrite = m.visible && m.opacity > 0.001; };
+    /* after every other blended part, the copy first, then the shell */
+    o.renderOrder += 2;
+    t.renderOrder = o.renderOrder - 1;
+    o.userData.ghostDepth = t;
+    o.add(t);
+  }
+
   function arm() {
     var scene = sceneOf(viewer);
     if (!scene || typeof scene.traverse !== 'function') return;
     scene.traverse(function (o) {
-      if (!o.isMesh || !o.material) return;
+      if (!o.isMesh || !o.material || o.userData.bmProxy) return;
       var list = Array.isArray(o.material) ? o.material : [o.material];
       list.forEach(function (m) {
         if (m.name === GHOST) {
           if (ghosts.indexOf(m) < 0) ghosts.push(m);
           o.onBeforeRender = tick;
+          depthTwin(o, m);
           return;
         }
         var kind = m.name === FACE ? 'face' : m.name === WALL ? 'wall' : m.name === AIR ? 'air' : null;
