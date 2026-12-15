@@ -6723,7 +6723,9 @@ function chipName(c) {
       if (typeof ms === 'number' && isFinite(ms)) nextDur = Math.max(100, Math.min(3000, ms));
       if (sc && typeof sc.queueRender === 'function') sc.queueRender();
     };
-    function modeName() { return viewer.animationName + (viewer.classList.contains('is-tried') ? '|try' : ''); }
+    /* data-try-moves (2026-12-15, the artifact): the page carries the model into and out of its try itself, so
+       entering the try is not a change of mode to fade over */
+    function modeName() { return viewer.animationName + (viewer.classList.contains('is-tried') && !viewer.hasAttribute('data-try-moves') ? '|try' : ''); }
     function shown(e) { return Math.min(e[0] * e[0] + e[1] * e[1] + e[2] * e[2], e[4] * e[4] + e[5] * e[5] + e[6] * e[6], e[8] * e[8] + e[9] * e[9] + e[10] * e[10]) > 1e-12; }
     function arm() {
       sc = sceneOf(viewer);
