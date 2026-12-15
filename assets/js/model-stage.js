@@ -4958,14 +4958,16 @@ function chipName(c) {
     return { P: P, idx: idx, A: A, fan: fan, isApex: isApex, beams: out };
   }
 
+  /* the tail of a beam (THE END below), as GLSL literals */
+  var TAIL = '0.15', TAIL_MIN = '0.030', TAIL_MAX = '0.080';
   var VERT_HEAD = 'attribute vec4 beamA;\nattribute vec3 beamR0;\nattribute vec3 beamR1;\nattribute vec3 beamR2;\n' +
-    'attribute vec4 beamShape;\nattribute vec4 beamRange;\nvarying vec3 vBeamP;\nvarying vec4 vBeamO;\n' +
+    'attribute vec4 beamShape;\nattribute vec4 beamRange;\nvarying vec4 vBeamP;\nvarying vec4 vBeamO;\n' +
     'varying vec4 vBeamShape;\nvarying vec4 vBeamRange;\nvarying float vBeamF;\n';
   var VERT_BODY = [
     '{',
     '  vec3 sbL = transformed - beamA.xyz;',
     '  vBeamF = beamA.w;',
-    '  vBeamP = vec3(dot(beamR0, sbL), dot(beamR1, sbL), dot(beamR2, sbL));',
+    '  vBeamP = vec4(dot(beamR0, sbL), dot(beamR1, sbL), dot(beamR2, sbL), 0.0);',
     '  mat4 sbI = inverse(modelViewMatrix);',
     '  if (isPerspectiveMatrix(projectionMatrix)) {',
     '    vec3 sbO = (sbI * vec4(0.0, 0.0, 0.0, 1.0)).xyz - beamA.xyz;',
@@ -4976,6 +4978,8 @@ function chipName(c) {
     '  }',
     '  vBeamShape = beamShape;',
     '  vBeamRange = beamRange;',
+    /* metres of the scene for one unit along the axis of the beam, in the free lane of vBeamP */
+    '  vBeamP.w = length(mat3(modelMatrix) * beamR2) / max(dot(beamR2, beamR2), 1e-20);',
     '}'].join('\n');
   /* THE COUNT along one view line. The shells a line crosses are the total variation of C(sigma) along the part of
      it inside the beam, C(sigma) = N smoothstep((1 - sigma) / (1 - inner)) the shells above sigma: going in from
@@ -4984,7 +4988,7 @@ function chipName(c) {
      half when the line leaves (or comes in) through an open end, where nothing is drawn: no edge where a wall gives
      way to an open end, and none at a silhouette, where the inside of the line shrinks to nothing. A material
      that drew one side of each shell (SB_SINGLE) counted the shells only on the way in. */
-  var FRAG_HEAD = 'varying vec3 vBeamP;\nvarying vec4 vBeamO;\nvarying vec4 vBeamShape;\nvarying vec4 vBeamRange;\nvarying float vBeamF;\n' + [
+  var FRAG_HEAD = 'varying vec4 vBeamP;\nvarying vec4 vBeamO;\nvarying vec4 vBeamShape;\nvarying vec4 vBeamRange;\nvarying float vBeamF;\n' + [
     'float sbGauge(vec2 q) {',
     '  q = abs(q);',
     '  vec2 h = vBeamShape.xy; float r = vBeamShape.z;',
@@ -5004,10 +5008,17 @@ function chipName(c) {
     'vec3 sbP; vec3 sbDir;',
     'float sbSig(float t) { vec3 p = sbP + t * sbDir; return p.z > 1e-9 * vBeamRange.z ? sbGauge(p.xy / p.z) : 1e9; }',
     'float sbC(float s) { float t = clamp((1.0 - s) / max(1.0 - vBeamRange.x, 1e-3), 0.0, 1.0); return vBeamShape.w * t * t * (3.0 - 2.0 * t); }',
-    /* THE END: the light along the axis goes down to nothing at the end of the beam, its target or the end of its
-       mesh (vBeamRange.w), over the last 40 % of its length, and nothing is drawn beyond it */
+    /* THE END (2026-12-15): the light along the axis stays whole up to just before the end of the beam, its target
+       or the end of its mesh (vBeamRange.w), then goes down to nothing exactly there, over a short tail: TAIL of the
+       length, never less than TAIL_MIN nor more than TAIL_MAX metres of the scene (and never more than half the
+       beam). A long beam no longer looks spent halfway, and nothing is drawn beyond the end */
     'float sbEnd() { return min(vBeamRange.z, vBeamRange.w); }',
-    'float sbFade(float t) { float u = (sbP.z + t * sbDir.z - vBeamRange.y) / max(sbEnd() - vBeamRange.y, 1e-12); return 1.0 - smoothstep(0.6, 1.0, u); }',
+    'float sbT0; float sbT1;',
+    'void sbTail() {',
+    '  float n = max(sbEnd() - vBeamRange.y, 1e-12), k = max(vBeamP.w, 1e-12);',
+    '  sbT1 = sbEnd(); sbT0 = sbT1 - min(clamp(' + TAIL + ' * n, ' + TAIL_MIN + ' / k, ' + TAIL_MAX + ' / k), 0.5 * n);',
+    '}',
+    'float sbFade(float t) { return 1.0 - smoothstep(sbT0, sbT1, sbP.z + t * sbDir.z); }',
     'float sbFadeOn(float a, float b) { return 0.25 * (sbFade(a + 0.125 * (b - a)) + sbFade(a + 0.375 * (b - a)) + sbFade(a + 0.625 * (b - a)) + sbFade(a + 0.875 * (b - a))); }',
     /* where sigma crosses 1 between a (outside) and b (inside) */
     'float sbEdge(float a, float b) {',
@@ -5015,8 +5026,9 @@ function chipName(c) {
     '  return 0.5 * (a + b);',
     '}',
     'float sbCount() {',
-    '  sbP = vBeamP;',
+    '  sbP = vBeamP.xyz;',
     '  sbDir = vBeamO.w > 0.5 ? sbP - vBeamO.xyz : vBeamO.xyz;',
+    '  sbTail();',
     '  vec3 P = sbP, D = sbDir;',
     '  float lo = -1e9, hi = 1e9;',
     '  if (vBeamO.w > 0.5) lo = -0.9999;',
@@ -5078,7 +5090,7 @@ function chipName(c) {
     var prevKey = m.customProgramCacheKey, single = m.side !== 2;
     m.onBeforeCompile = compileHook(m.onBeforeCompile, single);
     m.customProgramCacheKey = function () {
-      return (typeof prevKey === 'function' ? prevKey.call(this) : '') + '|soft-beam-4' + (single ? 's' : 'd');
+      return (typeof prevKey === 'function' ? prevKey.call(this) : '') + '|soft-beam-5' + (single ? 's' : 'd');
     };
     m.side = 2;
     m.needsUpdate = true;
