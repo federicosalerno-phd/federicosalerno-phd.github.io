@@ -26,7 +26,8 @@
     14. fig-play: a drawing of the page moves in place when its round play button is pressed;
         nothing here touches the scene (REVIEW_5 M, 2026-12-12).
     15. soft beams: a beam exported as nested shells is drawn as its outer shell with the light
-        of all of them computed in the shader, continuous, no rings (2026-12-14).
+        of all of them computed in the shader, continuous, no rings (2026-12-14); it fades out on
+        its end or its target, and comes up and goes down in 150 ms at its switches (2026-12-15).
    Markup of a window:
      <div class="win"> .win-bar  .win-tools (filled here)
        <div class="win-stage stage"><div class="mv-split"><model-viewer>..hotspots..</model-viewer>
@@ -4377,6 +4378,8 @@ function chipName(c) {
   if (/[?&]beams=raw\b/.test(window.location.search)) return;
   if (typeof WeakMap !== 'function') return;
   var MAX_ALPHA = 0.25;
+  var BEAM_NAME = /(beam|light|cone)\b/i;   /* the materials of the beams: «... beam», «... light», «magnifier cone» */
+  var SWITCH = 0.15;   /* s: the light of a beam comes up after its switch on and goes down before its switch off */
   var STATE = new WeakMap();   /* geometry -> its beams, or false when it is not read as beams */
 
   function sceneOf(viewer) {
@@ -4685,16 +4688,17 @@ function chipName(c) {
     return { P: P, idx: idx, A: A, fan: fan, isApex: isApex, beams: out };
   }
 
-  var VERT_HEAD = 'attribute vec3 beamA;\nattribute vec3 beamR0;\nattribute vec3 beamR1;\nattribute vec3 beamR2;\n' +
+  var VERT_HEAD = 'attribute vec4 beamA;\nattribute vec3 beamR0;\nattribute vec3 beamR1;\nattribute vec3 beamR2;\n' +
     'attribute vec4 beamShape;\nattribute vec4 beamRange;\nvarying vec3 vBeamP;\nvarying vec4 vBeamO;\n' +
-    'varying vec4 vBeamShape;\nvarying vec4 vBeamRange;\n';
+    'varying vec4 vBeamShape;\nvarying vec4 vBeamRange;\nvarying float vBeamF;\n';
   var VERT_BODY = [
     '{',
-    '  vec3 sbL = transformed - beamA;',
+    '  vec3 sbL = transformed - beamA.xyz;',
+    '  vBeamF = beamA.w;',
     '  vBeamP = vec3(dot(beamR0, sbL), dot(beamR1, sbL), dot(beamR2, sbL));',
     '  mat4 sbI = inverse(modelViewMatrix);',
     '  if (isPerspectiveMatrix(projectionMatrix)) {',
-    '    vec3 sbO = (sbI * vec4(0.0, 0.0, 0.0, 1.0)).xyz - beamA;',
+    '    vec3 sbO = (sbI * vec4(0.0, 0.0, 0.0, 1.0)).xyz - beamA.xyz;',
     '    vBeamO = vec4(dot(beamR0, sbO), dot(beamR1, sbO), dot(beamR2, sbO), 1.0);',
     '  } else {',
     '    vec3 sbD = (sbI * vec4(0.0, 0.0, -1.0, 0.0)).xyz;',
@@ -4710,7 +4714,7 @@ function chipName(c) {
      half when the line leaves (or comes in) through an open end, where nothing is drawn: no edge where a wall gives
      way to an open end, and none at a silhouette, where the inside of the line shrinks to nothing. A material
      that drew one side of each shell (SB_SINGLE) counted the shells only on the way in. */
-  var FRAG_HEAD = 'varying vec3 vBeamP;\nvarying vec4 vBeamO;\nvarying vec4 vBeamShape;\nvarying vec4 vBeamRange;\n' + [
+  var FRAG_HEAD = 'varying vec3 vBeamP;\nvarying vec4 vBeamO;\nvarying vec4 vBeamShape;\nvarying vec4 vBeamRange;\nvarying float vBeamF;\n' + [
     'float sbGauge(vec2 q) {',
     '  q = abs(q);',
     '  vec2 h = vBeamShape.xy; float r = vBeamShape.z;',
@@ -4730,6 +4734,11 @@ function chipName(c) {
     'vec3 sbP; vec3 sbDir;',
     'float sbSig(float t) { vec3 p = sbP + t * sbDir; return p.z > 1e-9 * vBeamRange.z ? sbGauge(p.xy / p.z) : 1e9; }',
     'float sbC(float s) { float t = clamp((1.0 - s) / max(1.0 - vBeamRange.x, 1e-3), 0.0, 1.0); return vBeamShape.w * t * t * (3.0 - 2.0 * t); }',
+    /* THE END: the light along the axis goes down to nothing at the end of the beam, its target or the end of its
+       mesh (vBeamRange.w), over the last 40 % of its length, and nothing is drawn beyond it */
+    'float sbEnd() { return min(vBeamRange.z, vBeamRange.w); }',
+    'float sbFade(float t) { float u = (sbP.z + t * sbDir.z - vBeamRange.y) / max(sbEnd() - vBeamRange.y, 1e-12); return 1.0 - smoothstep(0.6, 1.0, u); }',
+    'float sbFadeOn(float a, float b) { return 0.25 * (sbFade(a + 0.125 * (b - a)) + sbFade(a + 0.375 * (b - a)) + sbFade(a + 0.625 * (b - a)) + sbFade(a + 0.875 * (b - a))); }',
     /* where sigma crosses 1 between a (outside) and b (inside) */
     'float sbEdge(float a, float b) {',
     '  for (int i = 0; i < 14; i++) { float m = 0.5 * (a + b); if (sbSig(m) >= 1.0) a = m; else b = m; }',
@@ -4743,7 +4752,7 @@ function chipName(c) {
     '  if (vBeamO.w > 0.5) lo = -0.9999;',
     '  float hx = vBeamShape.x * 1.002, hy = vBeamShape.y * 1.002;',
     '  sbClip(vBeamRange.y - P.z, -D.z, lo, hi);',
-    '  sbClip(P.z - vBeamRange.z, D.z, lo, hi);',
+    '  sbClip(P.z - sbEnd(), D.z, lo, hi);',
     '  sbClip(P.x - hx * P.z, D.x - hx * D.z, lo, hi);',
     '  sbClip(-P.x - hx * P.z, -D.x - hx * D.z, lo, hi);',
     '  sbClip(P.y - hy * P.z, D.y - hy * D.z, lo, hi);',
@@ -4762,6 +4771,7 @@ function chipName(c) {
     '  bool capIn = sLo < 1.0, capOut = sHi < 1.0;',
     '  float tIn = capIn ? lo : sbEdge(lo, tm), tOut = capOut ? hi : sbEdge(hi, tm);',
     '  float hIn = max(sbC(sm) - sbC(capIn ? sLo : 1.0), 0.0), hOut = max(sbC(sm) - sbC(capOut ? sHi : 1.0), 0.0);',
+    '  hIn *= sbFadeOn(tIn, tm); hOut *= sbFadeOn(tm, tOut);',
     '  bool entry = abs(tIn) <= abs(tOut);',
     '#ifdef SB_SINGLE',
     '  return entry ? hIn : (capIn ? hIn : 0.0);',
@@ -4773,7 +4783,7 @@ function chipName(c) {
     '{',
     '  float sbN = sbCount();',
     '  float sbA0 = clamp(diffuseColor.a, 0.0, 0.999);',
-    '  float sbA = 1.0 - pow(1.0 - sbA0, sbN);',
+    '  float sbA = (1.0 - pow(1.0 - sbA0, sbN)) * vBeamF;',
     /* interleaved gradient noise: about half a level of the output, against the bands of 8 bits */
     '  float sbD = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;',
     '  float sbL = max(max(gl_FragColor.r, gl_FragColor.g), max(gl_FragColor.b, 0.5));',
@@ -4798,7 +4808,7 @@ function chipName(c) {
     var prevKey = m.customProgramCacheKey, single = m.side !== 2;
     m.onBeforeCompile = compileHook(m.onBeforeCompile, single);
     m.customProgramCacheKey = function () {
-      return (typeof prevKey === 'function' ? prevKey.call(this) : '') + '|soft-beam-2' + (single ? 's' : 'd');
+      return (typeof prevKey === 'function' ? prevKey.call(this) : '') + '|soft-beam-4' + (single ? 's' : 'd');
     };
     m.side = 2;
     m.needsUpdate = true;
@@ -4815,12 +4825,17 @@ function chipName(c) {
       at.beamR2.setXYZ(v, Mi[6], Mi[7], Mi[8]);
     }
     at.beamA.needsUpdate = at.beamR0.needsUpdate = at.beamR1.needsUpdate = at.beamR2.needsUpdate = true;
+    b.cA = A; b.cMi = Mi;
   }
 
   function prepare(geo, info, THREE_BA) {
     var n = geo.attributes.position.count;
     function attr(k) { return new THREE_BA(new Float32Array(n * k), k); }
-    ['beamA', 'beamR0', 'beamR1', 'beamR2'].forEach(function (nm) { geo.setAttribute(nm, attr(3)); });
+    ['beamR0', 'beamR1', 'beamR2'].forEach(function (nm) { geo.setAttribute(nm, attr(3)); });
+    /* beamA: the apex, and in w how much of the beam is lit (the fade of its switch, block 15 SWITCH) */
+    var ba = attr(4);
+    for (var w = 3; w < ba.array.length; w += 4) ba.array[w] = 1;
+    geo.setAttribute('beamA', ba);
     geo.setAttribute('beamShape', attr(4));
     geo.setAttribute('beamRange', attr(4));
     var owner = new Int32Array(n).fill(-1), keep = [], idx = info.idx, P = info.P;
@@ -4848,7 +4863,7 @@ function chipName(c) {
       var sh = geo.attributes.beamShape, rg = geo.attributes.beamRange;
       b.all.forEach(function (v) {
         sh.setXYZW(v, b.hx, b.hy, b.r, b.N);
-        rg.setXYZW(v, b.inner, b.blo, b.bhi, 1);
+        rg.setXYZW(v, b.inner, b.blo, b.bhi, b.bhi);
       });
       writeFrame(geo, b, b.A, b.Mi);
       /* for a refit under morph targets: the outer vertices with their coordinates in the frame of the file */
@@ -4931,12 +4946,97 @@ function chipName(c) {
     return out;
   }
 
+  /* THE TARGET of a beam (contract for the scenes, 2026-12-14): a beam mesh, or the node above it, that carries the
+     extra beam_target (a custom property of the object in Blender, exported with the extras) names a node whose
+     origin is where the beam ends: before each render the light is made to go down to nothing exactly there, along
+     the axis of the beam, in every pose, and nothing is drawn beyond it. The mesh must reach at least as far as the
+     target ever goes (the end is never past the end of the mesh). Without it the beam ends at the end of its mesh. */
+  var idle = window.requestIdleCallback ? function (f) { return window.requestIdleCallback(f, { timeout: 300 }); } :
+    function (f) { return window.setTimeout(function () { f({ timeRemaining: function () { return 8; } }); }, 16); };
+  function targetName(o) {
+    for (var x = o, k = 0; x && k < 2; x = x.parent, k++) if (x.userData && typeof x.userData.beam_target === 'string' && x.userData.beam_target) return x.userData.beam_target;
+    return null;
+  }
+  function aim(a) {
+    var o = a.o, e = a.node.matrixWorld.elements, geo = o.geometry, rg = geo.attributes.beamRange;
+    if (!rg) return;
+    var v = a.v || (a.v = o.position.clone());
+    v.set(e[12], e[13], e[14]);
+    o.worldToLocal(v);
+    a.st.info.beams.forEach(function (b) {
+      var A = b.cA || b.A, Mi = b.cMi || b.Mi;
+      var z = Mi[6] * (v.x - A[0]) + Mi[7] * (v.y - A[1]) + Mi[8] * (v.z - A[2]);
+      var end = Math.min(Math.max(z, b.blo), b.bhi);
+      if (b.endW !== undefined && Math.abs(end - b.endW) <= 1e-6 * Math.abs(b.bhi)) return;
+      b.endW = end;
+      for (var k = 0; k < b.all.length; k++) rg.setW(b.all[k], end);
+      rg.needsUpdate = true;
+    });
+  }
+
   Array.prototype.forEach.call(document.querySelectorAll('model-viewer'), function (viewer) {
-    var hooked = null, morphing = [];
+    var hooked = null, morphing = [], aimed = [], lit = [], runs = 0;
+    /* THE SWITCH of a beam (2026-12-15): a clip turns a beam on and off with a scale of zero, a step between two
+       frames. Its light comes up over SWITCH s after it is switched on and goes down over the SWITCH s before it is
+       switched off, read from the clip at its time now: the same at any speed, paused or dragged, with no tail. */
+    function switches(o, clip) {
+      var out = [];
+      if (!clip || !clip.tracks) return out;
+      for (var a = o; a && a.parent; a = a.parent) {
+        for (var t = 0; t < clip.tracks.length; t++) {
+          var tr = clip.tracks[t];
+          if (tr.name !== a.name + '.scale') continue;
+          var v = tr.values, tm = tr.times, disc = tr.getInterpolation && tr.getInterpolation() === 2300, own = [];
+          for (var k = 1; k < tm.length; k++) {
+            var z0 = Math.abs(v[3 * k - 3] * v[3 * k - 2] * v[3 * k - 1]) < 1e-12, z1 = Math.abs(v[3 * k] * v[3 * k + 1] * v[3 * k + 2]) < 1e-12;
+            if (z0 === z1) continue;
+            if (z0) own.push([disc ? tm[k] : tm[k - 1], 1]);   /* on from here */
+            else own.push([tm[k], -1]);                          /* off from here */
+          }
+          /* off and on again within a few frames (a beam put in another place while hidden) is no switch: the
+             light stays */
+          for (var q = 0; q < own.length; q++) {
+            if (own[q][1] < 0 && q + 1 < own.length && own[q + 1][1] > 0 && own[q + 1][0] - own[q][0] < 0.1) { q++; continue; }
+            out.push(own[q]);
+          }
+        }
+      }
+      return out;
+    }
+    function clipNamed(name) {
+      var sc = sceneOf(viewer);
+      if (!sc) return null;
+      if (sc.animationsByName && sc.animationsByName.get) { var c = sc.animationsByName.get(name); if (c) return c; }
+      var list = sc.animations || [];
+      for (var i = 0; i < list.length; i++) if (list[i].name === name) return list[i];
+      return list.length === 1 ? list[0] : null;
+    }
+    function light() {
+      var name = viewer.animationName || '', t = +viewer.currentTime || 0, clip = null;
+      for (var i = 0; i < lit.length; i++) {
+        var L = lit[i], sw = L.by[name];
+        if (!sw) { if (clip === null) clip = clipNamed(name) || false; sw = L.by[name] = switches(L.o, clip || null); }
+        var f = 1;
+        for (var k = 0; k < sw.length; k++) {
+          var d = sw[k][1] > 0 ? t - sw[k][0] : sw[k][0] - t;
+          if (d >= 0 && d < SWITCH) { var u = d / SWITCH; f *= u * u * (3 - 2 * u); }
+        }
+        f = Math.round(f * 1000) / 1000;
+        if (f === L.v) continue;
+        L.v = f;
+        var ba = L.o.geometry && L.o.geometry.attributes.beamA;
+        if (!ba || ba.itemSize !== 4) continue;
+        for (var w = 3; w < ba.array.length; w += 4) ba.array[w] = f;
+        ba.needsUpdate = true;
+      }
+    }
     var report = viewer.__softBeams = { meshes: [], skipped: [] };
+    /* for the measures: each beam with its switches in the clip shown and the light it has now */
+    report.lit = function () { return lit.map(function (L) { return { name: L.o.name, v: L.v, switches: L.by[viewer.animationName || ''] || null }; }); };
     function arm() {
       var sc = sceneOf(viewer);
       if (!sc || typeof sc.traverse !== 'function') return;
+      var t0 = window.performance.now();
       var users = new Map(), geoUsers = new Map(), cands = [];
       sc.traverse(function (o) {
         if (!o.isMesh || !o.geometry) return;
@@ -4946,10 +5046,17 @@ function chipName(c) {
         geoUsers.get(o.geometry).push(o);
         var m = o.material;
         if (Array.isArray(m) || !m || !m.transparent || !(m.opacity <= MAX_ALPHA) || o.isSkinnedMesh || o.isInstancedMesh) return;
+        /* only what is named as a beam is read (2026-12-14): every part a version hides at alpha 0 was read too,
+           15 s at load on the cutting guide */
+        if (!BEAM_NAME.test(m.name || '')) return;
         if (STATE.get(o.geometry) === false) return;
         cands.push(o);
       });
-      cands.forEach(function (o) {
+      /* the beams are read in the idle time after the first frame, a few at a time (8 ms at most each): the
+         page is drawn first; block 16 waits for them (soft-beams-ready) */
+      var me = ++runs, busy = 0;
+      report.done = false;
+      function one(o) {
         var geo = o.geometry;
         var st = STATE.get(geo);
         if (!st) {
@@ -4981,7 +5088,30 @@ function chipName(c) {
         var ok = all.every(function (x) { return !!STATE.get(x.geometry); });
         if (ok) patchMaterial(m);
         if (st.morph && !st.shared && morphing.indexOf(o) < 0) morphing.push(o);
-      });
+        if (!st.shared && !lit.some(function (x) { return x.o === o; })) lit.push({ o: o, by: {}, v: 1 });
+        var tn = targetName(o);
+        if (tn) {
+          var node = sc.getObjectByName(tn) || sc.getObjectByName(String(tn).replace(/\s/g, '_').replace(/[\[\].:\/]/g, ''));
+          if (!node) report.skipped.push(o.name + ' (beam_target ' + tn + ' not found)');
+          else if (st.shared) report.skipped.push(o.name + ' (beam_target on a shared geometry)');
+          else if (!aimed.some(function (x) { return x.o === o; })) { aimed.push({ o: o, node: node, st: st }); report.meshes.forEach(function (r) { if (r.name === o.name) r.target = tn; }); }
+        }
+      }
+      function slice(dl) {
+        if (me !== runs) return;
+        var s0 = window.performance.now();
+        while (cands.length) {
+          try { one(cands.shift()); } catch (e) { /* a mesh that cannot be read stays as it is */ }
+          if (window.performance.now() - s0 > 8 || (dl && dl.timeRemaining() < 1)) break;
+        }
+        busy += window.performance.now() - s0;
+        if (cands.length) { idle(slice); return; }
+        report.ms = Math.round(busy);
+        report.wall = Math.round(window.performance.now() - t0);
+        report.done = true;
+        viewer.dispatchEvent(new CustomEvent('soft-beams-ready'));
+      }
+      idle(slice);
       if (hooked === sc) return;
       hooked = sc;
       var before = sc.onBeforeRender;
@@ -4992,9 +5122,14 @@ function chipName(c) {
           if (!o.parent || !o.visible) continue;
           try { refit(o); } catch (e) { /* a mesh gone with its model */ }
         }
+        for (var j = 0; j < aimed.length; j++) {
+          if (!aimed[j].o.parent || !aimed[j].o.visible) continue;
+          try { aim(aimed[j]); } catch (e) { /* idem */ }
+        }
+        if (lit.length) { try { light(); } catch (e) { /* idem */ } }
       };
     }
-    viewer.addEventListener('load', function () { morphing = []; window.requestAnimationFrame(arm); });
+    viewer.addEventListener('load', function () { morphing = []; aimed = []; lit = []; window.requestAnimationFrame(arm); });
     if (viewer.loaded) arm();
   });
 })();
