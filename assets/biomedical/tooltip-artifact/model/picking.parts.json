@@ -56,7 +56,6 @@
   "grp--ar--painted as built line": "Construction line of the local frame",
   "grp--ar--painted as built axis": "Axis of a frame",
   "grp--ar--painted as built beam": "What the headset sees of the marker",
-  "grp--ar--painted as built ray": "Line of sight to the centre of the marker",
   "grp--ar--painted as built offset": "Offset from the marker to the tip",
   "grp--ar--painted as built readout": "Readout: the tip in the local frame",
   "grp--ar--painted as built uncertainty": "Uncertainty ellipsoid",
