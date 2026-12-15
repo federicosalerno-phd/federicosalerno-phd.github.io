@@ -3805,6 +3805,8 @@ function chipName(c) {
         field.setAttribute('data-digits', '0');
         field.setAttribute('data-sign', 'always');
         field.setAttribute('data-home', '0');
+        /* the whole travel of the input is one drag of the wheel (block 13), whatever the stops leave of it now */
+        field.setAttribute('data-span', String(Math.abs(units(set, i, inp.max_mm) - units(set, i, inp.min_mm))));
         /* the row shows the travel in mm from the planned setting, not the clicks (2026-12-12, guide): block 13
            reads field.__show; the field still holds the clicks or degrees the controls step by */
         field.setAttribute('data-unit', 'mm');
@@ -4054,14 +4056,15 @@ function chipName(c) {
      data-stop-min, data-stop-max   what holds the value at that end, in words: shown while the
                      value is there, in one note at the foot of the try (.try-stop), after the
                      actions, so nothing moves when it comes and goes.
-   THE WHEEL (data-control="wheel"): a short window on a knurled cylinder seen edge on. The
-   ridges are drawn where a cylinder has them, x = R sin(angle), closer and thinner toward the
-   two sides, and they turn with the value, one ridge a step, every fifth one lighter so that a
-   single step is seen. No cursor travels, no bar fills, no end is drawn. It is worked by a drag
-   along it (pointer capture, a fixed gain: the ridge under the hand stays under the hand), the
-   mouse wheel and the arrow keys (a step each; Page Up and Down ten), Home and End (the two
-   ends), a double click (home). At an end it stops dead. Only a continuous, fine setting of a
-   real quantity is a wheel.
+   THE WHEEL (data-control="wheel"; 2026-12-15, drawn again, see the drum below): a short slot on a
+   knurled cylinder seen edge on, turning with the value. No cursor travels, no bar fills, no end
+   is drawn. It is worked by a drag along it (pointer capture: it counts anywhere until the hand
+   lets go; the whole span in WH_STROKE px of drag, the same on every wheel, a quarter with
+   Shift; data-stroke and data-span on the field change the gain), the mouse wheel and the arrow
+   keys (a fine change each, ten with Shift; Page Up and Down a step), Home and End (the two
+   ends), a double click (home). At an end the value and the surface stop dead. Only a
+   continuous, fine setting of a real quantity is a wheel.
+   THE SYRINGE (data-control="syringe"): see syringeUp below.
    THE STEPPER (data-control="step", and every row without the attribute): − value +, a step a
    press, repeated while the button is held. A row that brings its own two .try-step buttons
    keeps them and their listeners (the pages written before this block): the block only
@@ -4074,10 +4077,156 @@ function chipName(c) {
    min, max, disabled) the row follows in that call too. Nothing moves after the hand stops.
    window.tryControls.scan(root) makes the rows of a root that is not a chip column. */
 (function () {
-  var DTH = 7.5 * Math.PI / 180; /* one line of knurl every 7.5 degrees of drum, 24 in view: a line, a step (REVIEW_4 J2) */
-  var ARC = Math.PI / 2;         /* the box shows the half of the drum that faces us: the lines close up
-                                    and fade (opacity 0.35 cos) toward the two edges, nothing cuts them */
-  /* the opacity of a line is --rib (0.5, 0.7 under the hand: slant.css) times cos(theta) */
+  /* THE DRUM OF A WHEEL (2026-12-15, Federico: «ste manopole non sembrano dei veri asset 3D ... le barrette non
+     rimangono parallele quando si ruotano, si avvicinano e si allontanano»; prototype drafts/research/controls_fix,
+     variant A, point 6 x 4). No element per ridge and no rounding: one <canvas> whose memory is its CSS box in device
+     pixels (device-pixel-content-box, so whole device pixels at 100, 125, 150, 200 % and after a zoom), painted
+     analytically column by column of device pixels, WH_SUB samples a column. The model: a knurled cylinder, axis
+     vertical, seen edge on through a slot of 56 x 8 px; the slot shows the arc +-WH_TM of it, R = 28 / sin(WH_TM), the
+     column at x shows the angle asin(x / R). The ridges are at a constant angular pitch WH_PITCH / R and the drum turns
+     by s / R, s the arc rolled under the hand (a float): a ridge is where R asin(x / R) - s is a whole number of
+     pitches plus a half, a smooth crest (WH_DUTY of the pitch at half height, smoothstep flanks), never a step. Light
+     from the top left as on the rest of the site: a Lambert fall-off to the two sides, crests light and grooves dark,
+     one soft highlight a little left of the middle, a bevel of 1 px at top (lit) and bottom (shade), corners rounded by
+     1.5 px. The drum lies in a seat of the page fill one px wider all round: no stroke anywhere. The one fixed mark is
+     a point in the accent, 6 x 4, above the middle, its apex on the top edge of the drum; nothing on the drum is in
+     the accent. Under the mouse and under the hand the crests are a step lighter. */
+  var WH_W = 56, WH_H = 8, WH_SEAT = 1, WH_PITCH = 4, WH_DUTY = 0.45, WH_SOFT = 0.34, WH_SUB = 16;
+  var WH_LAMB = 1.3, WH_BEVEL = 1, WH_CORNER = 1.5, WH_HOVER = 1.12, WH_HLX = -5, WH_HLW = 9;
+  var WH_TM = 42 * Math.PI / 180, WH_TIP = [6, 4];
+  var WH_STROKE = 480;      /* px of drag for the whole travel of a wheel, the same on every wheel of the site */
+  var WH_SHIFT = 0.25;      /* a drag with Shift: a quarter */
+  var WH_ENDLESS = 1000;    /* a wheel of more steps than this has no ends (the crank of the bench): it keeps the ratio
+                               of the drum of before, a step every WH_STEP_PX of drag (a groove every 7.5 degrees of a
+                               drum of radius 28 at its middle) */
+  var WH_STEP_PX = 28 * 7.5 * Math.PI / 180;
+  function whRgb(s) {
+    s = (s || '').trim();
+    var m;
+    if ((m = /^#([0-9a-f]{3,8})$/i.exec(s))) {
+      var h = m[1];
+      if (h.length <= 4) h = h.split('').map(function (c) { return c + c; }).join('');
+      return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+    }
+    if ((m = /rgba?\(([^)]+)\)/i.exec(s))) return m[1].split(/[ ,/]+/).slice(0, 3).map(Number);
+    return [128, 128, 128];
+  }
+  function whMix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  function whTokens(el) {
+    var cs = getComputedStyle(el), g = function (n) { return whRgb(cs.getPropertyValue(n)); };
+    return { s0: g('--surface-0'), ctl: g('--control'), t1: g('--text-1'), t4: g('--text-4'), acc: g('--accent') };
+  }
+  /* coverage 0-1 per device pixel of a rounded rectangle */
+  function whRect(Wp, Hp, x0, y0, x1, y1, r) {
+    var a = new Float32Array(Wp * Hp), N = 4;
+    for (var py = Math.max(0, Math.floor(y0)); py < Math.min(Hp, Math.ceil(y1)); py++) {
+      for (var px = Math.max(0, Math.floor(x0)); px < Math.min(Wp, Math.ceil(x1)); px++) {
+        var c = 0;
+        for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) {
+          var X = px + (i + 0.5) / N, Y = py + (j + 0.5) / N;
+          if (X < x0 || X > x1 || Y < y0 || Y > y1) continue;
+          var dx = Math.max(x0 + r - X, 0, X - (x1 - r)), dy = Math.max(y0 + r - Y, 0, Y - (y1 - r));
+          if (dx * dx + dy * dy <= r * r) c++;
+        }
+        a[py * Wp + px] = c / (N * N);
+      }
+    }
+    return a;
+  }
+  /* coverage of the point: a triangle, apex down on the top edge of the drum */
+  function whTip(Wp, Hp, xc, yApex, sx, sy) {
+    var a = new Float32Array(Wp * Hp), N = 8, b = WH_TIP[0] / 2 * sx, h = WH_TIP[1] * sy, top = yApex - h;
+    for (var py = Math.max(0, Math.floor(top) - 1); py < Math.min(Hp, Math.ceil(yApex) + 1); py++) {
+      for (var px = Math.max(0, Math.floor(xc - b) - 1); px < Math.min(Wp, Math.ceil(xc + b) + 1); px++) {
+        var c = 0;
+        for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) {
+          var X = px + (i + 0.5) / N, Y = py + (j + 0.5) / N;
+          if (Y >= top && Y <= yApex && Math.abs(X - xc) <= b * (yApex - Y) / h) c++;
+        }
+        a[py * Wp + px] = c / (N * N);
+      }
+    }
+    return a;
+  }
+  /* what does not depend on the turn, for a canvas of Wp x Hp device pixels over a box of cssW x cssH: the masks, and
+     per column the arc R asin(x / R) of every sample, the share of the drum, the Lambert fall-off and the highlight */
+  function whLayout(Wp, Hp, cssW, cssH) {
+    var sx = Wp / cssW, sy = Hp / cssH;
+    var bx0 = Math.round(WH_SEAT * sx), bx1 = Wp - bx0;
+    var bh = Math.max(1, Math.round(WH_H * sy)), by0 = Math.round((Hp - bh) / 2), by1 = by0 + bh;
+    var sy0 = by0 - Math.round(WH_SEAT * sy), sy1 = by1 + Math.round(WH_SEAT * sy), xc = (bx0 + bx1) / 2;
+    var L = {
+      Wp: Wp, Hp: Hp, sx: sx, by0: by0, by1: by1, sy1: sy1, xc: xc, hw: (bx1 - bx0) / 2 / sx,
+      bev: Math.max(1, Math.round(WH_BEVEL * sy)), top: Math.max(0, Math.floor(by0 - WH_TIP[1] * sy) - 1),
+      seat: whRect(Wp, Hp, 0, sy0, Wp, sy1, (WH_CORNER + WH_SEAT) * sx),
+      body: whRect(Wp, Hp, bx0, by0, bx1, by1, WH_CORNER * sx),
+      tip: whTip(Wp, Hp, xc, by0, sx, sy)
+    };
+    var R = L.hw / Math.sin(WH_TM);
+    L.arcs = new Float32Array(Wp * WH_SUB); L.cnt = new Uint8Array(Wp); L.lam = new Float32Array(Wp); L.hl = new Float32Array(Wp);
+    for (var px = 0; px < Wp; px++) {
+      var n = 0, la = 0, h = 0;
+      for (var j = 0; j < WH_SUB; j++) {
+        var X = px + (j + 0.5) / WH_SUB;
+        if (X < bx0 || X >= bx1) continue;
+        var x = (X - xc) / sx, t = x / R, th = Math.asin(t > 1 ? 1 : t < -1 ? -1 : t);
+        L.arcs[px * WH_SUB + n] = R * th;
+        la += Math.pow(Math.cos(th), WH_LAMB);
+        var e = (x - WH_HLX) / WH_HLW;
+        h += Math.exp(-e * e);
+        n++;
+      }
+      L.cnt[px] = n; L.lam[px] = n ? la / n : 0; L.hl[px] = n ? h / n : 0;
+    }
+    L.colM = new Float32Array(Wp * 3); L.colT = new Float32Array(Wp * 3); L.colB = new Float32Array(Wp * 3);
+    return L;
+  }
+  /* paint the drum into img (RGBA, Wp x Hp) for the arc s; look: hover, off, colours */
+  function whPaint(L, img, s, look) {
+    var Wp = L.Wp, C = look.c, arcs = L.arcs, IP = 1 / WH_PITCH, colM = L.colM, colT = L.colT, colB = L.colB;
+    var G = whMix(C.s0, C.ctl, 0.3), K = whMix(C.ctl, C.t4, 0.55);
+    if (look.off) K = whMix(G, K, 0.45);
+    else if (look.hover) K = [K[0] * WH_HOVER, K[1] * WH_HOVER, K[2] * WH_HOVER];
+    var hlK = look.off ? 0.3 : 1, A0 = WH_DUTY / 2 / WH_SOFT + 0.5, IS = 1 / WH_SOFT, px, c;
+    for (px = 0; px < Wp; px++) {
+      var n = L.cnt[px];
+      if (!n) continue;
+      var pc = 0, b0 = px * WH_SUB;
+      for (var j = 0; j < n; j++) {
+        var u = (arcs[b0 + j] - s) * IP, d = u - Math.floor(u) - 0.5, e = A0 - (d < 0 ? -d : d) * IS;
+        pc += e <= 0 ? 0 : e >= 1 ? 1 : e * e * (3 - 2 * e);
+      }
+      pc /= n;
+      var sh = 0.26 + 0.74 * L.lam[px], hl = L.hl[px], q = 3 * px;
+      for (c = 0; c < 3; c++) {
+        var mid = (G[c] + (K[c] - G[c]) * pc) * sh + C.t1[c] * hl * (0.06 + 0.2 * pc) * hlK;
+        colM[q + c] = mid;
+        colT[q + c] = (G[c] + (K[c] - G[c]) * (0.55 + 0.25 * pc)) * sh * 1.12 + C.t1[c] * hl * 0.12 * hlK;
+        colB[q + c] = mid * 0.5;
+      }
+    }
+    var d8 = img.data, A = look.off ? C.t4 : C.acc, S = C.s0;
+    for (var py = L.top; py < L.sy1; py++) {
+      var kind = py < L.by0 || py >= L.by1 ? 0 : py < L.by0 + L.bev ? 1 : py >= L.by1 - L.bev ? 3 : 2;
+      var cols = kind === 1 ? colT : kind === 3 ? colB : colM;
+      for (px = 0; px < Wp; px++) {
+        var i = py * Wp + px, o = 4 * i, sa = L.seat[i], ba = kind ? L.body[i] : 0, ta = L.tip[i];
+        var r = S[0], g = S[1], b = S[2], a = sa;
+        if (ba > 0) {
+          var na = ba + a * (1 - ba), qx = 3 * px, k1 = a * (1 - ba);
+          r = (cols[qx] * ba + r * k1) / na; g = (cols[qx + 1] * ba + g * k1) / na; b = (cols[qx + 2] * ba + b * k1) / na;
+          a = na;
+        }
+        if (ta > 0) {
+          var nt = ta + a * (1 - ta), k2 = a * (1 - ta);
+          r = (A[0] * ta + r * k2) / nt; g = (A[1] * ta + g * k2) / nt; b = (A[2] * ta + b * k2) / nt;
+          a = nt;
+        }
+        d8[o] = r; d8[o + 1] = g; d8[o + 2] = b; d8[o + 3] = a * 255;
+      }
+    }
+  }
+  window.tryWheelPaint = { layout: whLayout, paint: whPaint, tokens: whTokens, PITCH: WH_PITCH, TM: WH_TM };
   var SIGN = 0.42;          /* the − and the + of a stepper are this long, of the height of their button */
   var HOLD_MS = 380;        /* a button held this long starts to repeat */
   var REPEAT_MS = 70;       /* then a step every this long */
@@ -4177,11 +4326,347 @@ function chipName(c) {
     });
   }
 
+  /* THE SYRINGE (2026-12-15, the mould, «Silicone poured»; Federico: «molto più grande, verticale, molto meno diretta:
+     a grande spostamento corrisponde piccolo riempimento»; in the lab the mould is cast with the real 100 ml
+     catheter-tip syringe, in more than one fill; he chose ONE syringe, prototype S1 of drafts/research/controls_fix).
+     The fifth control of the site, only for a volume poured. The page writes
+         <div class="try-row" data-control="syringe" data-mode="S1">
+           <input class="try-v" type="number" min="0" max=V value="0" data-volume=V data-unit="ml" data-digits="0"
+                  data-home="0" data-fill="#AC8168" aria-label=...></div>
+     V, the ml to pour (from the CAD), takes N = ceil(V / 100) fills of the syringe, the last one only the rest. The
+     field holds the TOTAL POURED in ml, shown on the line of the name; the fill shown is chosen by a stepper
+     «− Fill n of N +», a row of this block (data-control="step") put under the syringe. A change writes the field,
+     sets field.__syringe = { k, content, poured, contents } (k from 1, content the ml left in syringe k, poured the
+     total) and sends, in that call, "input" and "change" on the field and "syringe" (the same detail) on the row; a
+     change of the fill sends "syringe" only. Reset: the page writes field.value = 0, every fill is full again and the
+     stepper is back on fill 1 (a value above 0 is shared out from fill 1).
+     THE DRAWING is the syringe of the scene (drafts/research/src/mould/syringe_geo.py, mm): barrel outside 39.5,
+     bore 34 (1 ml = 1.101 mm of stroke), 0 ml at the inner front face, flange 66 x 2.2, catheter tip, dark seal with
+     two ribs whose front face reads the scale, rod, thumb disc and ring; an opaline barrel with a black line every
+     10 ml. Standing, tip down, at the largest scale that puts it in the room the chip column has left beside the
+     scene (SY_MIN to SY_MAX px tall, true proportions); under 600 px, and where that room is under SY_MIN (a low
+     window), it lies, tip to the right, as long as the row.
+     THE HAND: the plunger is taken anywhere on the drawing and pushed toward the tip (down, or right when lying):
+     SY_DRAG px of drag pour 100 ml at every size (Shift a quarter), captured, no inertia, the plunger drawn follows
+     in proportion in the same frame; mouse wheel and arrows 1 ml (Shift 10), Page Up/Down 10 ml, Home full, End
+     empty, double click full. */
+  var SY_NS = 'http://www.w3.org/2000/svg';
+  var SY_ID = 34, SY_OD = 39.5, SY_ML = 1000 / (Math.PI * 17 * 17), SY_T1 = 20, SY_T2 = 17;
+  var SY_Z0 = SY_T2 + 1.5 + SY_T1 + 3.4, SY_ZF = SY_Z0 + 110 + 23, SY_CAP = 100;
+  var SY_ROD = (SY_ZF + 2.2 + 50) - (SY_Z0 + 40 * SY_ML + 13);   /* seal back to disc: 50 mm out of the barrel at 40 ml */
+  var SY_FL = 66, SY_FT = 2.2, SY_Z1 = SY_T2, SY_Z2 = SY_Z1 + 1.5, SY_Z3 = SY_Z2 + SY_T1;
+  var SY_OUTER = [[3.1, 0], [3.1, 0.3], [3.65, SY_Z1], [5.4, SY_Z1], [5.4, SY_Z2], [4.8, SY_Z2], [5.2, SY_Z3], [6.5, SY_Z3 + 0.4],
+    [17, SY_Z0 - 1.2], [SY_OD / 2 - 0.6, SY_Z0 - 0.4], [SY_OD / 2, SY_Z0 + 0.4], [SY_OD / 2, SY_ZF - 5], [SY_OD / 2 + 0.8, SY_ZF - 5],
+    [SY_OD / 2 + 0.8, SY_ZF]];
+  var SY_LTOT = SY_Z0 + SY_CAP * SY_ML + 13 + SY_ROD + 2 + 2.5 + 30;  /* tip to the top of the ring, drawn out to 100 ml */
+  var SY_MIN = 240, SY_MAX = 400, SY_DRAG = 240, SY_NARROW = '(max-width:600px)';
+  var syUid = 0;
+  function syEl(tag, attrs, parent) {
+    var n = document.createElementNS(SY_NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function f3(x) { return (Math.round(x * 1000) / 1000).toString(); }
+  /* the syringe in an <svg>: o 'v' (tip down) or 'h' (tip right), sc px/mm, the figures every `every` ml */
+  function syDraw(svg, o, sc, every, fs, uid) {
+    var W = SY_FL / 2, w, h;
+    if (o === 'v') { w = 2 * W * sc; h = SY_LTOT * sc; } else { w = SY_LTOT * sc; h = 2 * W * sc; }
+    svg.setAttribute('width', f3(w)); svg.setAttribute('height', f3(h));
+    svg.setAttribute('viewBox', '0 0 ' + f3(w) + ' ' + f3(h));
+    var c = W * sc;
+    function P(z, r) { return o === 'v' ? [c + r * sc, (SY_LTOT - z) * sc] : [(SY_LTOT - z) * sc, c - r * sc]; }
+    function poly(pts) { return pts.map(function (p, i) { var q = P(p[0], p[1]); return (i ? 'L' : 'M') + f3(q[0]) + ' ' + f3(q[1]); }).join(' ') + ' Z'; }
+    function side(prof) {
+      var a = prof.map(function (p) { return [p[1], p[0]]; }), b = prof.slice().reverse().map(function (p) { return [p[1], -p[0]]; });
+      return poly(a.concat(b));
+    }
+    function box(z0, z1, r0, r1) { return poly([[z0, r0], [z1, r0], [z1, r1], [z0, r1]]); }
+    var defs = syEl('defs', {}, svg);
+    function across(id, stops) {
+      var g = syEl('linearGradient', { id: uid + id, x1: '0', y1: '0', x2: o === 'v' ? '1' : '0', y2: o === 'v' ? '0' : '1' }, defs);
+      stops.forEach(function (s) { syEl('stop', { offset: s[0], 'class': s[1], 'stop-opacity': s[2] }, g); });
+      return 'url(#' + uid + id + ')';
+    }
+    var gGlass = across('g', [[0, 'sy-c1', 0.10], [0.16, 'sy-c1', 0.30], [0.26, 'sy-c1', 0.14], [0.62, 'sy-c1', 0.05], [0.78, 'sy-c1', 0.16], [0.9, 'sy-c1', 0.06], [1, 'sy-c1', 0.10]]);
+    var gSil = across('s', [[0, 'sy-fill', 0.72], [0.3, 'sy-fill', 1], [1, 'sy-fill', 0.78]]);
+    var gSeal = across('r', [[0, 'sy-s0', 1], [0.25, 'sy-ctl', 1], [0.55, 'sy-s0', 1], [1, 'sy-s0', 1]]);
+    var gRod = across('p', [[0, 'sy-c1', 0.30], [0.3, 'sy-c1', 0.55], [1, 'sy-c1', 0.32]]);
+    /* the opaline body first, then what it holds seen through the wall, then the reflections, the walls, the print */
+    syEl('path', { 'class': 'sy-glass', d: side(SY_OUTER) }, svg);
+    var inside = syEl('g', { 'class': 'sy-inside' }, svg);
+    var sil = syEl('path', { fill: gSil, 'class': 'sy-sil' }, inside);
+    var mv = syEl('g', { 'class': 'sy-move' }, inside);
+    var zs = SY_Z0, h2 = SY_ID / 2 - 0.05;
+    syEl('path', { fill: gSeal, d: side([[0, zs - 3], [6, zs - 2.8], [12.5, zs - 1.4], [15.5, zs - 0.4], [h2, zs + 0.4], [h2, zs + 2.6],
+      [h2 - 1, zs + 3.4], [h2 - 1, zs + 9.6], [h2, zs + 10.4], [h2, zs + 12.4], [h2 - 1.5, zs + 13], [0, zs + 13]]) }, mv);
+    var zr0 = zs + 13, zd = zr0 + SY_ROD;
+    syEl('path', { 'class': 'sy-rod', fill: gRod, d: box(zr0, zr0 + 2, -14.5, 14.5) }, mv);
+    syEl('path', { 'class': 'sy-rod', fill: gRod, d: box(zr0 + 2, zd, -15.5, 15.5) }, mv);
+    syEl('path', { 'class': 'sy-rib', d: box(zr0 + 2, zd, -1, 1) }, mv);
+    syEl('path', { 'class': 'sy-disc', d: side([[17.6, zd], [18, zd + 0.4], [18, zd + 1.6], [17.6, zd + 2]]) }, mv);
+    var cz = zd + 2 + 2.5 + 15, q = P(cz, 0), r1 = 15 * sc, r2 = 12.6 * sc;
+    syEl('path', { 'class': 'sy-disc', d: box(zd + 2, cz - 14.6, -2.5, 2.5) }, mv);
+    syEl('path', { 'class': 'sy-disc', 'fill-rule': 'evenodd', d:
+      'M' + f3(q[0] - r1) + ' ' + f3(q[1]) + ' a' + f3(r1) + ' ' + f3(r1) + ' 0 1 0 ' + f3(2 * r1) + ' 0 a' + f3(r1) + ' ' + f3(r1) + ' 0 1 0 ' + f3(-2 * r1) + ' 0 Z ' +
+      'M' + f3(q[0] - r2) + ' ' + f3(q[1]) + ' a' + f3(r2) + ' ' + f3(r2) + ' 0 1 0 ' + f3(2 * r2) + ' 0 a' + f3(r2) + ' ' + f3(r2) + ' 0 1 0 ' + f3(-2 * r2) + ' 0 Z' }, mv);
+    syEl('path', { fill: gGlass, d: side(SY_OUTER) }, svg);
+    syEl('path', { 'class': 'sy-wall', d: box(SY_Z0, SY_ZF - 5, SY_ID / 2, SY_OD / 2) }, svg);
+    syEl('path', { 'class': 'sy-wall', d: box(SY_Z0, SY_ZF - 5, -SY_OD / 2, -SY_ID / 2) }, svg);
+    var fr = 2.2, fl = SY_FL / 2;
+    syEl('path', { 'class': 'sy-flange', d: poly([[SY_ZF, -fl + fr], [SY_ZF, fl - fr], [SY_ZF + 0.6, fl], [SY_ZF + SY_FT - 0.6, fl], [SY_ZF + SY_FT, fl - fr],
+      [SY_ZF + SY_FT, -fl + fr], [SY_ZF + SY_FT - 0.6, -fl], [SY_ZF + 0.6, -fl]]) }, svg);
+    /* the print: a line every 10 ml on whole device pixels, the figures every `every` ml */
+    var dpr = window.devicePixelRatio || 1, pr = syEl('g', { 'class': 'sy-print' }, svg);
+    var len = o === 'h' ? 0.42 * SY_OD : Math.max(0.2 * SY_OD, Math.min(0.42 * SY_OD, (SY_OD * sc - 4 - 1.75 * fs) / sc));
+    for (var m = 0; m <= SY_CAP; m += 10) {
+      var z = SY_Z0 + m * SY_ML, a = P(z, SY_OD / 2 - 0.3), b = P(z, SY_OD / 2 - len);
+      if (o === 'v') { var y = (Math.floor(a[1] * dpr) + 0.5) / dpr; syEl('line', { x1: f3(a[0]), x2: f3(b[0]), y1: f3(y), y2: f3(y) }, pr); }
+      else { var x = (Math.floor(a[0] * dpr) + 0.5) / dpr; syEl('line', { x1: f3(x), x2: f3(x), y1: f3(a[1]), y2: f3(b[1]) }, pr); }
+      if (every && m > 0 && m % every === 0) {      /* no figures where even every 50 ml they would touch */
+        var tx = syEl('text', { 'class': 'sy-n', 'dominant-baseline': 'central' }, pr), e = P(z, SY_OD / 2 - len);
+        if (o === 'v') { tx.setAttribute('x', f3(e[0] - 2)); tx.setAttribute('y', f3(e[1])); tx.setAttribute('text-anchor', 'end'); }
+        else { tx.setAttribute('x', f3(e[0])); tx.setAttribute('y', f3(e[1] + 1.5 + fs * 0.55)); tx.setAttribute('text-anchor', 'middle'); }
+        tx.textContent = String(m);
+      }
+    }
+    return {
+      w: w, h: h, sc: sc, o: o,
+      /* the plunger and the silicone for ml in the syringe */
+      set: function (ml) {
+        var d = ml * SY_ML * sc;
+        mv.setAttribute('transform', o === 'v' ? 'translate(0 ' + f3(-d) + ')' : 'translate(' + f3(-d) + ' 0)');
+        var s = SY_Z0 + ml * SY_ML;
+        sil.setAttribute('d', ml <= 1e-6 ? '' : side([[1.45, 0.3], [1.5, SY_Z3], [2.6, SY_Z0 - 2.4], [SY_ID / 2 - 2, SY_Z0 - 0.3], [h2, SY_Z0], [h2, s + 0.4],
+          [15.5, s - 0.4], [12.5, s - 1.4], [6, s - 2.8], [0, s - 3]]));
+      }
+    };
+  }
+  /* the room the chip column leaves for the standing syringe: the column ends with the scene (the model-viewer), the
+     Reset of the try counted even while it is hidden, so the drawing does not change when it comes */
+  function syRoom(row, cur) {
+    var col = row.closest ? row.closest('.mv-parts') : null, stage = col && col.parentNode;
+    var mv = stage && stage.querySelector ? stage.querySelector('model-viewer') : null;
+    if (!col || !mv) return SY_MAX;
+    var bottom = mv.getBoundingClientRect().bottom, used = 0, extra = 0;
+    var walk = function (p) {
+      for (var n = p.firstElementChild; n; n = n.nextElementSibling) {
+        if (n.hidden) {
+          if (n.tagName === 'BUTTON' && n.textContent.trim() === 'Reset') {
+            var any = col.querySelector('.mv-part:not([hidden])');
+            extra += (any ? any.getBoundingClientRect().height : 20) + 4 + 3;
+          }
+          continue;
+        }
+        var r = n.getBoundingClientRect();
+        if (r.height) used = Math.max(used, r.bottom);
+      }
+    };
+    walk(col);
+    Array.prototype.forEach.call(col.querySelectorAll(':scope > .try'), walk);
+    var pad = parseFloat(getComputedStyle(col).paddingBottom) || 0;
+    return Math.min(SY_MAX, cur + bottom - used - pad - extra);
+  }
+  function syringeUp(row) {
+    var field = row.querySelector('.try-v');
+    var out = document.createElement('output'), figs = document.createTextNode(''), unit = document.createElement('span');
+    out.className = 'try-num'; unit.className = 'try-u';
+    out.appendChild(figs); out.appendChild(unit);
+    out.setAttribute('aria-hidden', 'true');
+    var wrap = document.createElement('div');
+    wrap.className = 'try-syringes';
+    row.classList.add('is-ctl', 'is-syringe');
+    row.insertBefore(wrap, row.firstChild);
+    row.insertBefore(out, wrap.nextSibling);
+    var poured = [], b = null, dr = null, cur = 0, P = null, hgt = SY_MAX;
+    function raw() { return VAL && VAL.get ? VAL.get.call(field) : field.value; }
+    function setRaw(x) { if (VAL && VAL.set) VAL.set.call(field, x); else field.value = x; }
+    function vol() { return num(field.getAttribute('data-volume')) || num(field.max) || SY_CAP; }
+    function N() { return Math.max(1, Math.ceil(vol() / SY_CAP - 1e-9)); }
+    function capOf(k) { return Math.min(SY_CAP, vol() - k * SY_CAP); }
+    function total() { return poured.reduce(function (a, c) { return a + c; }, 0); }
+    function off() { return field.disabled; }
+    function share(t) {
+      poured = [];
+      for (var k = 0; k < N(); k++) { var p = Math.max(0, Math.min(capOf(k), t)); poured.push(p); t -= p; }
+      if (total() <= 1e-9) cur = 0;
+      cur = Math.min(cur, N() - 1);
+    }
+    share(num(raw()) || 0);
+    /* the stepper of the fill: a row of this block */
+    var srow = document.createElement('div'), sf = document.createElement('input');
+    srow.className = 'try-row try-fillstep';
+    srow.setAttribute('data-control', 'step');
+    sf.type = 'number';
+    sf.className = 'try-v';
+    sf.min = '1'; sf.step = '1'; sf.value = '1';
+    sf.setAttribute('data-digits', '0');
+    sf.__show = function (v) { return 'Fill ' + Math.round(v) + ' of ' + N(); };
+    srow.appendChild(sf);
+    row.parentNode.insertBefore(srow, row.nextSibling);
+    /* lying under 600 px, and wherever the column leaves less than SY_MIN px for it standing (a low window): never a
+       squeezed syringe in between */
+    function orient(room) { return (window.matchMedia && matchMedia(SY_NARROW).matches) || room < SY_MIN ? 'h' : 'v'; }
+    /* the drawing, made again when the orientation, the width, the room, the volume or the type change */
+    function build() {
+      var Wc = wrap.clientWidth, fs = parseFloat(getComputedStyle(wrap).fontSize) || 11;
+      if (!Wc) return;
+      var room = syRoom(row, b ? b.getBoundingClientRect().height : 0), o = orient(room);
+      if (o === 'v') hgt = room;
+      var k = [o, Wc, Math.round(hgt), vol(), fs].join();
+      if (P === k) return;
+      P = k;
+      while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
+      var sc = o === 'v' ? Math.min(Wc / SY_FL, hgt / SY_LTOT) : Wc / SY_LTOT;
+      var pitch = 10 * SY_ML * sc, need = o === 'v' ? fs * 1.15 : fs * 1.75 + 3, every = pitch >= need ? 10 : 2 * pitch >= need ? 20 : 5 * pitch >= need ? 50 : 0;
+      wrap.classList.toggle('is-h', o === 'h');
+      var had = b && document.activeElement === b;
+      b = document.createElement('div');
+      b.className = 'try-syringe';
+      b.tabIndex = 0;
+      b.setAttribute('role', 'slider');
+      b.setAttribute('aria-orientation', o === 'v' ? 'vertical' : 'horizontal');
+      var svg = syEl('svg', { 'aria-hidden': 'true', focusable: 'false' }, b);
+      dr = syDraw(svg, o, sc, every, fs, 'sy' + (++syUid) + '-');
+      wrap.appendChild(b);
+      hand(b);
+      if (had) b.focus({ preventScroll: true });
+    }
+    function show() {
+      build();
+      if (!dr) return;
+      var k = cur, cap = capOf(k), left = cap - poured[k];
+      dr.set(left);
+      b.setAttribute('aria-label', (field.getAttribute('aria-label') || 'Silicone poured') + ', fill ' + (k + 1) + ' of ' + N());
+      b.setAttribute('aria-valuemin', '0');
+      b.setAttribute('aria-valuemax', f3(cap));
+      b.setAttribute('aria-valuenow', f3(poured[k]));
+      b.setAttribute('aria-valuetext', Math.round(poured[k]) + ' ml poured, ' + Math.round(left) + ' ml left of ' + Math.round(cap));
+      if (off()) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+      var t = total(), u = field.getAttribute('data-unit') || 'ml', dg = num(field.getAttribute('data-digits')) || 0;
+      var tx = typeof field.__show === 'function' ? field.__show(t) : t.toFixed(dg);
+      if (figs.nodeValue !== tx) figs.nodeValue = tx;
+      if (unit.textContent !== u) unit.textContent = u;
+      if (row.classList.contains('is-off') !== off()) row.classList.toggle('is-off', off());
+      var n = String(N());
+      if (sf.max !== n) sf.max = n;
+      if (sf.value !== String(cur + 1)) sf.value = String(cur + 1);
+      if (sf.disabled !== off()) sf.disabled = off();
+      var fc = field.getAttribute('data-fill') || row.getAttribute('data-fill');
+      if (fc && wrap.__fill !== fc) { wrap.__fill = fc; wrap.style.setProperty('--syr-fill', fc); }
+      moved(tryOf(row));
+    }
+    function detail(k) {
+      return { k: k + 1, content: capOf(k) - poured[k], poured: total(), contents: poured.map(function (p, i) { return capOf(i) - p; }) };
+    }
+    /* fill k poured p ml: the field, the row, then the page, in this call */
+    function put(k, p) {
+      if (off()) return false;
+      p = Math.max(0, Math.min(capOf(k), p));
+      if (Math.abs(p - poured[k]) < 1e-9) return false;
+      poured[k] = p;
+      setRaw(String(+total().toFixed(6)));
+      show();
+      var d = detail(k);
+      field.__syringe = d;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+      row.dispatchEvent(new CustomEvent('syringe', { bubbles: true, detail: d }));
+      return true;
+    }
+    if (VAL && VAL.get && VAL.set) {
+      try {
+        Object.defineProperty(field, 'value', { configurable: true,
+          get: function () { return VAL.get.call(field); },
+          set: function (x) { VAL.set.call(field, x); share(num(x) || 0); show(); field.__syringe = detail(cur); } });
+      } catch (e) { /* follows at its next change */ }
+    }
+    if (window.MutationObserver) new MutationObserver(function () { share(Math.min(total(), vol())); P = null; show(); }).observe(field, { attributes: true,
+      attributeFilter: ['disabled', 'aria-label', 'data-unit', 'data-digits', 'data-volume', 'data-fill'] });
+    function hand(el) {
+      var drag = null, pos = 0, inAt = 0, roll = 0;
+      el.addEventListener('pointerdown', function (ev) {
+        if (ev.button !== 0 || off()) return;
+        drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+        pos = poured[cur];
+        try { el.setPointerCapture(ev.pointerId); } catch (e) { /* an old browser */ }
+        el.classList.add('is-held');
+        row.classList.add('is-turning');
+      });
+      el.addEventListener('pointermove', function (ev) {
+        if (!drag || ev.pointerId !== drag.id) return;
+        var da = dr.o === 'v' ? ev.clientY - drag.y : ev.clientX - drag.x;
+        drag.x = ev.clientX; drag.y = ev.clientY;
+        if (!da) return;
+        /* toward the tip pours, SY_DRAG px for 100 ml at every size */
+        pos = Math.max(0, Math.min(capOf(cur), pos + da * SY_CAP / SY_DRAG * (ev.shiftKey ? 0.25 : 1)));
+        put(cur, pos);
+      });
+      function end(ev) {
+        if (!drag || (ev && ev.pointerId !== drag.id)) return;
+        var id = drag.id;
+        drag = null;
+        el.classList.remove('is-held');
+        row.classList.remove('is-turning');
+        try { el.releasePointerCapture(id); } catch (e) { /* already */ }
+      }
+      el.addEventListener('pointerup', end);
+      el.addEventListener('pointercancel', end);
+      el.addEventListener('lostpointercapture', end);
+      el.addEventListener('dblclick', function () { put(cur, 0); });
+      el.addEventListener('pointerenter', function () { inAt = performance.now(); roll = 0; });
+      el.addEventListener('wheel', function (ev) {
+        var now = performance.now();
+        if (off() || (document.activeElement !== el && (now - inAt < HOVER_MS || now - lastScroll < SCROLL_MS))) return;
+        ev.preventDefault();
+        var k = ev.deltaMode === 1 ? NOTCH / 3 : ev.deltaMode === 2 ? NOTCH : 1;
+        roll += (Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY) * k;
+        var n = roll < 0 ? Math.ceil(roll / NOTCH) : Math.floor(roll / NOTCH);
+        if (n) { roll -= n * NOTCH; put(cur, poured[cur] + n * (ev.shiftKey ? 10 : 1)); }
+      }, { passive: false });
+      el.addEventListener('keydown', function (ev) {
+        var n = 0, big = ev.shiftKey ? 10 : 1;
+        if (ev.key === 'ArrowDown' || ev.key === 'ArrowRight') n = big;
+        else if (ev.key === 'ArrowUp' || ev.key === 'ArrowLeft') n = -big;
+        else if (ev.key === 'PageDown') n = 10;
+        else if (ev.key === 'PageUp') n = -10;
+        else if (ev.key === 'Home' || ev.key === 'End') { ev.preventDefault(); put(cur, ev.key === 'Home' ? 0 : capOf(cur)); return; }
+        if (!n) return;
+        ev.preventDefault();
+        put(cur, poured[cur] + n);
+      });
+    }
+    sf.addEventListener('change', function () {
+      var n = Math.max(0, Math.min(N() - 1, Math.round(num(sf.value) || 1) - 1));
+      if (n === cur) return;
+      cur = n;
+      show();
+      var d = detail(cur);
+      field.__syringe = d;
+      row.dispatchEvent(new CustomEvent('syringe', { bubbles: true, detail: d }));
+    });
+    upgrade(srow);
+    sf.setAttribute('aria-label', 'Fill of the syringe shown, of ' + N());
+    srow.__away = function () { return false; };
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(function () { show(); });
+      ro.observe(wrap);
+      var col = row.closest ? row.closest('.mv-parts') : null, mvw = col && col.parentNode && col.parentNode.querySelector('model-viewer');
+      if (mvw) ro.observe(mvw);
+    }
+    if (window.matchMedia) { var mq = matchMedia(SY_NARROW); if (mq.addEventListener) mq.addEventListener('change', show); else mq.addListener(show); }
+    row.__away = function () { return total() > 1e-9; };
+    row.__syringe = { els: function () { return [b]; }, poured: function () { return poured.slice(); }, fill: function () { return cur; },
+      scale: function () { return dr ? dr.sc : 0; }, height: function () { return hgt; } };
+    show();
+  }
+
   function upgrade(row) {
     if (row.__try) return;
     var field = row.querySelector('.try-v');
     if (!field) return;
     row.__try = true;
+    if (row.getAttribute('data-control') === 'syringe') { syringeUp(row); return; }
     var isWheel = row.getAttribute('data-control') === 'wheel';
     var isPlunger = row.getAttribute('data-control') === 'plunger';
     var old = row.querySelectorAll('.try-step');
@@ -4192,7 +4677,7 @@ function chipName(c) {
     unit.className = 'try-u';
     out.appendChild(figs);
     out.appendChild(unit);
-    var wheel = null, drum = null, ribs = [], R = 0, HALFW = 0, res = 0, note = null, drag = null;
+    var wheel = null, cv = null, ctx = null, WL = null, img = null, key = '', pos = null, look = null, note = null, drag = null;
     var plunger = null, barrel = null, nozzle = null, stopper = null, rod = null, plate = null, ticks = [];
 
     function raw() { return VAL && VAL.get ? VAL.get.call(field) : field.value; }
@@ -4226,40 +4711,51 @@ function chipName(c) {
       if (v < 0 && !zero) return '−' + t;
       return (v > 0 && !zero && field.getAttribute('data-sign') === 'always' ? '+' : '') + t;
     }
-    /* the grooves, where the cylinder has them for the value and for what the hand holds of the
-       next change. Each is a line of whole device pixels on a whole device pixel, so it is as
-       sharp at 125% as at 100% and never shimmers while it moves */
-    function turn() {
-      if (!ribs.length) return;
-      var v = value(), ph = (v === null ? 0 : v / stepOf()) + res;
-      var dpr = window.devicePixelRatio || 1, line = Math.max(1, Math.round(dpr)) / dpr;
-      var k0 = Math.ceil(ph - ARC / DTH + 1e-9);
-      for (var j = 0; j < ribs.length; j++) {
-        var k = k0 + j, th = (k - ph) * DTH, el = ribs[j];
-        if (th >= ARC) {
-          if (el.__o !== 0) { el.__o = 0; el.style.opacity = '0'; }
-          continue;
-        }
-        var x = Math.round((HALFW - R * Math.sin(th) - line / 2) * dpr) / dpr;
-        var o = 'calc(var(--rib) * ' + Math.cos(th).toFixed(3) + ')';
-        if (el.__x !== x) { el.__x = x; el.style.left = x + 'px'; }
-        if (el.__w !== line) { el.__w = line; el.style.width = line + 'px'; }
-        if (el.__o !== o) { el.__o = o; el.style.opacity = o; }
-      }
+    /* THE WHEEL: the drum is painted (whPaint) for the arc s rolled, in px, in the call that changes the value or
+       the hand. A drag rolls the surface as far as the hand: the whole span of the control in WH_STROKE px (or
+       data-stroke on the field or the row), whatever the size of the drum; the span is data-span, else max - min as
+       the row was made, so a page that tightens min and max as other axes move does not change the gain. A wheel
+       with no ends (more than WH_ENDLESS steps) keeps the ratio of before, a step every WH_STEP_PX. The surface holds
+       what the hand rolled while it stands within half a fine change of the value; a stop holds both. */
+    var span = 0, ref = null, cssW = 0, cssH = 0;
+    function spanOf() {
+      if (!(span > 0)) span = num(field.getAttribute('data-span')) || ((hi() || 0) - (lo() || 0));
+      return span > 0 ? span : 1;
     }
-    function measure() {
-      var w = drum.clientWidth;
-      if (!w) return false;
-      HALFW = w / 2;
-      R = HALFW;
-      var n = Math.ceil(2 * ARC / DTH) + 1;
-      while (ribs.length < n) {
-        var s = document.createElement('span');
-        s.className = 'try-rib';
-        drum.appendChild(s);
-        ribs.push(s);
-      }
-      while (ribs.length > n) drum.removeChild(ribs.pop());
+    function gain() {
+      var st = num(field.getAttribute('data-stroke')) || num(row.getAttribute('data-stroke'));
+      if (!st && spanOf() / stepOf() > WH_ENDLESS) return stepOf() / WH_STEP_PX;
+      return spanOf() / (st > 0 ? st : WH_STROKE);
+    }
+    function arc() {
+      var p = pos === null ? value() : pos;
+      if (ref === null) ref = p === null ? 0 : p;
+      return ((p === null ? ref : p) - ref) / gain();
+    }
+    function turn() {
+      if (!WL) return;
+      var s = arc(), k = s.toFixed(4) + look.hover + look.off;
+      if (k === key) return;
+      key = k;
+      whPaint(WL, img, s, look);
+      ctx.putImageData(img, 0, 0);
+    }
+    /* the canvas in whole device pixels: device-pixel-content-box where the browser gives it, else CSS x ratio */
+    function measure(w, h, W, H) {
+      if (!w || !h) return false;
+      var d = window.devicePixelRatio || 1;
+      /* the device box is taken when it agrees with the ratio (an emulated ratio does not move it) */
+      if (Math.abs(W - w * d) > 1.5 || Math.abs(H - h * d) > 1.5) W = H = 0;
+      W = W || Math.round(w * d);
+      H = H || Math.round(h * d);
+      if (WL && W === WL.Wp && H === WL.Hp && w === cssW && h === cssH) return true;
+      cssW = w; cssH = h;
+      cv.width = W; cv.height = H;
+      look.c = whTokens(wheel);
+      WL = whLayout(W, H, w, h);
+      img = ctx.createImageData(W, H);
+      key = '';
+      turn();
       return true;
     }
     /* everything the row shows, from the field as it is now */
@@ -4293,6 +4789,10 @@ function chipName(c) {
         wheel.setAttribute('aria-valuetext', tx + (u ? ' ' + u : ''));
         if (label) wheel.setAttribute('aria-label', label);
         if (o) wheel.setAttribute('aria-disabled', 'true'); else wheel.removeAttribute('aria-disabled');
+        /* the surface keeps what the hand rolled while it stands within half a fine change of the value: a page
+           that writes the field (a reset, a stop) puts it where the value is */
+        if (v !== null && (pos === null || Math.abs(pos - v) > fineOf() / 2 + 1e-9)) pos = v;
+        look.off = o;
         turn();
       } else if (label) {
         out.setAttribute('aria-label', label + ': ' + tx + (u ? ' ' + u : ''));
@@ -4320,7 +4820,7 @@ function chipName(c) {
       if (off() || !numeric()) return;
       var v0 = value();
       if (v0 === null) v0 = clamp(0);
-      res = 0;
+      pos = null;
       put(snap(v0 + n * (fine ? fineOf() : stepOf()), fineOf()));
     }
     /* the wheel: a fine step a notch or an arrow, ten with Shift */
@@ -4411,10 +4911,12 @@ function chipName(c) {
     } else if (isWheel) {
       wheel = document.createElement('div');
       wheel.className = 'try-wheel';
-      /* the hand has the whole height of the row; what is drawn is the slim drum inside it */
-      drum = document.createElement('div');
-      drum.className = 'try-drum';
-      wheel.appendChild(drum);
+      cv = document.createElement('canvas');
+      cv.className = 'try-wheel-c';
+      cv.setAttribute('aria-hidden', 'true');
+      wheel.appendChild(cv);
+      ctx = cv.getContext('2d');
+      look = { hover: false, off: false, c: null };
       wheel.tabIndex = 0;
       wheel.setAttribute('role', 'slider');
       wheel.setAttribute('aria-orientation', 'horizontal');
@@ -4557,13 +5059,16 @@ function chipName(c) {
       drawn.push({ el: plunger, fn: press });
     }
     if (wheel) {
-      /* a drag along the wheel: the value under the hand, kept between the two ends */
+      /* a drag along the wheel: captured, so it counts anywhere, past the drum and out of the window; linear; the
+         press focuses the wheel as any press does (no ring from the mouse, the keys work after it) */
       wheel.addEventListener('pointerdown', function (ev) {
         if (ev.button !== 0 || off() || !numeric()) return;
         var v = value();
-        /* the press focuses the wheel as any press does: no ring from the mouse, the keys work after it */
-        drag = { id: ev.pointerId, x: ev.clientX, pos: v === null ? clamp(0) : v, moved: false, r: drum.getBoundingClientRect() };
+        if (pos === null) pos = v === null ? clamp(0) : v;
+        drag = { id: ev.pointerId, x: ev.clientX, moved: false };
         try { wheel.setPointerCapture(ev.pointerId); } catch (e) { /* an old browser */ }
+        look.hover = true;
+        turn();
       });
       wheel.addEventListener('pointermove', function (ev) {
         if (!drag || ev.pointerId !== drag.id) return;
@@ -4571,30 +5076,22 @@ function chipName(c) {
         if (!dx) return;
         drag.x = ev.clientX;
         if (!drag.moved) { drag.moved = true; row.classList.add('is-turning'); }
-        var s = stepOf(), mid = drag.r.left + drag.r.width / 2, lim = 0.98 * R;
-        var a0 = Math.asin(Math.max(-lim, Math.min(lim, mid - (ev.clientX - dx))) / R);
-        var a1 = Math.asin(Math.max(-lim, Math.min(lim, mid - ev.clientX)) / R);
-        /* the line under the pointer stays under it: the turn of the drum is the turn of that point */
-        drag.pos = clamp(drag.pos + (a0 - a1) / DTH * s * (ev.shiftKey ? 0.1 : 1));
-        var v = clamp(snap(drag.pos, fineOf()));
-        res = (drag.pos - v) / s;
+        /* the surface rolls as far as the hand (a quarter with Shift); at a stop the value and the surface stop */
+        pos = clamp(pos + dx * gain() * (ev.shiftKey ? WH_SHIFT : 1));
+        var v = clamp(snap(pos, fineOf()));
         if (put(v)) {
-          /* the page may have refused it (a stop that moved): the hand holds what the field holds */
+          /* the page may have held it (a stop that moved): the hand holds what the field holds */
           var got = value();
-          if (got !== null && Math.abs(got - v) > 1e-9) drag.pos = clamp(got);
-          else return;
+          if (got !== null && Math.abs(got - v) > 1e-9) pos = got;
         }
-        drag.pos = clamp(drag.pos);
-        var now = value();
-        res = now === null ? 0 : (drag.pos - now) / s;
         turn();
       });
       var end = function (ev) {
         if (!drag || (ev && ev.pointerId !== drag.id)) return;
         var id = drag.id;
         drag = null;
-        res = 0;
         row.classList.remove('is-turning');
+        look.hover = wheel.matches(':hover') && !!window.matchMedia && matchMedia('(hover:hover)').matches;
         try { wheel.releasePointerCapture(id); } catch (e) { /* already */ }
         turn();
       };
@@ -4603,11 +5100,16 @@ function chipName(c) {
       wheel.addEventListener('lostpointercapture', end);
       wheel.addEventListener('dblclick', function () {
         var h = home();
-        if (h !== null && !off() && numeric()) { res = 0; put(h); }
+        if (h !== null && !off() && numeric()) { pos = null; put(h); turn(); }
       });
-      /* the mouse wheel and the trackpad: a notch, a step */
+      /* the mouse wheel and the trackpad: a notch, a fine change (ten with Shift) */
       var inAt = 0, roll = 0;
-      wheel.addEventListener('pointerenter', function () { inAt = performance.now(); roll = 0; });
+      wheel.addEventListener('pointerenter', function (ev) {
+        inAt = performance.now();
+        roll = 0;
+        if (ev.pointerType === 'mouse' && !off()) { look.hover = true; turn(); }
+      });
+      wheel.addEventListener('pointerleave', function () { if (!drag && look.hover) { look.hover = false; turn(); } });
       wheel.addEventListener('wheel', function (ev) {
         var now = performance.now();
         if (off() || !numeric() || (document.activeElement !== wheel && (now - inAt < HOVER_MS || now - lastScroll < SCROLL_MS))) return;
@@ -4626,17 +5128,25 @@ function chipName(c) {
         else if (ev.key === 'PageDown') n = -10;
         else if (ev.key === 'Home' || ev.key === 'End') {
           ev.preventDefault();
-          if (!off() && numeric()) { res = 0; put(ev.key === 'Home' ? lo() : hi()); }
+          if (!off() && numeric()) { pos = null; put(ev.key === 'Home' ? lo() : hi()); turn(); }
           return;
         }
         if (!n) return;
         ev.preventDefault();
         if (Math.abs(n) === 1) fineBy(n, ev.shiftKey); else stepBy(n / 10, false);
       });
-      var again = function () { if (measure()) turn(); };
-      if (window.ResizeObserver) new ResizeObserver(again).observe(wheel);
-      drawn.push({ el: wheel, fn: again });
-      measure();
+      row.__arc = arc;
+      var again = function () { var r = cv.getBoundingClientRect(); measure(r.width, r.height); };
+      if (window.ResizeObserver) {
+        var ro = new ResizeObserver(function (en) {
+          var e = en[0], r = e.contentRect, d = e.devicePixelContentBoxSize && e.devicePixelContentBoxSize[0];
+          measure(r.width, r.height, d ? d.inlineSize : 0, d ? d.blockSize : 0);
+        });
+        try { ro.observe(cv, { box: 'device-pixel-content-box' }); } catch (e) { ro.observe(cv); }
+      } else {
+        drawn.push({ el: wheel, fn: again });
+        again();
+      }
     }
     sync();
   }
@@ -6166,7 +6676,7 @@ function chipName(c) {
   'use strict';
   var FADE = 250, JUMP = 0.008;   /* ms; m: a node that moves more than this in one frame from rest has jumped */
   /* a direct command (the cursor of the clip, a step, a wheel, a field of a try) moves the model at once */
-  var directUntil = 0, DIRECT = 'input[type=range], .clip-range, .try-step, .try-wheel, .try-row, .try-stick, .try input, .try-controls input';
+  var directUntil = 0, DIRECT = 'input[type=range], .clip-range, .try-step, .try-wheel, .try-syringe, .try-row, .try-stick, .try input, .try-controls input';
   function direct() { return now() < directUntil; }
   ['pointerdown', 'pointermove', 'keydown', 'wheel', 'input', 'stick'].forEach(function (ev) {
     document.addEventListener(ev, function (e) {

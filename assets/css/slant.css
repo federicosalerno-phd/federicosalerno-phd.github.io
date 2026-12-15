@@ -1499,78 +1499,42 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 .try-u{margin-left:.3em;color:var(--text-3)}
 .try-u.is-tight{margin-left:0}
 .try-row.is-off .try-num{color:var(--text-4)}
-/* the wheel: a short slot, then the value. Behind the slot a knurled cylinder seen edge on
-   (.try-drum): its body is the shading of a cylinder lit from the front, three fills between
-   the control fill and a step toward text-4, and its grooves (.try-rib) are thin lines of the
-   page's fill, placed by the script at x = R sin(angle): they close up toward the two ends,
-   where the slot cuts them off, and every fifth one is twice as wide. The drum is THIN (Federico,
-   2026-12-11: «sottili verticalmente, non spesse»): six tenths of a chip, a knurled rod more
-   than a block; the hand has the whole height of the row (.try-wheel). Under the pointer, under
-   the hand and with the keyboard focus the body is one step lighter. No travel, no fill, no
-   ends: nothing here says how far the value can go, the note of the stop does when it is reached */
-/* the wheel has the whole box; its value sits on the line of its name, at the right edge of the box */
+/* the wheel (2026-12-15, Federico: «ste manopole non sembrano dei veri asset 3D»): a knurled cylinder seen edge on
+   through a slot of --wheel-w x --wheel-h, in a seat of the page fill one px wider all round, painted by block 13 of
+   model-stage.js on one canvas in device pixels (ridges at a constant angular pitch, shaded as a cylinder lit from the
+   top left, a step lighter under the mouse and the hand). The one fixed mark is a point in the accent above the middle;
+   nothing on the drum is in the accent. A press changes nothing visible; the ring only from the keyboard. The value
+   sits on the line of its name, at the right edge of the box. No travel, no fill, no ends drawn */
 .try-row.is-wheel{grid-template-columns:minmax(0,1fr);position:relative}
 .try-row.is-wheel .try-num{position:absolute;right:0;bottom:calc(100% + 3px);font-size:var(--fs-xs);line-height:1.3;color:var(--text-2)}
 .try-wheel{
-  display:grid;
-  align-items:center;
-  width:var(--wheel-w);
+  position:relative;
+  display:block;
+  width:calc(var(--wheel-w) + 2px);
   height:var(--chip-h);
-  cursor:ew-resize;
+  cursor:grab;
   touch-action:pan-y;
   -webkit-user-select:none;
   user-select:none;
+  -webkit-tap-highlight-color:transparent;
   outline:none;
 }
-.try-wheel:focus-visible{box-shadow:none}
-.try-drum{
-  --rib:.5;
-  position:relative;
-  height:var(--wheel-h);
-  overflow:hidden;
-  border-radius:2px;
-  background:var(--control);
-}
-/* the one fixed mark: the index, a 1 x 3 px tick in the accent at the top middle */
-.try-drum::before{
+.try-row.is-turning .try-wheel{cursor:grabbing}
+.try-wheel:focus,
+.try-wheel:focus-visible{outline:none;box-shadow:none}
+.try-wheel-c{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
+.try-wheel:focus-visible::after{
   content:"";
   position:absolute;
-  left:calc(50% - .5px);
-  top:0;
-  width:1px;
-  height:3px;
-  background:var(--accent);
-  z-index:1;
-  pointer-events:none;
-}
-.try-rib{
-  position:absolute;
-  top:2px;
-  bottom:2px;
-  left:0;
-  width:1px;
-  background:var(--text-1);
-  opacity:0;
-  pointer-events:none;
-}
-@media (hover:hover){
-  .try-row.is-wheel:not(.is-off) .try-wheel:hover .try-drum{--rib:.7}
-}
-.try-row.is-turning .try-drum,
-.try-wheel:focus-visible .try-drum{--rib:.7}
-/* the ring of the keyboard focus, over the grooves */
-.try-wheel:focus-visible .try-drum::after{
-  content:"";
-  position:absolute;
-  inset:0;
-  border-radius:inherit;
+  left:calc(-1 * var(--ring));
+  right:calc(-1 * var(--ring));
+  top:calc(50% - var(--wheel-h) / 2 - 1px - var(--ring));
+  height:calc(var(--wheel-h) + 2px + 2 * var(--ring));
+  border-radius:var(--r-xs);
   box-shadow:inset 0 0 0 var(--ring) var(--accent-text);
   pointer-events:none;
 }
 .try-row.is-off .try-wheel{cursor:default}
-.try-row.is-off .try-drum{background:var(--control)}
-.try-row.is-off .try-drum::before{background:var(--text-4)}
-.try-row.is-off .try-rib{background:var(--text-4)}
 /* the readout: at most two lines "name ... value", the name dim, the value at the right in tabular
    figures; block 13 splits the lines a page writes. Only the result may be in the accent (b) */
 .try-out{
@@ -1613,7 +1577,6 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   .try-step,
   .try-v{height:28px;line-height:28px;border-radius:14px}
   .try-wheel{height:28px}
-  .try-drum{height:10px}
   .try-num{line-height:28px}
 }
 /* the plunger (2026-12-15, the mould: «un altro tipo di attuatore, più inerente ma sempre professionale»): a syringe
@@ -1655,6 +1618,53 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 @media (pointer:coarse){
   .try-row.is-plunger{grid-template-columns:minmax(0,1fr)}
   .try-plunger{height:28px}
+}
+/* the syringe (2026-12-15, the mould: the fifth control, only for a volume poured): the real 100 ml syringe of the
+   lab drawn by block 13 of model-stage.js, standing tip down in the room the chip column leaves beside the scene, the
+   stepper of the fill under it; lying under 600 px. Fills only, no outline; the total poured on the line of its name,
+   at the right. The colours of the drawing all from the tokens: the opaline barrel a light fill at a low alpha over
+   what it holds, its print near black (surface-0), the seal dark rubber, the rod and the thumb disc the same plastic a
+   little denser, the silicone the colour of its material in the scene (data-fill) */
+.try-row.is-syringe{grid-template-columns:minmax(0,1fr);position:relative}
+.try-row.is-syringe .try-num{position:absolute;right:0;bottom:calc(100% + 3px);font-size:var(--fs-xs);line-height:1.3;color:var(--text-2)}
+.try-syringes{--syr-fill:var(--text-3);display:flex;justify-content:center;width:100%;font-size:var(--fs-xs)}
+.try-syringes.is-h{flex-direction:column;align-items:stretch}
+.try-syringe{
+  position:relative;
+  display:block;
+  cursor:grab;
+  touch-action:none;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  outline:none;
+  border-radius:var(--r-xs);
+}
+.try-syringe svg{display:block;overflow:visible}
+.try-syringe.is-held{cursor:grabbing}
+.try-syringe:focus{outline:none}
+.try-syringe:focus-visible{box-shadow:0 0 0 var(--ring) var(--accent-text)}
+.try-row.is-off .try-syringe{cursor:default}
+.try-fillstep{margin-top:var(--sp-1)}
+@media (max-width:600px){
+  .try-row.is-syringe,
+  .try-fillstep{width:100%}
+}
+.sy-c1{stop-color:var(--text-1)}
+.sy-s0{stop-color:var(--surface-0)}
+.sy-ctl{stop-color:var(--control-hover)}
+.sy-fill{stop-color:var(--syr-fill)}
+.sy-glass{fill:var(--text-1);fill-opacity:.36}
+.sy-inside{opacity:.9}
+.sy-wall{fill:var(--text-1);fill-opacity:.10}
+.sy-flange{fill:var(--text-1);fill-opacity:.55}
+.sy-rib{fill:var(--text-1);fill-opacity:.35}
+.sy-disc{fill:var(--text-2);fill-opacity:.85}
+.sy-print line{stroke:var(--surface-0);stroke-width:1}
+.sy-n{fill:var(--surface-0);font:400 var(--fs-xs)/1 var(--font);font-variant-numeric:tabular-nums}
+.try-syringe.is-held .sy-disc{fill:var(--text-1)}
+@media (hover:hover){
+  .try-row.is-syringe:not(.is-off) .try-syringe:hover .sy-disc{fill:var(--text-1)}
 }
 /* the stick (2026-12-15, Federico: «un analogico come quello del joystick della PlayStation o dell'Xbox»): the
    fourth control of the site, only for a continuous setting on two axes. A round well of --stick in the fill of the
