@@ -1396,7 +1396,11 @@ function chipName(c) {
     } catch (e) { phases = []; }
 
     var dur = frames.length ? frames[frames.length - 1][0] : 0;
-    var t = dur, playing = false, last = 0, raf = 0, ready = false;
+    /* data-rest="start" (2026-12-15, the mould: a clip that starts and ends closed, with the cast beside it at the
+       end): the rest pose, the pins and the zero of a try are frame 0; the end of a play stays where it stopped, and
+       play, the cursor brought to 0, Reset or a try go back to frame 0 through a fade (block 17), never a jump */
+    var restStart = viewer.getAttribute('data-rest') === 'start';
+    var t = restStart ? 0 : dur, playing = false, last = 0, raf = 0, ready = false;
     var until = null;          /* where a stage played from a card stops (play a part, below) */
     var idle = true;           /* not played yet, or put back together: the bar is empty */
     var shift = [0, 0, 0];     /* the centre the element measured, less the one of the file */
@@ -1473,6 +1477,14 @@ function chipName(c) {
       play.title = text;
     }
 
+    /* the model at rest: whole, its pins drawn */
+    function rested() { return restStart ? idle && t <= 1e-3 : t >= dur - 1e-3; }
+    /* back to frame 0 through a fade, from wherever the clip stands */
+    function home() {
+      if (t > 1e-3 && typeof viewer.__fadePose === 'function') viewer.__fadePose(700);
+      t = 0;
+    }
+
     /* the frame of the scene at a time: linear between two rows */
     function frameAt(time) {
       if (!frames.length) return null;
@@ -1520,7 +1532,7 @@ function chipName(c) {
         if (p) offset = [p[0] - sent.centre[0], p[1] - sent.centre[1], p[2] - sent.centre[2]];
       }
       viewer.__frame = { centre: f.centre, k: f.k };
-      var whole = t >= dur - 1e-3;
+      var whole = rested();
       var still = !offset[0] && !offset[1] && !offset[2];
       if (whole && still) {
         /* the finished model, untouched: exactly the page without a clip */
@@ -1542,7 +1554,7 @@ function chipName(c) {
       /* the element loops its clip, so the very end would wrap to the first frame: the
          last instant shown is a hair before it */
       viewer.currentTime = Math.min(t, dur - 1e-3);
-      var whole = t >= dur - 1e-3;
+      var whole = rested();
       if (!whole && !viewer.classList.contains('is-apart') && viewer.__hs) viewer.__hs.select(-1);
       viewer.classList.toggle('is-apart', !whole);
       win.classList.toggle('is-apart', !whole);
@@ -1576,7 +1588,7 @@ function chipName(c) {
     function start() {
       if (!ready || playing) return;
       if (viewer.__explode) viewer.__explode.reset();
-      if (t >= dur - 1e-3) t = 0;
+      if (t >= dur - 1e-3) { if (restStart) home(); else t = 0; }
       idle = false;
       if (viewer.__stage) viewer.__stage.hold();
       playing = true;
@@ -1593,6 +1605,7 @@ function chipName(c) {
       idle = false;
       if (viewer.__stage) viewer.__stage.hold();
       t = dur * parseFloat(range.value) / STEPS;
+      if (restStart && t <= 1e-3) { if (typeof viewer.__fadePose === 'function') viewer.__fadePose(700); t = 0; idle = true; }
       show();
     });
     if (guide) {
@@ -1605,7 +1618,9 @@ function chipName(c) {
     }
     viewer.addEventListener('stage-reset', follow);
     viewer.__clip = {
-      assemble: function () { stop(); until = null; t = dur; idle = true; show(); },
+      assemble: function () { stop(); until = null; if (restStart) home(); else t = dur; idle = true; show(); },
+      /* frame 0 before a try writes the time itself (data-rest="start"; elsewhere the same as assemble) */
+      rest: function () { stop(); until = null; if (restStart) home(); else t = dur; idle = true; show(); },
       /* (block 10 asks: nothing tracked is labelled while the clip is put together) */
       idle: function () { return idle; },
       playing: function () { return playing; }
@@ -1676,7 +1691,7 @@ function chipName(c) {
       var end = frames[frames.length - 1];
       shift = c ? [c.x - end[2], c.y - end[3], c.z - end[4]] : [0, 0, 0];
       ready = true;
-      t = dur;
+      t = restStart ? 0 : dur;
       show();
     }
     label();
@@ -6995,7 +7010,7 @@ function chipName(c) {
        while that clip holds the model away from rest (a try clip at its home value can be the rest pose) */
     if (main && viewer.__clip && viewer.animationName === main) {
       var d = viewer.duration;
-      if (d > 0 && viewer.currentTime < d - EPS) return false;
+      if (viewer.getAttribute('data-rest') === 'start' ? !viewer.__clip.idle() || viewer.currentTime > EPS : d > 0 && viewer.currentTime < d - EPS) return false;
     }
     if (viewer.classList.contains('is-apart') || viewer.classList.contains('is-tried')) return false;
     var f = win.querySelectorAll('.try .try-v');
@@ -7027,6 +7042,18 @@ function chipName(c) {
       });
     }
     viewer.__pinRest = { check: check };
+    /* a Reset that is on puts the model at rest: the page's own handler goes first (it lets its try go); if the main
+       clip still stands away from its rest (paused halfway, or at its end with data-rest="start"), it is put back here,
+       so a Reset that is on never does nothing */
+    win.addEventListener('click', function (event) {
+      var b = event.target && event.target.closest ? event.target.closest('.mv-parts button') : null;
+      if (!b || b.textContent.trim() !== 'Reset') return;
+      window.requestAnimationFrame(function () {
+        var main = viewer.getAttribute('data-clip');
+        if (main && viewer.__clip && viewer.animationName === main && !viewer.__clip.playing() && !atRest(viewer, win)) viewer.__clip.assemble();
+        check();
+      });
+    });
     var later = function () { window.requestAnimationFrame(check); };
     ['input', 'change', 'click', 'pointerup', 'keyup', 'stick'].forEach(function (type) {
       win.addEventListener(type, later, true);
