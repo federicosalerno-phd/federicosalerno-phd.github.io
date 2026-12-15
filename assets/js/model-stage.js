@@ -5304,7 +5304,16 @@ function chipName(c) {
     }
     var inf = inflate(d2, f.R);
     if (!inf || !(hi > 0)) return null;
-    return { Mi: f.Mi, R: f.R, inf: inf, blo: b.fan ? 0 : Math.max(0, lo), bhi: hi };
+    /* the end: the cap of the file is square to the file's axis, not always to the cone's, so its ring spans some
+       depth along the cone; the light ends (its tail included) at the nearest point of that ring, where the mesh is
+       still whole all round, otherwise the mesh would cut the tail with a hard edge on one side */
+    var mid = 0.5 * (Math.max(0, lo) + hi), far = hi;
+    for (var e = 0; e < b.outer.verts.length; e++) {
+      if (b.isApexV && b.isApexV[b.outer.verts[e]]) continue;
+      var z = mv3(f.Mi, sub(P(b.outer.verts[e]), A))[2];
+      if (z > mid) far = Math.min(far, z);
+    }
+    return { Mi: f.Mi, R: f.R, inf: inf, blo: b.fan ? 0 : Math.max(0, lo), bhi: far };
   }
 
   /* the tail of a beam (THE END below), as GLSL literals */
@@ -5756,7 +5765,7 @@ function chipName(c) {
             shared: geoUsers.get(geo).length > 1 };
           STATE.set(geo, st);
           report.meshes.push({ name: o.name, material: o.material.name, fan: info.fan, triangles: kept,
-            beams: info.beams.map(function (b) { return { N: b.N, inner: +b.inner.toFixed(3), hx: +b.hx.toPrecision(4), hy: +b.hy.toPrecision(4), r: +b.r.toPrecision(4), spread: +b.spread.toFixed(3), kind: b.kind, outline: +(+b.outline).toFixed(4), tilt: b.tilt, cone: !!b.cone, file: b.fileShape }; }),
+            beams: info.beams.map(function (b) { return { N: b.N, inner: +b.inner.toFixed(3), hx: +b.hx.toPrecision(4), hy: +b.hy.toPrecision(4), r: +b.r.toPrecision(4), spread: +b.spread.toFixed(3), kind: b.kind, outline: +(+b.outline).toFixed(4), tilt: b.tilt, cone: !!b.cone, fan: !!b.fan, file: b.fileShape }; }),
             morph: st.morph, shared: st.shared });
         }
         /* a material is patched only if every mesh that draws with it is a beam */
@@ -6220,6 +6229,7 @@ function chipName(c) {
 (function () {
   'use strict';
   var SHOW_AFTER = 120;   /* ms: a model that comes faster than this flashes nothing */
+  var P0 = 0.75;          /* the share of model-viewer's progress that comes before the file */
   function setup(viewer) {
     if (viewer.__mvLoad) return;
     var box = document.createElement('div'), bar = document.createElement('span'), txt = document.createElement('span');
@@ -6231,6 +6241,9 @@ function chipName(c) {
     txt.className = 'mv-load-t';
     box.appendChild(bar); box.appendChild(txt);
     viewer.appendChild(box);
+    /* the words of the poster slot ("3D preview, loading") are for a page without this script: here the line and the
+       per cent say it, and the two would stand on each other */
+    Array.prototype.forEach.call(viewer.querySelectorAll('.mv-poster'), function (p) { p.style.visibility = 'hidden'; });
     var st = viewer.__mvLoad = { p: 0, t0: 0, done: false, box: box };
     var shown = -1;
     function put(p) {
@@ -6251,8 +6264,11 @@ function chipName(c) {
       st.p = p;
       if (st.done && p < 1) { st.done = false; st.t0 = 0; shown = -1; }   /* a new source: a new load */
       if (st.done) return;
+      /* model-viewer counts its other tasks (light, poster) in the total: 0.25 and 0.5 come at once, the file runs
+         from 0.75 (measured 2026-12-15: 0.75 to 0.94 while the bytes come, to 1 once decoded). The bar shows that
+         last quarter, the file, from 0 to 100 */
       if (!st.t0) st.t0 = performance.now();
-      put(p);
+      put(Math.max(0, (p - P0) / (1 - P0)));
       if (box.hidden && p < 1) {
         window.setTimeout(function () { if (!st.done && st.p < 1) box.hidden = false; }, SHOW_AFTER);
       }
