@@ -2644,6 +2644,7 @@ model-viewer.is-tried .hs{display:none}
 .fg-w{stroke:var(--text-3);stroke-width:var(--fg-w-p)}                            /* a flow: data, a sequence */
 .fg-a{stroke:var(--accent)}                                                       /* any of them on the subject */
 .fg-m{fill:var(--surface-0);stroke:none}          /* the body of a part, in the page's fill: it covers what is behind */
+.fg-halo{paint-order:stroke;stroke:var(--surface-0);stroke-width:4.5px;stroke-linejoin:round} /* a label over strokes: a halo in the page's fill */
 .fg-f1{fill:var(--control);stroke:none}           /* a block of a diagram, a body cut by a section */
 .fg-f2{fill:var(--control);stroke:none}           /* one fill for every cut body, on every page (REVIEW_1 A5) */
 .fg-fa{fill:var(--accent-surface);stroke:none}    /* the same on the subject */
