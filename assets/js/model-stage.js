@@ -5325,13 +5325,19 @@ function chipName(c) {
   }
   function now() { return window.performance.now(); }
   Array.prototype.forEach.call(document.querySelectorAll('model-viewer'), function (viewer) {
-    var sc = null, items = [], hooked = null, lastName = null, t0 = -1, blended = false, blendStamp = null;
+    var sc = null, items = [], hooked = null, lastName = null, t0 = -1, blended = false, blendStamp = null, want = false, lastT = 0, asking = false, lastStamp = null;
+    /* a page asks for a fade itself, before it changes the pose at a step of a choice (a hole, a direction): the
+       next frame goes from the pose shown to the new one over FADE, even when the step was a direct command */
+    viewer.__fadePose = function () { want = true; if (sc && typeof sc.queueRender === 'function') sc.queueRender(); };
+    function modeName() { return viewer.animationName + (viewer.classList.contains('is-tried') ? '|try' : ''); }
     function shown(e) { return Math.min(e[0] * e[0] + e[1] * e[1] + e[2] * e[2], e[4] * e[4] + e[5] * e[5] + e[6] * e[6], e[8] * e[8] + e[9] * e[9] + e[10] * e[10]) > 1e-12; }
     function arm() {
       sc = sceneOf(viewer);
       if (!sc || typeof sc.traverse !== 'function') return;
       items = []; lastName = null; t0 = -1; blended = false;
-      var clips = [], seen = new Map();
+      var clips = [], seen = new Map(), byName = new Map(), byId = new Map();
+      /* the nodes by name once (getObjectByName walks the whole scene for each track) */
+      sc.traverse(function (o) { if (o.name && !byName.has(o.name)) byName.set(o.name, o); byId.set(o.uuid, o); });
       function add(list) { if (list) Array.prototype.forEach.call(list, function (c) { if (c && c.tracks && clips.indexOf(c) < 0) clips.push(c); }); }
       add(sc.animations);
       if (sc.animationsByName && sc.animationsByName.forEach) sc.animationsByName.forEach(function (c) { add([c]); });
@@ -5340,7 +5346,7 @@ function chipName(c) {
           var i = tr.name.lastIndexOf('.');
           if (i < 1) return;
           var nn = tr.name.slice(0, i), pr = tr.name.slice(i + 1).replace(/\[.*$/, '');
-          var o = sc.getObjectByName(nn) || sc.getObjectByProperty('uuid', nn);
+          var o = byName.get(nn) || byId.get(nn);
           if (!o) return;
           var it = seen.get(o);
           if (!it) { it = { o: o, p: 0, q: 0, s: 0, m: 0 }; seen.set(o, it); items.push(it); }
@@ -5370,6 +5376,19 @@ function chipName(c) {
         if (it.m) { var n = o.morphTargetInfluences.length; it.Ms = new Float32Array(n); it.Mf = new Float32Array(n); it.Mr = new Float32Array(n); }
         it.has = false; it.W = new Float64Array(3); it.vis = false; it.visF = false; it.mv = 1; it.bl = false;
       });
+      /* the pose on screen now is the first one shown: the matrices are those of the last draw, and the model
+         stands still (it is read in idle time). Without it the first change after the load was not faded */
+      var R0 = (sc.target || sc).matrixWorld.elements;
+      items.forEach(function (it) {
+        var o = it.o, e = o.matrixWorld.elements;
+        it.W[0] = e[12] - R0[12]; it.W[1] = e[13] - R0[13]; it.W[2] = e[14] - R0[14];
+        it.vis = it.pv = shown(e); it.mv = 0; it.has = true;
+        if (it.p) it.Ps.copy(o.position);
+        if (it.q) it.Qs.copy(o.quaternion);
+        if (it.s) it.Ss.copy(o.scale);
+        if (it.m) it.Ms.set(o.morphTargetInfluences);
+      });
+      lastName = modeName(); lastT = now();
       if (hooked === sc) return;
       hooked = sc;
       var after = sc.onAfterRender;
@@ -5398,38 +5417,49 @@ function chipName(c) {
         if (stamp === blendStamp) return;       /* a second render of the same frame (the contact shadow) */
         post();                                 /* the pose of the clip back, if no onAfterRender did it */
       }
+      /* a second render of the same frame (the shadow, then the view): it is drawn with the fade of the first, but
+         nothing has moved since, so the pose is neither read nor compared again */
+      var again = stamp === lastStamp;
+      lastStamp = stamp;
       /* the clip and whether a try holds the model (the class a try puts on the element): entering a try or leaving
          it is a change of clip even when a step of the try made it */
-      var name = viewer.animationName + (viewer.classList.contains('is-tried') ? '|try' : ''), ready = items.length && items[0].has;
-      /* a jump from rest within one clip (a choice of a try, the view of the clip) that no direct command made */
+      var name = modeName(), ready = items.length && items[0].has;
+      /* no draw for a while: the model stood still, whatever it did in its last frames */
+      var stale = now() - lastT > 250;
+      if (!again) lastT = now();
       var jump = 0, who = null, i, it, o, k, e;
       /* positions in the frame of the model's root: a move of the camera target moves the whole model, not its pose */
       var R = (sc.target || sc).matrixWorld.elements;
-      if (ready && t0 < 0 && !direct()) {
-        var playing = !!(viewer.__clip && viewer.__clip.playing && viewer.__clip.playing()) || viewer.paused === false;
-        /* a node that moves more than JUMP in one frame */
-        for (i = 0; i < items.length; i++) {
-          it = items[i]; e = it.o.matrixWorld.elements;
-          if (it.cam || !it.vis || !it.o.visible || !shown(e)) continue;
-          var dx = e[12] - R[12] - it.W[0], dy = e[13] - R[13] - it.W[1], dz = e[14] - R[14] - it.W[2], d2 = dx * dx + dy * dy + dz * dz;
-          /* a node that moves on its own is not a jump, while a clip plays (a dropped frame is a longer step);
-             once it stops, a step many times its last one is (the clip put back at another time) */
-          if (it.mv > 1e-5 && (playing || d2 < 16 * it.mv * it.mv)) continue;
-          if (d2 > jump) { jump = d2; who = it.o.name; }
-        }
-        jump = Math.sqrt(jump);
+      /* a fade whose time is over, even if no frame was drawn since (the element draws only on a change) */
+      if (t0 >= 0 && now() - t0 >= FADE) t0 = -1;
+      var dir = direct(), playing = !!(viewer.__clip && viewer.__clip.playing && viewer.__clip.playing()) || viewer.paused === false;
+      /* the true pose, as the clip and the tries put it before any fade: a node that jumps more than JUMP in one
+         frame with no direct command, also while a fade runs (the fade then starts again from the pose shown) */
+      for (i = 0; i < items.length && !again; i++) {
+        it = items[i]; e = it.o.matrixWorld.elements;
+        var tx = e[12] - R[12], ty = e[13] - R[13], tz = e[14] - R[14], vis = shown(e);
+        var dx = tx - it.W[0], dy = ty - it.W[1], dz = tz - it.W[2], d2 = dx * dx + dy * dy + dz * dz;
+        /* a node that moves on its own is not a jump while a clip plays (a dropped frame is a longer step); once it
+           stops, a step many times its last one is (the clip put back at another time) */
+        if (ready && !dir && !it.cam && it.vis && vis && it.o.visible && d2 > jump &&
+            !(!stale && it.mv > 1e-5 && (playing || d2 < 16 * it.mv * it.mv))) { jump = d2; who = it.o.name; }
+        it.mv = it.has && it.vis && vis ? Math.abs(dx) + Math.abs(dy) + Math.abs(dz) : 1;
+        it.W[0] = tx; it.W[1] = ty; it.W[2] = tz; it.pv = it.vis; it.vis = vis;
       }
-      if (ready && ((lastName !== null && name !== lastName) || jump > JUMP)) {
+      jump = Math.sqrt(jump);
+      var asked = want && !again;
+      if (!again) want = false;
+      if (ready && !again && (asked || (lastName !== null && name !== lastName) || jump > JUMP)) {
         items.forEach(function (it) {
           if (it.p) it.Pf.copy(it.Ps);
           if (it.q) it.Qf.copy(it.Qs);
           if (it.s) it.Sf.copy(it.Ss);
           if (it.m) it.Mf.set(it.Ms);
-          it.visF = it.vis;
+          it.visF = it.pv;                     /* shown in the last frame: what comes into sight is not faded */
         });
         t0 = now();
         viewer.__clipFade = (viewer.__clipFade || 0) + 1;    /* for the measures: how many fades, and what made the last */
-        viewer.__clipFadeBy = jump > JUMP ? who : 'clip';
+        viewer.__clipFadeBy = asked ? 'page' : jump > JUMP ? who : 'clip';
       }
       lastName = name;
       var w = 1;
@@ -5452,12 +5482,9 @@ function chipName(c) {
         blended = true;
         blendStamp = stamp;
       }
-      for (i = 0; i < items.length; i++) {
-        it = items[i]; o = it.o; e = o.matrixWorld.elements;
-        var vis = shown(e);
-        /* its move in this frame; a faded frame counts as a move: the fade does not start again from itself */
-        it.mv = it.has && it.vis && vis && w >= 1 ? Math.abs(e[12] - R[12] - it.W[0]) + Math.abs(e[13] - R[13] - it.W[1]) + Math.abs(e[14] - R[14] - it.W[2]) : 1;
-        it.W[0] = e[12] - R[12]; it.W[1] = e[13] - R[13]; it.W[2] = e[14] - R[14]; it.vis = vis;
+      /* the pose shown in this frame: where a fade starts from */
+      for (i = 0; i < items.length && !again; i++) {
+        it = items[i]; o = it.o;
         if (it.p) it.Ps.copy(o.position);
         if (it.q) it.Qs.copy(o.quaternion);
         if (it.s) it.Ss.copy(o.scale);
@@ -5480,8 +5507,12 @@ function chipName(c) {
         if (it.m) { var inf = o.morphTargetInfluences; for (var k = 0; k < inf.length; k++) inf[k] = it.Mr[k]; }
       }
       sc.updateMatrixWorld(true);
-      /* the element draws only when something changed: the next frame of the fade is asked for */
-      if (t0 >= 0 && typeof sc.queueRender === 'function') sc.queueRender();
+      /* the element draws only when something changed: the next frame of the fade is asked for, from outside the
+         draw (a request made inside it is cleared when the draw ends, and the fade stood still at its first frame) */
+      if (t0 >= 0 && !asking) {
+        asking = true;
+        window.requestAnimationFrame(function () { asking = false; if (sc && typeof sc.queueRender === 'function') sc.queueRender(); });
+      }
     }
     /* read in the idle time after the first frame: nothing is faded before anything has been shown */
     function later() {
