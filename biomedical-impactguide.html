@@ -249,27 +249,32 @@ Drill hole  0 mm off</div>
 
 <!-- ig-try:start -->
 <script>
-/* The stick of the window (2026-12-15). The stick asks a speed; here it is a turn of the marker on the ball of link A,
-   integrated in the event and held at the travel of the joint measured on the CAD, so the marker stops the moment the
-   stick is let go. The pose the page opens on (the knock, then the registration corrected) is the start: the turn is
-   counted from it. Each frame, after the clip has set the scene, the script writes the marker, the virtual model tied
-   to the board, the light of the lens on the board, the lines from the marks and the colour of the plan, and on the
-   phone it shows the still picture with the overlay as a layer moved by the turn. Nothing eases toward a goal. */
+/* The stick of the window (2026-12-15, evening: a command of position, Federico: «univoco, deterministico [...] al
+   centro quindi la faccia deve essere nella posizione corretta»). The turn of the marker on the ball of link A is a
+   function of where the knob is and of nothing else: the direction of the knob is the direction the head of the
+   marker starts to move in the window, the distance from the middle is the share of the travel of the joint in that
+   direction (measured on the CAD), so the rim is the stop and the middle is the marker as mounted, the overlay on the
+   face. No speed, no integration, no easing toward a goal: the same place of the knob is always the same pose, and
+   the knob going back to the middle by itself brings the marker back with it. Each frame, after the clip has set the
+   scene, the script writes the marker, the virtual model tied to the board, the light of the lens on the board, the
+   lines from the marks and the colour of the plan, and on the phone it shows the still picture with the overlay as a
+   layer moved by the turn. */
 (function () {
-  var S = {"ball":[0.0,0.21038,-0.000302],"e1":[1.0,0.0,-0.0],"e2":[0.0,-1.0,-0.0],"limit":[[0.0,55.45],[10.0,54.48],[20.0,53.25],[30.0,51.08],[40.0,48.29],[50.0,44.63],[60.0,40.64],[70.0,36.29],[80.0,32.3],[90.0,28.05],[100.0,24.66],[110.0,21.56],[120.0,19.27],[130.0,17.49],[140.0,15.98],[150.0,14.96],[160.0,14.36],[170.0,14.14],[180.0,14.25],[190.0,14.14],[200.0,14.36],[210.0,14.95],[220.0,16.02],[230.0,17.44],[240.0,19.27],[250.0,21.55],[260.0,24.66],[270.0,28.04],[280.0,32.3],[290.0,36.28],[300.0,40.66],[310.0,44.6],[320.0,48.28],[330.0,51.07],[340.0,53.24],[350.0,54.48]],"knock":[-12.0,0.0],"screen":[[-0.03519,0.09059],[0.01853,-0.04895]],"hole":[0.031446,0.178885,-0.09719],"cell":[400,300],"proj":{"m":[[-17.881119,-67.565201,-381.97937],[-25.64537,-363.960724,-12.959736],[-0.840039,-0.337826,-0.42451]],"t":[74.5236,121.0658,0.3565]},"pts":[[-0.038414,0.194592,-0.079052],[-0.040609,0.194045,-0.090995],[-0.049708,0.237691,-0.086728],[-0.039942,0.227491,-0.083296],[-0.050531,0.254954,-0.086382],[-0.039159,0.243222,-0.083455],[-0.025304,0.21484,-0.067057],[-0.001791,0.205217,-0.045644],[-0.007024,0.16849,-0.061527],[-0.014064,0.208011,-0.060665],[-0.019681,0.218372,-0.061612],[-0.004389,0.223695,-0.050288],[-0.015576,0.218863,-0.058736],[-0.006084,0.240122,-0.057028],[-0.035368,0.203639,-0.072328],[-0.035641,0.184981,-0.088268],[-0.016384,0.183797,-0.065772],[-0.003002,0.168041,-0.080036],[-0.0335,0.237792,-0.078681],[-0.034693,0.246931,-0.081181],[-0.057912,0.289118,-0.097279],[-0.047617,0.266451,-0.085483],[-0.056406,0.289111,-0.094449],[-0.055083,0.301073,-0.088955],[0.0,0.26999,-0.058178],[-0.034982,0.284239,-0.080993],[-0.037605,0.276574,-0.086782],[-0.037805,0.318332,-0.086557],[-0.033451,0.329096,-0.090636],[-0.004213,0.338704,-0.089497],[-0.04885,0.21202,-0.102857],[-0.047351,0.184804,-0.110436],[-0.053189,0.208161,-0.117213],[-0.061226,0.25332,-0.09634],[-0.06081,0.263148,-0.10308],[-0.06987,0.262701,-0.112052],[-0.066046,0.238959,-0.116072],[-0.04881,0.22689,-0.096688],[-0.056839,0.234975,-0.107],[-0.051368,0.21425,-0.108086],[-0.0572,0.202978,-0.133707],[-0.0592,0.198934,-0.142376],[-0.04863,0.191762,-0.119731],[-0.051962,0.192746,-0.128582],[-0.043579,0.179916,-0.133935],[-0.056233,0.198651,-0.135048],[-0.059118,0.229726,-0.120197],[-0.061742,0.230424,-0.130603],[-0.068713,0.255227,-0.131792],[-0.0692,0.232798,-0.145769],[-0.062,0.212859,-0.144126],[-0.067122,0.245791,-0.135358],[-0.066993,0.239148,-0.144421],[-0.071238,0.258697,-0.147619],[-0.025309,0.172583,-0.099991],[-0.021437,0.170237,-0.109251],[-0.006623,0.168455,-0.091162],[-0.013197,0.167234,-0.116366],[-0.03148,0.172823,-0.123229],[-0.0264,0.165261,-0.128338],[-0.016435,0.167652,-0.116873],[-0.0032,0.162089,-0.120525],[-0.06235,0.271795,-0.107577],[-0.062687,0.297044,-0.104704],[-0.063436,0.277156,-0.111753],[-0.066835,0.292734,-0.117026],[-0.061657,0.304004,-0.120608],[-0.062512,0.325439,-0.122],[-0.040511,0.343393,-0.108433],[-0.066784,0.284344,-0.128516],[-0.068908,0.293414,-0.124063],[-0.06305,0.310178,-0.127461],[-0.069209,0.283267,-0.13825],[-0.0728,0.279908,-0.148699],[-0.074695,0.299959,-0.145586],[-0.0704,0.30987,-0.150231],[-0.067741,0.331711,-0.151347],[-0.055852,0.345042,-0.148015],[-0.020828,0.354578,-0.114073],[-0.037727,0.35593,-0.14229],[-0.01,0.364998,-0.153044],[0.003103,0.185495,-0.056221],[0.007844,0.203188,-0.057619],[0.012988,0.192808,-0.061863],[0.021505,0.181046,-0.063431],[0.029965,0.206847,-0.066614],[0.013826,0.244775,-0.051865],[0.015447,0.225042,-0.060737],[0.0199,0.217674,-0.062096],[0.01597,0.16649,-0.071528],[0.015782,0.169142,-0.088138],[0.023637,0.20856,-0.067117],[0.035953,0.191887,-0.076637],[0.037141,0.217335,-0.073042],[0.023162,0.248547,-0.069881],[0.041051,0.195349,-0.082268],[0.046821,0.214645,-0.085311],[0.046131,0.236087,-0.089702],[0.044874,0.251754,-0.087609],[0.04988,0.253144,-0.09148],[0.014556,0.302315,-0.069699],[0.020641,0.28896,-0.073189],[0.024232,0.316814,-0.079626],[0.029227,0.273547,-0.086585],[0.01359,0.341086,-0.093037],[0.04258,0.27714,-0.082764],[0.039486,0.284235,-0.08682],[0.050114,0.280712,-0.093764],[0.057463,0.292399,-0.087867],[0.004006,0.168957,-0.103249],[0.001261,0.167978,-0.110975],[0.022942,0.171711,-0.097095],[0.021641,0.169548,-0.114724],[0.008988,0.166534,-0.117183],[0.02608,0.165928,-0.117775],[0.036242,0.177384,-0.118903],[0.037903,0.173884,-0.135101],[0.049721,0.205076,-0.095534],[0.047245,0.192823,-0.113265],[0.057775,0.212052,-0.114061],[0.048542,0.217078,-0.100194],[0.055048,0.246579,-0.097424],[0.0557,0.216704,-0.11933],[0.064946,0.247151,-0.10443],[0.059221,0.233926,-0.115328],[0.065869,0.259508,-0.114472],[0.038999,0.172943,-0.122916],[0.055381,0.192342,-0.123974],[0.055557,0.201074,-0.130008],[0.049249,0.186721,-0.132222],[0.061001,0.206304,-0.128141],[0.0616,0.204505,-0.143056],[0.061172,0.233083,-0.124759],[0.062812,0.239291,-0.122871],[0.070491,0.245023,-0.129172],[0.063526,0.234152,-0.13409],[0.063451,0.224403,-0.144891],[0.067494,0.245943,-0.137357],[0.072197,0.241871,-0.143803],[0.001978,0.356261,-0.112722],[0.033265,0.351726,-0.116466],[0.033782,0.35555,-0.129497],[0.055201,0.301742,-0.100951],[0.058246,0.291749,-0.099724],[0.061564,0.285943,-0.109602],[0.058237,0.306226,-0.111297],[0.063635,0.287028,-0.118607],[0.062416,0.313864,-0.113479],[0.053871,0.324431,-0.104207],[0.050375,0.34167,-0.117554],[0.065745,0.285557,-0.125292],[0.068004,0.279548,-0.130939],[0.065494,0.302619,-0.131135],[0.069682,0.276295,-0.137771],[0.0744,0.267524,-0.148067],[0.06848,0.300535,-0.139544],[0.0736,0.297086,-0.149577],[0.054373,0.34276,-0.129313],[0.065286,0.322294,-0.127695],[0.062471,0.327048,-0.139462],[0.0597,0.341928,-0.151868],[0.031446,0.178885,-0.09719]],"lens":{"rot":[[0.451026,-0.0,-0.892511],[-0.301513,0.941209,-0.152368],[0.840039,0.337826,0.42451]],"pos":[0.233865,0.311561,0.129042]},"face":{"c":[6e-06,0.217514,0.010862],"x":[0.022501,0.0,0.0],"y":[0.0,0.018957,-0.012122],"n":[-2.4e-05,0.538717,0.842487]},"p0":[0.0,0.0,-0.27839,0.010148,-0.006784,0.018902,0.010819,0.019689,0.001258],"bu":[0.002251,0.002738,0.005421,0.00698,0.001864,0.005199,0.005621,0.00213,0.003553],"d0":0.29,"gaps":[{"node":"plan_gap_cut","at":[0.035935,0.166564,-0.111536]},{"node":"plan_gap_hole","at":[0.05155,0.182373,-0.084554]}],"C":[0.0,0.21038,0.002698],"stem":"marker_stem","slide":[-0.0,0.0,-0.003],"over":1.5,"nodes":{"marker":"marker_move","ghost":"registration","beam":["phone_view","phone_view_snap"],"axis":"phone_axis","red":["plan_cut_off","plan_hole_off"],"teal":["plan_cut","plan_hole"],"last":"screen_87","base":"screen_trybase","layer":"screen_layer"},"clip":"Tilt","page":"Recovery"}, RATE = 30;
+  var S = {"ball":[0.0,0.21038,-0.000302],"e1":[1.0,0.0,-0.0],"e2":[0.0,-1.0,-0.0],"limit":[[0.0,55.45],[10.0,54.48],[20.0,53.25],[30.0,51.08],[40.0,48.29],[50.0,44.63],[60.0,40.64],[70.0,36.29],[80.0,32.3],[90.0,28.05],[100.0,24.66],[110.0,21.56],[120.0,19.27],[130.0,17.49],[140.0,15.98],[150.0,14.96],[160.0,14.36],[170.0,14.14],[180.0,14.25],[190.0,14.14],[200.0,14.36],[210.0,14.95],[220.0,16.02],[230.0,17.44],[240.0,19.27],[250.0,21.55],[260.0,24.66],[270.0,28.04],[280.0,32.3],[290.0,36.28],[300.0,40.66],[310.0,44.6],[320.0,48.28],[330.0,51.07],[340.0,53.24],[350.0,54.48]],"knock":[-12.0,0.0],"screen":[[-0.03519,0.09059],[0.01853,-0.04895]],"hole":[0.031446,0.178885,-0.09719],"cell":[400,300],"proj":{"m":[[-17.881119,-67.565201,-381.97937],[-25.64537,-363.960724,-12.959736],[-0.840039,-0.337826,-0.42451]],"t":[74.5236,121.0658,0.3565]},"pts":[[-0.038414,0.194592,-0.079052],[-0.040609,0.194045,-0.090995],[-0.049708,0.237691,-0.086728],[-0.039942,0.227491,-0.083296],[-0.050531,0.254954,-0.086382],[-0.039159,0.243222,-0.083455],[-0.025304,0.21484,-0.067057],[-0.001791,0.205217,-0.045644],[-0.007024,0.16849,-0.061527],[-0.014064,0.208011,-0.060665],[-0.019681,0.218372,-0.061612],[-0.004389,0.223695,-0.050288],[-0.015576,0.218863,-0.058736],[-0.006084,0.240122,-0.057028],[-0.035368,0.203639,-0.072328],[-0.035641,0.184981,-0.088268],[-0.016384,0.183797,-0.065772],[-0.003002,0.168041,-0.080036],[-0.0335,0.237792,-0.078681],[-0.034693,0.246931,-0.081181],[-0.057912,0.289118,-0.097279],[-0.047617,0.266451,-0.085483],[-0.056406,0.289111,-0.094449],[-0.055083,0.301073,-0.088955],[0.0,0.26999,-0.058178],[-0.034982,0.284239,-0.080993],[-0.037605,0.276574,-0.086782],[-0.037805,0.318332,-0.086557],[-0.033451,0.329096,-0.090636],[-0.004213,0.338704,-0.089497],[-0.04885,0.21202,-0.102857],[-0.047351,0.184804,-0.110436],[-0.053189,0.208161,-0.117213],[-0.061226,0.25332,-0.09634],[-0.06081,0.263148,-0.10308],[-0.06987,0.262701,-0.112052],[-0.066046,0.238959,-0.116072],[-0.04881,0.22689,-0.096688],[-0.056839,0.234975,-0.107],[-0.051368,0.21425,-0.108086],[-0.0572,0.202978,-0.133707],[-0.0592,0.198934,-0.142376],[-0.04863,0.191762,-0.119731],[-0.051962,0.192746,-0.128582],[-0.043579,0.179916,-0.133935],[-0.056233,0.198651,-0.135048],[-0.059118,0.229726,-0.120197],[-0.061742,0.230424,-0.130603],[-0.068713,0.255227,-0.131792],[-0.0692,0.232798,-0.145769],[-0.062,0.212859,-0.144126],[-0.067122,0.245791,-0.135358],[-0.066993,0.239148,-0.144421],[-0.071238,0.258697,-0.147619],[-0.025309,0.172583,-0.099991],[-0.021437,0.170237,-0.109251],[-0.006623,0.168455,-0.091162],[-0.013197,0.167234,-0.116366],[-0.03148,0.172823,-0.123229],[-0.0264,0.165261,-0.128338],[-0.016435,0.167652,-0.116873],[-0.0032,0.162089,-0.120525],[-0.06235,0.271795,-0.107577],[-0.062687,0.297044,-0.104704],[-0.063436,0.277156,-0.111753],[-0.066835,0.292734,-0.117026],[-0.061657,0.304004,-0.120608],[-0.062512,0.325439,-0.122],[-0.040511,0.343393,-0.108433],[-0.066784,0.284344,-0.128516],[-0.068908,0.293414,-0.124063],[-0.06305,0.310178,-0.127461],[-0.069209,0.283267,-0.13825],[-0.0728,0.279908,-0.148699],[-0.074695,0.299959,-0.145586],[-0.0704,0.30987,-0.150231],[-0.067741,0.331711,-0.151347],[-0.055852,0.345042,-0.148015],[-0.020828,0.354578,-0.114073],[-0.037727,0.35593,-0.14229],[-0.01,0.364998,-0.153044],[0.003103,0.185495,-0.056221],[0.007844,0.203188,-0.057619],[0.012988,0.192808,-0.061863],[0.021505,0.181046,-0.063431],[0.029965,0.206847,-0.066614],[0.013826,0.244775,-0.051865],[0.015447,0.225042,-0.060737],[0.0199,0.217674,-0.062096],[0.01597,0.16649,-0.071528],[0.015782,0.169142,-0.088138],[0.023637,0.20856,-0.067117],[0.035953,0.191887,-0.076637],[0.037141,0.217335,-0.073042],[0.023162,0.248547,-0.069881],[0.041051,0.195349,-0.082268],[0.046821,0.214645,-0.085311],[0.046131,0.236087,-0.089702],[0.044874,0.251754,-0.087609],[0.04988,0.253144,-0.09148],[0.014556,0.302315,-0.069699],[0.020641,0.28896,-0.073189],[0.024232,0.316814,-0.079626],[0.029227,0.273547,-0.086585],[0.01359,0.341086,-0.093037],[0.04258,0.27714,-0.082764],[0.039486,0.284235,-0.08682],[0.050114,0.280712,-0.093764],[0.057463,0.292399,-0.087867],[0.004006,0.168957,-0.103249],[0.001261,0.167978,-0.110975],[0.022942,0.171711,-0.097095],[0.021641,0.169548,-0.114724],[0.008988,0.166534,-0.117183],[0.02608,0.165928,-0.117775],[0.036242,0.177384,-0.118903],[0.037903,0.173884,-0.135101],[0.049721,0.205076,-0.095534],[0.047245,0.192823,-0.113265],[0.057775,0.212052,-0.114061],[0.048542,0.217078,-0.100194],[0.055048,0.246579,-0.097424],[0.0557,0.216704,-0.11933],[0.064946,0.247151,-0.10443],[0.059221,0.233926,-0.115328],[0.065869,0.259508,-0.114472],[0.038999,0.172943,-0.122916],[0.055381,0.192342,-0.123974],[0.055557,0.201074,-0.130008],[0.049249,0.186721,-0.132222],[0.061001,0.206304,-0.128141],[0.0616,0.204505,-0.143056],[0.061172,0.233083,-0.124759],[0.062812,0.239291,-0.122871],[0.070491,0.245023,-0.129172],[0.063526,0.234152,-0.13409],[0.063451,0.224403,-0.144891],[0.067494,0.245943,-0.137357],[0.072197,0.241871,-0.143803],[0.001978,0.356261,-0.112722],[0.033265,0.351726,-0.116466],[0.033782,0.35555,-0.129497],[0.055201,0.301742,-0.100951],[0.058246,0.291749,-0.099724],[0.061564,0.285943,-0.109602],[0.058237,0.306226,-0.111297],[0.063635,0.287028,-0.118607],[0.062416,0.313864,-0.113479],[0.053871,0.324431,-0.104207],[0.050375,0.34167,-0.117554],[0.065745,0.285557,-0.125292],[0.068004,0.279548,-0.130939],[0.065494,0.302619,-0.131135],[0.069682,0.276295,-0.137771],[0.0744,0.267524,-0.148067],[0.06848,0.300535,-0.139544],[0.0736,0.297086,-0.149577],[0.054373,0.34276,-0.129313],[0.065286,0.322294,-0.127695],[0.062471,0.327048,-0.139462],[0.0597,0.341928,-0.151868],[0.031446,0.178885,-0.09719]],"lens":{"rot":[[0.451026,-0.0,-0.892511],[-0.301513,0.941209,-0.152368],[0.840039,0.337826,0.42451]],"pos":[0.233865,0.311561,0.129042]},"face":{"c":[6e-06,0.217514,0.010862],"x":[0.022501,0.0,0.0],"y":[0.0,0.018957,-0.012122],"n":[-2.4e-05,0.538717,0.842487]},"p0":[0.0,0.0,-0.27839,0.010148,-0.006784,0.018902,0.010819,0.019689,0.001258],"bu":[0.002251,0.002738,0.005421,0.00698,0.001864,0.005199,0.005621,0.00213,0.003553],"d0":0.29,"gaps":[{"node":"plan_gap_cut","at":[0.035935,0.166564,-0.111536]},{"node":"plan_gap_hole","at":[0.05155,0.182373,-0.084554]}],"C":[0.0,0.21038,0.002698],"stem":"marker_stem","slide":[-0.0,0.0,-0.003],"over":1.5,"nodes":{"marker":"marker_move","ghost":"registration","beam":["phone_view","phone_view_snap"],"axis":"phone_axis","red":["plan_cut_off","plan_hole_off"],"teal":["plan_cut","plan_hole"],"last":"screen_87","base":"screen_trybase","layer":"screen_layer"},"clip":"Tilt","page":"Recovery"};
   var v = document.getElementById('mv-live'), box = document.getElementById('ig-try');
   if (!v || !box) return;
   var win = v.closest('.win'), stick = box.querySelector('.try-stick');
   var out = box.querySelector('.try-out');
   /* the reader: one text, a line per figure, label and value two spaces apart (the engine lays it out, block 13) */
   function say(tt, hh) { var x = 'Tilt  ' + tt + '\nDrill hole  ' + hh; if (out && out.__said !== x) { out.__said = x; out.textContent = x; } }
-  var t = [0, 0], on = false, ready = false, sc = null, N = null, DUR = 350;
+  var knob = [0, 0], on = false, ready = false, sc = null, N = null, DUR = 350;
   /* the state the scene is drawn in (2026-12-15, coordinator): tm the turn of the marker from the upright it was built
      in, tg the turn of the virtual model from where it lies on the face, sl how far the knock drove the stem in. The
-     page opens on the knock with the registration corrected (REST); the stick works from the marker upright with the
-     registration of before the knock (ZERO: 0 degrees, 0 mm). The two are joined by a move of DUR ms, a change of
-     state and not a command: the first touch of the stick goes to ZERO, Reset back to REST */
-  var REST = {tm: S.knock.slice(), tg: [0, 0], sl: 1}, ZERO = {tm: [0, 0], tg: [0, 0], sl: 0}, st = REST, mv = null;
+     page opens on the knock with the registration corrected (REST); in the try the state is poseOf(knob), the marker
+     upright with the registration of before the knock when the knob is in the middle (0 degrees, 0 mm). The two are
+     joined by a move of DUR ms, a change of state and not a command: the first touch of the stick goes to the pose of
+     the knob (which may move meanwhile), Reset back to REST */
+  var REST = {tm: S.knock.slice(), tg: [0, 0], sl: 1}, mv = null;
   var A = S.screen, det = A[0][0] * A[1][1] - A[1][0] * A[0][1];
   function sayOf(a, dh) { say(Math.round(Math.hypot(a[0], a[1])) + '\u00b0', Math.round(dh) + ' mm off'); }
   function ease(x) { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); }
@@ -277,27 +282,43 @@ Drill hole  0 mm off</div>
     var l = function (p, q) { return p + (q - p) * s; };
     return {tm: [l(a.tm[0], b.tm[0]), l(a.tm[1], b.tm[1])], tg: [l(a.tg[0], b.tg[0]), l(a.tg[1], b.tg[1])], sl: l(a.sl, b.sl)};
   }
-  function now() { return mv ? mix(mv.from, mv.to, ease((performance.now() - mv.t0) / DUR)) : st; }
+  function now() {
+    if (mv) return mix(mv.from, typeof mv.to === 'function' ? mv.to() : mv.to, ease((performance.now() - mv.t0) / DUR));
+    return on && ready ? poseOf(knob[0], knob[1]) : REST;
+  }
   function go(to, done) {
     mv = {from: now(), to: to, t0: performance.now(), done: done};
     (function tick() {
       if (!mv) return;
       render();
       if (performance.now() - mv.t0 < DUR) { window.requestAnimationFrame(tick); return; }
-      st = mv.to; var d = mv.done; mv = null; render();
+      var d = mv.done; mv = null; render();
       if (d) d();
     })();
   }
   /* (worker impactguide 4) the turn that moves the head of the marker the way the stick points, as the visitor sees it
      in the window now: the turns about e1 and e2 move the head across the view by B (the camera's right and up from the
      orbit), and the stick asks B^-1 of its direction. The old mapping went through the overlay on the phone, whose two
-     motions are almost parallel (det 4e-5): every direction of the stick fell on one axis of the joint, two stops only */
+     motions are almost parallel (det 4e-5): every direction of the stick fell on one axis of the joint, two stops only.
+     (impactguide 5) Taken at the upright and not at the pose of the moment, so the plane of the turn depends on the
+     direction of the knob only: pushing further the same way tilts further in the same plane; and B is read from the
+     camera of the window itself (the head and two small turns of it projected, pixels, y up): the right and up of the
+     orbit had the vertical upside down and missed the perspective, 25 to 180 degrees off */
   function turnFor(x, y) {
-    var o = v.getCameraOrbit ? v.getCameraOrbit() : {theta: 0, phi: Math.PI / 2}, th = o.theta, ph = o.phi;
-    var rt = new V3(Math.cos(th), 0, -Math.sin(th)), up = new V3(-Math.cos(ph) * Math.sin(th), Math.sin(ph), -Math.cos(ph) * Math.cos(th));
-    var h = vec(S.face.c).sub(vec(S.ball)).applyQuaternion(N.kinv).applyQuaternion(rot(t));
-    var d1 = vec(S.e1).cross(h), d2 = vec(S.e2).cross(h);
-    var b00 = rt.dot(d1), b01 = rt.dot(d2), b10 = -up.dot(d1), b11 = -up.dot(d2), dt_ = b00 * b11 - b01 * b10;
+    var h = vec(S.face.c).sub(vec(S.ball)).applyQuaternion(N.kinv);
+    var d1 = vec(S.e1).cross(h), d2 = vec(S.e2).cross(h), b00, b01, b10, b11;
+    var cam = sc && sc.getCamera ? sc.getCamera() : null;
+    if (cam && N.marker) {
+      var W = v.clientWidth / 2, H = v.clientHeight / 2, E = 0.02;
+      var p0 = new V3().setFromMatrixPosition(N.marker.matrixWorld).add(h);
+      var s0 = p0.clone().project(cam), s1 = p0.clone().addScaledVector(d1, E).project(cam), s2 = p0.clone().addScaledVector(d2, E).project(cam);
+      b00 = (s1.x - s0.x) * W; b10 = (s1.y - s0.y) * H; b01 = (s2.x - s0.x) * W; b11 = (s2.y - s0.y) * H;
+    } else {
+      var o = v.getCameraOrbit ? v.getCameraOrbit() : {theta: 0, phi: Math.PI / 2}, th = o.theta, ph = o.phi;
+      var rt = new V3(Math.cos(th), 0, -Math.sin(th)), up = new V3(-Math.cos(ph) * Math.sin(th), Math.sin(ph), -Math.cos(ph) * Math.cos(th));
+      b00 = rt.dot(d1); b01 = rt.dot(d2); b10 = up.dot(d1); b11 = up.dot(d2);
+    }
+    var dt_ = b00 * b11 - b01 * b10;
     var a, b, n0 = Math.hypot(b00, b01, b10, b11);
     if (Math.abs(dt_) > 0.05 * n0 * n0) { a = (x * b11 - y * b01) / dt_; b = (y * b00 - x * b10) / dt_; }
     else { a = y; b = -x; }               /* looking down the head: the stick's own axes */
@@ -321,16 +342,17 @@ Drill hole  0 mm off</div>
     var s2 = s * s, s3 = s2 * s;
     return (2 * s3 - 3 * s2 + 1) * LS.y[i] + (s3 - 2 * s2 + s) * LS.h * LS.m[i] + (-2 * s3 + 3 * s2) * LS.y[j] + (s3 - s2) * LS.h * LS.m[j];
   }
-  function inside(a1, a2) { return Math.hypot(a1, a2) <= limAt(Math.atan2(a2, a1) * 180 / Math.PI); }
-  function push(d1, d2) {             /* a step of the turn, cut where it meets the stop of the joint (counted, as t is,
-                                         from the upright the marker was built in): the marker stops there and does not
-                                         slide along the rim of the cup */
-    var a1 = t[0], a2 = t[1];
-    if (inside(a1 + d1, a2 + d2)) { t[0] += d1; t[1] += d2; return; }
-    if (!inside(a1, a2)) return;
-    var lo = 0, hi = 1;
-    for (var i = 0; i < 24; i++) { var mid = (lo + hi) / 2; if (inside(a1 + d1 * mid, a2 + d2 * mid)) lo = mid; else hi = mid; }
-    t[0] += d1 * lo; t[1] += d2 * lo;
+  /* the pose of a place of the knob (x, y in the unit disc): the direction of the turn from the view, its size the
+     share d of the stop in that direction. The knob in the middle is the upright, 0 degrees. (impactguide 5) The head
+     starts off exactly the way the knob points and keeps to one plane; seen from the side, at a large tilt it swings
+     back toward its ball, as a real one does. Matching the head's chord instead was tried and dropped: half the
+     circle of the knob fell on a few degrees of the joint, the same pose for every direction to the left */
+  function poseOf(x, y) {
+    var d = Math.min(1, Math.hypot(x, y));
+    if (!(d > 0) || !N) return {tm: [0, 0], tg: [0, 0], sl: 0};
+    var u = turnFor(x / d, y / d), ph = Math.atan2(u[1], u[0]), a = d * limAt(ph * 180 / Math.PI);
+    var tm = [Math.cos(ph) * a, Math.sin(ph) * a];
+    return {tm: tm, tg: tm.slice(), sl: 0};
   }
   function sceneOf() {
     var s = Object.getOwnPropertySymbols(v);
@@ -421,7 +443,7 @@ Drill hole  0 mm off</div>
       box.__fit = {tilt: m, joint: Math.hypot(cs.tm[0], cs.tm[1]), stop: limAt(Math.atan2(cs.tm[1], cs.tm[0]) * 180 / Math.PI), s: s, rot: th * 180 / Math.PI, x0: Math.min.apply(null, xs), x1: Math.max.apply(null, xs),
                    y0: Math.min.apply(null, ys), y1: Math.max.apply(null, ys), W: W, H: H, over: OV,
                    lu: [Math.min.apply(null, lu), Math.max.apply(null, lu)], lv: [Math.min.apply(null, lv), Math.max.apply(null, lv)],
-                   tm: cs.tm.slice(), tg: cs.tg.slice(), sl: cs.sl, moving: !!mv};
+                   tm: cs.tm.slice(), tg: cs.tg.slice(), sl: cs.sl, moving: !!mv, knob: knob.slice(), at: performance.now()};
     }
     /* the figures: the tilt of the marker from the upright and its direction on the page, how far the hole of the plan has gone */
     var hole = vec(S.hole), dh = about(R, hole).sub(hole).length() * 1000;
@@ -491,15 +513,16 @@ Drill hole  0 mm off</div>
       v.currentTime = 0;
       window.requestAnimationFrame(function () {
         if (!on) return;
-        arm(); grab(); ready = true; st = REST;
+        arm(); grab();
+        go(function () { return poseOf(knob[0], knob[1]); });   /* from REST (not ready yet) to the pose of the knob, 350 ms */
+        ready = true;
         apart(true);
-        go(ZERO, function () { t = [0, 0]; st = {tm: [0, 0], tg: [0, 0], sl: 0}; });   /* to the upright, 350 ms */
       });
     });
   }
   function leave() {
     if (!on) return;
-    on = false; ready = false; t = [0, 0]; mv = null; st = REST;
+    on = false; ready = false; mv = null;
     sayOf(REST.tm, 0);
     v.animationName = S.page;
     try { v.pause(); } catch (e) { /* not ready */ }
@@ -515,15 +538,12 @@ Drill hole  0 mm off</div>
     if (mv && mv.to === REST) return;
     go(REST, leave);
   }
+  /* the knob: where it is now, nothing else is kept; the pose is drawn from it in the next frame */
   stick.addEventListener('stick', function (ev) {
     var d = ev.detail || {};
+    knob = [d.x || 0, d.y || 0];
+    if (!on && d.end) return;          /* the knob settling after a Reset does not open the try again */
     enter();
-    if (ready && !mv && (d.x || d.y)) {   /* while the scene moves to the upright or back, the stick waits */
-      var u = turnFor(d.x, d.y);
-      var g = Math.min(1, Math.hypot(d.x, d.y));   /* speed grows with the square of the deflection: fine near the centre, quick at the rim */
-      push(u[0] * RATE * g * d.dt, u[1] * RATE * g * d.dt);
-      st = {tm: t.slice(), tg: t.slice(), sl: 0};
-    }
     render();
   });
   /* Reset and a double-click on the stick: the marker back to the knock with the registration corrected, the page's
@@ -543,7 +563,7 @@ Drill hole  0 mm off</div>
   document.addEventListener('click', interrupt, true);
   document.addEventListener('input', interrupt, true);
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') interrupt(ev); }, true);
-  v.addEventListener('load', function () { on = false; ready = false; t = [0, 0]; mv = null; st = REST; N = null; sayOf(REST.tm, 0); });
+  v.addEventListener('load', function () { on = false; ready = false; mv = null; N = null; sayOf(REST.tm, 0); });
   sayOf(REST.tm, 0);
 })();
 </script>

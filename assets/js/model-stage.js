@@ -5266,19 +5266,24 @@ function chipName(c) {
   /* THE STICK (2026-12-15, Federico: «un analogico come quello del joystick della PlayStation o dell'Xbox»): the
      fourth control, only for a continuous setting on two axes. The page writes
          <div class="try-stick" aria-label="Marker tilt"></div>
-     (optional: data-dead, the dead zone as a share of the travel, default 0.06; data-curve, the power of the curve,
-     default 2; class is-off or aria-disabled="true" to switch it off) and listens to its event "stick", sent at
-     every frame while the knob is off the middle, detail = { x, y, dt, rx, ry, end }:
-       x, y   the speed asked, each in [-1, 1], x to the right, y up: the deflection past the dead zone raised to the
-              curve, so a small push near the middle is a fine, slow change and the rim is full speed;
-       dt     seconds since the last event (at most 0.05), so that the page integrates: angle += x * RATE * dt;
-       rx, ry the raw deflection (where the knob is drawn), end true on the last event of a hold (x = y = 0).
-     COMMAND OF SPEED, NO INERTIA: the page sets its nodes and asks for a render inside the event; when the hand lets
-     go, the knob is back in the middle in that call and one last event with x = y = 0 and end = true leaves at once,
-     so nothing moves after it. The knob is grabbed where it is pressed (anywhere in the well) and follows the hand
-     as far as the rim; the mouse, a finger (touch-action none) and the arrow keys (a held arrow pushes the knob to
-     KEY of its travel, Shift to the rim, two arrows together go diagonally). el.stick is { x, y, held }. */
-  var STICK_DEAD = 0.06, STICK_CURVE = 2, STICK_KEY = 0.6, STICK_DT = 0.05;
+     (optional: data-dead, a dead zone as a share of the travel, default 0; data-curve, the power of the curve,
+     default 1; class is-off or aria-disabled="true" to switch it off) and listens to its event "stick",
+     detail = { x, y, rx, ry, held, end }:
+       x, y   WHERE THE KNOB IS, each in [-1, 1] inside the unit disc, x to the right, y up (past the dead zone,
+              raised to the curve: with the defaults x = rx, y = ry);
+       rx, ry the raw deflection (where the knob is drawn), held true while a hand or a key holds it, end true on
+              the last event of a return (x = y = 0).
+     COMMAND OF POSITION (2026-12-15 evening, Federico: «deve essere molto più reattivo col movimento e univoco,
+     deterministico [...] se l'analogico tende a tornare al centro, al centro quindi la faccia deve essere nella
+     posizione corretta»): the page makes its pose a function of x, y only, no speed, no integration, no state. The
+     event leaves in the same call as the pointer move that moved the knob, so the page can set its nodes before the
+     next frame; a knob held still sends nothing and nothing moves. Let go, the knob goes back to the middle by
+     itself in STICK_BACK ms on a smooth curve (an event every frame, the last with end = true at exactly 0), as a
+     real stick does. The knob is grabbed where it is pressed (anywhere in the well, also halfway back) and follows
+     the hand as far as the rim; the mouse, a finger (touch-action none, pointer captured) and the arrow keys (a held
+     arrow pushes the knob toward the rim at a constant speed, the whole travel in STICK_KEY s, Shift four times
+     slower, two arrows together go diagonally; let go, the knob goes back). el.stick is { x, y, rx, ry, held }. */
+  var STICK_BACK = 130, STICK_KEY = 0.8;
   function stickUp(el) {
     if (el.__stick) return;
     var knob = el.querySelector('.try-stick-knob');
@@ -5287,16 +5292,16 @@ function chipName(c) {
     if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
     el.setAttribute('role', 'group');
     el.setAttribute('aria-roledescription', 'joystick');
-    var rx = 0, ry = 0, ptr = null, keys = {}, raf = 0, last = 0, sent = false;
-    el.stick = { x: 0, y: 0, held: false };
+    var rx = 0, ry = 0, ptr = null, keys = {}, shift = false, raf = 0, last = 0, back = null;
+    el.stick = { x: 0, y: 0, rx: 0, ry: 0, held: false };
     function isOff() { return el.classList.contains('is-off') || el.getAttribute('aria-disabled') === 'true'; }
     function travel() { return Math.max(1, (el.clientWidth - knob.offsetWidth) / 2); }
     function shape() {
       var d = Math.min(1, Math.sqrt(rx * rx + ry * ry));
       var dz = num(el.getAttribute('data-dead')), cv = num(el.getAttribute('data-curve'));
-      dz = dz === null ? STICK_DEAD : Math.max(0, Math.min(0.5, dz));
-      cv = cv === null ? STICK_CURVE : Math.max(1, cv);
-      if (d <= dz) return [0, 0];
+      dz = dz === null ? 0 : Math.max(0, Math.min(0.5, dz));
+      cv = cv === null ? 1 : Math.max(1, cv);
+      if (d <= dz || d === 0) return [0, 0];
       var m = Math.pow((d - dz) / (1 - dz), cv), k = m / d;
       return [rx * k, ry * k];
     }
@@ -5305,50 +5310,68 @@ function chipName(c) {
       var x = Math.round(rx * T * dpr) / dpr, y = Math.round(-ry * T * dpr) / dpr;
       knob.style.transform = x || y ? 'translate(' + x + 'px,' + y + 'px)' : '';
     }
-    function send(v, dt, end) {
-      el.stick.x = v[0]; el.stick.y = v[1];
-      el.dispatchEvent(new CustomEvent('stick', { bubbles: true, detail: { x: v[0], y: v[1], dt: dt, rx: rx, ry: ry, end: !!end } }));
-    }
-    function tick(t) {
-      raf = 0;
-      if (!el.stick.held) return;
-      var dt = Math.min(STICK_DT, Math.max(0, (t - last) / 1000));
-      last = t;
+    function send(end) {
       var v = shape();
-      if (v[0] || v[1]) { sent = true; send(v, dt, false); }
-      else if (sent) { sent = false; send([0, 0], dt, false); }
+      el.stick.x = v[0]; el.stick.y = v[1]; el.stick.rx = rx; el.stick.ry = ry;
+      el.dispatchEvent(new CustomEvent('stick', { bubbles: true, detail: { x: v[0], y: v[1], rx: rx, ry: ry, held: el.stick.held, end: !!end } }));
+    }
+    function set(x, y) {               /* the knob to x, y (clamped to the rim), drawn and sent at once */
+      var d = Math.sqrt(x * x + y * y);
+      if (d > 1) { x /= d; y /= d; }
+      if (x === rx && y === ry) return;
+      rx = x; ry = y;
+      draw();
+      send(false);
+    }
+    function loop() { if (!raf) { last = performance.now(); raf = window.requestAnimationFrame(tick); } }
+    function tick(t) {                 /* only while a key holds the knob or the knob goes back */
+      raf = 0;
+      var dt = Math.min(0.05, Math.max(0, (t - last) / 1000));
+      last = t;
+      if (back) {
+        var s = Math.min(1, (performance.now() - back.t0) / STICK_BACK), e = 1 - (1 - s) * (1 - s) * (1 - s);   /* ease out: quick, then settles */
+        if (s >= 1) {
+          back = null; rx = ry = 0; draw(); el.classList.remove('is-held'); send(true);
+          return;
+        }
+        set(back.x * (1 - e), back.y * (1 - e));
+      } else if (el.stick.held && !ptr) {
+        var x = 0, y = 0, k;
+        for (k in keys) if (keys[k]) { x += ARROW[k][0]; y += ARROW[k][1]; }
+        var d = Math.sqrt(x * x + y * y);
+        if (d) { var sp = dt / STICK_KEY / (shift ? 4 : 1); set(rx + x / d * sp, ry + y / d * sp); }
+      } else return;
       raf = window.requestAnimationFrame(tick);
     }
     function hold() {
+      back = null;
       if (el.stick.held) return;
       el.stick.held = true;
       el.classList.add('is-held');
-      last = performance.now() - 1000 / 60;
-      if (!raf) raf = window.requestAnimationFrame(tick);
     }
-    function letGo() {
+    function letGo() {                 /* the knob back to the middle by itself, STICK_BACK ms */
       if (!el.stick.held) return;
       el.stick.held = false;
-      if (raf) { window.cancelAnimationFrame(raf); raf = 0; }
-      rx = ry = 0;
-      draw();
-      el.classList.remove('is-held');
-      sent = false;
-      send([0, 0], 0, true);
+      if (!rx && !ry) { el.classList.remove('is-held'); send(true); return; }
+      back = { x: rx, y: ry, t0: performance.now() };
+      loop();
     }
-    function set(x, y) {
-      var d = Math.sqrt(x * x + y * y);
-      if (d > 1) { x /= d; y /= d; }
-      rx = x; ry = y;
-      draw();
+    function stop() {                  /* switched off: the knob in the middle at once */
+      ptr = null; keys = {}; back = null; el.stick.held = false;
+      if (raf) { window.cancelAnimationFrame(raf); raf = 0; }
+      el.classList.remove('is-held');
+      if (rx || ry) { rx = ry = 0; draw(); send(true); }
     }
     el.addEventListener('pointerdown', function (ev) {
       if (ev.button !== 0 || isOff() || ptr) return;
-      /* the press focuses the well as any press does (no ring from the mouse), the arrows work after it */
-      ptr = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+      /* the press focuses the well as any press does (no ring from the mouse), the arrows work after it; a press
+         on a knob going back takes it where it is, so it does not jump */
+      var T = travel();
+      ptr = { id: ev.pointerId, x: ev.clientX - rx * T, y: ev.clientY + ry * T };
       try { el.setPointerCapture(ev.pointerId); } catch (e) { /* an old browser */ }
       keys = {};
       hold();
+      send(false);
     });
     el.addEventListener('pointermove', function (ev) {
       if (!ptr || ev.pointerId !== ptr.id) return;
@@ -5366,30 +5389,30 @@ function chipName(c) {
     el.addEventListener('pointercancel', end);
     el.addEventListener('lostpointercapture', end);
     var ARROW = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
-    function fromKeys(shift) {
-      var x = 0, y = 0, k;
-      for (k in keys) if (keys[k]) { x += ARROW[k][0]; y += ARROW[k][1]; }
-      if (!x && !y) { letGo(); return; }
-      var d = Math.sqrt(x * x + y * y), r = shift ? 1 : STICK_KEY;
-      set(x / d * r, y / d * r);
-      hold();
+    function fromKeys() {
+      var k, any = false;
+      for (k in keys) if (keys[k]) any = true;
+      if (!any) { letGo(); return; }
+      hold(); loop();
     }
     el.addEventListener('keydown', function (ev) {
+      shift = ev.shiftKey;
       if (!ARROW[ev.key] || isOff() || ptr) return;
       ev.preventDefault();
       if (ev.repeat && keys[ev.key]) return;
       keys[ev.key] = true;
-      fromKeys(ev.shiftKey);
+      fromKeys();
     });
     el.addEventListener('keyup', function (ev) {
+      shift = ev.shiftKey;
       if (!ARROW[ev.key] || ptr) return;
       ev.preventDefault();
       keys[ev.key] = false;
-      fromKeys(ev.shiftKey);
+      fromKeys();
     });
     el.addEventListener('blur', function () { if (!ptr) { keys = {}; letGo(); } });
     if (window.MutationObserver) {
-      new MutationObserver(function () { el.classList.toggle('is-off', el.getAttribute('aria-disabled') === 'true'); if (isOff()) { ptr = null; keys = {}; letGo(); } })
+      new MutationObserver(function () { el.classList.toggle('is-off', el.getAttribute('aria-disabled') === 'true'); if (isOff()) stop(); })
         .observe(el, { attributes: true, attributeFilter: ['aria-disabled'] });
     }
   }
