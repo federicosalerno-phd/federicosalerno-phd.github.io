@@ -6295,9 +6295,9 @@ function chipName(c) {
 (function () {
   'use strict';
   var EPS = 2e-3;
-  /* a Reset the page hides at rest is shown, dimmed: on once every column has room for it (platform at 2560 does
-     not yet, 2026-12-15) */
-  var SHOW_RESET = false;
+  /* a Reset the page hides at rest is shown, dimmed (2026-12-15: every column has room for it, page_qc measures the
+     worst case) */
+  var SHOW_RESET = true;
   function resets(win) {
     return Array.prototype.filter.call(win.querySelectorAll('.mv-parts button'), function (b) {
       return b.textContent.trim() === 'Reset';
