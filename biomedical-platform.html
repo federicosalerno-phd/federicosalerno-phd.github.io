@@ -346,8 +346,9 @@
    235 mm where the firmware stops it (main.cpp, goToPosition); the joints within the servos, 30 to 150 and 0 to 209
    degrees, here counted from home: first joint -60 to 60, second -90 to 119. Everywhere clear of the frame (the
    clearance grid, in script.pf-try: bands of carriage height over the two joints, half millimetres in two bytes).
-   The Z wheel is fine: a ridge is 1 mm, so the whole stroke is more than five turns of the drum, and a notch of the
-   mouse wheel or an arrow key is half a millimetre.
+   Every wheel covers its whole travel in about 480 px of drag (2026-12-15, coordinator after Federico): a ridge is
+   2.5 mm of Z, 1 degree of the first joint, 2 of the second; the model takes the value to 0.5 mm and 0.25 degrees,
+   the readout rounds, and a notch of the mouse wheel or an arrow key is that fine step.
    Three wheels of block 13 of model-stage.js, one per axis. No inertia: in the "change" of a wheel the pose is
    computed, written into the three nodes and drawn, in that call; nothing eases, follows or settles afterwards. The
    range of each wheel is the travel that is free with the other two where they are, so a wheel stops dead at the
@@ -368,9 +369,9 @@
   /* the scene turns the second joint by q2s times the q2 of the controller (as in Fig. 3a of the article) */
   var Q2S = D.q2s || 1;
   var AXES = [
-    { name: 'Z axis', unit: 'mm', word: 'millimetres', step: 1, fine: 0.5, digits: 1, lo: 'Bottom of the Z stroke', hi: 'Top of the Z stroke', held: 'Z axis held clear of the frame' },
-    { name: 'First joint', unit: '°', word: 'degrees from home', step: 5, fine: 1, digits: 0, lo: 'First joint at its limit', hi: 'First joint at its limit', held: 'First joint held clear of the frame' },
-    { name: 'Second joint', unit: '°', word: 'degrees from home', step: 5, fine: 1, digits: 0, lo: 'Second joint at its limit', hi: 'Second joint at its limit', held: 'Second joint held clear of the frame' }
+    { name: 'Z axis', unit: 'mm', word: 'millimetres', step: 2.5, fine: 0.5, digits: 1, lo: 'Bottom of the Z stroke', hi: 'Top of the Z stroke', held: 'Z axis held clear of the frame' },
+    { name: 'First joint', unit: '°', word: 'degrees from home', step: 1, fine: 0.25, digits: 0, lo: 'First joint at its limit', hi: 'First joint at its limit', held: 'First joint held clear of the frame' },
+    { name: 'Second joint', unit: '°', word: 'degrees from home', step: 2, fine: 0.25, digits: 0, lo: 'Second joint at its limit', hi: 'Second joint at its limit', held: 'Second joint held clear of the frame' }
   ];
 
   /* ---- where the arm clears the frame: bands of Z (mm) over the two joints, read bilinearly */
