@@ -2591,6 +2591,12 @@ function chipName(c) {
       if (glows) glows.set(orig, g);
       return g;
     }
+    /* block 16 compiles the glow ahead, in idle time, for each kind of mesh: the first selection of a skinned part
+       cost a frame of 70 to 80 ms */
+    viewer.__glowOf = function (mesh) {
+      var m = mesh && mesh.material;
+      return m && !Array.isArray(m) && mesh.isMesh ? glowOf(m) : null;
+    };
     function copy(mesh) {
       var orig = mesh.material;
       if (!orig || Array.isArray(orig)) return null;
@@ -5483,9 +5489,13 @@ function chipName(c) {
         var shadow = sc.shadow, depth = shadow && (shadow.depthMaterial || shadow.material);
         var rtSrc = shadow && shadow.renderTarget && typeof shadow.renderTarget.clone === 'function' ? shadow.renderTarget : null;
         /* the jobs: [mesh, material to draw it with or null, into a target] */
-        var jobs = [];
+        var jobs = [], glowKinds = {};
         reps.forEach(function (o) {
           jobs.push([o, null, false]);
+          /* the glow of a selection (block 9): one program for each kind of mesh, face shading and side */
+          var g = typeof viewer.__glowOf === 'function' && !o.userData.noHit ? viewer.__glowOf(o) : null;
+          var gk = g ? kind(o) + (g.flatShading ? 'f' : '') + g.side + (g.constructor && g.constructor.name) : null;
+          if (g && !glowKinds[gk]) { glowKinds[gk] = 1; jobs.push([o, g, false]); byMat.set(g, {}); }
           if (glass && rtSrc && mats(o).some(function (m) { return m && !m.transparent && !(m.transmission > 0); })) jobs.push([o, null, true]);
         });
         if (depth && depth.isMaterial) shadowReps.forEach(function (o) { jobs.push([o, depth, !!rtSrc]); });
