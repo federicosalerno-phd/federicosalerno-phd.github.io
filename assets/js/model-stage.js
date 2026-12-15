@@ -4183,6 +4183,7 @@ function chipName(c) {
     if (!field) return;
     row.__try = true;
     var isWheel = row.getAttribute('data-control') === 'wheel';
+    var isPlunger = row.getAttribute('data-control') === 'plunger';
     var old = row.querySelectorAll('.try-step');
     var down = old.length > 1 ? old[0] : null, up = old.length > 1 ? old[old.length - 1] : null;
     var own = !down;                          /* the buttons are made here */
@@ -4192,6 +4193,7 @@ function chipName(c) {
     out.appendChild(figs);
     out.appendChild(unit);
     var wheel = null, drum = null, ribs = [], R = 0, HALFW = 0, res = 0, note = null, drag = null;
+    var plunger = null, barrel = null, nozzle = null, stopper = null, rod = null, plate = null, ticks = [];
 
     function raw() { return VAL && VAL.get ? VAL.get.call(field) : field.value; }
     function setRaw(x) { if (VAL && VAL.set) VAL.set.call(field, x); else field.value = x; }
@@ -4213,7 +4215,7 @@ function chipName(c) {
     function digits() {
       var d = num(field.getAttribute('data-digits'));
       if (d !== null) return Math.max(0, Math.min(6, Math.round(d)));
-      return own || isWheel ? decimals(isWheel ? fineOf() : stepOf()) : 0;
+      return own || isWheel || isPlunger ? decimals(isWheel ? fineOf() : stepOf()) : 0;
     }
     /* the value as the row shows it: its digits, an English point, a true minus */
     function text() {
@@ -4272,7 +4274,17 @@ function chipName(c) {
       if (row.classList.contains('is-off') !== o) row.classList.toggle('is-off', o);
       if (own && down) { down.disabled = o || atLo; up.disabled = o || atHi; }
       var label = field.getAttribute('aria-label') || '';
-      if (wheel) {
+      if (plunger) {
+        if (n) {
+          plunger.setAttribute('aria-valuemin', String(lo()));
+          plunger.setAttribute('aria-valuemax', String(hi()));
+          if (v !== null) plunger.setAttribute('aria-valuenow', String(v));
+        }
+        plunger.setAttribute('aria-valuetext', tx + (u ? ' ' + u : ''));
+        if (label) plunger.setAttribute('aria-label', label);
+        if (o) plunger.setAttribute('aria-disabled', 'true'); else plunger.removeAttribute('aria-disabled');
+        press();
+      } else if (wheel) {
         if (n) {
           wheel.setAttribute('aria-valuemin', String(lo()));
           wheel.setAttribute('aria-valuemax', String(hi()));
@@ -4367,7 +4379,36 @@ function chipName(c) {
     }
 
     row.classList.add('is-ctl');
-    if (isWheel) {
+    if (isPlunger) {
+      plunger = document.createElement('div');
+      plunger.className = 'try-plunger';
+      /* a syringe seen from the side: barrel with its graduation, nozzle on the right, piston inside, rod and plate
+         behind it out of the barrel; pushed toward the nozzle the value grows */
+      barrel = document.createElement('span'); barrel.className = 'try-barrel';
+      nozzle = document.createElement('span'); nozzle.className = 'try-nozzle';
+      rod = document.createElement('span'); rod.className = 'try-rod';
+      plate = document.createElement('span'); plate.className = 'try-plate';
+      stopper = document.createElement('span'); stopper.className = 'try-stopper';
+      for (var tk = 0; tk <= 10; tk++) {
+        var tick = document.createElement('span');
+        tick.className = 'try-tick' + (tk === 5 || tk === 0 || tk === 10 ? ' is-long' : '');
+        barrel.appendChild(tick);
+        ticks.push(tick);
+      }
+      plunger.appendChild(rod);
+      plunger.appendChild(plate);
+      plunger.appendChild(barrel);
+      plunger.appendChild(nozzle);
+      plunger.appendChild(stopper);
+      plunger.tabIndex = 0;
+      plunger.setAttribute('role', 'slider');
+      plunger.setAttribute('aria-orientation', 'horizontal');
+      out.setAttribute('aria-hidden', 'true');
+      if (down) down.hidden = up.hidden = true;
+      row.classList.add('is-plunger');
+      row.insertBefore(plunger, row.firstChild);
+      row.insertBefore(out, plunger.nextSibling);
+    } else if (isWheel) {
       wheel = document.createElement('div');
       wheel.className = 'try-wheel';
       /* the hand has the whole height of the row; what is drawn is the slim drum inside it */
@@ -4412,6 +4453,109 @@ function chipName(c) {
     }
     label();
 
+    /* THE PLUNGER: a graduated barrel, the part filled so far, the stopper in the accent at the value and the rod
+       from it to the right end; everything on whole device pixels, placed again in the call that changes the value */
+    /* the geometry of the syringe in the box of width W: the barrel takes the right half (less the nozzle), the piston
+       (PW wide) runs inside it, its front face from the back of the barrel (0) to the nozzle (full); the rod, as long as
+       the travel, carries the plate, which at 0 stands at the left edge of the box */
+    var NOZ = 5, PW = 4;
+    function geo() {
+      var W = plunger.clientWidth, b1 = W - NOZ, b0 = Math.round(W / 2);
+      return { W: W, b0: b0, b1: b1, f0: b0 + PW, f1: b1 };
+    }
+    function press() {
+      if (!plunger) return;
+      var g = geo();
+      if (!g.W) return;
+      var dpr = window.devicePixelRatio || 1, px = function (x) { return Math.round(x * dpr) / dpr; };
+      var v = value(), f = numeric() && v !== null && hi() > lo() ? (v - lo()) / (hi() - lo()) : 0;
+      f = Math.max(0, Math.min(1, f));
+      var front = px(g.f0 + f * (g.f1 - g.f0)), back = front - PW, L = g.f1 - g.f0, pl = px(back - L);
+      if (plunger.__x !== front || plunger.__W !== g.W) {
+        plunger.__x = front; plunger.__W = g.W;
+        stopper.style.left = back + 'px';
+        plate.style.left = Math.max(0, pl - 2) + 'px';
+        rod.style.left = pl + 'px';
+        rod.style.width = Math.max(0, back - pl) + 'px';
+      }
+      if (plunger.__tw !== g.W) {
+        plunger.__tw = g.W;
+        barrel.style.left = g.b0 + 'px';
+        barrel.style.width = (g.b1 - g.b0) + 'px';
+        var lw = Math.max(1, Math.round(dpr)) / dpr;
+        /* the graduation: where the front face of the piston reads 0, 10, ... 100 */
+        for (var i = 0; i < ticks.length; i++) ticks[i].style.left = px(g.f0 - g.b0 + i / 10 * (g.f1 - g.f0) - lw) + 'px';
+      }
+    }
+    if (plunger) {
+      /* the value whose piston front stands under the pointer */
+      var pAt = function (cx) {
+        var r = plunger.getBoundingClientRect(), g = geo(), f = Math.max(0, Math.min(1, (cx - r.left - g.f0) / Math.max(1, g.f1 - g.f0)));
+        return lo() + f * (hi() - lo());
+      };
+      plunger.addEventListener('pointerdown', function (ev) {
+        if (ev.button !== 0 || off() || !numeric()) return;
+        var v = value();
+        drag = { id: ev.pointerId, x: ev.clientX, pos: v === null ? lo() : v };
+        try { plunger.setPointerCapture(ev.pointerId); } catch (e) { /* an old browser */ }
+        row.classList.add('is-turning');
+        if (!ev.shiftKey) { drag.pos = pAt(ev.clientX); put(snap(drag.pos, fineOf())); }
+      });
+      plunger.addEventListener('pointermove', function (ev) {
+        if (!drag || ev.pointerId !== drag.id) return;
+        var dx = ev.clientX - drag.x;
+        if (!dx) return;
+        drag.x = ev.clientX;
+        var g = geo();
+        /* the piston stays under the hand; with Shift ten times finer, from where it is */
+        if (ev.shiftKey) drag.pos = clamp(drag.pos + dx / Math.max(1, g.f1 - g.f0) * (hi() - lo()) * 0.1);
+        else drag.pos = pAt(ev.clientX);
+        put(clamp(snap(drag.pos, fineOf())));
+      });
+      var pEnd = function (ev) {
+        if (!drag || (ev && ev.pointerId !== drag.id)) return;
+        var id = drag.id;
+        drag = null;
+        row.classList.remove('is-turning');
+        try { plunger.releasePointerCapture(id); } catch (e) { /* already */ }
+      };
+      plunger.addEventListener('pointerup', pEnd);
+      plunger.addEventListener('pointercancel', pEnd);
+      plunger.addEventListener('lostpointercapture', pEnd);
+      plunger.addEventListener('dblclick', function () {
+        var h = home();
+        if (h !== null && !off() && numeric()) put(h);
+      });
+      var pIn = 0, pRoll = 0;
+      plunger.addEventListener('pointerenter', function () { pIn = performance.now(); pRoll = 0; });
+      plunger.addEventListener('wheel', function (ev) {
+        var now = performance.now();
+        if (off() || !numeric() || (document.activeElement !== plunger && (now - pIn < HOVER_MS || now - lastScroll < SCROLL_MS))) return;
+        ev.preventDefault();
+        var k = ev.deltaMode === 1 ? NOTCH / 3 : ev.deltaMode === 2 ? NOTCH : 1;
+        var side = Math.abs(ev.deltaX) > Math.abs(ev.deltaY);
+        pRoll += (side ? ev.deltaX : -ev.deltaY) * k;
+        var n = pRoll < 0 ? Math.ceil(pRoll / NOTCH) : Math.floor(pRoll / NOTCH);
+        if (n) { pRoll -= n * NOTCH; stepBy(n, false); }
+      }, { passive: false });
+      plunger.addEventListener('keydown', function (ev) {
+        var n = 0;
+        if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp') n = 1;
+        else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') n = -1;
+        else if (ev.key === 'PageUp') n = 10;
+        else if (ev.key === 'PageDown') n = -10;
+        else if (ev.key === 'Home' || ev.key === 'End') {
+          ev.preventDefault();
+          if (!off() && numeric()) put(ev.key === 'Home' ? lo() : hi());
+          return;
+        }
+        if (!n) return;
+        ev.preventDefault();
+        stepBy(n, false);
+      });
+      if (window.ResizeObserver) new ResizeObserver(press).observe(plunger);
+      drawn.push({ el: plunger, fn: press });
+    }
     if (wheel) {
       /* a drag along the wheel: the value under the hand, kept between the two ends */
       wheel.addEventListener('pointerdown', function (ev) {
@@ -4497,8 +4641,142 @@ function chipName(c) {
     sync();
   }
 
+  /* THE STICK (2026-12-15, Federico: «un analogico come quello del joystick della PlayStation o dell'Xbox»): the
+     fourth control, only for a continuous setting on two axes. The page writes
+         <div class="try-stick" aria-label="Marker tilt"></div>
+     (optional: data-dead, the dead zone as a share of the travel, default 0.06; data-curve, the power of the curve,
+     default 2; class is-off or aria-disabled="true" to switch it off) and listens to its event "stick", sent at
+     every frame while the knob is off the middle, detail = { x, y, dt, rx, ry, end }:
+       x, y   the speed asked, each in [-1, 1], x to the right, y up: the deflection past the dead zone raised to the
+              curve, so a small push near the middle is a fine, slow change and the rim is full speed;
+       dt     seconds since the last event (at most 0.05), so that the page integrates: angle += x * RATE * dt;
+       rx, ry the raw deflection (where the knob is drawn), end true on the last event of a hold (x = y = 0).
+     COMMAND OF SPEED, NO INERTIA: the page sets its nodes and asks for a render inside the event; when the hand lets
+     go, the knob is back in the middle in that call and one last event with x = y = 0 and end = true leaves at once,
+     so nothing moves after it. The knob is grabbed where it is pressed (anywhere in the well) and follows the hand
+     as far as the rim; the mouse, a finger (touch-action none) and the arrow keys (a held arrow pushes the knob to
+     KEY of its travel, Shift to the rim, two arrows together go diagonally). el.stick is { x, y, held }. */
+  var STICK_DEAD = 0.06, STICK_CURVE = 2, STICK_KEY = 0.6, STICK_DT = 0.05;
+  function stickUp(el) {
+    if (el.__stick) return;
+    var knob = el.querySelector('.try-stick-knob');
+    if (!knob) { knob = document.createElement('span'); knob.className = 'try-stick-knob'; el.appendChild(knob); }
+    el.__stick = true;
+    if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-roledescription', 'joystick');
+    var rx = 0, ry = 0, ptr = null, keys = {}, raf = 0, last = 0, sent = false;
+    el.stick = { x: 0, y: 0, held: false };
+    function isOff() { return el.classList.contains('is-off') || el.getAttribute('aria-disabled') === 'true'; }
+    function travel() { return Math.max(1, (el.clientWidth - knob.offsetWidth) / 2); }
+    function shape() {
+      var d = Math.min(1, Math.sqrt(rx * rx + ry * ry));
+      var dz = num(el.getAttribute('data-dead')), cv = num(el.getAttribute('data-curve'));
+      dz = dz === null ? STICK_DEAD : Math.max(0, Math.min(0.5, dz));
+      cv = cv === null ? STICK_CURVE : Math.max(1, cv);
+      if (d <= dz) return [0, 0];
+      var m = Math.pow((d - dz) / (1 - dz), cv), k = m / d;
+      return [rx * k, ry * k];
+    }
+    function draw() {
+      var T = travel(), dpr = window.devicePixelRatio || 1;
+      var x = Math.round(rx * T * dpr) / dpr, y = Math.round(-ry * T * dpr) / dpr;
+      knob.style.transform = x || y ? 'translate(' + x + 'px,' + y + 'px)' : '';
+    }
+    function send(v, dt, end) {
+      el.stick.x = v[0]; el.stick.y = v[1];
+      el.dispatchEvent(new CustomEvent('stick', { bubbles: true, detail: { x: v[0], y: v[1], dt: dt, rx: rx, ry: ry, end: !!end } }));
+    }
+    function tick(t) {
+      raf = 0;
+      if (!el.stick.held) return;
+      var dt = Math.min(STICK_DT, Math.max(0, (t - last) / 1000));
+      last = t;
+      var v = shape();
+      if (v[0] || v[1]) { sent = true; send(v, dt, false); }
+      else if (sent) { sent = false; send([0, 0], dt, false); }
+      raf = window.requestAnimationFrame(tick);
+    }
+    function hold() {
+      if (el.stick.held) return;
+      el.stick.held = true;
+      el.classList.add('is-held');
+      last = performance.now() - 1000 / 60;
+      if (!raf) raf = window.requestAnimationFrame(tick);
+    }
+    function letGo() {
+      if (!el.stick.held) return;
+      el.stick.held = false;
+      if (raf) { window.cancelAnimationFrame(raf); raf = 0; }
+      rx = ry = 0;
+      draw();
+      el.classList.remove('is-held');
+      sent = false;
+      send([0, 0], 0, true);
+    }
+    function set(x, y) {
+      var d = Math.sqrt(x * x + y * y);
+      if (d > 1) { x /= d; y /= d; }
+      rx = x; ry = y;
+      draw();
+    }
+    el.addEventListener('pointerdown', function (ev) {
+      if (ev.button !== 0 || isOff() || ptr) return;
+      /* the press focuses the well as any press does (no ring from the mouse), the arrows work after it */
+      ptr = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+      try { el.setPointerCapture(ev.pointerId); } catch (e) { /* an old browser */ }
+      keys = {};
+      hold();
+    });
+    el.addEventListener('pointermove', function (ev) {
+      if (!ptr || ev.pointerId !== ptr.id) return;
+      var T = travel();
+      set((ev.clientX - ptr.x) / T, -(ev.clientY - ptr.y) / T);
+    });
+    var end = function (ev) {
+      if (!ptr || (ev && ev.pointerId !== ptr.id)) return;
+      var id = ptr.id;
+      ptr = null;
+      try { el.releasePointerCapture(id); } catch (e) { /* already */ }
+      letGo();
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('lostpointercapture', end);
+    var ARROW = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+    function fromKeys(shift) {
+      var x = 0, y = 0, k;
+      for (k in keys) if (keys[k]) { x += ARROW[k][0]; y += ARROW[k][1]; }
+      if (!x && !y) { letGo(); return; }
+      var d = Math.sqrt(x * x + y * y), r = shift ? 1 : STICK_KEY;
+      set(x / d * r, y / d * r);
+      hold();
+    }
+    el.addEventListener('keydown', function (ev) {
+      if (!ARROW[ev.key] || isOff() || ptr) return;
+      ev.preventDefault();
+      if (ev.repeat && keys[ev.key]) return;
+      keys[ev.key] = true;
+      fromKeys(ev.shiftKey);
+    });
+    el.addEventListener('keyup', function (ev) {
+      if (!ARROW[ev.key] || ptr) return;
+      ev.preventDefault();
+      keys[ev.key] = false;
+      fromKeys(ev.shiftKey);
+    });
+    el.addEventListener('blur', function () { if (!ptr) { keys = {}; letGo(); } });
+    if (window.MutationObserver) {
+      new MutationObserver(function () { el.classList.toggle('is-off', el.getAttribute('aria-disabled') === 'true'); if (isOff()) { ptr = null; keys = {}; letGo(); } })
+        .observe(el, { attributes: true, attributeFilter: ['aria-disabled'] });
+    }
+  }
+
   function scan(root) {
     if (!root || root.nodeType !== 1 && root.nodeType !== 9) return;
+    if (root.classList && root.classList.contains('try-stick')) stickUp(root);
+    var sticks = root.querySelectorAll ? root.querySelectorAll('.try-stick') : [];
+    for (var si = 0; si < sticks.length; si++) stickUp(sticks[si]);
     if (root.classList && root.classList.contains('try-row')) upgrade(root);
     else if (root.closest) { var up = root.closest('.try-row'); if (up) upgrade(up); }
     var rows = root.querySelectorAll ? root.querySelectorAll('.try-row') : [];
@@ -4558,7 +4836,7 @@ function chipName(c) {
     return k[k.length - 1].slice(1);
   }
   function setup(fig) {
-    var btn = fig.querySelector('.fig-play'), svg = fig.querySelector('svg.fg');
+    var btn = fig.querySelector('.fig-play'), svg = fig.querySelector('svg.fg') || fig.querySelector('.eqs');   /* a block of equations too (2026-12-15) */
     var dur = parseFloat(fig.getAttribute('data-play'));
     if (!btn || !svg || !(dur > 0)) return;
     if (reduce) { btn.hidden = true; return; }
@@ -4964,11 +5242,89 @@ function chipName(c) {
     return { P: P, idx: idx, A: A, fan: fan, isApex: isApex, beams: out };
   }
 
+  /* A CONE OF REVOLUTION (2026-12-15, Federico: «il fascio ... sembra in qualche modo piatto: se ruoto la visuale è
+     come se si restringesse; essendo un fascio conico deve rimanere conico»). The shells of a file are pyramids or
+     flattened cones (a field of view of 43 x 29 degrees, a rounded rectangle, or a cone sheared by its morph targets
+     as it follows its target): seen from the narrow side such a beam is much thinner than from the broad side. Here
+     every beam is drawn as a cone of revolution about its axis (the line from the apex through the centre of its
+     section) with the area of its section: the frame of the beam is made isotropic (two unit vectors across the axis,
+     the centre of the section as third), the section a circle in it (hx = hy = r), and the vertex shader moves each
+     vertex of the outer shell out along its own direction across the axis to the radius INF that holds the whole
+     circle inside the drawn polygon (from the widest gap between its vertices), so the fragments cover the cone and
+     the light inside it is computed for a circle: the same width from every side. The apex, the length, the end, the
+     target, the switches and the light are the file's. A beam moved by morph targets gets the same at each refit.
+     ?cone=off draws the sections of the file. */
+  var CONE = /[?&]cone=on\b/.test(window.location.search);   /* OFF until measured (D, 2026-12-15); then !cone=off */
+  /* the isotropic frame of a section {C, E1, E2} with the outline (hx, hy, r) at b = 1: u along C, e1 and e2 unit
+     across it; rho the radius per unit of length along the axis of the circle of the same area; Mi takes P - A to
+     (x, y, b) with P - A = x e1 + y e2 + b C */
+  function isoFrame(C, E1, E2, hx, hy, r) {
+    var u = norm(C), h = dot(C, u);
+    if (!(h > 0)) return null;
+    var area = 0, prev = null;
+    for (var i = 0; i <= 128; i++) {
+      var ph = 2 * Math.PI * i / 128, cx = Math.cos(ph), cy = Math.sin(ph), g = gauge(cx, cy, hx, hy, r);
+      var x = cx / g, y = cy / g;
+      var d = [x * E1[0] + y * E2[0] + C[0], x * E1[1] + y * E2[1] + C[1], x * E1[2] + y * E2[2] + C[2]], a = dot(d, u);
+      if (!(a > 0)) return null;
+      var rv = [d[0] / a - u[0], d[1] / a - u[1], d[2] / a - u[2]];
+      if (prev) area += 0.5 * dot(cross(prev, rv), u);
+      prev = rv;
+    }
+    var rho = Math.sqrt(Math.abs(area) / Math.PI);
+    if (!(rho > 0) || !isFinite(rho)) return null;
+    var e1 = norm(cross(u, Math.abs(u[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0])), e2 = cross(u, e1);
+    var Mi = inv3([e1[0], e2[0], C[0], e1[1], e2[1], C[1], e1[2], e2[2], C[2]]);
+    return Mi ? { Mi: Mi, R: rho * h, u: u, h: h } : null;
+  }
+  /* the radius (per unit of b) the outer vertices are moved to so that their polygon holds the circle of radius R: the
+     widest angular gap g between them, R / cos(g / 2), a little more; null when the gap is too wide (a flat fan) */
+  function inflate(dirs2, R) {
+    var an = dirs2.filter(function (q) { return q[0] * q[0] + q[1] * q[1] > 1e-18; }).map(function (q) { return Math.atan2(q[1], q[0]); }).sort(function (a, b) { return a - b; });
+    if (an.length < 3) return null;
+    var gap = 0;
+    for (var i = 0; i < an.length; i++) gap = Math.max(gap, (i + 1 < an.length ? an[i + 1] : an[0] + 2 * Math.PI) - an[i]);
+    if (gap >= 0.8 * Math.PI) return null;
+    return R / Math.cos(gap / 2) * 1.01;
+  }
+  /* the cone of beam b from its frame in the file (b.F: C, E1, E2 of the section, outline hx, hy, r) and the vertices
+     P (as the shells are now) of its outer shell and of all its shells: frame, radius, inflation, range along b */
+  function coneOf(b, A, F, P) {
+    var f = isoFrame(F.C, F.E1, F.E2, F.hx, F.hy, F.r);
+    if (!f) return null;
+    var lo = 1e30, hi = -1e30, d2 = [];
+    for (var k = 0; k < b.all.length; k++) {
+      var v = b.all[k], w = mv3(f.Mi, sub(P(v), A));
+      if (b.isApexV && b.isApexV[v]) continue;
+      lo = Math.min(lo, w[2]); hi = Math.max(hi, w[2]);
+    }
+    for (var q = 0; q < b.outer.verts.length; q++) {
+      var w2 = mv3(f.Mi, sub(P(b.outer.verts[q]), A));
+      if (w2[2] > 1e-9) d2.push([w2[0] / w2[2], w2[1] / w2[2]]);
+    }
+    var inf = inflate(d2, f.R);
+    if (!inf || !(hi > 0)) return null;
+    return { Mi: f.Mi, R: f.R, inf: inf, blo: b.fan ? 0 : Math.max(0, lo), bhi: hi };
+  }
+
   /* the tail of a beam (THE END below), as GLSL literals */
   var TAIL = '0.15', TAIL_MIN = '0.030', TAIL_MAX = '0.080';
   var VERT_HEAD = 'attribute vec4 beamA;\nattribute vec3 beamR0;\nattribute vec3 beamR1;\nattribute vec3 beamR2;\n' +
-    'attribute vec4 beamShape;\nattribute vec4 beamRange;\nvarying vec4 vBeamP;\nvarying vec4 vBeamO;\n' +
+    'attribute vec4 beamShape;\nattribute vec4 beamRange;\nattribute vec2 beamCone;\nvarying vec4 vBeamP;\nvarying vec4 vBeamO;\n' +
     'varying vec4 vBeamShape;\nvarying vec4 vBeamRange;\nvarying float vBeamF;\n';
+  /* the cone (A CONE OF REVOLUTION): a vertex of the outer shell goes out, along its own direction across the axis, to
+     the radius beamCone.x at its depth, so the polygon drawn holds the circle; the apex stays */
+  var VERT_PRE = [
+    '{',
+    '  vec3 sbV = transformed - beamA.xyz;',
+    '  float sbB = dot(beamR2, sbV);',
+    '  vec2 sbXY = vec2(dot(beamR0, sbV), dot(beamR1, sbV));',
+    '  float sbXL = length(sbXY);',
+    '  if (beamCone.x > 0.0 && sbB > 0.0 && sbXL > 1e-12 * max(sbB, 1e-12)) {',
+    '    mat3 sbF = inverse(transpose(mat3(beamR0, beamR1, beamR2)));',
+    '    transformed = beamA.xyz + sbF * vec3(sbXY * (beamCone.x * sbB / sbXL), sbB);',
+    '  }',
+    '}'].join('\n');
   var VERT_BODY = [
     '{',
     '  vec3 sbL = transformed - beamA.xyz;',
@@ -5083,7 +5439,7 @@ function chipName(c) {
       if (typeof prev === 'function') prev.call(this, shader, renderer);
       if (shader.vertexShader.indexOf('vBeamP') >= 0) return;
       shader.vertexShader = VERT_HEAD + shader.vertexShader.replace('#include <project_vertex>',
-        '#include <project_vertex>\n' + VERT_BODY);
+        VERT_PRE + '\n#include <project_vertex>\n' + VERT_BODY);
       shader.fragmentShader = (single ? '#define SB_SINGLE\n' : '') + FRAG_HEAD +
         shader.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + FRAG_BODY);
     };
@@ -5096,7 +5452,7 @@ function chipName(c) {
     var prevKey = m.customProgramCacheKey, single = m.side !== 2;
     m.onBeforeCompile = compileHook(m.onBeforeCompile, single);
     m.customProgramCacheKey = function () {
-      return (typeof prevKey === 'function' ? prevKey.call(this) : '') + '|soft-beam-5' + (single ? 's' : 'd');
+      return (typeof prevKey === 'function' ? prevKey.call(this) : '') + '|soft-beam-6' + (single ? 's' : 'd');
     };
     m.side = 2;
     m.needsUpdate = true;
@@ -5116,6 +5472,20 @@ function chipName(c) {
     b.cA = A; b.cMi = Mi;
   }
 
+  /* the cone of beam b in the attributes of its vertices: frame, circle, inflation, range along the axis */
+  function putCone(geo, b, A, c) {
+    var sh = geo.attributes.beamShape, rg = geo.attributes.beamRange, bc = geo.attributes.beamCone;
+    for (var k = 0; k < b.all.length; k++) {
+      var v = b.all[k];
+      sh.setXYZW(v, c.R, c.R, c.R, b.N);
+      rg.setXYZW(v, b.inner, c.blo, c.bhi, c.bhi);
+      bc.setXY(v, c.inf, 0);
+    }
+    sh.needsUpdate = rg.needsUpdate = bc.needsUpdate = true;
+    writeFrame(geo, b, A, c.Mi);
+    b.blo = c.blo; b.bhi = c.bhi; b.endW = undefined;   /* a target is aimed again on the new axis (THE TARGET) */
+  }
+
   function prepare(geo, info, THREE_BA) {
     var n = geo.attributes.position.count;
     function attr(k) { return new THREE_BA(new Float32Array(n * k), k); }
@@ -5126,6 +5496,7 @@ function chipName(c) {
     geo.setAttribute('beamA', ba);
     geo.setAttribute('beamShape', attr(4));
     geo.setAttribute('beamRange', attr(4));
+    geo.setAttribute('beamCone', attr(2));   /* x: the radius the outer vertices are moved to (0: as in the file) */
     var owner = new Int32Array(n).fill(-1), keep = [], idx = info.idx, P = info.P;
     info.beams.forEach(function (b, bi) {
       var inOuter = {};
@@ -5161,8 +5532,20 @@ function chipName(c) {
       b.G = inv3(S);
       b.apexV = -1;
       for (var w = 0; w < b.tris.length; w++) if (info.isApex[b.tris[w]]) { b.apexV = b.tris[w]; break; }
+      /* the cone of revolution (A CONE OF REVOLUTION above): the file's frame and outline are kept for the refits */
+      b.fan = info.fan; b.isApexV = info.isApex;
+      b.fileShape = [+b.hx.toPrecision(4), +b.hy.toPrecision(4), +b.r.toPrecision(4)];
+      if (CONE) {
+        var c = coneOf(b, b.A, { C: b.sec.C, E1: b.sec.E1, E2: b.sec.E2, hx: b.hx, hy: b.hy, r: b.r }, function (q) { return P[q]; });
+        if (c) { b.cone = c; putCone(geo, b, b.A, c); }
+      }
     });
     geo.setIndex(keep);
+    /* the cone reaches out of the shells of the file (at most INF / R, about 1.8 for a square): culled with room */
+    if (info.beams.some(function (b) { return b.cone; }) && geo.computeBoundingSphere) {
+      geo.computeBoundingSphere();
+      if (geo.boundingSphere) geo.boundingSphere.radius *= 2;
+    }
     return keep.length / 3;
   }
 
@@ -5207,6 +5590,11 @@ function chipName(c) {
         var s = 0;
         for (var k = 0; k < 3; k++) s += Y[r * 3 + k] * b.G[k * 3 + c];
         F[r * 3 + c] = s;
+      }
+      if (b.cone) {
+        var col = function (c) { return [F[c], F[3 + c], F[6 + c]]; };
+        var c2 = coneOf(b, A, { C: col(2), E1: col(0), E2: col(1), hx: b.hx, hy: b.hy, r: b.r }, at);
+        if (c2) { b.cone = c2; putCone(geo, b, A, c2); return; }
       }
       var Mi = inv3(F);
       if (Mi) writeFrame(geo, b, A, Mi);
@@ -5361,14 +5749,14 @@ function chipName(c) {
           if (!info) { STATE.set(geo, false); report.skipped.push(o.name + ' (' + (why || analyse.why) + ')'); return; }
           var kept;
           try { kept = prepare(geo, info, pos.constructor); } catch (e) {
-            ['beamA', 'beamR0', 'beamR1', 'beamR2', 'beamShape', 'beamRange'].forEach(function (nm) { geo.deleteAttribute(nm); });
+            ['beamA', 'beamR0', 'beamR1', 'beamR2', 'beamShape', 'beamRange', 'beamCone'].forEach(function (nm) { geo.deleteAttribute(nm); });
             STATE.set(geo, false); report.skipped.push(o.name + ' (' + e.message + ')'); return;
           }
           st = { info: info, morph: !!(geo.morphAttributes.position && geo.morphAttributes.position.length),
             shared: geoUsers.get(geo).length > 1 };
           STATE.set(geo, st);
           report.meshes.push({ name: o.name, material: o.material.name, fan: info.fan, triangles: kept,
-            beams: info.beams.map(function (b) { return { N: b.N, inner: +b.inner.toFixed(3), hx: +b.hx.toPrecision(4), hy: +b.hy.toPrecision(4), r: +b.r.toPrecision(4), spread: +b.spread.toFixed(3), kind: b.kind, outline: +(+b.outline).toFixed(4), tilt: b.tilt }; }),
+            beams: info.beams.map(function (b) { return { N: b.N, inner: +b.inner.toFixed(3), hx: +b.hx.toPrecision(4), hy: +b.hy.toPrecision(4), r: +b.r.toPrecision(4), spread: +b.spread.toFixed(3), kind: b.kind, outline: +(+b.outline).toFixed(4), tilt: b.tilt, cone: !!b.cone, file: b.fileShape }; }),
             morph: st.morph, shared: st.shared });
         }
         /* a material is patched only if every mesh that draws with it is a beam */
@@ -5593,9 +5981,9 @@ function chipName(c) {
   'use strict';
   var FADE = 250, JUMP = 0.008;   /* ms; m: a node that moves more than this in one frame from rest has jumped */
   /* a direct command (the cursor of the clip, a step, a wheel, a field of a try) moves the model at once */
-  var directUntil = 0, DIRECT = 'input[type=range], .clip-range, .try-step, .try-wheel, .try-row, .try input, .try-controls input';
+  var directUntil = 0, DIRECT = 'input[type=range], .clip-range, .try-step, .try-wheel, .try-row, .try-stick, .try input, .try-controls input';
   function direct() { return now() < directUntil; }
-  ['pointerdown', 'pointermove', 'keydown', 'wheel', 'input'].forEach(function (ev) {
+  ['pointerdown', 'pointermove', 'keydown', 'wheel', 'input', 'stick'].forEach(function (ev) {
     document.addEventListener(ev, function (e) {
       if (ev === 'pointermove' && !e.buttons) return;
       var t = e.target;
@@ -5614,9 +6002,17 @@ function chipName(c) {
   function now() { return window.performance.now(); }
   Array.prototype.forEach.call(document.querySelectorAll('model-viewer'), function (viewer) {
     var sc = null, items = [], hooked = null, lastName = null, t0 = -1, blended = false, blendStamp = null, want = false, lastT = 0, asking = false, lastStamp = null;
+    var dur = FADE, nextDur = 0;   /* the length of the fade that runs; of the next one, when the page asked for it */
     /* a page asks for a fade itself, before it changes the pose at a step of a choice (a hole, a direction): the
        next frame goes from the pose shown to the new one over FADE, even when the step was a direct command */
-    viewer.__fadePose = function () { want = true; if (sc && typeof sc.queueRender === 'function') sc.queueRender(); };
+    /* __fadePose(ms) (2026-12-15, the gestures: a passage between poses as an animator would draw it): the next fade, the
+       one this call starts or the one the next change of animationName starts, lasts ms (100 to 3000) instead of FADE,
+       with the same smoothstep (no speed at either end) and slerp; without ms nothing changes for the other pages */
+    viewer.__fadePose = function (ms) {
+      want = true;
+      if (typeof ms === 'number' && isFinite(ms)) nextDur = Math.max(100, Math.min(3000, ms));
+      if (sc && typeof sc.queueRender === 'function') sc.queueRender();
+    };
     function modeName() { return viewer.animationName + (viewer.classList.contains('is-tried') ? '|try' : ''); }
     function shown(e) { return Math.min(e[0] * e[0] + e[1] * e[1] + e[2] * e[2], e[4] * e[4] + e[5] * e[5] + e[6] * e[6], e[8] * e[8] + e[9] * e[9] + e[10] * e[10]) > 1e-12; }
     function arm() {
@@ -5719,7 +6115,7 @@ function chipName(c) {
       /* positions in the frame of the model's root: a move of the camera target moves the whole model, not its pose */
       var R = (sc.target || sc).matrixWorld.elements;
       /* a fade whose time is over, even if no frame was drawn since (the element draws only on a change) */
-      if (t0 >= 0 && now() - t0 >= FADE) t0 = -1;
+      if (t0 >= 0 && now() - t0 >= dur) t0 = -1;
       var dir = direct(), playing = !!(viewer.__clip && viewer.__clip.playing && viewer.__clip.playing()) || viewer.paused === false;
       /* the true pose, as the clip and the tries put it before any fade: a node that jumps more than JUMP in one
          frame with no direct command, also while a fade runs (the fade then starts again from the pose shown) */
@@ -5746,13 +6142,15 @@ function chipName(c) {
           it.visF = it.pv;                     /* shown in the last frame: what comes into sight is not faded */
         });
         t0 = now();
+        dur = nextDur || FADE;
+        nextDur = 0;
         viewer.__clipFade = (viewer.__clipFade || 0) + 1;    /* for the measures: how many fades, and what made the last */
         viewer.__clipFadeBy = asked ? 'page' : jump > JUMP ? who : 'clip';
       }
       lastName = name;
       var w = 1;
       if (t0 >= 0) {
-        var e = (now() - t0) / FADE;
+        var e = (now() - t0) / dur;
         if (e >= 1) t0 = -1;
         else w = e * e * (3 - 2 * e);
       }
@@ -5810,4 +6208,132 @@ function chipName(c) {
     viewer.addEventListener('load', function () { window.requestAnimationFrame(later); });
     if (viewer.loaded) later();
   });
+})();
+
+/* ---- 18. LOADING (2026-12-15, Federico: «c'è una barra di caricamento nera in alto che però non si vede: sostituiscila
+   con qualcosa di più visibile»). model-viewer's own bar (a thin dark line at the top of the element) is replaced, in
+   every element of the page, by its slot "progress-bar": a line of 2 px in the accent on the top edge of the stage that
+   follows the true progress of the element (its "progress" event: the model, its light), and a small line in the middle
+   of the stage, «Loading model, 42%», in the type of the site with tabular figures. Both go at once, with no fade,
+   the moment the first frame of the model is drawn (or when the load fails). Nothing shows for an element that has
+   not started (a lazy one) or that loads from the cache in less than SHOW_AFTER ms. */
+(function () {
+  'use strict';
+  var SHOW_AFTER = 120;   /* ms: a model that comes faster than this flashes nothing */
+  function setup(viewer) {
+    if (viewer.__mvLoad) return;
+    var box = document.createElement('div'), bar = document.createElement('span'), txt = document.createElement('span');
+    box.className = 'mv-load';
+    box.setAttribute('slot', 'progress-bar');
+    box.setAttribute('aria-hidden', 'true');
+    box.hidden = true;
+    bar.className = 'mv-load-bar';
+    txt.className = 'mv-load-t';
+    box.appendChild(bar); box.appendChild(txt);
+    viewer.appendChild(box);
+    var st = viewer.__mvLoad = { p: 0, t0: 0, done: false, box: box };
+    var shown = -1;
+    function put(p) {
+      if (st.done) return;
+      var pc = Math.max(0, Math.min(99, Math.floor(p * 100)));
+      if (pc === shown) return;
+      shown = pc;
+      bar.style.transform = 'scaleX(' + Math.max(0.01, p).toFixed(3) + ')';
+      txt.textContent = 'Loading model, ' + pc + '%';
+    }
+    function end() {
+      if (st.done) return;
+      st.done = true;
+      box.hidden = true;
+    }
+    viewer.addEventListener('progress', function (ev) {
+      var p = ev.detail && typeof ev.detail.totalProgress === 'number' ? ev.detail.totalProgress : 0;
+      st.p = p;
+      if (st.done && p < 1) { st.done = false; st.t0 = 0; shown = -1; }   /* a new source: a new load */
+      if (st.done) return;
+      if (!st.t0) st.t0 = performance.now();
+      put(p);
+      if (box.hidden && p < 1) {
+        window.setTimeout(function () { if (!st.done && st.p < 1) box.hidden = false; }, SHOW_AFTER);
+      }
+    });
+    /* the first frame: model-viewer fires load when the model is in the scene, and draws it in the next frame */
+    viewer.addEventListener('load', function () { window.requestAnimationFrame(function () { window.requestAnimationFrame(end); }); });
+    viewer.addEventListener('error', end);
+    if (viewer.loaded) end();
+  }
+  function start() { Array.prototype.forEach.call(document.querySelectorAll('model-viewer'), setup); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+
+/* ---- 19. PINS ONLY AT REST (Federico, 2026-12-15). The numbered pins are set on the model in its rest pose, so they
+   are drawn only while the model stands in that pose. Out of it the viewer and its window carry .is-moved and the
+   pins are not drawn: while the main clip (data-clip) stands anywhere but its end, played or paused, while the page
+   says a try or a pose holds the model away (its .is-apart or .is-tried), and while any field of a try (.try .try-v)
+   is away from its data-home.
+   The pages keep their own .is-apart and .is-tried as they were; this one is checked here, on every command and
+   five times a second, whoever moved the model, so a pin is never left floating where its part stood.
+   The Reset of a try follows the same test: at rest it stays where it is, same size, dimmed and not clickable
+   (disabled), never hidden, so the column keeps its height; away from rest it is on. */
+(function () {
+  'use strict';
+  var EPS = 2e-3;
+  /* a Reset the page hides at rest is shown, dimmed: on once every column has room for it (platform at 2560 does
+     not yet, 2026-12-15) */
+  var SHOW_RESET = false;
+  function resets(win) {
+    return Array.prototype.filter.call(win.querySelectorAll('.mv-parts button'), function (b) {
+      return b.textContent.trim() === 'Reset';
+    });
+  }
+  function atRest(viewer, win) {
+    var main = viewer.getAttribute('data-clip');
+    /* another clip of the file on (a try clip, a pose) is the page's business: it keeps its .is-apart or .is-tried
+       while that clip holds the model away from rest (a try clip at its home value can be the rest pose) */
+    if (main && viewer.__clip && viewer.animationName === main) {
+      var d = viewer.duration;
+      if (d > 0 && viewer.currentTime < d - EPS) return false;
+    }
+    if (viewer.classList.contains('is-apart') || viewer.classList.contains('is-tried')) return false;
+    var f = win.querySelectorAll('.try .try-v');
+    for (var i = 0; i < f.length; i++) {
+      var home = parseFloat(f[i].getAttribute('data-home')), v = parseFloat(f[i].value);
+      if (isFinite(home) && isFinite(v) && Math.abs(v - home) > 1e-9) return false;
+    }
+    return true;
+  }
+  function watch(viewer) {
+    var win = viewer.closest ? viewer.closest('.win') : null;
+    if (!win || viewer.__pinRest) return;
+    var was = null;
+    function check() {
+      if (!viewer.loaded) return;
+      var rest = atRest(viewer, win);
+      if (rest !== was) {
+        was = rest;
+        if (!rest && viewer.__hs) viewer.__hs.select(-1);
+        viewer.classList.toggle('is-moved', !rest);
+        win.classList.toggle('is-moved', !rest);
+        if (rest) viewer.dispatchEvent(new CustomEvent('hs-refresh'));
+      }
+      /* Reset: dimmed at rest. A try that is on with the model back at its pose (a chip chosen, a stick let go)
+         has its own class on the viewer, so it is not taken for rest here. */
+      resets(win).forEach(function (b) {
+        if (SHOW_RESET && b.hidden) b.hidden = false;
+        if (b.disabled !== rest) b.disabled = rest;
+      });
+    }
+    viewer.__pinRest = { check: check };
+    var later = function () { window.requestAnimationFrame(check); };
+    ['input', 'change', 'click', 'pointerup', 'keyup', 'stick'].forEach(function (type) {
+      win.addEventListener(type, later, true);
+    });
+    viewer.addEventListener('load', later);
+    window.setInterval(function () { if (!document.hidden) check(); }, 200);
+    later();
+  }
+  function start() { Array.prototype.forEach.call(document.querySelectorAll('model-viewer'), watch); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();

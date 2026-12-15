@@ -147,6 +147,8 @@
   --ring:2px;                       /* focus ring, inset, keyboard only */
   --wheel-w:56px;                    /* a wheel (try it): a thin rod, 56 x 8, its hand as tall as a chip (REVIEW_6 S1) */
   --wheel-h:8px;
+  --stick:56px;                      /* a stick (try it): a round well of 56 with a knob of 20, two axes (2026-12-15) */
+  --stick-knob:20px;
 
   /* ---- metrics: time. A hover is a colour change, plus the one motion ---- */
   --t:120ms;
@@ -1614,6 +1616,94 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   .try-drum{height:10px}
   .try-num{line-height:28px}
 }
+/* the plunger (2026-12-15, the mould: «un altro tipo di attuatore, più inerente ma sempre professionale»): a syringe
+   seen from the side, in the box of a chip, fills only, no outline. The barrel a dark band on the right half with its
+   graduation of 1 px lines (every tenth, 0, 50 and 100 longer), a short nozzle at its right end, the piston a lighter
+   block inside it with its front face in the accent (the one mark: where the graduation is read), and behind the
+   piston, out of the barrel, the thin rod and its plate, which follow it. Pushed toward the nozzle the value grows.
+   Placed by block 13 of model-stage.js on whole device pixels; the value sits on the line of its name, at the right */
+.try-row.is-plunger{grid-template-columns:minmax(0,1fr);position:relative}
+.try-row.is-plunger .try-num{position:absolute;right:0;bottom:calc(100% + 3px);font-size:var(--fs-xs);line-height:1.3;color:var(--text-2)}
+.try-plunger{
+  position:relative;
+  display:block;
+  width:var(--chip-w);
+  max-width:100%;
+  height:var(--chip-h);
+  cursor:ew-resize;
+  touch-action:pan-y;
+  -webkit-user-select:none;
+  user-select:none;
+  outline:none;
+}
+.try-plunger:focus-visible{box-shadow:none}
+.try-plunger > span{position:absolute;pointer-events:none}
+.try-barrel{top:calc(50% - 5px);height:10px;border-radius:2px;background:var(--control)}
+.try-nozzle{right:0;top:calc(50% - 1.5px);width:5px;height:3px;border-radius:0 1px 1px 0;background:var(--control)}
+.try-tick{position:absolute;top:0;width:1px;height:3px;background:var(--text-4)}
+.try-tick.is-long{height:5px}
+.try-stopper{top:calc(50% - 4px);width:4px;height:8px;border-radius:1px;background:color-mix(in srgb,var(--text-4) 60%,var(--control));box-shadow:inset -1px 0 0 var(--accent)}
+.try-rod{top:calc(50% - 1px);height:2px;background:var(--control-hover)}
+.try-plate{top:calc(50% - 6px);width:3px;height:12px;border-radius:1px;background:var(--control-hover)}
+@media (hover:hover){
+  .try-row.is-plunger:not(.is-off) .try-plunger:hover .try-barrel{background:var(--control-active)}
+}
+.try-row.is-plunger.is-turning .try-barrel{background:var(--control-active)}
+.try-plunger:focus-visible .try-barrel{box-shadow:inset 0 0 0 1px var(--accent-text)}
+.try-row.is-off .try-plunger{cursor:default}
+.try-row.is-off .try-stopper{box-shadow:inset -1px 0 0 var(--text-4)}
+@media (pointer:coarse){
+  .try-row.is-plunger{grid-template-columns:minmax(0,1fr)}
+  .try-plunger{height:28px}
+}
+/* the stick (2026-12-15, Federico: «un analogico come quello del joystick della PlayStation o dell'Xbox»): the
+   fourth control of the site, only for a continuous setting on two axes. A round well of --stick in the fill of the
+   controls, a knob of --stick-knob one step lighter, no border; the one mark is the dot in the accent on the knob.
+   The knob is placed by block 13 of model-stage.js (a transform, no transition: it follows the hand in the frame
+   and is back in the middle the moment the hand lets go). Its value, if any, is written by the page on the line of
+   its name (.try-n), as for a wheel */
+.try-stick{
+  position:relative;
+  flex:none;
+  width:var(--stick);
+  height:var(--stick);
+  margin:2px 0;
+  border-radius:50%;
+  background:var(--control);
+  cursor:grab;
+  touch-action:none;
+  -webkit-user-select:none;
+  user-select:none;
+  transition:background-color var(--t);
+}
+.try-stick-knob{
+  position:absolute;
+  left:calc((var(--stick) - var(--stick-knob)) / 2);
+  top:calc((var(--stick) - var(--stick-knob)) / 2);
+  width:var(--stick-knob);
+  height:var(--stick-knob);
+  border-radius:50%;
+  background:var(--control-hover);
+  pointer-events:none;
+  will-change:transform;
+}
+.try-stick-knob::after{
+  content:"";
+  position:absolute;
+  left:calc(50% - 2px);
+  top:calc(50% - 2px);
+  width:4px;
+  height:4px;
+  border-radius:50%;
+  background:var(--accent);
+}
+@media (hover:hover){
+  .try-stick:not(.is-off):hover{background:var(--control-active)}
+}
+.try-stick.is-held{background:var(--control-active);cursor:grabbing}
+.try-stick.is-off{cursor:default}
+.try-stick.is-off .try-stick-knob{background:var(--control-active)}
+.try-stick.is-off .try-stick-knob::after{background:var(--text-4)}
 
 /* ---------------------------------------------------------------- the legend: the names,
    keyed by the disc of their pin, in one line that wraps under the model */
@@ -1807,7 +1897,8 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   .clip:has(.clip-phase) .clip-range{flex:1 1 auto}
 }
 model-viewer.is-apart .hs,
-model-viewer.is-tried .hs{display:none}
+model-viewer.is-tried .hs,
+model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away from its rest pose */
 .win.is-apart .legend button,
 .win.is-apart .legend b,
 .win.is-apart .legend .legend-s,
@@ -2569,6 +2660,12 @@ model-viewer.is-tried .hs{display:none}
 .fig-play:focus{outline:none}
 .fig-play:focus-visible{box-shadow:0 0 0 var(--ring) var(--accent-text)}
 @media (prefers-reduced-motion:reduce){.fig-play{display:none}}
+/* the play button stands on the LEFT of the title, in every figure of every page (Federico, 2026-12-15: «il bollino
+   play metterlo a sinistra delle scritte e dei titoli di ogni schema»). The place of the button is kept in every
+   title row, with or without a button (or with one hidden: reduced motion, nothing to move), so every title of the
+   grid starts at the same x */
+.fig > .fig-hd{position:relative;justify-content:flex-start;padding-left:calc(var(--chip-h) + var(--sp-2))}
+.fig > .fig-hd > .fig-play{position:absolute;left:0;top:calc((20px - var(--chip-h)) / 2)}
 /* the clip phase a figure of the procedure shows, with its play button (model-stage.js) */
 .fig-ph{
   display:flex;
@@ -2655,3 +2752,20 @@ model-viewer.is-tried .hs{display:none}
 .fg-n{fill:var(--text-1);font-size:var(--fg-fs);font-variant-numeric:tabular-nums} /* a figure: a dimension, a value */
 .fg-ta{fill:var(--accent-text);font-size:var(--fg-fs);font-weight:var(--w-strong)} /* the name or the figure of the subject */
 @media (max-width:1000px){.rp .fig-2{grid-column:1 / -1}}
+/* the load of a model (block 18 of model-stage.js, 2026-12-15): in the slot "progress-bar" of every model-viewer, a
+   line of 2 px in the accent on the top edge of the stage that follows the true progress, and «Loading model, 42%» in
+   the middle; both gone at once with the first frame of the model */
+.mv-load{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.mv-load[hidden]{display:none}
+.mv-load-bar{position:absolute;left:0;top:0;width:100%;height:2px;background:var(--accent);transform-origin:0 0;transform:scaleX(.01)}
+.mv-load-t{
+  position:absolute;
+  left:0;
+  right:0;
+  top:50%;
+  transform:translateY(-50%);
+  text-align:center;
+  font:400 var(--fs-xs)/1.3 var(--font);
+  font-variant-numeric:tabular-nums;
+  color:var(--text-3);
+}
