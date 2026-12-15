@@ -312,7 +312,10 @@
    the clip), knocks the marker, rebounds once and is stopped, as in the protocol. Nothing else moves by itself: no
    spring, no ease, no follower between the wheel and the train. After the release the crank goes on to its sixth
    turn, where the lug is parked again, and does not go back past the release (the lug would meet the dog from above).
-   The direction of the blow (0, 45, 70 degrees) is a choice and turns the carriage at once.
+   The direction of the blow (0, 45, 70 degrees) is a choice and turns the carriage at once. A step of a choice (the
+   direction, the hole, Reset) is no motion of the mechanism: the parts go from where they are to the new pose in
+   the fade of a change of clip (block 17 of model-stage.js, viewer.__fadePose), never in one frame; the crank stays
+   in the frame of the command.
    Data: drafts/research/tools/bench_try.py (script.bench-try). The nodes are written after the element's animation,
    before the draw, and only while the clip is at rest: playing the clip or Explode puts the trial back to its start.
    Controls: block 13 of model-stage.js (rows with a hidden field; "input" leaves in the call that changed it). */
@@ -364,7 +367,7 @@
     b.type = 'button';
     b.setAttribute('aria-pressed', d === 0 ? 'true' : 'false');
     b.setAttribute('aria-label', 'Blow from ' + d + ' degrees');
-    b.addEventListener('click', function () { if (act()) { S.dir = d; show(); draw(); } });
+    b.addEventListener('click', function () { if (act()) { if (S.dir !== d) fade(); S.dir = d; show(); draw(); } });
     li.appendChild(b);
     dirs.appendChild(li);
     return [d, b];
@@ -376,7 +379,7 @@
   var reset = make('button', 'mv-part', 'Reset');
   reset.type = 'button';
   reset.setAttribute('aria-label', 'Back to the bench as drawn');
-  reset.addEventListener('click', function () { restart(); show(); draw(); });
+  reset.addEventListener('click', function () { if (moved()) fade(); restart(); show(); draw(); });
   box.appendChild(reset);
   title.hidden = box.hidden = true;
   col.appendChild(title);
@@ -407,6 +410,8 @@
     var L = S.c * PER;
     if (!S.rel && L > D.touch + h) S.rel = { c: S.c, t: now, A: L - D.touch };
   }
+  /* the next frame goes from the pose shown to the new one, over the fade of a change of clip */
+  function fade() { if (active && viewer.__fadePose) viewer.__fadePose(); }
   function smooth(u) { u = u <= 0 ? 0 : u >= 1 ? 1 : u; return u * u * (3 - 2 * u); }
   /* the pendulum on its own after the release: degrees lifted, the push on the marker, whether it still moves */
   function free(now) {
@@ -498,6 +503,7 @@
     var v = parseFloat(hole.value), best = S.hole;
     if (!isFinite(v) || !act()) return;
     D.holes.forEach(function (x) { if (Math.abs(x - v) < Math.abs(best - v)) best = x; });
+    if (best !== S.hole) fade();
     setHole(best, window.performance.now());
     show();
     draw();
