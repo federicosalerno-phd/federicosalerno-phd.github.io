@@ -16,6 +16,7 @@
   --surface-0:#0D0D0F;              /* the page, the stage of a window */
   --surface-1:#101013;              /* a band fixed to an edge: the status bars */
   --surface-2:#121216;              /* a strip inside a window: the toolbar */
+  --fig-fill:#101013;               /* the plate of a figure of a Method grid: fill only, ~1.4 % of lightness over the page, opaque (Federico chose «A», 2026-12-15) */
   --control:#1E1E24;                /* resting fill: the bands, the rows, Back, the cards */
   --control-hover:#33333B;          /* the same under the pointer */
   --control-active:#26262B;         /* the same while pressed */
@@ -2586,14 +2587,20 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
    240, 8, two lines kept for the caption (40) even when it uses one. Two to a row, 32 apart; 40 between rows; 16 from
    the label of the section to the first row; 56 from the last row to the next label. The same on every page */
 /* REVIEW_6 P-bis: the grid is exactly as wide as the window above it (same edges, the section is the window's width),
-   six blocks of one size in full rows: three columns from 1384 px of grid, two from 720, one below; 32 between
-   columns, 40 between rows; every row as tall as the tallest block. A block fills its column: the drawing 2 : 1 at
-   width 100%, title and caption as wide as the drawing */
+   six blocks of one size in full rows: three columns from 1384 px of grid, two from 720, one below; every row as tall
+   as the tallest block. A block fills its column: the drawing 2 : 1 at width 100%, title and caption as wide as the
+   drawing. PLATES (2026-12-15, Federico: «box molto molto leggeri, solo riempimento, no contorni»): every block is a
+   plate of --fig-fill, opaque (the mesh of the background never shows behind a drawing), no border, no shadow, the
+   radius of the panes (r-lg); 12 px between plates across and down, so the outer edges of the plates are the edges of
+   the window; inside, 12 px to the title, 12 at the sides, 14 under the caption (replaces 32 and 40, and «no fill»).
+   ONE HEIGHT on every page at a given width: a title of one line (20), 8, the body at 2 : 1 whatever it holds (a
+   drawing, equations, a table, a picture), 8, the caption in exactly two lines (40, also when it has one; page_qc
+   refuses a third from 720 px of grid; a longer caption grows its row, never clipped), so a plate is 12 + 20 + 8 + w / 2 + 8 + 40 + 14 = 102 + w / 2, w the width of its drawing */
 .rp .figs{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  column-gap:32px;
-  row-gap:40px;
+  column-gap:12px;
+  row-gap:12px;
   grid-auto-rows:1fr;
   align-items:stretch;
   margin-top:16px;
@@ -2607,10 +2614,14 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
 }
 .rp .fig{
   display:grid;
-  grid-template-rows:auto auto 1fr;   /* title row, drawing, caption (the caption takes what is left) */
+  grid-template-rows:auto auto auto;   /* title row, body, caption: all three of fixed height */
+  align-content:start;
   row-gap:0;
   min-width:0;
   margin:0;
+  padding:12px 12px 14px;
+  border-radius:var(--r-lg);
+  background:var(--fig-fill);
 }
 .rp .fig-2{grid-column:auto}  /* the old wide size: one size now (G1); the pages are being regenerated */
 .rp .fig-3{grid-column:1 / -1}  /* only a second window (contract 4.3) */
@@ -2620,6 +2631,11 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
 .fig > .fig-hd{grid-row:1;min-width:0;height:20px;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2)}
 .fig > .fig-b{grid-row:2;min-width:0;margin-top:8px}
 .fig > .fig-c{grid-row:3}
+/* in a plate of the Method grid every body is 2 : 1 and every caption two lines exactly (ONE HEIGHT above) */
+.rp .figs > .fig > .fig-b{aspect-ratio:2 / 1}
+.rp .figs > .fig > .fig-b > svg.fg{height:100%}
+.rp .figs > .fig > .fig-b > img{height:100%;object-fit:contain}
+.rp .figs > .fig > .fig-c{min-height:40px}
 .fig-t{
   margin:0;
   min-width:0;
