@@ -1697,6 +1697,263 @@ function chipName(c) {
    be pointed at goes unnamed. A part drawn with no alpha (a chip off, a version not chosen)
    is not named. The raycast runs at most every 90 ms, and never while a button is down. */
 (function () {
+  /* THE RAY (2026-12-15: a pointer passing over the cutting guide cost 50 to 120 ms a time, a click up to 280). The
+     part under a point is found here, for the names and for the selection (block 9), and not by the raycaster of
+     the element, which tries every triangle of every mesh the ray crosses, those drawn with no alpha included (six
+     million triangles on the guide). Here only what is drawn is tried, nearest box first, and a mesh whose box
+     starts behind the nearest hit so far is not tried at all. A large rigid mesh is cut, in the idle time after the
+     load, into a grid of cells, each with the box of its own triangles: the ray tries only the triangles of the
+     cells it crosses, nearest first. A mesh that bends (skin, morph targets) is read in its pose of now, once for
+     each pose, and tried whole. The answer is the same mesh the element would find: a face seen from its back is not hit where its material
+     is not drawn from the back. viewer.__ray.hit(x, y, least): client pixels, the least alpha a mesh needs to
+     count; { object, distance } or null. */
+  var RAY_MIN = 4096;                                   /* triangles: a smaller mesh is tried whole */
+  var ACCEL = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function sceneOf(viewer) {
+    for (var o = viewer; o; o = Object.getPrototypeOf(o)) {
+      var s = Object.getOwnPropertySymbols(o);
+      for (var i = 0; i < s.length; i++) if (s[i].description === 'scene') return viewer[s[i]];
+    }
+    return null;
+  }
+  function rayIdle(fn) {
+    if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 2000 });
+    else window.setTimeout(fn, 50);
+  }
+  function rigid(o) {
+    var g = o.geometry, p = g && g.attributes && g.attributes.position;
+    return !!p && !p.isInterleavedBufferAttribute && p.array instanceof Float32Array && p.itemSize === 3 &&
+      !o.isSkinnedMesh && !o.isInstancedMesh && !(g.morphAttributes && g.morphAttributes.position && g.morphAttributes.position.length);
+  }
+  function triCount(g) { return Math.floor((g.index ? g.index.count : g.attributes.position.count) / 3); }
+  /* drawn: visible up its chain, its material neither off nor clearer than least, not scaled to nothing */
+  function drawn(o, least) {
+    for (var a = o; a; a = a.parent) { if (!a.visible) return false; }
+    var m = o.material;
+    if (!m || Array.isArray(m) || m.visible === false || m.colorWrite === false) return false;
+    if (m.transparent && m.opacity < least) return false;
+    return Math.abs(o.matrixWorld.determinant()) > 1e-20;
+  }
+  /* the ray against a box: where it enters (0 if it starts inside), or Infinity */
+  function slab(b, k, ox, oy, oz, ix, iy, iz) {
+    var t1 = (b[k] - ox) * ix, t2 = (b[k + 3] - ox) * ix;
+    var lo = Math.min(t1, t2), hi = Math.max(t1, t2);
+    t1 = (b[k + 1] - oy) * iy; t2 = (b[k + 4] - oy) * iy;
+    lo = Math.max(lo, Math.min(t1, t2)); hi = Math.min(hi, Math.max(t1, t2));
+    t1 = (b[k + 2] - oz) * iz; t2 = (b[k + 5] - oz) * iz;
+    lo = Math.max(lo, Math.min(t1, t2)); hi = Math.min(hi, Math.max(t1, t2));
+    if (!(hi >= lo) || hi < 0) return Infinity;
+    return lo > 0 ? lo : 0;
+  }
+  /* one triangle, as three.js tries it (Ray.intersectTriangle): the parameter t along the ray, or Infinity */
+  function tri(P, a, b, c, cull, ox, oy, oz, dx, dy, dz) {
+    a *= 3; b *= 3; c *= 3;
+    var ax = P[a], ay = P[a + 1], az = P[a + 2];
+    var e1x = P[b] - ax, e1y = P[b + 1] - ay, e1z = P[b + 2] - az;
+    var e2x = P[c] - ax, e2y = P[c + 1] - ay, e2z = P[c + 2] - az;
+    var nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x;
+    var ddn = dx * nx + dy * ny + dz * nz, sign;
+    if (ddn > 0) { if (cull) return Infinity; sign = 1; }
+    else if (ddn < 0) { sign = -1; ddn = -ddn; }
+    else return Infinity;
+    var qx = ox - ax, qy = oy - ay, qz = oz - az;
+    /* d . (q x e2) */
+    var d1 = sign * (dx * (qy * e2z - qz * e2y) + dy * (qz * e2x - qx * e2z) + dz * (qx * e2y - qy * e2x));
+    if (d1 < 0) return Infinity;
+    /* d . (e1 x q) */
+    var d2 = sign * (dx * (e1y * qz - e1z * qy) + dy * (e1z * qx - e1x * qz) + dz * (e1x * qy - e1y * qx));
+    if (d2 < 0 || d1 + d2 > ddn) return Infinity;
+    var qn = -sign * (qx * nx + qy * ny + qz * nz);
+    if (qn < 0) return Infinity;
+    return qn / ddn;
+  }
+  /* the grid of a geometry, built a slice at a time: step(until) returns the grid when it is done */
+  function builder(g) {
+    var P = g.attributes.position.array, I = g.index ? g.index.array : null, nt = triCount(g);
+    if (!g.boundingBox) g.computeBoundingBox();
+    var bb = g.boundingBox, G = Math.max(2, Math.min(20, Math.round(Math.pow(nt / 48, 1 / 3))));
+    var mx = bb.min.x, my = bb.min.y, mz = bb.min.z;
+    var sx = G / ((bb.max.x - mx) || 1e-9), sy = G / ((bb.max.y - my) || 1e-9), sz = G / ((bb.max.z - mz) || 1e-9);
+    var NC = G * G * G, cellOf = new Uint16Array(nt), count = new Uint32Array(NC), box = new Float32Array(NC * 6);
+    var order = null, start = null, fill = null, stage = 0, k = 0, ver = g.attributes.position.version;
+    for (var c = 0; c < NC; c++) { box[6 * c] = box[6 * c + 1] = box[6 * c + 2] = Infinity; box[6 * c + 3] = box[6 * c + 4] = box[6 * c + 5] = -Infinity; }
+    function cell(v) { return Math.min(G - 1, Math.max(0, Math.floor(v))); }
+    return function (until) {
+      var now = window.performance.now.bind(window.performance);
+      while (true) {
+        if (stage === 0) {
+          for (var n = 0; k < nt && n < 8192; k++, n++) {
+            var a = I ? I[3 * k] : 3 * k, b = I ? I[3 * k + 1] : 3 * k + 1, cc = I ? I[3 * k + 2] : 3 * k + 2;
+            a *= 3; b *= 3; cc *= 3;
+            var id = cell(((P[a] + P[b] + P[cc]) / 3 - mx) * sx) +
+              G * (cell(((P[a + 1] + P[b + 1] + P[cc + 1]) / 3 - my) * sy) + G * cell(((P[a + 2] + P[b + 2] + P[cc + 2]) / 3 - mz) * sz));
+            cellOf[k] = id; count[id]++;
+            var q = 6 * id;
+            for (var j = 0; j < 3; j++) {
+              var v = j === 0 ? a : j === 1 ? b : cc;
+              if (P[v] < box[q]) box[q] = P[v];
+              if (P[v + 1] < box[q + 1]) box[q + 1] = P[v + 1];
+              if (P[v + 2] < box[q + 2]) box[q + 2] = P[v + 2];
+              if (P[v] > box[q + 3]) box[q + 3] = P[v];
+              if (P[v + 1] > box[q + 4]) box[q + 4] = P[v + 1];
+              if (P[v + 2] > box[q + 5]) box[q + 5] = P[v + 2];
+            }
+          }
+          if (k < nt) { if (now() > until) return null; continue; }
+          start = new Uint32Array(NC + 1);
+          for (c = 0; c < NC; c++) start[c + 1] = start[c] + count[c];
+          fill = start.slice(0, NC);
+          order = new Uint32Array(nt);
+          stage = 1; k = 0;
+        } else {
+          for (n = 0; k < nt && n < 32768; k++, n++) order[fill[cellOf[k]]++] = k;
+          if (k < nt) { if (now() > until) return null; continue; }
+          var cells = [];
+          for (c = 0; c < NC; c++) if (count[c]) cells.push(c);
+          return { cells: cells, start: start, order: order, box: box, I: I, P: P, ver: ver };
+        }
+      }
+    };
+  }
+  /* the nearest t (below best) of the ray on a rigid geometry, with its grid if there is one */
+  function nearest(g, A, cull, flip, ox, oy, oz, dx, dy, dz, best) {
+    var P = g.attributes.position.array, I = g.index ? g.index.array : null, t, k, a, b, c;
+    function one(k) {
+      a = I ? I[3 * k] : 3 * k; b = I ? I[3 * k + 1] : 3 * k + 1; c = I ? I[3 * k + 2] : 3 * k + 2;
+      t = flip ? tri(P, c, b, a, cull, ox, oy, oz, dx, dy, dz) : tri(P, a, b, c, cull, ox, oy, oz, dx, dy, dz);
+      if (t < best) best = t;
+    }
+    if (!A) {
+      var nt = triCount(g);
+      for (k = 0; k < nt; k++) one(k);
+      return best;
+    }
+    var ix = 1 / dx, iy = 1 / dy, iz = 1 / dz, hit = [], i;
+    for (i = 0; i < A.cells.length; i++) {
+      var e = slab(A.box, 6 * A.cells[i], ox, oy, oz, ix, iy, iz);
+      if (e < best) hit.push([e, A.cells[i]]);
+    }
+    hit.sort(function (p, q) { return p[0] - q[0]; });
+    for (i = 0; i < hit.length; i++) {
+      if (hit[i][0] >= best) break;
+      for (var j = A.start[hit[i][1]], end = A.start[hit[i][1] + 1]; j < end; j++) one(A.order[j]);
+    }
+    return best;
+  }
+  /* the vertices of a bending mesh in its pose of now, kept until the pose changes (its bones, its morph weights) */
+  var BENT = typeof WeakMap === 'function' ? new WeakMap() : null, VB = null;
+  function bent(o) {
+    var key = 0, i, a;
+    if (o.isSkinnedMesh && o.skeleton && o.skeleton.boneMatrices) { a = o.skeleton.boneMatrices; for (i = 0; i < a.length; i++) key += a[i] * ((i % 97) + 1); }
+    if (o.morphTargetInfluences) { a = o.morphTargetInfluences; for (i = 0; i < a.length; i++) key += a[i] * (i + 1) * 1009; }
+    var c = BENT && BENT.get(o);
+    if (c && c.key === key) return c;
+    var n = o.geometry.attributes.position.count, pos = (c && c.pos.length === 3 * n) ? c.pos : new Float32Array(3 * n);
+    var box = new Float32Array([Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]);
+    if (!VB) VB = new o.position.constructor();
+    for (i = 0; i < n; i++) {
+      o.getVertexPosition(i, VB);
+      pos[3 * i] = VB.x; pos[3 * i + 1] = VB.y; pos[3 * i + 2] = VB.z;
+      if (VB.x < box[0]) box[0] = VB.x; if (VB.y < box[1]) box[1] = VB.y; if (VB.z < box[2]) box[2] = VB.z;
+      if (VB.x > box[3]) box[3] = VB.x; if (VB.y > box[4]) box[4] = VB.y; if (VB.z > box[5]) box[5] = VB.z;
+    }
+    c = { key: key, pos: pos, box: box };
+    if (BENT) BENT.set(o, c);
+    return c;
+  }
+  function bends(o) {
+    var p = o.geometry.attributes.position;
+    return !rigid(o) && typeof o.getVertexPosition === 'function' && !!p && !p.isInterleavedBufferAttribute && !o.isInstancedMesh;
+  }
+  function rayFor(viewer) {
+    var M = null, V = null, O = null, D = null, Lo = null, Ld = null, BB = new Float32Array(6);
+    function hit(x, y, least) {
+      var sc = sceneOf(viewer);
+      if (!sc || !sc._model || typeof sc.getNDC !== 'function') return null;
+      var cam = (typeof sc.getCamera === 'function' && sc.getCamera()) || sc.camera;
+      if (!cam) return null;
+      var n = sc.getNDC(x, y), nx = n.x, ny = n.y;
+      if (!V) { V = cam.position.constructor; M = new cam.matrixWorld.constructor(); O = new V(); D = new V(); Lo = new V(); Ld = new V(); }
+      O.setFromMatrixPosition(cam.matrixWorld);
+      D.set(nx, ny, 0.5).unproject(cam).sub(O).normalize();
+      var cands = [];
+      sc._model.traverse(function (o) {
+        if (!o.isMesh || !o.geometry || o.userData.noHit || Object.prototype.hasOwnProperty.call(o, 'raycast')) return;
+        if (!drawn(o, least)) return;
+        var g = o.geometry;
+        if (!g.boundingBox) g.computeBoundingBox();
+        M.copy(o.matrixWorld).invert();
+        Lo.copy(O).applyMatrix4(M);
+        Ld.copy(O).add(D).applyMatrix4(M).sub(Lo);     /* not normalised: t stays the distance in the scene */
+        var b = g.boundingBox, bp = bends(o) ? bent(o) : null;
+        if (bp) BB.set(bp.box);   /* the box of the pose of now, not of the rest pose */
+        else { BB[0] = b.min.x; BB[1] = b.min.y; BB[2] = b.min.z; BB[3] = b.max.x; BB[4] = b.max.y; BB[5] = b.max.z; }
+        var e = slab(BB, 0, Lo.x, Lo.y, Lo.z, 1 / Ld.x, 1 / Ld.y, 1 / Ld.z);
+        if (e < Infinity) cands.push({ o: o, e: e, l: [Lo.x, Lo.y, Lo.z, Ld.x, Ld.y, Ld.z] });
+      });
+      cands.sort(function (p, q) { return p.e - q.e; });
+      var best = Infinity, who = null;
+      for (var i = 0; i < cands.length; i++) {
+        var c = cands[i], o = c.o, t = Infinity;
+        if (c.e >= best) break;
+        if (rigid(o)) {
+          var g = o.geometry, A = ACCEL && ACCEL.get(g);
+          if (A && (A.ver !== g.attributes.position.version || A.I !== (g.index ? g.index.array : null))) { ACCEL.delete(g); A = null; }
+          var side = o.material.side;
+          t = nearest(g, A || null, side !== 2, side === 1, c.l[0], c.l[1], c.l[2], c.l[3], c.l[4], c.l[5], best);
+        } else if (bends(o)) {
+          /* a mesh that bends: its vertices where the skin and the morph targets put them, read once for each pose
+             (three.js would read each one again for every triangle that holds it), then tried as a rigid one */
+          var bp = bent(o).pos;
+          t = nearest({ attributes: { position: { array: bp, count: bp.length / 3 } }, index: o.geometry.index },
+            null, o.material.side !== 2, o.material.side === 1, c.l[0], c.l[1], c.l[2], c.l[3], c.l[4], c.l[5], best);
+        } else {
+          /* anything else: the element's raycaster, on that mesh alone */
+          try {
+            n = sc.getNDC(x, y);
+            var h = sc.hitFromPoint(n, o);
+            if (h) t = h.distance;
+          } catch (err) { t = Infinity; }
+        }
+        if (t < best) { best = t; who = o; }
+      }
+      return who ? { object: who, distance: best } : null;
+    }
+    /* the grids, in the idle time after the load: what is drawn first, a slice of 6 ms at most at a time */
+    var runs = 0;
+    function prepare() {
+      var sc = sceneOf(viewer), me = ++runs;
+      if (!sc || !sc._model || !ACCEL) return;
+      var todo = [], seen = typeof Set === 'function' ? new Set() : null;
+      sc._model.traverse(function (o) {
+        if (!o.isMesh || !rigid(o) || triCount(o.geometry) < RAY_MIN || ACCEL.get(o.geometry)) return;
+        if (seen) { if (seen.has(o.geometry)) return; seen.add(o.geometry); }
+        todo.push([drawn(o, 0.02) ? 0 : 1, o.geometry]);
+      });
+      todo.sort(function (p, q) { return p[0] - q[0]; });
+      var step = null, g = null;
+      function slice(dl) {
+        if (me !== runs) return;
+        var until = window.performance.now() + Math.min(6, dl && dl.timeRemaining ? Math.max(2, dl.timeRemaining()) : 6);
+        while (window.performance.now() < until) {
+          if (!step) {
+            var nx = todo.shift();
+            if (!nx) { viewer.__rayReady = true; return; }
+            g = nx[1];
+            if (ACCEL.get(g)) continue;
+            step = builder(g);
+          }
+          var A = step(until);
+          if (A) { ACCEL.set(g, A); step = null; }
+        }
+        rayIdle(slice);
+      }
+      rayIdle(slice);
+    }
+    viewer.addEventListener('load', function () { viewer.__rayReady = false; window.setTimeout(function () { rayIdle(prepare); }, 1500); });
+    if (viewer.loaded) window.setTimeout(function () { rayIdle(prepare); }, 1500);
+    return { hit: hit };
+  }
   function matcher(key) {
     if (key.indexOf('*') < 0) return { test: function (n) { return n.indexOf(key) === 0; } };
     return new RegExp('^' + key.split('*').map(function (x) {
@@ -1708,6 +1965,7 @@ function chipName(c) {
     var host = viewer ? viewer.parentNode : null;
     if (!viewer || !host) return;
     var win = (stage.closest && stage.closest('.win')) || stage;
+    if (!viewer.__ray) viewer.__ray = rayFor(viewer);
     function build(data) {
       if (!data) return [];
       if (!Array.isArray(data)) {
@@ -1734,6 +1992,7 @@ function chipName(c) {
       return tail ? tail.charAt(0).toUpperCase() + tail.slice(1) : '';
     }
     function unseen(m) {
+      if (m && m.isMaterial) return !!m.transparent && m.opacity < 0.02;   /* a material of three.js, from block 6's ray */
       try {
         return m.getAlphaMode() === 'BLEND' && m.pbrMetallicRoughness.baseColorFactor[3] < 0.02;
       } catch (e) { return false; }
@@ -1757,7 +2016,9 @@ function chipName(c) {
       timer = 0;
       last = window.performance.now();
       var m = null;
-      if (typeof viewer.materialFromPoint === 'function') {
+      if (viewer.__ray) {
+        try { var h = viewer.__ray.hit(cx, cy, 0.02); m = h ? h.object.material : null; } catch (e) { m = null; }
+      } else if (typeof viewer.materialFromPoint === 'function') {
         try { m = viewer.materialFromPoint(cx, cy); } catch (e) { m = null; }  /* client pixels */
       }
       var n = m && !unseen(m) ? nameOf(m) : '';
@@ -2465,6 +2726,11 @@ function chipName(c) {
       var sc = scene();
       if (!sc || !sc._model || typeof sc.hitFromPoint !== 'function') return null;
       sc._model.updateWorldMatrix(true, true);
+      /* block 6 finds it: only what is drawn, the large meshes through their grids */
+      if (viewer.__ray) {
+        var h = viewer.__ray.hit(x, y, 0.5) || viewer.__ray.hit(x, y, 0.02);
+        return h && h.object && h.object.isMesh ? h.object : null;
+      }
       function pass(least) {
         var off = [], hit = null;
         sc._model.traverse(function (o) {
