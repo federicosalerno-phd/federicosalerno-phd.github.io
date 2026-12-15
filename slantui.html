@@ -506,6 +506,13 @@
     .ui-rp-body .sec-lbl{margin:var(--sp-1) 0 0}
     .ui-rp-body .sec-lbl:first-child{margin-top:0}
     .ui-rp-foot{display:flex;gap:var(--sp-2);padding:var(--sp-3);background:var(--surface-3)}
+    /* the steps of the panel share one place, as tall as the tallest: Back and Next turn the
+       panel itself, nothing under it moves */
+    .ui-rp-steps{display:grid}
+    .ui-rp-steps > .ui-rp-body{grid-area:1 / 1}
+    .ui-rp-steps > .ui-rp-body.is-off{visibility:hidden}
+    .ui-kv-rp{width:100%;padding:0}
+    .ui-rp-note{font-size:var(--fs-sm);line-height:var(--lh);color:var(--text-3)}
 
     /* the dropdown: a list in the page, on surface-3 with the popup's shadow */
     .ui-combo{
@@ -721,6 +728,9 @@
     .ui-tools .ct.is-x:focus-visible,
     .ui-tools .ct.is-x.is-hover{background:var(--err-surface);color:var(--err-text)}
     .ui-tools .ct[aria-pressed="true"].is-hover{background:var(--control-hover);color:var(--accent-text)}
+    .ui-tools .ct[aria-disabled="true"],
+    .ui-tools .ct[aria-disabled="true"]:hover,
+    .ui-tools .ct[aria-disabled="true"].is-hover{background:none;color:var(--text-4);transform:none}
     .ui-sep{flex:none;width:var(--ctsep)}
     .ui-hint{
       flex:1 1 auto;
@@ -825,6 +835,11 @@
     .ui-choice:focus-visible,
     .ui-choice.is-hover{background:var(--control-hover);color:var(--text-1)}
     .ui-choice:not(:disabled):active{background:var(--control-active)}
+    /* the choice that is open: the tinted surface of a selected row */
+    .ui-choice[aria-pressed="true"]{background:var(--accent-surface);color:var(--accent-text)}
+    .ui-choice[aria-pressed="true"]:not(:disabled):hover,
+    .ui-choice[aria-pressed="true"]:focus-visible,
+    .ui-choice[aria-pressed="true"].is-hover{background:var(--accent-surface-hover);color:var(--accent-text)}
     .ui-choice:disabled{background:var(--surface-2);color:var(--text-4);cursor:default}
     .ui-choice:disabled > *{color:var(--text-4)}
     .ui-stcells{
@@ -999,6 +1014,14 @@
       .vdim-l .v-lbl{right:calc(var(--sp-1) + var(--sp-1))}
       .vdim-r .v-lbl{left:calc(var(--sp-1) + var(--sp-1))}
       .ui-screens{grid-template-columns:minmax(0,1fr)}
+      /* on a phone the job's Status and Progress stand right above the panel whose Run starts it,
+         so the figure is on the same screen as the button; the job without a percentage follows */
+      .ui-run{display:flex;flex-direction:column;align-items:stretch;gap:var(--sp-2)}
+      .ui-stage{display:contents}
+      .ui-stage > *{order:-1}
+      .ui-stage > .ui-np,
+      .ui-stage > .ui-np ~ *{order:1}
+      .ui-run > .spc{margin:var(--sp-3) 0}
       .ui-choices{--choice-w:calc(var(--stcell-w) - var(--slot))}
       .rail .clip-range{flex-basis:var(--slot-2)}
     }
@@ -1212,12 +1235,36 @@
     <div class="ui-run gap go" id="run">
       <div class="spc">
         <p class="sec-lbl">Side panel</p>
-        <div class="ui-rp">
+        <div class="ui-rp" id="rp">
           <div class="ui-rp-hd">
-            <p class="ui-rp-title">Run</p>
-            <p class="ui-rp-sub">A slot, a signal, and the two ways of waiting</p>
+            <p class="ui-rp-title" id="rp-title">Run</p>
+            <p class="ui-rp-sub" id="rp-sub">A slot, a signal, and the two ways of waiting</p>
           </div>
-          <div class="ui-rp-body">
+          <div class="ui-rp-steps">
+          <div class="ui-rp-body is-off" data-step="0">
+            <p class="sec-lbl">The five colours of this palette</p>
+            <div class="ui-kv ui-kv-rp">
+              <p><span>Base</span><span id="rp-c0">#0D0D0F</span></p>
+              <p><span>Accent</span><span id="rp-c1">#3FBFB0</span></p>
+              <p><span>Text</span><span id="rp-c2">#E6E6EC</span></p>
+              <p><span>Ok</span><span id="rp-c3">#2F7A46</span></p>
+              <p><span>Err</span><span id="rp-c4">#B0524A</span></p>
+            </div>
+            <p class="ui-rp-note">The other 26 roles are solved from them.</p>
+          </div>
+          <div class="ui-rp-body is-off" data-step="2">
+            <p class="sec-lbl">Start page</p>
+            <div class="ui-kv ui-kv-rp">
+              <p><span>Choices</span><span>4</span></p>
+              <p><span>Status cells</span><span>2</span></p>
+            </div>
+            <p class="sec-lbl">Splash screen</p>
+            <div class="ui-kv ui-kv-rp">
+              <p><span>Ring</span><span>132 px</span></p>
+              <p><span>Bar</span><span>172 px</span></p>
+            </div>
+          </div>
+          <div class="ui-rp-body" data-step="1">
             <p class="sec-lbl">The job</p>
             <div class="ui-row">
               <button type="button" class="ui-btn ui-btn-1 ui-grow" id="run-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6 19 12 7 19.4z"/></svg><span>Run</span></button>
@@ -1231,9 +1278,10 @@
             <label class="ui-toggle" id="tg-snap-l"><input type="checkbox" id="tg-snap" checked><span class="ui-box"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg></span>Snap to the mesh</label>
             <label class="ui-toggle" id="tg-place-l"><input type="checkbox" id="tg-place"><span class="ui-box"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg></span><b>Place points</b><span class="ui-aside">arm this before clicking</span></label>
           </div>
+          </div>
           <div class="ui-rp-foot">
-            <button type="button" class="ui-btn ui-btn-2 ui-btn-sq" data-go="colour" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="14.5 5 7.5 12 14.5 19"/></svg></button>
-            <button type="button" class="ui-btn ui-btn-2 ui-grow" data-go="screens"><span>Screens</span><svg class="r" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9.5 5 16.5 12 9.5 19"/></svg></button>
+            <button type="button" class="ui-btn ui-btn-2 ui-btn-sq" id="rp-back" aria-label="Back to Colour" title="Back to Colour"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="14.5 5 7.5 12 14.5 19"/></svg></button>
+            <button type="button" class="ui-btn ui-btn-2 ui-grow" id="rp-next"><span id="rp-next-l">Screens</span><svg class="r" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9.5 5 16.5 12 9.5 19"/></svg></button>
           </div>
         </div>
       </div>
@@ -1257,7 +1305,7 @@
           <p><span>Ended</span><span id="kv-ended">never</span></p>
           <p><span>Ticks</span><span id="kv-ticks">0</span></p>
         </div>
-        <p class="sec-lbl">No percentage</p>
+        <p class="sec-lbl ui-np">No percentage</p>
         <p class="ui-busy"><span class="ui-spin" aria-hidden="true"></span>Reading the scans</p>
         <div class="ui-track"><div class="ui-fill is-unknown"></div></div>
       </div>
@@ -1327,14 +1375,14 @@
       <div class="spc" id="start-page">
         <p class="sec-lbl">Start page</p>
         <div class="ui-choices">
-          <button type="button" class="ui-choice" data-go="anat"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="6" height="6" rx="1"/><rect x="13.5" y="4.5" width="6" height="6" rx="1"/><rect x="4.5" y="13.5" width="6" height="6" rx="1"/><rect x="13.5" y="13.5" width="6" height="6" rx="1"/></svg><span class="ui-choice-n">Controls</span><span class="ui-choice-l">The band, cut on the stage</span></button>
-          <button type="button" class="ui-choice" data-go="run" data-run="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6 19 12 7 19.4z"/></svg><span class="ui-choice-n">Run</span><span class="ui-choice-l">A slot, a signal, a wait</span></button>
-          <button type="button" class="ui-choice" data-go="audit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><span class="ui-choice-n">Results</span><span class="ui-choice-l">Numbers in rows</span></button>
+          <button type="button" class="ui-choice" data-open="Controls" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="6" height="6" rx="1"/><rect x="13.5" y="4.5" width="6" height="6" rx="1"/><rect x="4.5" y="13.5" width="6" height="6" rx="1"/><rect x="13.5" y="13.5" width="6" height="6" rx="1"/></svg><span class="ui-choice-n">Controls</span><span class="ui-choice-l">The band, cut on the stage</span></button>
+          <button type="button" class="ui-choice" data-open="Run" data-run="1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6 19 12 7 19.4z"/></svg><span class="ui-choice-n">Run</span><span class="ui-choice-l">A slot, a signal, a wait</span></button>
+          <button type="button" class="ui-choice" data-open="Results" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><span class="ui-choice-n">Results</span><span class="ui-choice-l">Numbers in rows</span></button>
           <button type="button" class="ui-choice" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span class="ui-choice-n">Export</span><span class="ui-choice-l">Not in the tour</span></button>
         </div>
         <div class="ui-stcells">
-          <div class="ui-stcell"><span class="ui-sd"></span><span class="ui-stcell-l">File</span><span class="ui-stcell-v">None yet</span></div>
-          <button type="button" class="ui-stcell" id="sc-run" data-go="run"><span class="ui-sd" id="sc-run-dot"></span><span class="ui-stcell-l">Last run</span><span class="ui-stcell-v" id="sc-run-v">Never</span></button>
+          <div class="ui-stcell"><span class="ui-sd" id="sc-open-dot"></span><span class="ui-stcell-l">Screen</span><span class="ui-stcell-v" id="sc-open-v">Start page</span></div>
+          <button type="button" class="ui-stcell" id="sc-run"><span class="ui-sd" id="sc-run-dot"></span><span class="ui-stcell-l">Last run</span><span class="ui-stcell-v" id="sc-run-v">Never</span></button>
         </div>
       </div>
 
@@ -1593,6 +1641,7 @@
       showAudit(p);
       markCells();
       roleRead();
+      rpColours();
     }
     function palNote(slug) {
       var p = PALETTES[slug], el = $('pal-note'), b = document.createElement('b');
@@ -1825,8 +1874,6 @@
       if (done) text($('kv-ended'), 'finished');
       if (cancel) text($('kv-ended'), 'cancelled');
       text($('kv-ticks'), String(ticks || 0));
-      dot($('sc-run-dot'), run ? 'busy' : done ? 'ok' : cancel ? 'warn' : '');
-      text($('sc-run-v'), run ? 'Running' : done ? 'Finished' : cancel ? 'Cancelled' : 'Never');
     }
     var job = { timer: 0, n: 0, total: 0, pct: REST_PCT };
     function jobStart() {
@@ -1862,9 +1909,11 @@
     var combo = $('len'), pop = $('len-pop'), opts = all('.ui-opt', pop), lenIdx = 1, comboOpen = false, comboHi = -1;
     function placePop() {
       var r = combo.getBoundingClientRect();
+      var gap = css(root, '--sp-1'), h = pop.offsetHeight;
       pop.style.left = r.left + 'px';
-      pop.style.top = (r.bottom + css(root, '--sp-1')) + 'px';
       pop.style.width = r.width + 'px';
+      /* the list opens where it fits: under the field, or over it when the screen ends first */
+      pop.style.top = (r.bottom + gap + h > window.innerHeight - gap && r.top - gap - h >= gap ? r.top - gap - h : r.bottom + gap) + 'px';
     }
     function comboShow(open, hi) {
       comboOpen = open;
@@ -1913,6 +1962,9 @@
       text($('tools-zoom'), zoom + ' %');
       ctUndo.setAttribute('aria-disabled', undo.length ? 'false' : 'true');
       ctUndo.title = undo.length ? 'Undo' : 'Nothing to undo';
+      /* as Undo: a tool with nothing to act on says so and does not answer the pointer */
+      ctFit.setAttribute('aria-disabled', zoom === 100 ? 'true' : 'false');
+      ctClear.setAttribute('aria-disabled', zoom === 100 && !undo.length ? 'true' : 'false');
     }
     function zoomTo(z) { if (z !== zoom) { undo.push(zoom); zoom = z; } toolsShow(); }
     function hintOf(c) { return c ? c.title : HINT0; }
@@ -1953,13 +2005,94 @@
       if (!align && r.top >= top && r.bottom <= bottom) return;
       var y = window.pageYOffset + r.top - top;
       if (!align && r.height < room) y -= (room - r.height) / 2;
-      window.scrollTo({ top: Math.max(0, y), behavior: reduce.matches ? 'auto' : 'smooth' });
+      y = Math.max(0, Math.min(y, root.scrollHeight - window.innerHeight));
+      autoY = y;
+      autoLast = window.pageYOffset;
+      autoUntil = performance.now() + 2500;
+      window.scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
     }
-    all('[data-go]').forEach(function (b) {
+    /* the tour's own scrolling lasts a moment after it asks for it; any other scrolling while it
+       plays is the visitor's (the scrollbar sends no pointer event to the page) and stops it */
+    var autoUntil = 0, autoY = -1, autoLast = 0;
+    function visitorScrolled() {
+      var now = performance.now(), y = window.pageYOffset, last = autoLast;
+      autoLast = y;
+      if (now > autoUntil) return true;
+      if (Math.abs(y - autoY) < 2) { autoUntil = now + 150; return false; }   /* arrived */
+      /* on its way the tour only closes in on its target: a step away from it, or past it, is the visitor's */
+      return (y - last) * (autoY - last) < 0 || Math.abs(y - last) > Math.abs(autoY - last) + 1;
+    }
+    /* the tour's scroll ended, arrived or cut short by another scroll: what follows is the visitor's */
+    window.addEventListener('scrollend', function () { if (performance.now() < autoUntil) autoUntil = performance.now() + 50; });
+    /* only the tour moves the page: a control shows what it does where it is pressed (2026-12-15) */
+
+    /* the side panel's own steps: Back and Next turn the panel, its foot names where they go */
+    var RP = [
+      { name: 'Colour', sub: 'Five colours, and every role solved from them' },
+      { name: 'Run', sub: 'A slot, a signal, and the two ways of waiting' },
+      { name: 'Screens', sub: 'The start page and the loading screen' }
+    ];
+    var rpAt = 1, rpBodies = all('.ui-rp-steps > .ui-rp-body');
+    function rpStep(i) {
+      i = clamp(i, 0, RP.length - 1);
+      if (i === rpAt) return;
+      var foc = document.activeElement;
+      rpAt = i;
+      rpBodies.forEach(function (b) { b.classList.toggle('is-off', +b.getAttribute('data-step') !== i); });
+      text($('rp-title'), RP[i].name);
+      text($('rp-sub'), RP[i].sub);
+      var back = $('rp-back'), next = $('rp-next');
+      back.disabled = i === 0;
+      next.disabled = i === RP.length - 1;
+      var bl = i > 0 ? 'Back to ' + RP[i - 1].name : 'Back';
+      back.setAttribute('aria-label', bl); back.title = bl;
+      text($('rp-next-l'), i < RP.length - 1 ? RP[i + 1].name : 'Next');
+      /* the key that was pressed stays in the hand: a foot button that turns off hands the focus to the other one */
+      if (foc && foc.disabled) (foc === back ? next : back).focus();
+    }
+    $('rp-back').addEventListener('click', function () { rpStep(rpAt - 1); });
+    $('rp-next').addEventListener('click', function () { rpStep(rpAt + 1); });
+    function rpColours() {
+      var v = PALETTES[current].v;
+      [0, 11, 7, 18, 20].forEach(function (k, j) { text($('rp-c' + j), v[k]); });
+    }
+
+    /* the start page: a choice opens its screen, here named in the status cell under it; Run
+       starts a job of its own, and the cell beside it counts it */
+    var opens = all('.ui-choice[data-open]'), scJob = { timer: 0, n: 0, total: 0 };
+    function openShow(b) {
+      opens.forEach(function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
+      text($('sc-open-v'), b ? b.getAttribute('data-open') : 'Start page');
+      dot($('sc-open-dot'), b ? 'ok' : '');
+    }
+    function scShow(mode, pct) {
+      dot($('sc-run-dot'), mode === 'run' ? 'busy' : mode === 'done' ? 'ok' : '');
+      text($('sc-run-v'), mode === 'run' ? 'Running, ' + pct + ' %' : mode === 'done' ? 'Finished' : 'Never');
+    }
+    function scStart() {
+      if (scJob.timer) return;
+      scJob.n = 0;
+      scJob.total = Math.round(JOB_S[lenIdx] / TICK);
+      scShow('run', 0);
+      scJob.timer = setInterval(function () {
+        scJob.n++;
+        var p = Math.min(100, Math.round(scJob.n * 100 / scJob.total));
+        if (p < 100) { scShow('run', p); return; }
+        clearInterval(scJob.timer);
+        scJob.timer = 0;
+        scShow('done', 100);
+      }, TICK * 1000);
+    }
+    opens.forEach(function (b) {
       b.addEventListener('click', function () {
-        reveal($(b.getAttribute('data-go')), b.getAttribute('data-go') === 'colour' || b.getAttribute('data-go') === 'screens');
-        if (b.getAttribute('data-run')) jobStart();
+        var on = b.getAttribute('aria-pressed') !== 'true';
+        openShow(on ? b : null);
+        if (on && b.getAttribute('data-run')) scStart();
       });
+    });
+    /* the cell of the last run opens the Run screen, the choice above it */
+    $('sc-run').addEventListener('click', function () {
+      openShow(opens.filter(function (c) { return c.getAttribute('data-run'); })[0]);
     });
 
     /* ---------------------------------------------------------------- 5. the splash screen
@@ -2022,6 +2155,7 @@
       railShow(i);
     }
     window.addEventListener('scroll', function () {
+      if (tour.playing && visitorScrolled()) tourPause(true);
       if (!spyRaf) spyRaf = requestAnimationFrame(spy);
       if (comboOpen) placePop();
     }, { passive: true });
@@ -2067,6 +2201,7 @@
       { name: 'Side panel', step: 2, el: 'run', dur: 6.8,
         run: function (t) {
           var start = 2.75, len = JOB_S[0];
+          rpStep(1);
           sim(combo, 'is-hover', t >= 0.1 && t < 0.5);
           var open = t >= 0.5 && t < 1.4, hi = t < 0.9 ? 1 : 0;
           lenIdx = t >= 1.4 ? 0 : 1;
@@ -2101,7 +2236,8 @@
           var hov = t >= 0.2 && t < 0.75 ? ctIn : t >= 0.9 && t < 1.45 ? ctUndo :
                     t >= 1.6 && t < 2.55 ? ctRoles : t >= 2.7 && t < 3.25 ? ctClear : null;
           cts.forEach(function (c) { sim(c, 'is-hover', c === hov); });
-          zoom = t >= 0.6 && t < 1.3 ? 125 : 100;
+          /* zoomed in until Clear forgets it, so Undo and Clear have something to act on */
+          zoom = t >= 0.6 && t < 3.05 ? 125 : 100;
           undo = zoom === 125 ? [100] : [];
           ctRoles.setAttribute('aria-pressed', t >= 1.9 && t < 2.35 ? 'false' : 'true');
           toolsShow();
@@ -2153,9 +2289,10 @@
       if (i !== tour.idx) {
         tour.idx = i;
         label();
-        if (tour.playing && i >= 0) reveal($(PHASES[i].el));
+        /* playing or dragged, the tour shows the part it has just set; its command stays in the rail */
+        if ((tour.playing || tour.scrub) && i >= 0) reveal($(PHASES[i].el));
       }
-      if (tour.playing && i >= 0) railShow(PHASES[i].step);
+      if ((tour.playing || tour.scrub) && i >= 0) railShow(PHASES[i].step);
       range.value = String(Math.round(t / tour.dur * 1000));
       range.style.setProperty('--p', String(t / tour.dur));
     }
@@ -2187,6 +2324,8 @@
     }
     function tourPause(touch) {
       tour.playing = false;
+      /* a scroll of the tour still on its way stops where it is */
+      if (performance.now() < autoUntil) { autoUntil = 0; window.scrollTo({ top: window.pageYOffset, behavior: 'instant' }); }
       playIcon();
       if (touch) settle();
       spy();
@@ -2195,11 +2334,15 @@
     range.addEventListener('input', function () {
       if (tour.playing) { tour.playing = false; playIcon(); }
       tour.t = parseFloat(range.value) / 1000 * tour.dur;
+      tour.scrub = true;
       render(tour.t);
+      tour.scrub = false;
     });
     function touched(e) {
       var el = e.target;
-      if (el && el.closest && el.closest('.tour')) return;
+      /* the tour's own command: a press of play, a drag or a key on its cursor; any other key stops it */
+      if (el && el.closest && el.closest('.tour') &&
+          (e.type !== 'keydown' || el === range || e.key === 'Enter' || e.key === ' ' || e.key === 'Tab' || e.key === 'Shift')) return;
       tour.touched = true;
       if (tour.playing) tourPause(true);
     }
@@ -2212,6 +2355,7 @@
     toolsShow();
     splashShow(SP_REST);
     palNote(current);
+    rpColours();
     showAudit(PALETTES[current]);
     markCells();
     roleRead();
