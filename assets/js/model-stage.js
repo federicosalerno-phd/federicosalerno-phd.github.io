@@ -5254,7 +5254,8 @@ function chipName(c) {
      the light inside it is computed for a circle: the same width from every side. The apex, the length, the end, the
      target, the switches and the light are the file's. A beam moved by morph targets gets the same at each refit.
      ?cone=off draws the sections of the file. */
-  var CONE = /[?&]cone=on\b/.test(window.location.search);   /* OFF until measured (D, 2026-12-15); then !cone=off */
+  var CONE = !/[?&]cone=off\b/.test(window.location.search);   /* on since 2026-12-15 (approved D); ?cone=off for the shells */
+  var OLD_CONE = false;   /* the first way (outer shell pushed out in the vertex shader): left a hard end and lobes */
   /* the isotropic frame of a section {C, E1, E2} with the outline (hx, hy, r) at b = 1: u along C, e1 and e2 unit
      across it; rho the radius per unit of length along the axis of the circle of the same area; Mi takes P - A to
      (x, y, b) with P - A = x e1 + y e2 + b C */
@@ -5544,7 +5545,7 @@ function chipName(c) {
       /* the cone of revolution (A CONE OF REVOLUTION above): the file's frame and outline are kept for the refits */
       b.fan = info.fan; b.isApexV = info.isApex;
       b.fileShape = [+b.hx.toPrecision(4), +b.hy.toPrecision(4), +b.r.toPrecision(4)];
-      if (CONE) {
+      if (OLD_CONE) {
         var c = coneOf(b, b.A, { C: b.sec.C, E1: b.sec.E1, E2: b.sec.E2, hx: b.hx, hy: b.hy, r: b.r }, function (q) { return P[q]; });
         if (c) { b.cone = c; putCone(geo, b, b.A, c); }
       }
@@ -5659,8 +5660,174 @@ function chipName(c) {
     });
   }
 
+  /* REVOLVE (2026-12-15, D, after the coordinator's criteria: one maximum on the axis, monotone across and along,
+     a soft disc seen head on, nothing past the target). A single beam is drawn by one open cone of revolution, a
+     child of its mesh (the shells of the file are kept but not drawn): apex on the apex of the beam, axis its axis,
+     radius at the end the widest half-width of its section there (a camera field of 43 x 29 degrees becomes a cone of
+     half the long side), length to its target or to the end of its mesh. The light is that of a soft volume: along
+     each line of sight the fragment integrates a density (1 - (rho / r)^2) / r, times an axial weight that goes from
+     1 at the start to 0.8 and then down to nothing exactly at the end over the last 22 %; alpha = A0 (1 - e^-I) /
+     (1 - e^-1), so the line through the axis seen from the side has A0 times the weight, the edge goes to zero
+     smoothly ((1 - x^2)^1.5), and the line along the axis, head on, is the brightest. Both faces are drawn, without
+     depth writes; one fragment per line reports the whole line (where it comes in through the wall, else where it
+     goes out). Frame, target and switch are re-read before each frame. ?cone=on to see it. */
+  var CONE_SEG = 48, CONE_RINGS = 24, CONE_TAIL = 0.78;
+  var CONE_VERT_HEAD = 'varying vec3 vSbU;\nvarying vec4 vSbE;\n';
+  var CONE_VERT_BODY = [
+    'vSbU = position;',
+    '{',
+    '  mat4 sbI = inverse(modelViewMatrix);',
+    '  if (isPerspectiveMatrix(projectionMatrix)) vSbE = vec4((sbI * vec4(0.0, 0.0, 0.0, 1.0)).xyz, 1.0);',
+    '  else vSbE = vec4((sbI * vec4(0.0, 0.0, -1.0, 0.0)).xyz, 0.0);',
+    '}'].join('\n');
+  var CONE_FRAG_HEAD = 'uniform vec4 sbP;\nuniform vec4 sbQ;\nvarying vec3 vSbU;\nvarying vec4 vSbE;\n' + [
+    'float sbW(float z) {',
+    '  if (z <= sbP.z) return 0.0;',
+    '  float a = smoothstep(sbP.z, sbP.z + 0.1 * (1.0 - sbP.z), z);',
+    '  float l = mix(1.0, 0.8, clamp((z - sbP.z) / max(sbP.w - sbP.z, 1e-3), 0.0, 1.0));',
+    '  return a * l * (1.0 - smoothstep(sbP.w, 1.0, z));',
+    '}',
+    'float sbCone() {',
+    /* the line is written from this fragment (s = 0) with a unit direction: from the far eye the terms of the
+       quadratic are a thousand times the cone and in single precision a short line near the rim was lost */
+    '  vec3 Dr = vSbE.w > 0.5 ? vSbU - vSbE.xyz : vSbE.xyz;',
+    '  float sd = max(length(Dr), 1e-20);',
+    '  vec3 D = Dr / sd, O = vSbU;',
+    '  float lo = vSbE.w > 0.5 ? -sd : -1e9, hi = 1e9;',
+    '  if (abs(D.z) < 1e-9) { if (O.z < 0.0 || O.z > 1.0) return 0.0; }',
+    '  else { float s0 = -O.z / D.z, s1 = (1.0 - O.z) / D.z; lo = max(lo, min(s0, s1)); hi = min(hi, max(s0, s1)); }',
+    '  float a = D.x * D.x + D.y * D.y - D.z * D.z, b = 2.0 * (O.x * D.x + O.y * D.y - O.z * D.z), c = O.x * O.x + O.y * O.y - O.z * O.z;',
+    '  float dd = dot(D, D);',
+    '  if (abs(a) < 1e-6 * dd) {',
+    '    if (abs(b) < 1e-9 * dd) return 0.0;',
+    '    float r = -c / b;',
+    '    if (b > 0.0) hi = min(hi, r); else if (r > lo) { lo = r; }',
+    '  } else {',
+    '    float q = b * b - 4.0 * a * c;',
+    '    if (q <= 0.0) return 0.0;',
+    '    q = sqrt(q);',
+    /* the two roots without cancellation: t / a and c / t */
+    '    float t = -0.5 * (b + (b >= 0.0 ? q : -q)), r1 = t / a, r2 = abs(t) > 0.0 ? c / t : r1;',
+    '    float m1 = min(r1, r2), m2 = max(r1, r2);',
+    '    if (a > 0.0) { if (m1 > lo) lo = m1; hi = min(hi, m2); }',
+    '    else if (lo < m1) hi = min(hi, m1);',
+    '    else if (m2 > lo) lo = m2;',
+    '  }',
+    '  if (!(hi > lo)) return 0.0;',
+    /* the mesh is closed (wall and a lid on the open end) and every face looks inwards, so a line has exactly one
+       front facing fragment, where it leaves, with the eye outside or inside: that one reports the line. Read from the
+       wall the rasterizer drew, never from the analytic cone, which near the rim disagreed with the facets and left a
+       crescent that no fragment reported */
+    '  if (!gl_FrontFacing) return 0.0;',
+    '  float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));',
+    '  float ds = (hi - lo) / 24.0, I = 0.0;',
+    '  for (int i = 0; i < 24; i++) {',
+    '    vec3 p = O + (lo + (float(i) + jit) * ds) * D;',
+    '    float z = max(p.z, 1e-4), k = 1.0 - dot(p.xy, p.xy) / (z * z);',
+    '    if (k > 0.0) I += k * sbW(p.z) / z;',
+    '  }',
+    '  I *= length(vec3(D.xy * sbP.x, D.z * sbP.y)) * ds / max(sbP.x, 1e-12) * 0.75;',
+    '  return clamp(sbQ.x * sbQ.y * (1.0 - exp(-I)) / (1.0 - exp(-1.0)), 0.0, 1.0);',
+    '}'].join('\n') + '\n';
+  /* the light of a beam is its emissive colour alone: the shading of the wall (front or back, the side of the light)
+     would give the halves of a cone two tones and a rim where the line is reported by the other wall. A value that is
+     not a number (a line along the wall) is dropped, never drawn black */
+  var CONE_FRAG_BODY = '{ float sbA = sbCone(); if (!(sbA > 0.0)) discard; gl_FragColor = vec4(totalEmissiveRadiance, min(sbA, 1.0)); }';
+  function revolveMake(o, b) {
+    var pos = o.geometry.attributes.position;
+    if (!pos) return null;
+    /* the plain BufferAttribute: the class of a quantized position (Int16BufferAttribute...) would cast the floats */
+    var BA = pos.constructor;
+    while (Object.getPrototypeOf(BA) && Object.getPrototypeOf(BA).prototype && Object.getPrototypeOf(BA).prototype.isBufferAttribute) BA = Object.getPrototypeOf(BA);
+    var G = new o.geometry.constructor(), n = (CONE_SEG + 1) * (CONE_RINGS + 1) + 1;
+    var P = new Float32Array(n * 3), N = new Float32Array(n * 3), idx = [];
+    for (var j = 0; j <= CONE_RINGS; j++) {
+      var z = j / CONE_RINGS;
+      for (var i = 0; i <= CONE_SEG; i++) {
+        var ph = 2 * Math.PI * i / CONE_SEG, k = 3 * (j * (CONE_SEG + 1) + i);
+        P[k] = Math.cos(ph) * z; P[k + 1] = Math.sin(ph) * z; P[k + 2] = z;
+        N[k] = Math.cos(ph) * Math.SQRT1_2; N[k + 1] = Math.sin(ph) * Math.SQRT1_2; N[k + 2] = -Math.SQRT1_2;
+        if (j < CONE_RINGS && i < CONE_SEG) {
+          var a0 = j * (CONE_SEG + 1) + i, a1 = a0 + 1, b0 = a0 + CONE_SEG + 1, b1 = b0 + 1;
+          idx.push(a0, b0, a1, a1, b0, b1);
+        }
+      }
+    }
+    /* the lid: a fan on the last ring around a centre vertex, wound like the wall (facing inwards) */
+    var ctr = n - 1, top = CONE_RINGS * (CONE_SEG + 1);
+    P[3 * ctr + 2] = 1; N[3 * ctr + 2] = -1;
+    for (var f = 0; f < CONE_SEG; f++) idx.push(ctr, top + f + 1, top + f);
+    G.setAttribute('position', new BA(P, 3));
+    G.setAttribute('normal', new BA(N, 3));
+    G.setIndex(idx);
+    G.computeBoundingSphere && G.computeBoundingSphere();
+    var src = o.material, m = src.clone();
+    m.onBeforeCompile = function (shader) {
+      shader.uniforms.sbP = m.userData.sbP;
+      shader.uniforms.sbQ = m.userData.sbQ;
+      shader.vertexShader = CONE_VERT_HEAD + shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n' + CONE_VERT_BODY);
+      var hook = shader.fragmentShader.indexOf('#include <opaque_fragment>') >= 0 ? '#include <opaque_fragment>' : '#include <output_fragment>';
+      shader.fragmentShader = CONE_FRAG_HEAD + shader.fragmentShader.replace(hook, hook + '\n' + CONE_FRAG_BODY);
+    };
+    m.customProgramCacheKey = function () { return 'sb-cone-1'; };
+    m.userData = { sbP: { value: null }, sbQ: { value: null } };
+    /* the light is all in the alpha written by the shader: nothing of the file's alpha may discard a fragment first */
+    m.opacity = 1; m.alphaTest = 0; m.alphaHash = false; m.alphaMap = null; m.alphaToCoverage = false;
+    if ('transmission' in m) m.transmission = 0;
+    /* one pass: a transparent double sided material is otherwise drawn twice, back faces then front faces, and in each
+       pass gl_FrontFacing reads true, so both walls of a line reported it */
+    m.transparent = true; m.depthWrite = false; m.side = 2; m.forceSinglePass = true; m.needsUpdate = true;
+    var c = new o.constructor(G, m);
+    c.name = o.name + '_revolved';
+    c.matrixAutoUpdate = false;
+    c.renderOrder = o.renderOrder;
+    c.castShadow = false; c.receiveShadow = false;
+    o.add(c);
+    o.geometry.setDrawRange(0, 0);
+    var op = Math.max(0, Math.min(1, src.opacity || 0));
+    var rc = { o: o, b: b, c: c, m: m, A0: Math.min(0.95, 1 - Math.pow(1 - op, 2 * Math.max(1, b.N || 1))), key: '' };
+    revolveUpdate(rc);
+    return rc;
+  }
+  /* the cone is laid out in the world (a parent scaled unevenly would make its circle an ellipse), then brought into
+     the frame of its mesh */
+  function revolveUpdate(rc) {
+    var b = rc.b, o = rc.o, A = b.cA || b.A, Mi = b.cMi || b.Mi;
+    if (!A || !Mi) return;
+    var M = inv3(Mi);
+    if (!M) return;
+    var e = o.matrixWorld.elements;
+    function dir(v) { return [e[0] * v[0] + e[4] * v[1] + e[8] * v[2], e[1] * v[0] + e[5] * v[1] + e[9] * v[2], e[2] * v[0] + e[6] * v[1] + e[10] * v[2]]; }
+    var det = e[0] * (e[5] * e[10] - e[6] * e[9]) - e[4] * (e[1] * e[10] - e[2] * e[9]) + e[8] * (e[1] * e[6] - e[2] * e[5]);
+    if (!(Math.abs(det) > 1e-18)) return;   /* switched off by a scale of zero: the cone goes with it */
+    var Aw = dir(A); Aw[0] += e[12]; Aw[1] += e[13]; Aw[2] += e[14];
+    var Cw = dir([M[2], M[5], M[8]]), E1 = dir([M[0], M[3], M[6]]), E2 = dir([M[1], M[4], M[7]]);
+    var u = norm(Cw), h = Math.sqrt(dot(Cw, Cw));
+    if (!(h > 0)) return;
+    var p1 = sub(E1, [u[0] * dot(E1, u), u[1] * dot(E1, u), u[2] * dot(E1, u)]);
+    var p2 = sub(E2, [u[0] * dot(E2, u), u[1] * dot(E2, u), u[2] * dot(E2, u)]);
+    var rb = Math.max(b.hx * Math.sqrt(dot(p1, p1)), b.hy * Math.sqrt(dot(p2, p2)));
+    var end = b.endW !== undefined ? b.endW : b.bhi;
+    if (!(end > 0) || !(rb > 0)) return;
+    var L = end * h, R = rb * end;
+    var e1 = norm(cross(u, Math.abs(u[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0])), e2 = cross(u, e1);
+    var M4 = rc.c.matrix.constructor, W = rc.W || (rc.W = new M4()), I = rc.I || (rc.I = new M4());
+    W.set(e1[0] * R, e2[0] * R, u[0] * L, Aw[0],
+          e1[1] * R, e2[1] * R, u[1] * L, Aw[1],
+          e1[2] * R, e2[2] * R, u[2] * L, Aw[2],
+          0, 0, 0, 1);
+    I.copy(o.matrixWorld).invert();
+    rc.c.matrix.multiplyMatrices(I, W);
+    rc.c.matrixWorld.copy(W);
+    var ba = o.geometry.attributes.beamA, on = ba && ba.itemSize === 4 ? ba.array[3] : 1;
+    var t0 = Math.max(0, Math.min(0.9, (b.blo || 0) / end));
+    var U = rc.m.userData;
+    U.sbP.value = { x: R, y: L, z: t0, w: Math.max(t0 + 0.05, CONE_TAIL) };
+    U.sbQ.value = { x: rc.A0, y: on, z: 1, w: 0 };
+  }
+
   Array.prototype.forEach.call(document.querySelectorAll('model-viewer'), function (viewer) {
-    var hooked = null, morphing = [], aimed = [], lit = [], runs = 0;
+    var hooked = null, morphing = [], aimed = [], lit = [], coned = [], runs = 0;
     /* THE SWITCH of a beam (2026-12-15): a clip turns a beam on and off with a scale of zero, a step between two
        frames. Its light comes up over SWITCH s after it is switched on and goes down over the SWITCH s before it is
        switched off, read from the clip at its time now: the same at any speed, paused or dragged, with no tail. */
@@ -5773,6 +5940,11 @@ function chipName(c) {
         var ok = all.every(function (x) { return !!STATE.get(x.geometry); });
         if (ok) patchMaterial(m);
         if (st.morph && !st.shared && morphing.indexOf(o) < 0) morphing.push(o);
+        /* a single beam (not a bundle of rays in one mesh) becomes a cone of revolution (REVOLVE) */
+        if (CONE && !st.shared && st.info.beams.length === 1 && !coned.some(function (x) { return x.o === o; })) {
+          var rc = revolveMake(o, st.info.beams[0]);
+          if (rc) { coned.push(rc); report.meshes.forEach(function (r) { if (r.name === o.name) r.revolved = true; }); }
+        }
         if (!st.shared && !lit.some(function (x) { return x.o === o; })) lit.push({ o: o, by: {}, v: 1 });
         var tn = targetName(o);
         if (tn) {
@@ -5812,9 +5984,13 @@ function chipName(c) {
           try { aim(aimed[j]); } catch (e) { /* idem */ }
         }
         if (lit.length) { try { light(); } catch (e) { /* idem */ } }
+        for (var q = 0; q < coned.length; q++) {
+          if (!coned[q].o.parent) continue;
+          try { revolveUpdate(coned[q]); } catch (e) { /* idem */ }
+        }
       };
     }
-    viewer.addEventListener('load', function () { morphing = []; aimed = []; lit = []; window.requestAnimationFrame(arm); });
+    viewer.addEventListener('load', function () { morphing = []; aimed = []; lit = []; coned = []; window.requestAnimationFrame(arm); });
     if (viewer.loaded) arm();
   });
 })();
