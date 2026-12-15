@@ -28,6 +28,10 @@
     15. soft beams: a beam exported as nested shells is drawn as its outer shell with the light
         of all of them computed in the shader, continuous, no rings (2026-12-14); it fades out on
         its end or its target, and comes up and goes down in 150 ms at its switches (2026-12-15).
+    16. warm up: every shader of the scene is compiled in the idle time after the model is
+        drawn, not the first time a part shows in a clip or a try (2026-12-14).
+    17. change of clip: when the clip changes or the pose jumps from rest, the nodes go from the
+        pose shown to the new one in 250 ms; direct commands stay immediate (2026-12-14).
    Markup of a window:
      <div class="win"> .win-bar  .win-tools (filled here)
        <div class="win-stage stage"><div class="mv-split"><model-viewer>..hotspots..</model-viewer>
@@ -5131,5 +5135,360 @@ function chipName(c) {
     }
     viewer.addEventListener('load', function () { morphing = []; aimed = []; lit = []; window.requestAnimationFrame(arm); });
     if (viewer.loaded) arm();
+  });
+})();
+
+/* ---- 16. WARM UP (2026-12-14, Federico: «selezionare una animazione o un'altra l'animazione va a scatti ... tutto
+   perfetto e super fluido»). three.js compiles the shader of a material the first time something drawn with it is
+   in front of the camera, and a scene keeps much of itself out of sight until a clip or a try brings it in (block
+   12 leaves out what is at zero scale or clear): on the artifact the tracking beam came in at 0.8 of the clip with a
+   freeze of 683 ms, a plane of the try with one of 50 ms. Every freeze over 33 ms came with new programs in
+   renderer.info. So once the model has been drawn, its environment is there and blocks 12 and 15 have set up the
+   scene, every material is compiled, once for each kind of mesh that draws with it (plain, skinned, instanced, with
+   morph targets, with vertex colours: each is another program), in the light, the tone mapping and the environment of
+   this scene; where a glass is in the scene, also as the transmission pass draws the opaque ones (into a target:
+   no tone mapping), and the depth material of the contact shadow for a skinned or morphed mesh. Without a long task:
+   a few meshes at a time in the idle time of the page (6 ms at most each), the driver compiling in its own threads
+   (KHR_parallel_shader_compile); when a program is ready, its uniforms are read, as a first draw would, also in idle
+   time. Nothing is drawn or changed. ?warm=off in the address leaves it out (before and after). */
+(function () {
+  'use strict';
+  if (/[?&]warm=off\b/.test(window.location.search)) return;
+  var BUDGET = 6;
+  function sym(el, name) {
+    for (var o = el; o; o = Object.getPrototypeOf(o)) {
+      var s = Object.getOwnPropertySymbols(o);
+      for (var i = 0; i < s.length; i++) if (s[i].description === name) return el[s[i]];
+    }
+    return null;
+  }
+  var idle = window.requestIdleCallback ? function (f) { return window.requestIdleCallback(f, { timeout: 500 }); } :
+    function (f) { return window.setTimeout(function () { var t0 = performance.now(); f({ timeRemaining: function () { return Math.max(0, BUDGET - (performance.now() - t0)); }, didTimeout: false }); }, 30); };
+  /* what makes another program of the same material */
+  function kind(o) {
+    var g = o.geometry, a = (g && g.attributes) || {}, ma = (g && g.morphAttributes) || {};
+    return (o.isSkinnedMesh ? 's' : '') + (o.isInstancedMesh ? 'i' + (o.instanceColor ? 'c' : '') : '') +
+      (o.isPoints ? 'p' : '') + (o.isLine ? 'l' : '') + (o.isLineSegments ? 'g' : '') +
+      (ma.position ? 'm' + ma.position.length : '') + (ma.normal ? 'n' : '') + (ma.color ? 'k' : '') +
+      (a.color ? 'C' + a.color.itemSize : '') + (a.tangent ? 'T' : '') + (a.uv1 ? 'U' : '') + (a.uv2 ? 'V' : '');
+  }
+  function mats(o) { return Array.isArray(o.material) ? o.material : [o.material]; }
+  Array.prototype.forEach.call(document.querySelectorAll('model-viewer'), function (viewer) {
+    var run = 0;
+    function start() {
+      var me = ++run, tries = 0;
+      function go() {
+        if (me !== run) return;
+        var sc = sym(viewer, 'scene'), rr = sym(viewer, 'renderer'), gl = rr && rr.threeRenderer;
+        if (!sc || !gl || typeof sc.traverse !== 'function' || typeof gl.compileAsync !== 'function' || !gl.properties) return;
+        var cam = sc.camera || (typeof sc.getCamera === 'function' ? sc.getCamera() : null);
+        /* the environment is part of a program, and so are the beams of block 15: wait for them (10 s at most) */
+        var beams = viewer.__softBeams;
+        if (!cam || ((!sc.environment || (beams && beams.done === false)) && tries++ < 50)) { window.setTimeout(go, 200); return; }
+        var t0 = performance.now(), byMat = new Map(), reps = [], shadowReps = [], shadowKinds = {}, glass = false;
+        sc.traverse(function (o) {
+          if (!o.material || !(o.isMesh || o.isLine || o.isPoints)) return;
+          var k = kind(o), fresh = false;
+          mats(o).forEach(function (m) {
+            if (!m) return;
+            if (m.transmission > 0) glass = true;
+            var seen = byMat.get(m);
+            if (!seen) { seen = {}; byMat.set(m, seen); }
+            if (!seen[k]) { seen[k] = 1; fresh = true; }
+          });
+          if (fresh) reps.push(o);
+          /* the contact shadow draws every mesh with one depth material: its programs differ by skin and morphs */
+          var sk = (o.isSkinnedMesh ? 's' : '') + (o.isInstancedMesh ? 'i' : '') +
+            (o.geometry && o.geometry.morphAttributes && o.geometry.morphAttributes.position ? 'm' + o.geometry.morphAttributes.position.length : '');
+          if (o.isMesh && sk && !shadowKinds[sk]) { shadowKinds[sk] = 1; shadowReps.push(o); }
+        });
+        var shadow = sc.shadow, depth = shadow && (shadow.depthMaterial || shadow.material);
+        var rtSrc = shadow && shadow.renderTarget && typeof shadow.renderTarget.clone === 'function' ? shadow.renderTarget : null;
+        /* the jobs: [mesh, material to draw it with or null, into a target] */
+        var jobs = [];
+        reps.forEach(function (o) {
+          jobs.push([o, null, false]);
+          if (glass && rtSrc && mats(o).some(function (m) { return m && !m.transparent && !(m.transmission > 0); })) jobs.push([o, null, true]);
+        });
+        if (depth && depth.isMaterial) shadowReps.forEach(function (o) { jobs.push([o, depth, !!rtSrc]); });
+        var rt = null, issued = 0, longest = 0;
+        function compileOne(j) {
+          var o = j[0], kids = o.children, keep = null, vis = o.visible, m0 = o.material, tm = gl.toneMapping, prev = gl.getRenderTarget();
+          if (kids && kids.length) { keep = kids; o.children = []; }
+          o.visible = true;
+          if (j[1]) o.material = j[1];
+          if (sc.toneMapping !== undefined) gl.toneMapping = sc.toneMapping;
+          try {
+            if (j[2]) {
+              if (!rt) { rt = rtSrc.clone(); if (rt.setSize) rt.setSize(1, 1); }
+              gl.setRenderTarget(rt);
+            }
+            gl.compile(o, cam, sc);
+          } catch (e) { /* a mesh that cannot be compiled is left to its render */ } finally {
+            if (j[2]) gl.setRenderTarget(prev);
+            gl.toneMapping = tm;
+            o.material = m0;
+            if (keep) o.children = keep;
+            o.visible = vis;
+          }
+        }
+        function slice(dl) {
+          if (me !== run) return;
+          var s0 = performance.now();
+          while (jobs.length) {
+            var a = performance.now();
+            compileOne(jobs.shift());
+            issued++;
+            longest = Math.max(longest, performance.now() - a);
+            if (performance.now() - s0 > BUDGET * 0.5 || dl.timeRemaining() < 2) break;
+          }
+          if (jobs.length) { idle(slice); return; }
+          if (rt) { rt.dispose(); rt = null; }
+          viewer.__warm = { materials: byMat.size, jobs: issued, glass: glass, shadow: shadowReps.length, ms: Math.round(performance.now() - t0), longest: Math.round(longest * 10) / 10 };
+          ready();
+        }
+        /* a program that is compiled is read once, as its first draw would read it */
+        function ready() {
+          var progs = [];
+          byMat.forEach(function (_, m) {
+            var p = gl.properties.get(m), ps = p && p.programs;
+            if (ps && typeof ps.forEach === 'function') ps.forEach(function (pr) { if (progs.indexOf(pr) < 0) progs.push(pr); });
+          });
+          if (depth) {
+            var pd = gl.properties.get(depth);
+            if (pd && pd.programs) pd.programs.forEach(function (pr) { if (progs.indexOf(pr) < 0) progs.push(pr); });
+          }
+          var polls = 0;
+          function touch(dl) {
+            if (me !== run) return;
+            var left = [], s0 = performance.now(), done = 0;
+            for (var i = 0; i < progs.length; i++) {
+              var pr = progs[i];
+              if (!pr || typeof pr.isReady !== 'function' || typeof pr.getUniforms !== 'function') continue;
+              if (done && (performance.now() - s0 > BUDGET * 0.5 || dl.timeRemaining() < 1)) { left.push(pr); continue; }
+              if (!pr.isReady()) { left.push(pr); continue; }
+              done++;
+              try { pr.getUniforms(); if (pr.getAttributes) pr.getAttributes(); } catch (e) { /* idem */ }
+            }
+            progs = left;
+            if (progs.length && polls++ < 300) window.setTimeout(function () { idle(touch); }, 50);
+            else if (viewer.__warm) { viewer.__warm.ready = Math.round(performance.now() - t0); viewer.__warm.programs = gl.info.programs ? gl.info.programs.length : -1; }
+          }
+          idle(touch);
+        }
+        idle(slice);
+      }
+      /* after the first frame of the model and after blocks 12 and 15 (one frame after the load) */
+      window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { window.requestAnimationFrame(go); }); });
+    }
+    viewer.addEventListener('load', start);
+    if (viewer.loaded) start();
+  });
+})();
+
+/* ---- 17. CHANGE OF CLIP (2026-12-14, Federico: «cambi animazioni ovunque nelle scene fluidissimi»). When the clip
+   of a model changes (the clip of the page, a try, a pose, back again), model-viewer puts every node at once in the
+   pose of the new clip, and a try or the clip itself may put the model at another time in one frame (a choice of a
+   try, play from the end of the clip back to its start): a jump of centimetres. Here, from the frame in which
+   viewer.animationName changes, or in which a node that stood still moves more than JUMP in one frame without a
+   direct command, every node of the scene is drawn from the pose last shown to the pose of now over FADE ms
+   (smoothstep: no step at either end), position and scale linearly, rotation by slerp, morph targets linearly;
+   a node that comes into sight (from a scale of zero) is not faded: it is a switch, not a move. Positions are
+   read in the frame of the model's root, so a move of the camera target is no jump, nor is a label turned to the
+   camera; entering a try or leaving it counts as a change of clip. The fade is laid last, on the pose as every
+   other block would draw it. The pose of the clip is never
+   changed: it is put back after each render, so the clip, the tries and every other block read the true pose. A
+   direct command (the cursor of the clip, a step, a wheel, a field of a try) is drawn at once: no inertia; a
+   motion that goes on (a clip that plays, model-viewer's own crossfade) is not a jump. Off with
+   prefers-reduced-motion. */
+(function () {
+  'use strict';
+  var FADE = 250, JUMP = 0.008;   /* ms; m: a node that moves more than this in one frame from rest has jumped */
+  /* a direct command (the cursor of the clip, a step, a wheel, a field of a try) moves the model at once */
+  var directUntil = 0, DIRECT = 'input[type=range], .clip-range, .try-step, .try-wheel, .try-row, .try input, .try-controls input';
+  function direct() { return now() < directUntil; }
+  ['pointerdown', 'pointermove', 'keydown', 'wheel', 'input'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      if (ev === 'pointermove' && !e.buttons) return;
+      var t = e.target;
+      if (t && t.closest && t.closest(DIRECT)) directUntil = now() + 400;
+    }, { capture: true, passive: true });
+  });
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (/[?&]clipfade=off\b/.test(window.location.search)) return;   /* for the measures: the jumps as they were */
+  function sceneOf(viewer) {
+    for (var o = viewer; o; o = Object.getPrototypeOf(o)) {
+      var s = Object.getOwnPropertySymbols(o);
+      for (var i = 0; i < s.length; i++) if (s[i].description === 'scene') return viewer[s[i]];
+    }
+    return null;
+  }
+  function now() { return window.performance.now(); }
+  Array.prototype.forEach.call(document.querySelectorAll('model-viewer'), function (viewer) {
+    var sc = null, items = [], hooked = null, lastName = null, t0 = -1, blended = false, blendStamp = null;
+    function shown(e) { return Math.min(e[0] * e[0] + e[1] * e[1] + e[2] * e[2], e[4] * e[4] + e[5] * e[5] + e[6] * e[6], e[8] * e[8] + e[9] * e[9] + e[10] * e[10]) > 1e-12; }
+    function arm() {
+      sc = sceneOf(viewer);
+      if (!sc || typeof sc.traverse !== 'function') return;
+      items = []; lastName = null; t0 = -1; blended = false;
+      var clips = [], seen = new Map();
+      function add(list) { if (list) Array.prototype.forEach.call(list, function (c) { if (c && c.tracks && clips.indexOf(c) < 0) clips.push(c); }); }
+      add(sc.animations);
+      if (sc.animationsByName && sc.animationsByName.forEach) sc.animationsByName.forEach(function (c) { add([c]); });
+      clips.forEach(function (c) {
+        c.tracks.forEach(function (tr) {
+          var i = tr.name.lastIndexOf('.');
+          if (i < 1) return;
+          var nn = tr.name.slice(0, i), pr = tr.name.slice(i + 1).replace(/\[.*$/, '');
+          var o = sc.getObjectByName(nn) || sc.getObjectByProperty('uuid', nn);
+          if (!o) return;
+          var it = seen.get(o);
+          if (!it) { it = { o: o, p: 0, q: 0, s: 0, m: 0 }; seen.set(o, it); items.push(it); }
+          if (pr === 'position') it.p = 1;
+          else if (pr === 'quaternion') it.q = 1;
+          else if (pr === 'scale') it.s = 1;
+          else if (pr === 'morphTargetInfluences' && o.morphTargetInfluences && o.morphTargetInfluences.length) it.m = 1;
+        });
+      });
+      /* and every other node: a try may move one itself (the arm of the bench at a chosen angle) */
+      sc.traverse(function (o) {
+        if (o === sc || o === sc.target || seen.has(o) || o.isCamera || o.isLight || !o.parent) return;
+        var it = { o: o, p: 1, q: 1, s: 1, m: 0 };
+        seen.set(o, it); items.push(it);
+      });
+      items.forEach(function (it) {
+        var o = it.o;
+        /* a label turned to the camera (bb--, the block that faces it) is turned at its draw: its rotation is not
+           faded, and what hangs under it moves with the camera, which is no jump */
+        for (var a = o; a && a !== sc; a = a.parent) {
+          if (a.name && a.name.indexOf('bb--') === 0) { if (a === o) it.q = 0; else it.cam = true; break; }
+        }
+        /* shown: the pose last drawn; from: the pose a fade starts at; real: the pose of the clip during a render */
+        if (it.p) { it.Ps = o.position.clone(); it.Pf = o.position.clone(); it.Pr = o.position.clone(); }
+        if (it.q) { it.Qs = o.quaternion.clone(); it.Qf = o.quaternion.clone(); it.Qr = o.quaternion.clone(); }
+        if (it.s) { it.Ss = o.scale.clone(); it.Sf = o.scale.clone(); it.Sr = o.scale.clone(); }
+        if (it.m) { var n = o.morphTargetInfluences.length; it.Ms = new Float32Array(n); it.Mf = new Float32Array(n); it.Mr = new Float32Array(n); }
+        it.has = false; it.W = new Float64Array(3); it.vis = false; it.visF = false; it.mv = 1; it.bl = false;
+      });
+      if (hooked === sc) return;
+      hooked = sc;
+      var after = sc.onAfterRender;
+      install();
+      sc.onAfterRender = function () {
+        if (typeof after === 'function') after.apply(this, arguments);
+        try { post(); } catch (e) { /* idem */ }
+      };
+    }
+    /* after every other hook: a try writes its nodes from the pose of the clip (block 11, the scripts of the
+       pages), so the fade is laid on the pose as it would be drawn, and what it puts back is that pose. A hook set
+       later (a page arms after this block) is wrapped again at the next render; the wrapper left inside passes on */
+    var mine = null;
+    function install() {
+      var before = sc.onBeforeRender;
+      var w = function () {
+        if (typeof before === 'function') before.apply(this, arguments);
+        if (sc.onBeforeRender === w) { try { pre(); } catch (e) { /* a node gone with its model */ } }
+      };
+      sc.onBeforeRender = mine = w;
+    }
+    function zero(v) { return Math.abs(v.x) < 1e-6 || Math.abs(v.y) < 1e-6 || Math.abs(v.z) < 1e-6; }
+    function pre() {
+      var stamp = document.timeline && document.timeline.currentTime !== null ? document.timeline.currentTime : now();
+      if (blended) {
+        if (stamp === blendStamp) return;       /* a second render of the same frame (the contact shadow) */
+        post();                                 /* the pose of the clip back, if no onAfterRender did it */
+      }
+      /* the clip and whether a try holds the model (the class a try puts on the element): entering a try or leaving
+         it is a change of clip even when a step of the try made it */
+      var name = viewer.animationName + (viewer.classList.contains('is-tried') ? '|try' : ''), ready = items.length && items[0].has;
+      /* a jump from rest within one clip (a choice of a try, the view of the clip) that no direct command made */
+      var jump = 0, who = null, i, it, o, k, e;
+      /* positions in the frame of the model's root: a move of the camera target moves the whole model, not its pose */
+      var R = (sc.target || sc).matrixWorld.elements;
+      if (ready && t0 < 0 && !direct()) {
+        var playing = !!(viewer.__clip && viewer.__clip.playing && viewer.__clip.playing()) || viewer.paused === false;
+        /* a node that moves more than JUMP in one frame */
+        for (i = 0; i < items.length; i++) {
+          it = items[i]; e = it.o.matrixWorld.elements;
+          if (it.cam || !it.vis || !it.o.visible || !shown(e)) continue;
+          var dx = e[12] - R[12] - it.W[0], dy = e[13] - R[13] - it.W[1], dz = e[14] - R[14] - it.W[2], d2 = dx * dx + dy * dy + dz * dz;
+          /* a node that moves on its own is not a jump, while a clip plays (a dropped frame is a longer step);
+             once it stops, a step many times its last one is (the clip put back at another time) */
+          if (it.mv > 1e-5 && (playing || d2 < 16 * it.mv * it.mv)) continue;
+          if (d2 > jump) { jump = d2; who = it.o.name; }
+        }
+        jump = Math.sqrt(jump);
+      }
+      if (ready && ((lastName !== null && name !== lastName) || jump > JUMP)) {
+        items.forEach(function (it) {
+          if (it.p) it.Pf.copy(it.Ps);
+          if (it.q) it.Qf.copy(it.Qs);
+          if (it.s) it.Sf.copy(it.Ss);
+          if (it.m) it.Mf.set(it.Ms);
+          it.visF = it.vis;
+        });
+        t0 = now();
+        viewer.__clipFade = (viewer.__clipFade || 0) + 1;    /* for the measures: how many fades, and what made the last */
+        viewer.__clipFadeBy = jump > JUMP ? who : 'clip';
+      }
+      lastName = name;
+      var w = 1;
+      if (t0 >= 0) {
+        var e = (now() - t0) / FADE;
+        if (e >= 1) t0 = -1;
+        else w = e * e * (3 - 2 * e);
+      }
+      if (w < 1) {
+        for (i = 0; i < items.length; i++) {
+          it = items[i]; o = it.o;
+          if (!it.visF) continue;               /* it comes into sight: it is where the clip puts it */
+          it.bl = true;
+          if (it.p) { it.Pr.copy(o.position); o.position.lerpVectors(it.Pf, it.Pr, w); }
+          if (it.q) { it.Qr.copy(o.quaternion); o.quaternion.copy(it.Qf).slerp(it.Qr, w); }
+          if (it.s) { it.Sr.copy(o.scale); if (!zero(it.Sf) && !zero(it.Sr)) o.scale.lerpVectors(it.Sf, it.Sr, w); }
+          if (it.m) { var inf = o.morphTargetInfluences; for (k = 0; k < inf.length; k++) { it.Mr[k] = inf[k]; inf[k] = it.Mf[k] + (inf[k] - it.Mf[k]) * w; } }
+        }
+        sc.updateMatrixWorld(true);
+        blended = true;
+        blendStamp = stamp;
+      }
+      for (i = 0; i < items.length; i++) {
+        it = items[i]; o = it.o; e = o.matrixWorld.elements;
+        var vis = shown(e);
+        /* its move in this frame; a faded frame counts as a move: the fade does not start again from itself */
+        it.mv = it.has && it.vis && vis && w >= 1 ? Math.abs(e[12] - R[12] - it.W[0]) + Math.abs(e[13] - R[13] - it.W[1]) + Math.abs(e[14] - R[14] - it.W[2]) : 1;
+        it.W[0] = e[12] - R[12]; it.W[1] = e[13] - R[13]; it.W[2] = e[14] - R[14]; it.vis = vis;
+        if (it.p) it.Ps.copy(o.position);
+        if (it.q) it.Qs.copy(o.quaternion);
+        if (it.s) it.Ss.copy(o.scale);
+        if (it.m) it.Ms.set(o.morphTargetInfluences);
+        it.has = true;
+      }
+    }
+    /* the pose of the clip back, once the frame is drawn */
+    function post() {
+      if (sc && sc.onBeforeRender !== mine) install();
+      if (!blended) return;
+      blended = false;
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i], o = it.o;
+        if (!it.bl) continue;                   /* only what this frame laid the fade on */
+        it.bl = false;
+        if (it.p) o.position.copy(it.Pr);
+        if (it.q) o.quaternion.copy(it.Qr);
+        if (it.s) o.scale.copy(it.Sr);
+        if (it.m) { var inf = o.morphTargetInfluences; for (var k = 0; k < inf.length; k++) inf[k] = it.Mr[k]; }
+      }
+      sc.updateMatrixWorld(true);
+      /* the element draws only when something changed: the next frame of the fade is asked for */
+      if (t0 >= 0 && typeof sc.queueRender === 'function') sc.queueRender();
+    }
+    /* read in the idle time after the first frame: nothing is faded before anything has been shown */
+    function later() {
+      if (window.requestIdleCallback) window.requestIdleCallback(arm, { timeout: 1000 });
+      else window.setTimeout(arm, 200);
+    }
+    viewer.addEventListener('load', function () { window.requestAnimationFrame(later); });
+    if (viewer.loaded) later();
   });
 })();
