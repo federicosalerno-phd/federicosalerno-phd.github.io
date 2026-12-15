@@ -179,7 +179,11 @@ function chipName(c) {
          empty background they are Reset);
        middle button: turn, always, the CAD habit;
        right button, Shift or Control with the left or the middle: carry (pan);
-       two fingers: carry, by the average of the two.
+       two fingers: zoom by the spread of the two (2026-12-15, Federico: «quando uso da
+         telefono se provo a zoomare non si zooma»), and carry by their middle: the point of
+         the model under the middle of the two stays under it, as in a map. Lifting one
+         finger goes on as a turn under the other, from where it is; putting it back pinches
+         again from there.
      A left drag keeps turning because a trackpad and a phone have no middle button: if the
      left button carried, half the visitors could not turn the piece at all. A click and a
      turn live together on it by distance: under CLICK_SLOP pixels of travel the press was a
@@ -423,6 +427,86 @@ function chipName(c) {
       jump();
     }
 
+    /* the page keeps the pinch off the model: model-viewer turns the touch-action of its input
+       into manipulation whenever disable-zoom is set (which lets the browser zoom the whole page
+       under two fingers, and the pinch above never comes), so the pan-y of the element is put
+       back over it, inside its shadow root, once it exists */
+    function lockTouch() {
+      var root = viewer.shadowRoot;
+      if (!root || root.querySelector('style[data-touch]')) return;
+      var ta = viewer.getAttribute('touch-action') || 'pan-y';
+      if (ta === 'none') return;
+      var style = document.createElement('style');
+      style.setAttribute('data-touch', '');
+      style.textContent = '.userInput{touch-action:' + ta + ' !important}';
+      root.appendChild(style);
+    }
+    lockTouch();
+    if (window.customElements && window.customElements.whenDefined) {
+      window.customElements.whenDefined('model-viewer').then(function () { window.setTimeout(lockTouch, 0); });
+    }
+    viewer.addEventListener('load', lockTouch);
+
+    /* ---- the pinch: the zoom is the one of the stage (viewer.__zoom: the same zoom() as -
+       and +, the same limits), times the spread of the fingers over their spread when the
+       second one landed. The point of the model under the middle of the fingers (its
+       depth read from the model, or the plane of the target over the background) is kept
+       under the middle wherever it goes: in the frame of the camera at the start, with the
+       target moved by a along right and b along up and the camera R - R0 further back,
+           x = (qx - a) K / (qd + R - R0),   y = -(qy - b) K / (qd + R - R0)
+       K being half the height over tan(vertical fov / 2), so a and b come straight from
+       where the middle is now. R follows the radius in percent over sin(fov / 2), as the
+       element resolves it, and the vertical fov the one written times the widening the
+       element applies to a tall canvas, read once at the start. The carry is the pan's
+       own movePan(), rubber band included. */
+    function midOf(a, b) { return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) }; }
+    function beginPinch(ids) {
+      var Z = viewer.__zoom, cam = camera(), fov = ask('getFieldOfView'), h = height();
+      if (!Z || !cam || !(fov > 0) || !(h > 0)) return false;
+      if (!beginPan(undefined, 0, 0)) return false;
+      var m = midOf(fingers[ids[0]], fingers[ids[1]]);
+      var box = viewer.getBoundingClientRect();
+      var z0 = Z.get(), o0 = Z.optics(z0);
+      var tanV0 = Math.tan(fov * Math.PI / 360);
+      drag.ids = ids;
+      drag.z0 = z0;
+      drag.d0 = m.d;
+      drag.cx = box.left + box.width / 2;
+      drag.cy = box.top + box.height / 2;
+      drag.widen = tanV0 / Math.tan(o0.fov * Math.PI / 360);
+      drag.R0 = cam.radius;
+      drag.unit = cam.radius * Math.sin(o0.fov * Math.PI / 360) / o0.shown;
+      var K0 = h / 2 / tanV0, qd = cam.radius;
+      var st = Math.sin(cam.theta), ct = Math.cos(cam.theta), sp = Math.sin(cam.phi), cp = Math.cos(cam.phi);
+      if (typeof viewer.positionAndNormalFromPoint === 'function') {
+        try {
+          var hit = viewer.positionAndNormalFromPoint(m.x, m.y);   /* client pixels: the element subtracts its own box */
+          if (hit && hit.position) {
+            var T = drag.from, v = [sp * st, cp, sp * ct];
+            var C = [T[0] + cam.radius * v[0], T[1] + cam.radius * v[1], T[2] + cam.radius * v[2]];
+            var depth = -((hit.position.x - C[0]) * v[0] + (hit.position.y - C[1]) * v[1] + (hit.position.z - C[2]) * v[2]);
+            if (depth > cam.radius * 0.02) qd = depth;
+          }
+        } catch (e) { /* the plane of the target, then */ }
+      }
+      drag.h = h;
+      drag.qd = qd;
+      drag.qx = (m.x - drag.cx) * qd / K0;
+      drag.qy = -(m.y - drag.cy) * qd / K0;
+      return true;
+    }
+    function movePinch() {
+      var Z = viewer.__zoom, m = midOf(fingers[drag.ids[0]], fingers[drag.ids[1]]);
+      Z.to(drag.z0 * m.d / drag.d0);
+      var o = Z.optics(Z.get());
+      var R = drag.unit * o.shown / Math.sin(o.fov * Math.PI / 360);
+      var K = drag.h / 2 / (drag.widen * Math.tan(o.fov * Math.PI / 360));
+      var qd = drag.qd + R - drag.R0;
+      var a = drag.qx - (m.x - drag.cx) * qd / K;
+      var b = drag.qy + (m.y - drag.cy) * qd / K;
+      movePan(-a / drag.mpp, b / drag.mpp);
+    }
+
     /* ---- the click, and the double */
     function click(x, y, t) {
       var dbl = !!lastClick && t - lastClick.t < DOUBLE_TIME &&
@@ -444,14 +528,12 @@ function chipName(c) {
           pending = { id: id, x: event.clientX, y: event.clientY };
           return;
         }
-        /* a second finger: the turn ends and the two carry the piece together */
+        /* a second finger: the turn ends and the two zoom and carry the piece together */
         press = null;
         pending = null;
         if (ids.length !== 2) return;
         end();
-        if (!beginPan(undefined, 0, 0)) return;
-        drag.ids = ids;
-        ids.forEach(function (k) { fingers[k].x0 = fingers[k].x; fingers[k].y0 = fingers[k].y; });
+        beginPinch(ids);
         return;
       }
       if (event.button === 1 || wantsPan(event)) event.preventDefault();
@@ -484,9 +566,7 @@ function chipName(c) {
       }
       if (drag && drag.ids) {
         var a = fingers[drag.ids[0]], b = fingers[drag.ids[1]];
-        if (drag.ids.indexOf(id) >= 0 && a && b) {
-          movePan((a.x - a.x0 + b.x - b.x0) / 2, (a.y - a.y0 + b.y - b.y0) / 2);
-        }
+        if (drag.ids.indexOf(id) >= 0 && a && b) movePinch();
         event.preventDefault();
         return;
       }
@@ -502,10 +582,12 @@ function chipName(c) {
         var id = event.pointerId;
         if (drag && drag.ids) {
           if (drag.ids.indexOf(id) >= 0) {
-            /* one of the two has lifted: the pan ends, and the finger that stays is inert
-               until it lifts too, or the piece would jump to it */
-            drag.ids.forEach(function (k) { if (k !== id) muted[k] = true; });
+            /* one of the two has lifted: the pinch ends and the finger that stays turns the
+               piece from where it is, so nothing jumps */
+            var stay = drag.ids[0] === id ? drag.ids[1] : drag.ids[0];
             end();
+            var f = fingers[stay];
+            if (f && event.type === 'pointerup' && beginTurn(stay, f.x, f.y)) capture(stay);
           }
         } else if (drag && id === drag.id) {
           end();
@@ -531,7 +613,7 @@ function chipName(c) {
        refused on the touchmove, before the scroll starts. A finger still deciding is left
        alone, so a swipe up or down keeps scrolling the page */
     viewer.addEventListener('touchmove', function (event) {
-      if (drag) event.preventDefault();
+      if (event.cancelable && (drag || event.targetTouches.length >= 2)) event.preventDefault();
     }, { passive: false });
     /* the autoscroll of the browser hangs on the compatibility mouse events of the middle
        button, not on the pointer ones, so those are refused as well */
@@ -663,18 +745,26 @@ function chipName(c) {
 
     /* writes the camera for the current zoomAt: the radius while the dolly still has
        room, the field of view once it has not */
-    function applyView(jump, orbit) {
-      var z = Math.min(zoomAt * lensK, Math.max(magMax, lensK));
+    /* the field of view and the radius in percent written for a zoom z: applyView writes
+       them, and the pinch of two fingers reads them to keep the point between the fingers
+       where it is */
+    function optics(z) {
+      var zz = Math.min(z * lensK, Math.max(magMax, lensK));
       var base = fovBase();
-      var optic = z <= zDolly ? 1 : Math.min(z / zDolly, base / FOV_FLOOR);
-      pct = optic > 1 ? floorPct : homePct / z;
+      var optic = zz <= zDolly ? 1 : Math.min(zz / zDolly, base / FOV_FLOOR);
+      var p = optic > 1 ? floorPct : homePct / zz;
       var fov = base / optic;
-      viewer.setAttribute('field-of-view', (Math.round(fov * 1000) / 1000) + 'deg');
       /* percent is resolved against 1/sin(fov/2), so this keeps the metres constant */
       var shown = (optic > 1
-        ? pct * Math.sin(fov * Math.PI / 360) / Math.sin(base * Math.PI / 360)
-        : pct) * frameK;
-      var written = orbit || (angles() + ' ' + (Math.round(shown * 1000) / 1000) + '%');
+        ? p * Math.sin(fov * Math.PI / 360) / Math.sin(base * Math.PI / 360)
+        : p) * frameK;
+      return { optic: optic, pct: p, fov: Math.round(fov * 1000) / 1000, shown: Math.round(shown * 1000) / 1000 };
+    }
+    function applyView(jump, orbit) {
+      var o = optics(zoomAt), optic = o.optic;
+      pct = o.pct;
+      viewer.setAttribute('field-of-view', o.fov + 'deg');
+      var written = orbit || (angles() + ' ' + o.shown + '%');
       /* the pins of this viewer follow the magnification: the power damps it and the two
          limits keep a number readable when the camera is far and modest when it is close */
       viewer.style.setProperty('--sd-k',
@@ -702,6 +792,13 @@ function chipName(c) {
       applyView(jump);
       return moved;
     }
+    /* the pinch of two fingers (hand() above) zooms through the same zoom(), so it has the
+       same limits as - and + and as Control and the wheel */
+    viewer.__zoom = {
+      get: function () { return zoomAt; },
+      to: function (z) { return zoom(zoomAt / z, true); },
+      optics: optics
+    };
 
     /* ---- CONTROL AND THE WHEEL: ZOOM ---------------------------------------------------
        The wheel alone still does nothing to the model, so the page keeps scrolling under
