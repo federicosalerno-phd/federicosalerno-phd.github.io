@@ -7042,66 +7042,507 @@ function chipName(c) {
   });
 })();
 
-/* ---- 18. LOADING (2026-12-15, Federico: «c'è una barra di caricamento nera in alto che però non si vede: sostituiscila
-   con qualcosa di più visibile»). model-viewer's own bar (a thin dark line at the top of the element) is replaced, in
-   every element of the page, by its slot "progress-bar": a line of 2 px in the accent on the top edge of the stage that
-   follows the true progress of the element (its "progress" event: the model, its light), and a small line in the middle
-   of the stage, «Loading model, 42%», in the type of the site with tabular figures. Both go at once, with no fade,
-   the moment the first frame of the model is drawn (or when the load fails). Nothing shows for an element that has
-   not started (a lazy one) or that loads from the cache in less than SHOW_AFTER ms. */
+/* ---- 18. LOADING (2026-12-15, Federico: «rotellina caricamento pulita gradevole minimale al centro con percentuale»;
+   «graduale e non che parte già dal 70 percento»; then, on the first ring: «deve essere molto più fluido e gradevole
+   il caricamento. Ora fa schifo, è scattoso»; «scritta più centrata orizzontalmente»; «sfondo trasparente»).
+   In every <model-viewer>, its slot "progress-bar" (so model-viewer's own bar is never drawn) holds, in the middle of
+   the stage, a thin ring (--load-d, stroke --load-w with round ends: a track in the controls' fill, an arc in the
+   accent filling clockwise from twelve o'clock) and, --load-gap under it, the per cent in tabular figures, on nothing.
+   It shows only when the model is not drawn LOAD_SHOW ms after the stage came into view; it comes and goes by its
+   opacity alone, in LOAD_FADE ms.
+   ONE MOTION. What the ring shows is not model-viewer's progress (it comes in bursts, then stands still while the
+   shaders compile) but one curve of the time, planned when the ring shows over the time expected until the first frame
+   of the model, times PRUD: a gentle start, a straight run to V_LIN, then slower towards V_CAP but never slower than
+   floorAt() (no plateau at 90); at the time expected it stands at V_AT1. It is played by the compositor (Web Animations of transform
+   alone: two half rings turned in two half clips and a turned round end for the arc; strips of digits stepped for the
+   figures), so it goes on while the main thread is busy. The script never moves what is on the screen: it changes the
+   speed of the curve from a moment LEAD ms ahead (within INC_MAX points a frame, and DINC points a frame of change at
+   a time), and the curve with its new speed is played by a second, hidden copy of the arc and the figures (a layer),
+   identical until that moment; once that copy runs on the compositor the two layers swap, in one frame. A running
+   animation that shows is never changed (changing one, measured 2026-12-15, can paint one frame of an older value).
+   When the first frame of the model is drawn the same way closes it to 100 from where it stands, at the speed it had,
+   in 250 ms + 3 a point (at most 420), landing with no speed; it holds LOAD_HOLD ms and fades.
+   Expected: what this model took last time (localStorage, LOAD_KEY + its address), else its size (a HEAD request) at
+   the speed the browser reports plus the after; while it comes, the bytes left at the speed seen; once it came, the
+   after less the time since. The after (decoding, the shaders, the first frame) is what it took last time, else
+   LOAD_POST_A + LOAD_POST_KB a KB, times how much slower than this site's own computer a fixed little loop runs. */
 (function () {
   'use strict';
-  var SHOW_AFTER = 120;   /* ms: a model that comes faster than this flashes nothing */
-  var P0 = 0.75;          /* the share of model-viewer's progress that comes before the file */
+  var LOAD_SHOW = 250, LOAD_FADE = 120, LOAD_HOLD = 200;
+  var V_LIN = 70, V_CAP = 97, V_AT1 = 85, V_TOP = 99.4;   /* 99.4: the figures (rounded) reach 100 only in the close */
+  /* the least speed on the screen, points a ms: no plateau at 90 (main, 2026-12-16: never less than 1.5 points in a
+     second under 95, 0.5 above); a little over, for the frames the compositor drops */
+  function floorAt(v) { return (v < 95 ? 2.0 : 0.6) / 1000; }
+  var PRUD = 1.3;                    /* the time still expected, times this: better close early from 65 than wait at 92 */
+  var CLOSE_A = 250, CLOSE_B = 3, CLOSE_MAX = 420, CLOSE_DSTEP = 0.45;   /* ms, ms a point, ms; points a frame a frame */
+  var RAMP = 160;                    /* ms of the curve to come up to speed from rest */
+  var FRAME = 1000 / 60;
+  var INC_MAX = 1.3, DINC = 0.12;    /* points a frame, and its change at a time: under 1.7 and 0.3 */
+  var RATE_EVERY = 100, RATE_MIN = 0.15;
+  var LEAD = 250, LEAD_CLOSE = 80;   /* ms ahead a new speed, or the close, starts: the hidden layer is ready by then */
+  var LATE = 0;                      /* the swap is painted (two frames after it is made) before that start, or not made */
+  var E_MIN = 1300, E_MAX = 120000;   /* 1300: the straight run of the curve stays under INC_MAX a frame */
+  var LOAD_P0 = 0.75, LOAD_P1 = 0.94, LOAD_MBPS = 10, LOAD_POST_A = 1000, LOAD_POST_KB = 0.25;   /* fitted on the eight scenes, 2026-12-16 */
+  var LOAD_CPU_REF = 0.7;            /* ms: the little loop on this site's own computer */
+  var LOAD_CPU_EXP = 0.7;            /* a CPU 6 times slower made the scenes 2.6 to 4.9 times slower (the GPU and the decoders are not slowed): 6^0.7 = 3.5 */
+  var LOAD_TAIL = 0.3, LOAD_KEY = 'mv-load:', WAIT_STEADY = 1500, STEADY = 12;
+  var cpu = 0;
+  function speed() {
+    if (cpu) return cpu;
+    var best = 1e9, x = 0;
+    for (var k = 0; k < 4; k++) {   /* the best of four: the first runs before the code is compiled */
+      var t = performance.now();
+      for (var i = 0; i < 40000; i++) x += Math.sqrt(i + x % 7);
+      best = Math.min(best, performance.now() - t);
+    }
+    cpu = Math.max(1, Math.min(8, best / LOAD_CPU_REF)) + (x < 0 ? 1 : 0);
+    speed.raw = best;
+    return cpu;
+  }
+  var CAN = typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function';
+  function mem(src) { try { return JSON.parse(localStorage.getItem(LOAD_KEY + src) || 'null'); } catch (e) { return null; } }
+  function keep(src, o) { try { localStorage.setItem(LOAD_KEY + src, JSON.stringify(o)); } catch (e) { /* private mode */ } }
+  function el(tag, cls, parent, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function smooth(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+  /* the document's clock (the animations' startTime) runs on performance.now(); the timeline's own time is the last
+     frame of the main thread, behind the compositor when the main thread is busy */
+  function now() { return performance.now(); }
+
+  /* the curve, sampled where it crosses every quarter of a point: [ms of the curve, points] */
+  function curve(E) {
+    var A = (V_LIN + (V_CAP - V_LIN) * Math.log((V_CAP - V_LIN) / (V_CAP - V_AT1))) / E;   /* points a ms */
+    var T = [0], V = [0], t = 0, v = 0, next = 0.25, dt = 1;
+    while (v < V_TOP && t < 4 * E_MAX) {
+      var g = v < V_LIN ? 1 : Math.max(0, (V_CAP - v) / (V_CAP - V_LIN));
+      var s = Math.max(floorAt(v), A * g) * (0.04 + 0.96 * smooth((t + dt / 2) / RAMP));
+      var v2 = Math.min(V_TOP, v + s * dt);
+      while (next <= v2 + 1e-9 && next <= V_TOP) {
+        T.push(t + dt * (next - v) / Math.max(1e-12, v2 - v)); V.push(next); next += 0.25;
+      }
+      v = v2; t += dt;
+    }
+    return { T: T, V: V, E: E };
+  }
+  /* a sampled function: value at x, x at a value (both rising), slope */
+  function at(X, Y, x) {
+    if (x <= X[0]) return Y[0];
+    if (x >= X[X.length - 1]) return Y[Y.length - 1];
+    var lo = 0, hi = X.length - 1;
+    while (hi - lo > 1) { var m = (lo + hi) >> 1; if (X[m] <= x) lo = m; else hi = m; }
+    return Y[lo] + (Y[hi] - Y[lo]) * (x - X[lo]) / Math.max(1e-9, X[hi] - X[lo]);
+  }
+  function slope(X, Y, x) { var h = 8; return (at(X, Y, x + h) - at(X, Y, x - h)) / (2 * h); }
+
+  /* the strips: hundreds blank, 1; tens blank, 1-9, then 0 (for 100); units 0-9 (a blank is a no-break space: a plain
+     one would collapse to a line of no height and shift its strip by one figure) */
+  var COLS = [
+    { strip: ['\u00a0', '1'], at: function (pc) { return pc >= 100 ? 1 : 0; } },
+    { strip: ['\u00a0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0'], at: function (pc) { return pc >= 100 ? 10 : Math.floor(pc / 10); } },
+    { strip: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], at: function (pc) { return pc % 10; } }
+  ];
+  /* how many blank columns lead: the group slides by half of them, so the figures shown stay centred */
+  function blanks(pc) { return pc >= 100 ? 0 : pc >= 10 ? 1 : 2; }
+
   function setup(viewer) {
     if (viewer.__mvLoad) return;
-    var box = document.createElement('div'), bar = document.createElement('span'), txt = document.createElement('span');
-    box.className = 'mv-load';
+    var box = el('div', 'mv-load');
     box.setAttribute('slot', 'progress-bar');
     box.setAttribute('aria-hidden', 'true');
     box.hidden = true;
-    bar.className = 'mv-load-bar';
-    txt.className = 'mv-load-t';
-    box.appendChild(bar); box.appendChild(txt);
-    viewer.appendChild(box);
-    /* the words of the poster slot ("3D preview, loading") are for a page without this script: here the line and the
-       per cent say it, and the two would stand on each other */
-    Array.prototype.forEach.call(viewer.querySelectorAll('.mv-poster'), function (p) { p.style.visibility = 'hidden'; });
-    var st = viewer.__mvLoad = { p: 0, t0: 0, done: false, box: box };
-    var shown = -1;
-    function put(p) {
-      if (st.done) return;
-      var pc = Math.max(0, Math.min(99, Math.floor(p * 100)));
-      if (pc === shown) return;
-      shown = pc;
-      bar.style.transform = 'scaleX(' + Math.max(0.01, p).toFixed(3) + ')';
-      txt.textContent = 'Loading model, ' + pc + '%';
+    var ring = el('div', 'mv-load-r', box);
+    el('div', 'mv-load-track', ring);
+    el('i', 'mv-load-end', ring);
+    var txt = el('div', 'mv-load-t', box);
+    /* a layer: right clip, a rotor holding the LEFT half ring (out of sight at 0 deg, the right half full at 180); left
+       clip, a rotor holding the RIGHT half ring, the same from six o'clock; the rotor of the moving round end; and the
+       figures (strips in columns, then the per cent), all in the same place in both layers */
+    function layer() {
+      var L = { arc: el('div', 'mv-load-l', ring) };
+      L.rotR = el('div', 'mv-load-rot', el('div', 'mv-load-h mv-load-hr', L.arc));
+      el('div', 'mv-load-arc', el('div', 'mv-load-half mv-load-hl', L.rotR));
+      L.rotL = el('div', 'mv-load-rot', el('div', 'mv-load-h mv-load-hl', L.arc));
+      el('div', 'mv-load-arc', el('div', 'mv-load-half mv-load-hr', L.rotL));
+      L.rotE = el('div', 'mv-load-rot mv-load-rote', L.arc);
+      el('i', 'mv-load-end', L.rotE);
+      L.grp = el('span', 'mv-load-n', txt);
+      L.strips = COLS.map(function (c) {
+        var s = el('span', 'mv-load-s', el('span', 'mv-load-c', L.grp));
+        c.strip.forEach(function (d) { el('span', '', s, d); });
+        return s;
+      });
+      el('span', 'mv-load-pc', L.grp, '%');
+      L.anims = [];
+      return L;
     }
-    function end() {
-      if (st.done) return;
-      st.done = true;
+    var LY = [layer(), layer()], on = 0;
+    function vis(i) { LY[i].arc.style.opacity = LY[i].grp.style.opacity = '1'; LY[1 - i].arc.style.opacity = LY[1 - i].grp.style.opacity = '0'; on = i; }
+    vis(0);
+    viewer.appendChild(box);
+    /* the words of the poster slot are for a page without this script */
+    Array.prototype.forEach.call(viewer.querySelectorAll('.mv-poster'), function (x) { x.style.visibility = 'hidden'; });
+
+    var st = viewer.__mvLoad = { done: false, box: box, log: /[?&]loadlog\b/.test(location.search) ? [] : null };
+    var src = '', t0 = 0, tDl = 0, tDlEnd = 0, p = 0, pA = 0, kb = 0, seen = false, timer = 0, tick = 0;
+    var leadS = LEAD, c = null, seg = null, plan = null, dw = 0, lh = 0, ink = [], closing = false, fade = null, swap = 0, gen = 0, hold = 0;
+    function reset() {
+      src = viewer.getAttribute('src') || '';
+      t0 = performance.now(); tDl = tDlEnd = 0; p = 0; pA = 0; kb = 0; closing = false;
+      if (!mem(src)) size();
+      st.done = false;
+    }
+    reset();
+    function size() {
+      if (!src || !window.fetch) return;
+      var a = src;
+      fetch(src, { method: 'HEAD' }).then(function (r) {
+        var n = +r.headers.get('content-length');
+        if (a === src && n > 0) kb = n / 1024;
+      }).catch(function () { /* the guess stays */ });
+    }
+    function postGuess() {
+      var last = mem(src);
+      if (last && last.post > 0) return last.post;
+      return (LOAD_POST_A + LOAD_POST_KB * (kb || 4000)) * Math.pow(speed(), LOAD_CPU_EXP);
+    }
+    /* ms still expected until the first frame of the model */
+    function still(t) {
+      var post = postGuess(), last = mem(src), x;
+      if (tDlEnd) { x = t - tDlEnd; return Math.max(post - x, LOAD_TAIL * Math.max(x, post)); }
+      var f = tDl ? (p - pA) / Math.max(1e-6, LOAD_P1 - pA) : 0;
+      if (tDl && f > 0.02) return (t - tDl) * (1 - f) / f + post;
+      var mbps = navigator.connection && navigator.connection.downlink > 0 ? navigator.connection.downlink : LOAD_MBPS;
+      var whole = last && last.whole > 0 ? last.whole : (kb || 4000) * 8 / 1024 / mbps * 1000 + post;
+      x = t - t0;
+      return Math.max(whole - x, LOAD_TAIL * Math.max(whole, x));
+    }
+    function measure() {
+      /* the ring on whole device pixels (the stage may sit at half a pixel): a thin circle drawn between two pixels is
+         blurred, and its axis would be half a pixel off the figures'. By layout, not by a transform: the arc's parts
+         are layers of their own, and a layer moved by a fraction of a pixel is resampled, which blurs it */
+      box.style.left = box.style.top = '';
+      var r0 = ring.getBoundingClientRect(), k = window.devicePixelRatio || 1;
+      var sx = (Math.round(r0.left * k) - r0.left * k) / k, sy = (Math.round(r0.top * k) - r0.top * k) / k;
+      if (sx) box.style.left = sx + 'px';
+      if (sy) box.style.top = sy + 'px';
+      var w = 0, s = LY[0].strips[2];
+      Array.prototype.forEach.call(s.childNodes, function (d) { w = Math.max(w, d.getBoundingClientRect().width); });
+      /* whole pixels, an even width: every step of a strip and the half width the group slides by stay on the pixel
+         grid, so the figures are never drawn between two pixels (blurred) */
+      dw = Math.max(2, 2 * Math.round(w / 2));
+      box.style.setProperty('--load-dw', dw + 'px');
+      lh = Math.round(s.firstChild.getBoundingClientRect().height);
+      box.style.setProperty('--load-lh', lh + 'px');
+      /* the per cent in a box of an even width: the group of figures is then exactly as wide as the ring or a whole
+         even number of pixels off it, so the two boxes sit on the same pixel grid and are snapped alike */
+      var pr = LY[0].grp.lastChild;
+      pr.style.width = '';
+      var pwr = pr.getBoundingClientRect().width, gpw = 2 * Math.ceil(pwr / 2);
+      LY.forEach(function (L) { L.grp.lastChild.style.width = gpw + 'px'; });
+      /* «scritta più centrata»: centred by the ink, not by the boxes. The figures sit in cells and the per cent after
+         them; a 1 has more room on its left than a 4, the % its own side bearings, and the glyphs land on the pixel
+         grid, so the ink of "100%" or "25%" can sit a pixel off the axis. Each value is drawn once, off screen, with
+         the same font, size and sub-pixel start, and its ink is read back: the shift that puts the middle of the ink
+         on the ring's axis, in whole device pixels, goes into the slide of the group */
+      ink = [];
+      var dpr = window.devicePixelRatio || 1, cs = getComputedStyle(txt), g = LY[0].grp;
+      var gw = g.getBoundingClientRect().width, tr = txt.getBoundingClientRect(), rr = ring.getBoundingClientRect();
+      var gl = tr.left + (tr.width - gw) / 2, axis = rr.left + rr.width / 2;
+      var B = Math.floor(gl * dpr) - 4, cw = Math.ceil((gw + 8) * dpr) + 8, chh = Math.ceil(lh * dpr) + 8;
+      var cv = document.createElement('canvas'); cv.width = cw; cv.height = chh;
+      var c = cv.getContext('2d', { willReadFrequently: true });
+      try {
+        c.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + parseFloat(cs.fontSize) * dpr + 'px ' + cs.fontFamily;
+        c.textBaseline = 'middle'; c.fillStyle = '#fff';
+        for (var pc = 0; pc <= 100; pc++) {
+          var str = String(pc), n = str.length, sh = (3 - n) * dw / 2, x0 = gl - sh;
+          c.clearRect(0, 0, cw, chh);
+          for (var j = 0; j < n; j++) {
+            var ch = str.charAt(j), adv = c.measureText(ch).width / dpr;
+            c.fillText(ch, (x0 + (3 - n + j) * dw + (dw - adv) / 2) * dpr - B, chh / 2);
+          }
+          c.fillText('%', (x0 + 3 * dw) * dpr - B, chh / 2);
+          var px = c.getImageData(0, 0, cw, chh).data, col = new Float32Array(cw), top = 0;
+          for (var y = 0; y < chh; y++) for (var x = 0; x < cw; x++) col[x] = Math.max(col[x], px[(y * cw + x) * 4 + 3]);
+          for (x = 0; x < cw; x++) top = Math.max(top, col[x]);
+          var i0 = -1, i1 = -1;
+          for (x = 0; x < cw; x++) if (col[x] > top / 2) { if (i0 < 0) i0 = x; i1 = x; }
+          /* the edges where the ink crosses half its strength, to a fraction of a pixel */
+          var le = i0 > 0 ? i0 - (col[i0] - top / 2) / Math.max(1, col[i0] - col[i0 - 1]) : i0;
+          var ri = i1 + 1 < cw ? i1 + 1 + (col[i1] - top / 2) / Math.max(1, col[i1] - col[i1 + 1]) : i1 + 1;
+          var off = (B + (le + ri) / 2) / dpr - axis;
+          ink.push(i0 >= 0 && isFinite(off) && Math.abs(off) < dw ? Math.round(off * dpr) / dpr : 0);
+        }
+      } catch (e) { ink = []; }
+      if (st.log) st.ink = ink;
+    }
+    function rot(deg) { return 'rotate(' + deg.toFixed(3) + 'deg)'; }
+    /* the plan P (X: times on the document's clock, rising; Y: points) played by layer L */
+    function play(L, P) {
+      L.anims.forEach(function (a) { a.cancel(); });
+      L.anims = [];
+      var X = P.X, Y = P.Y, x0 = X[0], D = Math.max(1, X[X.length - 1] - x0);
+      function go(node, frames) {
+        var a = node.animate(frames, { duration: D, fill: 'both', easing: 'linear' });
+        a.startTime = x0;
+        L.anims.push(a);
+      }
+      var fR = [], fL = [], fE = [], last = -1;
+      X.forEach(function (x, i) {
+        var off = Math.min(1, (x - x0) / D);
+        if (off <= last) return;
+        last = off;
+        var v = Y[i];
+        fR.push({ offset: off, transform: rot(Math.min(v, 50) * 3.6) });
+        fL.push({ offset: off, transform: rot(Math.max(0, v - 50) * 3.6) });
+        fE.push({ offset: off, transform: rot(v * 3.6) });
+      });
+      if (fR.length === 1) { fR.push({ offset: 1, transform: fR[0].transform }); fL.push({ offset: 1, transform: fL[0].transform }); fE.push({ offset: 1, transform: fE[0].transform }); }
+      go(L.rotR, fR); go(L.rotL, fL); go(L.rotE, fE);
+      var k0 = Math.round(Y[0]), k1 = Math.round(Y[Y.length - 1]);
+      /* the figures: the arc's value rounded, a step at the instant the plan crosses each half point where that strip
+         changes (so arc and figures never differ by more than half a point) */
+      function steps(value) {
+        var was = value(k0), fr = [{ offset: 0, transform: was, easing: 'step-end' }];
+        for (var k = k0 + 1; k <= k1; k++) {
+          var y = value(k);
+          if (y === was) continue;
+          var off = Math.min(1, Math.max(0, (at(Y, X, k - 0.5) - x0) / D));
+          if (off <= fr[fr.length - 1].offset) fr[fr.length - 1].transform = y;
+          else fr.push({ offset: off, transform: y, easing: 'step-end' });
+          was = y;
+        }
+        if (fr[fr.length - 1].offset < 1 || fr.length === 1) fr.push({ offset: 1, transform: was });
+        return fr;
+      }
+      COLS.forEach(function (col, i) {
+        go(L.strips[i], steps(function (pc) { return 'translateY(' + (-col.at(pc) * lh) + 'px)'; }));
+      });
+      go(L.grp, steps(function (pc) { return 'translateX(' + (-blanks(pc) * dw / 2 - (ink[pc] || 0)) + 'px)'; }));
+    }
+    /* the plan from the curve c on its clock seg (from the document's time X0 the curve's time is TAU0 + R (x - X0)),
+       with what the plan before showed until X0 */
+    function fromCurve(X0, TAU0, R) {
+      var X = [], Y = [];
+      if (plan) for (var i = 0; i < plan.X.length && plan.X[i] < X0; i++) if (plan.X[i] >= X0 - 2000) { X.push(plan.X[i]); Y.push(plan.Y[i]); }
+      var xp = X0, vp = at(c.T, c.V, TAU0), tp = TAU0;
+      X.push(xp); Y.push(vp);
+      /* at the speed R of the curve, but never under the floor on the screen, whatever R */
+      for (var j = 0; j < c.T.length; j++) if (c.T[j] > TAU0) {
+        xp += Math.min((c.T[j] - tp) / R, (c.V[j] - vp) / floorAt(vp));
+        X.push(xp); Y.push(c.V[j]); tp = c.T[j]; vp = c.V[j];
+      }
+      return { X: X, Y: Y };
+    }
+    /* the new plan on the hidden layer; once it runs on the compositor, the swap (one frame); then the old layer stops */
+    function swapTo(P, then, late) {
+      var g = ++gen, L = LY[1 - on];
+      play(L, P);
+      swap = 1;
+      var ready = L.anims.map(function (a) { return a.ready; });
+      Promise.all(ready).then(function () {
+        requestAnimationFrame(function () { requestAnimationFrame(function () {
+          if (g !== gen) return;
+          /* too late (the main thread was held): past X0 the two layers part, so no swap; the plan that shows goes on */
+          if (now() + 2 * FRAME > P.X0 + LATE) {
+            L.anims.forEach(function (a) { a.cancel(); });
+            L.anims = [];
+            swap = 0;
+            if (st.log) st.log.push(['late', Math.round(performance.now() - t0), Math.round(now() - P.X0)]);
+            if (late) late();
+            return;
+          }
+          var old = LY[on];
+          vis(1 - on);
+          plan = P;
+          if (st.log) st.log.push(['swap', Math.round(performance.now() - t0), Math.round(now() - P.X0)]);
+          requestAnimationFrame(function () { requestAnimationFrame(function () {
+            if (g !== gen) return;
+            old.anims.forEach(function (a) { a.cancel(); });
+            old.anims = [];
+            swap = 0;
+            if (then) then();
+          }); });
+        }); });
+      });
+    }
+    function steer() {
+      if (box.hidden || closing || swap || !seg) return;
+      /* where the curve stands is read from what shows (the floor can put the plan ahead of the curve's clock) */
+      var t = now(), tau = at(c.V, c.T, at(plan.X, plan.Y, t));
+      var s = slope(c.T, c.V, tau);
+      var want = tau < c.E ? (c.E - tau) / Math.max(1, PRUD * still(performance.now())) : 1;
+      if (s > 0) {
+        want = Math.min(want, INC_MAX / (s * FRAME));
+        var dmax = DINC / (s * FRAME);
+        want = seg.r + Math.max(-dmax, Math.min(dmax, (want - seg.r) * 0.5));
+        want = Math.max(want, floorAt(at(c.T, c.V, tau)) / s);
+      }
+      want = Math.max(RATE_MIN, want);
+      if (Math.abs(want - seg.r) < 0.02 * seg.r) return;
+      var X0 = t + leadS, TAU0 = at(c.V, c.T, at(plan.X, plan.Y, X0));
+      var P = fromCurve(X0, TAU0, want), was = seg;
+      P.X0 = X0;
+      seg = { x: X0, tau: TAU0, r: want };
+      if (st.log) st.log.push([Math.round(performance.now() - t0), Math.round(TAU0), +want.toFixed(3)]);
+      /* too late: the main thread is slower than LEAD; the next one starts further ahead */
+      swapTo(P, function () { leadS = Math.max(LEAD, leadS * 0.8); }, function () { seg = was; leadS = Math.min(2000, leadS * 2); });
+    }
+    function opacity(from, to, done) {
+      if (fade) fade.cancel();
+      fade = box.animate([{ opacity: from }, { opacity: to }], { duration: LOAD_FADE, fill: 'forwards', easing: 'linear' });
+      if (done) fade.onfinish = done;
+    }
+    function show() {
+      timer = 0;
+      if (st.done || !box.hidden || !CAN) return;
+      box.hidden = false;
+      st.shown = performance.now() - t0;
+      measure();
+      var E = Math.max(E_MIN, Math.min(E_MAX, PRUD * still(performance.now())));
+      if (st.log) st.cpu = [speed(), speed.raw, Math.round(E)];
+      c = curve(E);
+      var x = now();
+      seg = { x: x, tau: 0, r: 1 }; leadS = LEAD;
+      plan = fromCurve(x, 0, 1);
+      play(LY[on], plan);
+      opacity(0, 1);
+      if (!tick) tick = window.setInterval(steer, RATE_EVERY);
+    }
+    function hide() {
+      if (tick) { window.clearInterval(tick); tick = 0; }
+      if (hold) { window.clearTimeout(hold); hold = 0; }
+      gen++; swap = 0;
+      LY.forEach(function (L) { L.anims.forEach(function (a) { a.cancel(); }); L.anims = []; });
+      plan = null; seg = null; c = null;
+      if (fade) { fade.cancel(); fade = null; }
       box.hidden = true;
     }
-    viewer.addEventListener('progress', function (ev) {
-      var p = ev.detail && typeof ev.detail.totalProgress === 'number' ? ev.detail.totalProgress : 0;
-      st.p = p;
-      if (st.done && p < 1) { st.done = false; st.t0 = 0; shown = -1; }   /* a new source: a new load */
-      if (st.done) return;
-      /* model-viewer counts its other tasks (light, poster) in the total: 0.25 and 0.5 come at once, the file runs
-         from 0.75 (measured 2026-12-15: 0.75 to 0.94 while the bytes come, to 1 once decoded). The bar shows that
-         last quarter, the file, from 0 to 100 */
-      if (!st.t0) st.t0 = performance.now();
-      put(Math.max(0, (p - P0) / (1 - P0)));
-      if (box.hidden && p < 1) {
-        window.setTimeout(function () { if (!st.done && st.p < 1) box.hidden = false; }, SHOW_AFTER);
+    function arm() { if (!timer && !st.done && box.hidden && seen) timer = window.setTimeout(show, LOAD_SHOW); }
+    /* from v0 at s0 points a ms, at the document's time x0, to 100, landing with no speed, in T = 250 ms + 3 ms a point
+       (at most 420): the speed goes straight up from s0 to a peak and straight down to 0, one acceleration for both (the
+       least one that covers the points left), so the step of a frame changes by the same little amount every frame */
+    function closer(x0, v0, s0) {
+      var d = Math.max(0, 100 - v0), T = Math.min(CLOSE_MAX, CLOSE_A + CLOSE_B * d);
+      T = Math.max(T, FRAME * Math.sqrt(4 * d / CLOSE_DSTEP));   /* only from under ~10 %: the change of step stays small */
+      s0 = Math.max(0, s0);
+      var a, tp, vp;
+      if (s0 * T / 2 >= d) {   /* already fast: slowing down alone covers it, in less time */
+        T = Math.max(FRAME, 2 * d / Math.max(1e-9, s0)); a = s0 / T; tp = 0; vp = s0;
+      } else {
+        var lo = s0 / T, hi = 1;
+        for (var it = 0; it < 60; it++) {
+          a = (lo + hi) / 2; tp = (a * T - s0) / (2 * a); vp = (a * T + s0) / 2;
+          if ((s0 + vp) / 2 * tp + vp * (T - tp) / 2 > d) hi = a; else lo = a;
+        }
+        a = (lo + hi) / 2; tp = (a * T - s0) / (2 * a); vp = (a * T + s0) / 2;
       }
+      var ptp = v0 + s0 * tp + a * tp * tp / 2;
+      function pos(t) {
+        if (t <= tp) return v0 + s0 * t + a * t * t / 2;
+        var u = t - tp; return Math.min(100, ptp + vp * u - a * u * u / 2);
+      }
+      var X = [], Y = [];
+      if (plan) for (var i = 0; i < plan.X.length && plan.X[i] < x0; i++) if (plan.X[i] >= x0 - 2000) { X.push(plan.X[i]); Y.push(plan.Y[i]); }
+      for (var k = 0; k <= 120; k++) {
+        X.push(x0 + k / 120 * T);
+        Y.push(k === 120 ? 100 : pos(k / 120 * T));
+      }
+      return { X: X, Y: Y, X0: x0, end: x0 + T };
+    }
+    function end(ok) {
+      if (st.done) return;
+      st.done = true;
+      if (timer) { window.clearTimeout(timer); timer = 0; }
+      var t = performance.now();
+      if (ok && src) {
+        var pp = tDlEnd ? t - tDlEnd : 0;
+        keep(src, { whole: t - t0, post: pp > 0 ? pp : postGuess() });
+      }
+      if (box.hidden) return;
+      if (tick) { window.clearInterval(tick); tick = 0; }
+      closing = true;
+      close();
+    }
+    /* the close, from what shows LEAD_CLOSE ms from now (a swap under way is dropped); again if it came too late */
+    function close(n) {
+      /* each retry starts twice as far ahead: on a slow phone two frames of the main thread can take longer than
+         LEAD_CLOSE, and a close that is always late would never come */
+      n = n || 0;
+      var x0 = now() + Math.min(1000, LEAD_CLOSE * Math.pow(2, n)), v0 = at(plan.X, plan.Y, x0), s0 = slope(plan.X, plan.Y, x0);
+      var P = closer(x0, v0, s0);
+      if (st.log) st.close = [Math.round(performance.now() - t0), +v0.toFixed(2), +s0.toFixed(4), x0];
+      swapTo(P, function () {
+        hold = window.setTimeout(function () {
+          hold = 0;
+          if (st.done) opacity(1, 0, function () { if (st.done) hide(); });
+        }, Math.max(0, P.end - now()) + LOAD_HOLD);
+      }, function () { close(n + 1); });
+    }
+    /* for the tests (?loadlog): the ring stood still at v per cent */
+    if (st.log) {
+      st.force = function (v) {
+        if (box.hidden) { box.hidden = false; measure(); }
+        vis(0);
+        play(LY[0], { X: [0, 1], Y: [v, v] });
+        LY[0].anims.forEach(function (a) { a.pause(); a.currentTime = 0; });
+        if (fade) fade.cancel();
+      };
+    }
+    viewer.addEventListener('progress', function (ev) {
+      var v = ev.detail && typeof ev.detail.totalProgress === 'number' ? ev.detail.totalProgress : 0;
+      if (st.done && v < 1 && (viewer.getAttribute('src') || '') !== src) { hide(); reset(); }   /* a new source: a new load */
+      p = Math.max(p, v);
+      var t = performance.now();
+      if (!tDl && p >= LOAD_P0) { tDl = t; pA = p; }
+      if (!tDlEnd && p >= LOAD_P1) tDlEnd = t;
+      arm();
     });
-    /* the first frame: model-viewer fires load when the model is in the scene, and draws it in the next frame */
-    viewer.addEventListener('load', function () { window.requestAnimationFrame(function () { window.requestAnimationFrame(end); }); });
-    viewer.addEventListener('error', end);
-    if (viewer.loaded) end();
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (en) {
+        seen = en.some(function (e) { return e.isIntersecting; });
+        if (seen) arm(); else if (timer) { window.clearTimeout(timer); timer = 0; }
+      }).observe(viewer);
+    } else seen = true;
+    /* the first frame: model-viewer fires load when the model is in the scene and draws it in the next frames; the
+       first of them can hold the GPU for a few hundred ms (its shaders, its textures: measured 2026-12-16, up to 333 ms
+       with no frame painted at all, and a second pause can come a few frames later), so the close waits for STEADY
+       steady frames in a row, about 200 ms (at most WAIT_STEADY ms):
+       begun inside that pause it would be painted half-way, as a jump */
+    viewer.addEventListener('load', function () {
+      var a = performance.now(), last = a, good = 0;
+      (function next() {
+        window.requestAnimationFrame(function () {
+          var n = performance.now();
+          good = n - last < 40 ? good + 1 : 0; last = n;
+          if (good >= STEADY || n - a > WAIT_STEADY) end(true); else next();
+        });
+      })();
+    });
+    viewer.addEventListener('error', function () { end(false); });
+    if (viewer.loaded) st.done = true; else arm();
   }
-  function start() { Array.prototype.forEach.call(document.querySelectorAll('model-viewer'), setup); }
+  /* the Draco decoder: model-viewer asks for it only once the model has come and been read, so it would wait on the
+     critical path (load_fix, 2026-12-15); fetched now, the same request then comes from the browser's cache. A fetch
+     and not a <link rel=preload>, which on a slow line warns that it was not used within seconds of the page's load */
+  function draco() {
+    if (!window.fetch || !window.customElements) return;
+    var MV = window.customElements.get('model-viewer');
+    var a = (MV && MV.dracoDecoderLocation) || 'https://www.gstatic.com/draco/versioned/decoders/1.5.6/';
+    ['draco_wasm_wrapper.js', 'draco_decoder.wasm'].forEach(function (f) {
+      fetch(a + f, { mode: 'cors', credentials: 'same-origin' }).then(function (r) { return r.arrayBuffer(); }).catch(function () { /* it comes later */ });
+    });
+  }
+  function start() {
+    var all = document.querySelectorAll('model-viewer');
+    if (all.length) draco();
+    Array.prototype.forEach.call(all, setup);
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
