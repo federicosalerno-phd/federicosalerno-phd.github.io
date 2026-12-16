@@ -606,7 +606,9 @@
     active = true;
     return true;
   }
+  var again = false;
   function command() {
+    if (!viewer.loaded) { again = true; return; }   /* the syringe moves, the cavity fills when the model is there */
     var d = state();
     /* nothing poured and fill 1 shown: the rest pose in every respect, the try lets the window go */
     if (!(d.poured > 1e-6) && d.k === 1) { leave(); return; }
@@ -689,16 +691,15 @@
     if (list.indexOf(CYCLE) < 0) { if (title) title.hidden = box.hidden = true; return; }
     build();
     title.hidden = box.hidden = false;
-    box.inert = false;
+    if (again) { again = false; command(); }
   }
   viewer.addEventListener('load', function () {
     if (active) { active = false; viewer.__pourMl = null; paint(); }
     window.requestAnimationFrame(function () { arm(120); });
   });
-  /* its place from the start (motore 8, 2026-12-16: no jump of the page at the load): built at once with what the
-     page knows, worked once the model has its clip */
+  /* its place and its controls from the start (motore 8, 2026-12-16: «i regolatori devono comparire subito»): a control moved
+     before the model is there answers at once, and its pose goes to the model when it arrives */
   build();
-  if (!viewer.loaded) box.inert = true;
   if (viewer.loaded) arm(120);
 })();
 </script>

@@ -463,9 +463,8 @@
   reset.setAttribute('aria-label', 'Back to home: Z 50 mm, both joints at 0 degrees');
   reset.addEventListener('click', function () { if (act()) { cur = HOME.slice(); draw(); } });
   box.appendChild(reset);
-  /* its place from the start (motore 8, 2026-12-16: no jump of the page at the load): shown at once with what the
-     page knows, worked once the model is ready */
-  box.inert = true;
+  /* its place and its controls from the start (motore 8, 2026-12-16: «i regolatori devono comparire subito»): a control moved
+     before the model is there answers at once, and its pose goes to the model when it arrives */
   /* under «Try it»: the seven pointers (written by the page), then the three axes */
   col.insertBefore(title, col.querySelector('.ptr'));
   col.appendChild(box);
@@ -497,7 +496,7 @@
   }
   /* any control puts the clip and the Explode at rest first: the arm moves from home as the clip leaves it */
   function act() {
-    if (!sc) return false;
+    if (!sc) { active = true; return true; }   /* before the model: the values move, the pose waits for it */
     if (!active) {
       if (viewer.__explode) viewer.__explode.reset();
       if (viewer.__clip && !viewer.__clip.idle()) viewer.__clip.assemble();
@@ -580,8 +579,8 @@
       };
     }
     title.hidden = box.hidden = false;
-    box.inert = false;
-    show();
+    /* moved before the model was there: the pose is written now */
+    if (active) { active = false; act(); draw(); } else show();
   }
   try { show(); } catch (e) { /* written again at the load */ }
   viewer.addEventListener('load', function () { window.requestAnimationFrame(arm); });
