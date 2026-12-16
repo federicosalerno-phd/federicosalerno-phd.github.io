@@ -371,7 +371,7 @@
   /* ---- the controls: a wheel for the crank, a stepper for the hole, a choice for the direction */
   var title = make('span', 'parts-t', 'Try it');
   var box = make('div', 'try');
-  box.appendChild(make('span', 'try-hint', 'Turn the crank: the lug lifts the pendulum to the hole.'));
+  /* no hint line (board 3): the crank drawn as a crank says what it is, and the column keeps the height of every page */
   function row(name, kind, attrs) {
     box.appendChild(make('span', 'try-n', name));
     var r = make('div', 'try-row'), f = make('input', 'try-v');
@@ -383,13 +383,16 @@
     return f;
   }
   var RED = 4, BIG = 1e6, TURN_MS = 375, HOLE_MS = 375;
-  var crank = row('Crank, turns', 'wheel', { min: String(-BIG), max: String(BIG), step: String(0.1 / RED), 'data-fine': String(0.01 / RED), 'data-digits': '2', value: '0',
+  /* board 3 (2026-12-16, approved by Federico): the crank is drawn as the crank of the bench and turned round its hub,
+     one turn of the hand one turn of the crank, endless both ways; the release hole is a pin in the holes of the
+     protractor's arc (10 to 50 degrees, the figures 10, 30, 50) */
+  var crank = row('Crank', 'crank', { min: String(-BIG), max: String(BIG), step: String(1 / 24), 'data-fine': String(1 / 24), 'data-digits': '2', 'data-unit': 'turns', value: '0', 'data-home': '0',
     'aria-label': 'Crank, in turns, with no end either way: ' + TURNS + ' turns of the crank are one of the lifter' });
   /* no end to go to: Home and End would throw the crank a million turns */
   crank.parentNode.addEventListener('keydown', function (ev) {
     if (ev.key === 'Home' || ev.key === 'End') { ev.preventDefault(); ev.stopImmediatePropagation(); }
   }, true);
-  var hole = row('Release hole', 'step', { min: String(D.holes[0]), max: String(D.holes[D.holes.length - 1]), step: String(D.holes[1] - D.holes[0]),
+  var hole = row('Release hole', 'holes', { 'data-labels': '10,30,50', 'data-home': String(D.ref), min: String(D.holes[0]), max: String(D.holes[D.holes.length - 1]), step: String(D.holes[1] - D.holes[0]),
     value: String(D.ref), 'data-unit': '°', 'data-digits': '0', 'aria-label': 'Release hole of the protractor, in degrees, one of ' + D.holes.join(', ') });
   box.appendChild(make('span', 'try-n', 'Direction'));
   var dirs = make('ul', 'surf');
