@@ -514,8 +514,9 @@
       if (viewer.__explode) viewer.__explode.reset();
       if (viewer.__clip && !viewer.__clip.idle()) viewer.__clip.assemble();
       active = true;
-      /* coming from the clip or the Explode, the element takes the rest pose in over a few frames */
-      settleUntil = need ? window.performance.now() + 800 : 0;
+      /* coming from the clip or the Explode, the element takes the rest pose in the next frame or two: the
+         trial writes over it from then on (2026-12-16: the command answers within 150 ms, it waited 800) */
+      settleUntil = need ? window.performance.now() + 150 : 0;
     }
     return true;
   }
