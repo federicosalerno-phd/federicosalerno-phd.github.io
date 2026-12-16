@@ -288,7 +288,7 @@
   }
   function at(v) { return S0 + (S1 - S0) * (v - A0) / (A1 - A0); }
   function readout() {
-    if (out) out.textContent = 'Area in the photograph × ' + Math.cos(value() * Math.PI / 180).toFixed(2);
+    if (out) out.textContent = 'Photo area × ' + Math.cos(value() * Math.PI / 180).toFixed(2);
   }
   function marks(on) {
     if (on && !viewer.classList.contains('is-apart') && viewer.__hs) viewer.__hs.select(-1);
