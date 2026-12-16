@@ -5041,16 +5041,27 @@ function chipName(c) {
       keys: function (a, ev) {
         var A = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[ev.key];
         if (!A) return false;
+        var busy = kg && kg.busy(), b0 = busy ? kTo : [a.S.x, a.S.y];
         stopBack();
-        var s = ev.shiftKey ? 0.25 : 1, x = A[0] ? A[0] * s : a.S.x, y = A[1] ? A[1] * s : a.S.y, d = Math.hypot(x, y);
+        var s = ev.shiftKey ? 0.25 : 1, x = A[0] ? A[0] * s : b0[0], y = A[1] ? A[1] * s : b0[1], d = Math.hypot(x, y);
         if (d > 1) { x /= d; y /= d; }
-        a.set({ x: x, y: y });
+        if (busy && Math.abs(kTo[0] - x) < 1e-9 && Math.abs(kTo[1] - y) < 1e-9) return true;    /* the key held: on its way */
+        keyGo(a, x, y);
         return true;
       }
     });
     api.el.addEventListener('keyup', function (ev) { if (/^Arrow/.test(ev.key)) letGo(api); });
-    function stopBack() { back = null; if (raf) cancelAnimationFrame(raf); raf = 0; }
+    /* regolatori 5: an arrow takes the knob to the rim in a glide of R.GLIDE (both axes in one step, one pose a frame),
+       never a jump */
+    var kg = null, kFrom = [0, 0], kTo = [0, 0], ku = 1;
+    function keyGo(a, x, y) {
+      kFrom = [a.S.x, a.S.y]; kTo = [x, y]; ku = 0;
+      if (!kg) kg = R.glider(function (u) { ku = u; a.set({ x: kFrom[0] + (kTo[0] - kFrom[0]) * u, y: kFrom[1] + (kTo[1] - kFrom[1]) * u }); }, function () { return ku; });
+      kg.go(1);
+    }
+    function stopBack() { back = null; if (raf) cancelAnimationFrame(raf); raf = 0; if (kg) kg.stop(); }
     function letGo(a) {
+      if (kg) kg.stop();
       if (!a.S.x && !a.S.y) return;
       back = { x: a.S.x, y: a.S.y, t0: performance.now() };
       raf = requestAnimationFrame(function step() {
