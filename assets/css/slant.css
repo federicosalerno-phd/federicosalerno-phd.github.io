@@ -673,6 +673,8 @@ html:has(.viewer[open]){overflow:hidden}
 .ct[aria-pressed="true"]{background:var(--control);color:var(--accent-text)}
 .ct[aria-pressed="true"]:hover{background:var(--control-hover)}
 .ct[aria-disabled="true"]{background:none;color:var(--text-4);cursor:default}
+/* board 3 (2026-12-16): an icon drawn in device pixels by model-stage.js (block 13, toolbar), in place of the SVG */
+.ct-d > .rg-cv{pointer-events:none}
 
 /* the stage: the page's own fill. When something in it has the keyboard focus the ring is
    drawn on a layer above it, since a model's canvas covers anything drawn under it */
@@ -1842,6 +1844,32 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   visibility:hidden;
 }
 .clip-phase > span.is-on{visibility:visible}
+/* board 3 (2026-12-16): the cursor of a clip of a model is a drawn rail (.clip-rail, its canvas painted by block 13,
+   toolbar, of model-stage.js) with the native input on top of it, transparent; its thumb keeps the width of the dot,
+   so the value under the hand is the place of the dot. On a coarse pointer the input is 40 px high, centred on the
+   rail: the drawing does not move, the area a finger can take grows */
+.clip-rail{
+  position:relative;
+  flex:0 1 auto;
+  width:var(--clip-w);
+  min-width:0;
+  height:var(--ct);
+}
+.clip-rail > .rg-cv{position:absolute;left:0;top:0;pointer-events:none}
+.clip-rail > .clip-range{
+  position:absolute;
+  left:0;
+  top:50%;
+  width:100%;
+  transform:translateY(-50%);
+  opacity:0;
+}
+@media (pointer:coarse){
+  .clip-rail > .clip-range{height:max(var(--ct),40px)}
+  /* the areas of a finger that stand out of the toolbar (a button, the cursor: 40 px in a row of 32) above the stage,
+     which comes after it and used to cover their lower part */
+  .win-tools{position:relative;z-index:2}
+}
 .clip-range{
   flex:0 1 var(--clip-w);
   min-width:0;
@@ -1894,7 +1922,8 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   .win-tools:has(.clip-phase) > .ct-set{height:var(--toolbar);align-items:center}
   .win-tools > .clip:has(.clip-phase){flex:1 0 100%;margin-left:0;justify-content:flex-start}
   .clip .clip-phase{flex:none}
-  .clip:has(.clip-phase) .clip-range{flex:1 1 auto}
+  .clip:has(.clip-phase) .clip-range,
+  .clip:has(.clip-phase) .clip-rail{flex:1 1 auto}
 }
 model-viewer.is-apart .hs,
 model-viewer.is-tried .hs,

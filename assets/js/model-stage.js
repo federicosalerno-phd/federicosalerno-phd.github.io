@@ -1568,9 +1568,15 @@ function chipName(c) {
     var play = document.createElement('button');
     play.type = 'button';
     play.className = 'ct clip-play';
+    /* board 3 (2026-12-16): the cursor is drawn on a canvas by the block after the library (13, toolbar); the native
+       input stays on top of it, transparent, as the hand, the keys and the value: its thumb is as wide as the drawn
+       dot, so the value under the finger is the place of the dot */
+    var rail = document.createElement('span');
+    rail.className = 'clip-rail';
     var range = document.createElement('input');
     range.type = 'range';
     range.className = 'clip-range';
+    rail.appendChild(range);
     range.min = '0';
     range.max = String(STEPS);
     range.step = '1';
@@ -1593,7 +1599,7 @@ function chipName(c) {
       set.appendChild(phase);
     }
     set.appendChild(play);
-    set.appendChild(range);
+    set.appendChild(rail);
     /* the switch of the look: only where the clip has a close-up to give up */
     var directed = frames.some(function (row) { return row[1] < 0.999 || (row[5] || 0) > 0; });
     var guided = false, guide = null;
@@ -1636,7 +1642,9 @@ function chipName(c) {
 
     function label() {
       var text = playing ? 'Pause the ' + what : 'Play the ' + what;
-      play.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+      /* drawn (block 13, toolbar): the name of the icon; else the SVG */
+      if (play.__ct) play.setAttribute('data-icon', playing ? 'pause' : 'play');
+      else play.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
       play.setAttribute('aria-label', text);
       play.title = text;
     }
@@ -1729,6 +1737,7 @@ function chipName(c) {
       var p = idle ? 0 : (dur > 0 ? t / dur : 1);
       range.value = String(Math.round(p * STEPS));
       range.style.setProperty('--p', p.toFixed(4));
+      if (range.__paint) range.__paint();
       stage(whole);
       follow();
       if (!whole) viewer.dispatchEvent(new CustomEvent('hs-refresh'));
@@ -1773,6 +1782,30 @@ function chipName(c) {
       t = dur * parseFloat(range.value) / STEPS;
       if (restStart && t <= 1e-3) { if (typeof viewer.__fadePose === 'function') viewer.__fadePose(700); t = 0; idle = true; }
       show();
+    });
+    /* the keys of board 3: an arrow 1 % of the clip (0.1 % with Shift), Page Down and Up the next and the previous
+       stage, Home and End the two ends; the value goes out as the hand's would, by an input event */
+    range.addEventListener('keydown', function (ev) {
+      var v = +range.value, n = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key];
+      if (n) v += n * (ev.shiftKey ? STEPS / 1000 : STEPS / 100);
+      else if ((ev.key === 'PageDown' || ev.key === 'PageUp') && phases.length && dur > 0) {
+        /* the start of the next stage after this instant, or of the last one before it (else the start) */
+        var at = dur * v / STEPS, eps = 0.6 * dur / STEPS, to = ev.key === 'PageDown' ? null : 0;
+        phases.forEach(function (row) {
+          if (ev.key === 'PageDown') { if (to === null && row[0] > at + eps) to = row[0]; }
+          else if (row[0] < at - eps) to = row[0];
+        });
+        if (to === null) to = dur;
+        v = Math.round(to / dur * STEPS);
+      }
+      else if (ev.key === 'Home') v = 0;
+      else if (ev.key === 'End') v = STEPS;
+      else return;
+      ev.preventDefault();
+      v = Math.max(0, Math.min(STEPS, Math.round(v)));
+      if (v === +range.value) return;
+      range.value = String(v);
+      range.dispatchEvent(new Event('input', { bubbles: true }));
     });
     if (guide) {
       guide.addEventListener('click', function () {
@@ -4522,6 +4555,80 @@ function chipName(c) {
   R.MINPX = 2;
   R.quantum = function (fine, gain) { return fine * Math.max(1, Math.ceil(R.MINPX * gain / fine - 1e-9)); };
 
+  /* ======================================================================== ICONS of the toolbar, drawn (board 3)
+     On the 24-unit grid of the site, the glyph a whole number of device px, centred on a whole device px; one stroke
+     of whole device px for all (1 at 100 %, 2 at 200 %), the straight ones on pixel centres; the play a filled
+     triangle whose centre of area is on the centre of the button. */
+  var ICONS = {
+    minus: [['l', 5, 12, 19, 12]],
+    plus: [['l', 5, 12, 19, 12], ['l', 12, 5, 12, 19]],
+    pause: [['l', 8.5, 5.5, 8.5, 18.5], ['l', 15.5, 5.5, 15.5, 18.5]],
+    reset: [['p', 4, 9, 4, 4, 9, 4], ['p', 15, 4, 20, 4, 20, 9], ['p', 20, 15, 20, 20, 15, 20], ['p', 9, 20, 4, 20, 4, 15]],
+    guide: [['p', 4, 9, 4, 4, 9, 4], ['p', 15, 4, 20, 4, 20, 9], ['p', 20, 15, 20, 20, 15, 20], ['p', 9, 20, 4, 20, 4, 15], ['l', 12, 9.2, 12, 14.8], ['l', 9.2, 12, 14.8, 12]],
+    spin: [['a', 12, 12, 8.8, 90, 399.5], ['p', 21.2, 2.6, 21.2, 7.8, 16, 7.8]],
+    proj: [['p', 12, 2.2, 21.2, 7, 21.2, 17, 12, 21.8, 2.8, 17, 2.8, 7, 12, 2.2], ['p', 21.2, 7, 12, 12.4, 2.8, 7], ['l', 12, 12.4, 12, 21.8]],
+    explode: [['l', 12, 9, 12, 3], ['p', 9.6, 5.4, 12, 3, 14.4, 5.4], ['l', 12, 15, 12, 21], ['p', 9.6, 18.6, 12, 21, 14.4, 18.6], ['l', 9, 12, 3, 12], ['p', 5.4, 9.6, 3, 12, 5.4, 14.4], ['l', 15, 12, 21, 12], ['p', 18.6, 9.6, 21, 12, 18.6, 14.4]],
+    play: [['tri']],
+    prev: [['p', 15, 6, 9, 12, 15, 18]],
+    next: [['p', 9, 6, 15, 12, 9, 18]],
+    close: [['l', 6, 6, 18, 18], ['l', 18, 6, 6, 18]]
+  };
+  /* Everything below is laid out in DEVICE pixels, from the middle of the canvas (Wp / 2, Hp / 2): a shape that is
+     symmetric about the middle is snapped on one side and mirrored on the other, so it stays symmetric at 125 and
+     150 % too; a line centred on the middle sits on it when its width has the parity of the box, else half a device
+     pixel off, the least there is. */
+  var TRI_C = 3.31 / 11;   /* the centre of the ink of the stroked play, from its flat side, a part of its width */
+  function cD(x, lwd) { return lwd % 2 ? Math.floor(x) + 0.5 : Math.round(x); }      /* a line centre, device px */
+  R.icon = function (ctx, k, name, w, h, glyph, color, ox, oy) {
+    var Wp = Math.round(w * k), Hp = Math.round(h * k), mx = Wp / 2 + (ox || 0), my = Hp / 2 + (oy || 0);
+    var GD = Math.round(glyph * k), u = GD / 24;
+    var lwd = Math.max(1, Math.round(1.8 * u)), lw = lwd;
+    function X(x) { return mx + (x - 12) * u; } function Y(y) { return my + (y - 12) * u; }
+    /* an end of a straight stroke: on a whole device px; mirrored when its partner is the mirror image */
+    function eX(a, b) { var v = Math.round(X(a)); return (a + b === 24 && a > b) ? 2 * mx - Math.round(X(b)) : v; }
+    function eY(a, b) { var v = Math.round(Y(a)); return (a + b === 24 && a > b) ? 2 * my - Math.round(Y(b)) : v; }
+    function lC(v, half) { var c = cD(v, lwd); return c; }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    (ICONS[name] || []).forEach(function (p) {
+      ctx.beginPath();
+      if (p[0] === 'l') {
+        var x1, y1, x2, y2;
+        ctx.lineCap = 'butt';
+        if (p[1] === p[3]) { x1 = x2 = lC(X(p[1])); y1 = eY(p[2], p[4]); y2 = eY(p[4], p[2]); }
+        else if (p[2] === p[4]) { y1 = y2 = lC(Y(p[2])); x1 = eX(p[1], p[3]); x2 = eX(p[3], p[1]); }
+        else { x1 = X(p[1]); y1 = Y(p[2]); x2 = X(p[3]); y2 = Y(p[4]); ctx.lineCap = 'round'; }
+        ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.lineCap = 'round';
+      } else if (p[0] === 'p') {
+        for (var i = 1; i < p.length; i += 2) {
+          var x = X(p[i]), y = Y(p[i + 1]);
+          var vx = (i > 1 && p[i] === p[i - 2]) || (i + 2 < p.length && p[i] === p[i + 2]), hy = (i > 1 && p[i + 1] === p[i - 1]) || (i + 2 < p.length && p[i + 1] === p[i + 3]);
+          if (vx) x = p[i] > 12 ? 2 * mx - lC(2 * mx - x) : lC(x);
+          if (hy) y = p[i + 1] > 12 ? 2 * my - lC(2 * my - y) : lC(y);
+          if (i === 1) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      } else if (p[0] === 'a') {
+        ctx.arc(X(p[1]), Y(p[2]), p[3] * u, (p[4] - 90) * Math.PI / 180, (p[5] - 90) * Math.PI / 180); ctx.stroke();
+      } else if (p[0] === 'tri') {
+        /* the play of the site (M8 5.2v13.6L19 12z, stroked): the flat side on a pixel centre, chosen of the two
+           around the place that puts the centre of the ink (3.31 units from the flat side, round joins) nearest the
+           middle; the apex on the middle row, top and bottom mirrored */
+        /* regolatori 4 (2026-12-16): the apex free within 0.75 device px of its place, so that the flat side on a
+           pixel centre and the centre of the ink on the middle hold together (the centre of the ink moves with the
+           width, TRI_C of it from the flat side): under 0.3 device px at every ratio */
+        var t = mx - TRI_C * 11 * u, xc = cD(t, lwd), best = null;
+        [xc - 1, xc, xc + 1].forEach(function (x0) {
+          var w = Math.max(11 * u - 0.75, Math.min(11 * u + 0.75, (mx - x0) / TRI_C)), e = Math.abs(x0 + TRI_C * w - mx);
+          if (!best || e < best.e - 1e-6 || (Math.abs(e - best.e) <= 1e-6 && Math.abs(w - 11 * u) < Math.abs(best.w - 11 * u))) best = { x0: x0, w: w, e: e };
+        });
+        var hh = Math.round(6.8 * u);
+        ctx.moveTo(best.x0, my - hh); ctx.lineTo(best.x0, my + hh); ctx.lineTo(best.x0 + best.w, my); ctx.closePath(); ctx.stroke();
+      }
+    });
+    ctx.restore();
+  };
+  R.iconStroke = function (k, glyph) { return Math.max(1, Math.round(1.8 * Math.round(glyph * k) / 24)); };
   /* the play of a figure: a filled triangle 7 x 8, its centre of area on the middle of the disc, flat side on a whole
      device px, top and bottom mirrored; the stop a square of 6, its side of the parity of the disc so it is centred */
   R.figTri = function (ctx, k, w, h, playing, color) {
@@ -5169,6 +5276,157 @@ function chipName(c) {
     });
     return api;
   };
+})(window.Regs);
+
+/* ---- 13 (toolbar). THE TOOLBAR AND THE CLIP BAR OF BOARD 3 (controls_fix, approved by Federico on 2026-12-16).
+   The icons of a window's toolbar (.win-tools .ct: zoom, turntable, projection, starting view, explode, play and
+   pause, the guided look) are painted in device pixels by Regs.icon: the glyph a whole number of device px centred on
+   a whole device px, one stroke of whole device px for all, the straight ones on pixel centres. The blocks above
+   still write their SVG; a button is known by the paths of its SVG (or by data-icon), the SVG leaves and a canvas
+   takes its place. The ink follows the button: pressed in the accent, disabled faint, under the mouse or the
+   keyboard focus bright, else the grey of the toolbar; the fills stay those of .ct in slant.css. A block that
+   changes an icon writes data-icon. The cursor of a clip (.clip-rail): a rail of 3 px on a whole device px with the
+   dot round it, the accent up to the dot, the ring of the keyboard round the dot; the native input lies on top of
+   it, transparent, and calls __paint whenever its value is written. */
+(function (R) {
+  'use strict';
+  if (!R || !R.icon || !R.Surface || !window.ResizeObserver) return;
+  var BY_D = {
+    'M12 5v14M5 12h14': 'plus',
+    'M5 12h14': 'minus',
+    'M20.8 12a8.8 8.8 0 1 1-3.2-6.8|M21.2 2.6v5.2H16': 'spin',
+    'M12 2.2 21.2 7v10L12 21.8 2.8 17V7z|M12 12.4 21.2 7M12 12.4 2.8 7M12 12.4v9.4': 'proj',
+    'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5': 'reset',
+    'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5|M12 9.2v5.6M9.2 12h5.6': 'guide',
+    'M8 5.2v13.6L19 12z': 'play',
+    'M8.5 5.5v13M15.5 5.5v13': 'pause',
+    'M12 9V3M9.6 5.4 12 3l2.4 2.4M12 15v6M9.6 18.6 12 21l2.4-2.4M9 12H3M5.4 9.6 3 12l2.4 2.4M15 12h6M18.6 9.6 21 12l-2.4 2.4': 'explode',
+    'M15 6l-6 6 6 6': 'prev',
+    'M9 6l6 6-6 6': 'next',
+    'M6 6l12 12M18 6 6 18': 'close'
+  };
+  function svgName(b) {
+    var s = b.querySelector('svg');
+    if (!s) return null;
+    return BY_D[Array.prototype.map.call(s.querySelectorAll('path'), function (p) { return p.getAttribute('d'); }).join('|')] || null;
+  }
+  function tone(b, L) {
+    if (b.getAttribute('aria-disabled') === 'true' || b.disabled) return '--text-4';
+    if (b.getAttribute('aria-pressed') === 'true') return '--accent-text';
+    return L.hover || L.kbd ? '--text-1' : '--text-3';
+  }
+  /* THE BOX ON THE PIXELS: a toolbar often starts between two device pixels (the page above it is laid out in
+     fractions), and a box of an even number of device pixels has its middle on a pixel corner, where a line of one
+     device pixel cannot be centred. The button is moved by less than half a device px (the translate property,
+     which the grow of the hover, a transform, leaves alone) so that its middle falls where the stroke of its icon
+     is centred: on a pixel centre for an odd stroke, on a pixel corner for an even one; the canvas is put on whole
+     device px and the icon is drawn about the true middle of the button. Again whenever the page may have moved it. */
+  var BOXES = [], boxPend = 0;
+  function placeAll() {
+    boxPend = 0;
+    var d = window.devicePixelRatio || 1;
+    BOXES = BOXES.filter(function (o) { return o.b.isConnected; });
+    BOXES.forEach(function (o) {
+      var r = o.b.getBoundingClientRect();
+      if (!r.width) return;
+      var c = R.px('--ct'), odd = R.iconStroke(d, R.px('--ct-glyph')) % 2 === 1, Wp = Math.round(c * d);
+      var X = ((r.left + r.right) / 2 - o.tx) * d, Y = ((r.top + r.bottom) / 2 - o.ty) * d;
+      var TX = odd ? Math.floor(X) + 0.5 : Math.round(X), TY = odd ? Math.floor(Y) + 0.5 : Math.round(Y);
+      o.tx = (TX - X) / d; o.ty = (TY - Y) / d;
+      o.b.style.translate = Math.abs(o.tx) > 0.001 || Math.abs(o.ty) > 0.001 ? o.tx.toFixed(4) + 'px ' + o.ty.toFixed(4) + 'px' : '';
+      /* the canvas: its first pixel on a whole device px, the icon drawn about TX, TY */
+      var bl = TX - c * d / 2, bt = TY - c * d / 2, cl = Math.round(bl), ct = Math.round(bt);
+      o.cv.__dx = (cl - bl) / d; o.cv.__dy = (ct - bt) / d;
+      o.cv.style.transform = 'translate(' + o.cv.__dx.toFixed(4) + 'px,' + o.cv.__dy.toFixed(4) + 'px)';
+      var ox = TX - (cl + Wp / 2), oy = TY - (ct + Wp / 2);
+      if (ox !== o.ox || oy !== o.oy) { o.ox = ox; o.oy = oy; o.draw(); }
+    });
+  }
+  function place() { if (!boxPend) boxPend = requestAnimationFrame(placeAll); }
+  window.addEventListener('scroll', place, { passive: true });
+  window.addEventListener('resize', place);
+  var boxRO = new ResizeObserver(place);
+  boxRO.observe(document.body);
+  function button(b) {
+    if (b.__ct) return;
+    var name = b.getAttribute('data-icon') || svgName(b);
+    if (!name) return;
+    var L = { hover: false, kbd: false }, s = b.querySelector('svg'), box = { b: b, tx: 0, ty: 0, ox: 0, oy: 0 };
+    if (s) s.parentNode.removeChild(s);
+    b.setAttribute('data-icon', name);
+    b.classList.add('ct-d');
+    var surf = R.Surface(b, function () { var c = R.px('--ct'); return [c, c]; }, function (ctx, k, S, w, h) {
+      R.icon(ctx, k, S.icon, w, h, R.px('--ct-glyph'), R.col(S.tone), box.ox, box.oy);
+    }, 1);
+    function draw() { surf.draw({ icon: b.getAttribute('data-icon'), tone: tone(b, L) }); }
+    b.__ct = { draw: draw };
+    box.cv = surf.cv; box.draw = draw;
+    BOXES.push(box);
+    place();
+    boxRO.observe(b);
+    b.addEventListener('pointerenter', function (ev) { if (ev.pointerType !== 'touch') { L.hover = true; draw(); } });
+    b.addEventListener('pointerleave', function () { if (L.hover) { L.hover = false; draw(); } });
+    b.addEventListener('pointerdown', function () { if (L.kbd) { L.kbd = false; draw(); } });
+    b.addEventListener('focus', function () { L.kbd = b.matches(':focus-visible'); draw(); });
+    b.addEventListener('blur', function () { L.kbd = false; draw(); });
+    new MutationObserver(function () {
+      /* an SVG written into it again by an older block: its name, and the canvas back */
+      var n = svgName(b);
+      if (n) { b.innerHTML = ''; b.appendChild(surf.cv); b.setAttribute('data-icon', n); }
+      draw();
+    }).observe(b, { attributes: true, attributeFilter: ['aria-pressed', 'aria-disabled', 'data-icon', 'disabled'], childList: true });
+    draw();
+  }
+  function rail(w) {
+    var inp = w.querySelector('.clip-range');
+    if (!inp || w.__rail) return;
+    w.__rail = true;
+    var L = { hover: false, kbd: false };
+    var surf = R.Surface(w, function () { return [w.getBoundingClientRect().width || R.px('--clip-w'), R.px('--ct')]; },
+      function (ctx, k, S, W, H) {
+        var top = Math.floor((H - 3) / 2), x0 = 5.5, x1 = W - 5.5, x = R.E(x0 + S.p * (x1 - x0), k);
+        ctx.fillStyle = R.col('--control-hover'); R.rr(ctx, 0, R.E(top, k), W, R.E(3, k), 1.5); ctx.fill();
+        if (S.p > 0) { ctx.fillStyle = R.col('--accent'); R.rr(ctx, 0, R.E(top, k), x, R.E(3, k), 1.5); ctx.fill(); }
+        R.disc(ctx, x, R.E(top, k) + 1.5, 5.5, R.col(S.hover ? '--accent-hover' : '--accent'));
+        if (S.kbd) {
+          ctx.strokeStyle = R.col('--accent-text'); ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(x, R.E(top, k) + 1.5, 9, 0, 2 * Math.PI); ctx.stroke();
+        }
+      }, 1);
+    surf.cv.classList.add('clip-cv');
+    w.insertBefore(surf.cv, inp);
+    function draw() {
+      var max = +inp.max || 1;
+      surf.draw({ p: Math.max(0, Math.min(1, (+inp.value - (+inp.min || 0)) / max)), hover: L.hover, kbd: L.kbd });
+    }
+    inp.__paint = draw;
+    new ResizeObserver(function () { surf.refit(); }).observe(w);
+    inp.addEventListener('input', draw);
+    inp.addEventListener('pointerenter', function (ev) { if (ev.pointerType !== 'touch') { L.hover = true; draw(); } });
+    inp.addEventListener('pointerleave', function () { if (L.hover) { L.hover = false; draw(); } });
+    inp.addEventListener('pointerdown', function () { if (L.kbd) { L.kbd = false; draw(); } });
+    inp.addEventListener('focus', function () { L.kbd = inp.matches(':focus-visible'); draw(); });
+    inp.addEventListener('blur', function () { L.kbd = false; draw(); });
+    draw();
+  }
+  function scan(root) {
+    Array.prototype.forEach.call(root.querySelectorAll('.ct'), button);
+    Array.prototype.forEach.call(root.querySelectorAll('.clip-rail'), rail);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.win-tools'), function (t) {
+    scan(t);
+    /* buttons that come later (explode, once the model has said it can) */
+    new MutationObserver(function (list) {
+      list.forEach(function (m) {
+        Array.prototype.forEach.call(m.addedNodes, function (n) {
+          if (n.nodeType !== 1) return;
+          if (n.matches('.ct')) button(n);
+          else if (n.matches('.clip-rail')) rail(n);
+          else scan(n);
+        });
+      });
+    }).observe(t, { childList: true, subtree: true });
+  });
 })(window.Regs);
 
 /* ---- 13. THE CONTROLS OF A TRY (2026-12-11 evening, Federico: the wheel of the morning was «un
