@@ -26,12 +26,34 @@
    Expected: what this model took last time (localStorage, LOAD_KEY + its address), else its size (a HEAD request) at
    the speed the browser reports plus the after; while it comes, the bytes left at the speed seen; once it came, the
    after less the time since. The after (decoding, the shaders, the first frame) is what it took last time, else
-   LOAD_POST_A + LOAD_POST_KB a KB, times how much slower than this site's own computer a fixed little loop runs. */
+   LOAD_POST_A + LOAD_POST_KB a KB, times how much slower than this site's own computer a fixed little loop runs.
+   RING OR SCENE, NEVER BOTH (2026-12-16, Federico: «non ci deve essere scena 3D con anello di caricamento»; «direttamente
+   la scena con breve dissolvenza in entrata, super gradevole, minimale»). A viewer with a poster (.mv-poster-img, the
+   opening frame written by add_preload.py, which fades it in) never shows the ring. A viewer without one keeps a
+   cover (.mv-wait, the colour of the stage under it) over the scene until the model is drawn and the ring has gone
+   entirely; then the cover fades in SCENE_FADE ms, ease-out: the scene comes in. With prefers-reduced-motion it goes at
+   once. Until the model is ready the cursor on the scene is "progress" (the cover, or a clear one over a poster). */
 (function () {
   'use strict';
   if (window.__mvLoadRing) return;   /* once, whoever adds it */
   window.__mvLoadRing = true;
-  var LOAD_SHOW = 250, LOAD_FADE = 120, LOAD_HOLD = 200;
+  var LOAD_SHOW = 250, LOAD_FADE = 120, LOAD_HOLD = 200, SCENE_FADE = 200;
+  var CALM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* pins stay away while the cover is up (they belong to the scene) */
+  if (document.head) {
+    var sty = document.createElement('style');
+    sty.textContent = 'model-viewer[data-mv-wait]>[slot^="hotspot"]{visibility:hidden!important}';
+    document.head.appendChild(sty);
+  }
+  function poster(v) { return v.querySelector('.mv-poster-img'); }
+  /* the first painted colour behind the viewer: what an empty stage shows */
+  function under(v) {
+    for (var e = v; e && e.nodeType === 1; e = e.parentElement) {
+      var b = getComputedStyle(e).backgroundColor;
+      if (b && b !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(b)) return b;
+    }
+    return getComputedStyle(document.body).backgroundColor || '#000';
+  }
   var V_LIN = 70, V_CAP = 97, V_AT1 = 85, V_TOP = 99.4;   /* 99.4: the figures (rounded) reach 100 only in the close */
   /* the least speed on the screen, points a ms: no plateau at 90 (main, 2026-12-16: never less than 1.5 points in a
      second under 95, 0.5 above); a little over, for the frames the compositor drops */
@@ -147,6 +169,30 @@
     function vis(i) { LY[i].arc.style.opacity = LY[i].grp.style.opacity = '1'; LY[1 - i].arc.style.opacity = LY[1 - i].grp.style.opacity = '0'; on = i; }
     vis(0);
     viewer.appendChild(box);
+    /* the cover (no poster) or a clear sheet (poster): under the ring in the slot, over the scene */
+    var cover = null, coverFade = null;
+    function wait() {
+      if (cover) return;
+      cover = document.createElement('div');
+      cover.className = 'mv-wait';
+      cover.setAttribute('slot', 'progress-bar');
+      cover.setAttribute('aria-hidden', 'true');
+      var plain = !poster(viewer);
+      cover.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;cursor:progress;' +
+        (plain ? 'background:' + under(viewer) + ';' : '');
+      viewer.insertBefore(cover, box);
+      if (plain) viewer.setAttribute('data-mv-wait', '');
+    }
+    function unwait() {
+      if (!cover) return;
+      var c0 = cover;
+      cover = null;
+      viewer.removeAttribute('data-mv-wait');
+      if (CALM || !c0.style.background || !CAN) { c0.remove(); return; }
+      c0.style.pointerEvents = 'none';
+      coverFade = c0.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SCENE_FADE, easing: 'ease-out', fill: 'forwards' });
+      coverFade.onfinish = function () { c0.remove(); coverFade = null; };
+    }
     /* the words of the poster slot are for a page without this script */
     Array.prototype.forEach.call(viewer.querySelectorAll('.mv-poster'), function (x) { x.style.visibility = 'hidden'; });
 
@@ -158,6 +204,8 @@
       t0 = performance.now(); tDl = tDlEnd = 0; p = 0; pA = 0; kb = 0; closing = false;
       if (!mem(src)) size();
       st.done = false;
+      st.poster = !!poster(viewer);
+      if (src && !viewer.loaded) wait();
     }
     reset();
     function size() {
@@ -363,6 +411,10 @@
     }
     function show() {
       timer = 0;
+      /* a viewer that has had a poster in this load never shows the ring, also after the poster has gone (it goes
+         when the model shows, before the load is over), unless the poster could not load */
+      if (poster(viewer)) st.poster = true;
+      if (st.poster && !viewer.hasAttribute('data-poster-failed')) return;
       if (st.done || !box.hidden || !CAN) return;
       box.hidden = false;
       st.shown = performance.now() - t0;
@@ -427,7 +479,7 @@
         var pp = tDlEnd ? t - tDlEnd : 0;
         keep(src, { whole: t - t0, post: pp > 0 ? pp : postGuess() });
       }
-      if (box.hidden) return;
+      if (box.hidden) { unwait(); return; }
       if (tick) { window.clearInterval(tick); tick = 0; }
       closing = true;
       close();
@@ -443,7 +495,7 @@
       swapTo(P, function () {
         hold = window.setTimeout(function () {
           hold = 0;
-          if (st.done) opacity(1, 0, function () { if (st.done) hide(); });
+          if (st.done) opacity(1, 0, function () { if (st.done) { hide(); unwait(); } });
         }, Math.max(0, P.end - now()) + LOAD_HOLD);
       }, function () { close(n + 1); });
     }
@@ -490,7 +542,7 @@
         });
       })();
     });
-    viewer.addEventListener('error', function () { end(false); });
+    viewer.addEventListener('error', function () { end(false); unwait(); });
     if (viewer.loaded) st.done = true; else arm();
   }
   /* the Draco decoder: model-viewer asks for it only once the model has come and been read, so it would wait on the
