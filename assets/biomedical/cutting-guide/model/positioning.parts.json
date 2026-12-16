@@ -9,7 +9,7 @@
   "rest_box": [
    [
     -0.6734,
-    -0.0139,
+    -0.0095,
     -0.1719
    ],
    [
@@ -21,7 +21,7 @@
   "box": [
    [
     -0.6734,
-    -0.0139,
+    -0.0095,
     -0.1719
    ],
    [
@@ -37,9 +37,9 @@
     0.0047
    ],
    [
-    0.0183,
-    0.1625,
-    0.0913
+    0.0191,
+    0.1654,
+    0.0929
    ]
   ]
  },
@@ -98,16 +98,20 @@
   "tool--spheres--tools--painted polished steel | Registration pointer": "Registration pointer",
   "tool--spheres--tools--painted as built anodized titanium grey | Registration pointer": "Registration pointer",
   "tool--spheres--tools--painted anodized aluminum teal | Registration pointer": "Registration pointer",
-  "tool--wheels--guide--painted polished steel | Cap screws": "Cap screws",
-  "tool--wheels--guide--painted as built anodized titanium grey | Cover": "Cover",
-  "tool--wheels--guide--painted polished steel | Detent balls": "Detent balls",
-  "tool--wheels--guide--painted polished steel | Detent screws": "Detent screws",
-  "tool--wheels--guide--painted polished steel | Detent springs": "Detent springs",
+  "tool--wheels--guide--painted polished steel | Cap screws 1": "Cap screws 1",
+  "tool--wheels--guide--painted polished steel | Cap screws 2": "Cap screws 2",
+  "tool--wheels--guide--painted polished steel | Cap screws 3": "Cap screws 3",
+  "tool--wheels--guide--painted matte anodized aluminum dark grey | Cap 1": "Cap 1",
+  "tool--wheels--guide--painted matte anodized aluminum dark grey | Cap 2": "Cap 2",
+  "tool--wheels--guide--painted matte anodized aluminum dark grey | Cap 3": "Cap 3",
+  "tool--wheels--guide--painted polished steel | Detent 1": "Detent 1",
+  "tool--wheels--guide--painted polished steel | Detent 2": "Detent 2",
+  "tool--wheels--guide--painted polished steel | Detent 3": "Detent 3",
   "tool--wheels--guide--painted polished steel | Locating pins": "Locating pins",
-  "tool--wheels--guide--painted as built anodized titanium grey | Support": "Support",
+  "tool--wheels--guide--painted matte anodized aluminum dark grey | Support": "Support",
   "tool--wheels--ar--painted as built far | Blade point": "Blade point",
   "tool--wheels--ar--painted as built near | Blade point": "Blade point",
-  "tool--wheels--guide--painted as built anodized titanium grey | Blade plate": "Blade plate",
+  "tool--wheels--guide--painted matte anodized aluminum dark grey | Blade plate": "Blade plate",
   "tool--wheels--guide--painted polished steel | Magnetic hub": "Magnetic hub",
   "tool--aruco.wheels--ar--painted as built badge | ArUco centre": "ArUco centre",
   "tool--aruco.wheels--ar--painted as built badge ring | ArUco centre": "ArUco centre",
@@ -117,21 +121,25 @@
   "tool--aruco.wheels--marker--painted low gloss plastic black | ArUco pattern": "ArUco pattern",
   "tool--spheres.wheels--marker--painted as built anodized titanium grey | Sphere array holder": "Sphere array holder",
   "tool--spheres.wheels--marker--painted as built retroreflective light grey | Passive sphere 1": "Passive sphere 1",
+  "tool--spheres.wheels--marker--painted as built retroreflective light grey | Passive sphere": "Passive sphere",
   "tool--spheres.wheels--guide--painted polished steel | Marker mount": "Marker mount",
   "tool--spheres.wheels--marker--painted polished steel | Marker mount": "Marker mount",
   "tool--wheels--guide--painted polished steel | Capsule 1": "Capsule 1",
-  "tool--wheels--guide--painted satin plastic graphite peek | Capsule 1": "Capsule 1",
+  "tool--wheels--guide--painted low gloss plastic peek beige | Capsule 1": "Capsule 1",
   "tool--wheels--guide--painted polished steel | Capsule 2": "Capsule 2",
-  "tool--wheels--guide--painted satin plastic graphite peek | Capsule 2": "Capsule 2",
+  "tool--wheels--guide--painted low gloss plastic peek beige | Capsule 2": "Capsule 2",
   "tool--wheels--guide--painted polished steel | Capsule 3": "Capsule 3",
-  "tool--wheels--guide--painted satin plastic graphite peek | Capsule 3": "Capsule 3",
+  "tool--wheels--guide--painted low gloss plastic peek beige | Capsule 3": "Capsule 3",
   "tool--wheels--guide--painted polished steel | Bone screw": "Bone screw",
   "tool--wheels--guide--painted polished steel | Threaded strut 1": "Threaded strut 1",
   "tool--wheels--guide--painted anodized aluminum teal | Thumbwheel 1": "Thumbwheel 1",
+  "tool--wheels--guide--painted polished steel | E ring 1": "E ring 1",
   "tool--wheels--guide--painted polished steel | Threaded strut 2": "Threaded strut 2",
   "tool--wheels--guide--painted anodized aluminum teal | Thumbwheel 2": "Thumbwheel 2",
+  "tool--wheels--guide--painted polished steel | E ring 2": "E ring 2",
   "tool--wheels--guide--painted polished steel | Threaded strut 3": "Threaded strut 3",
   "tool--wheels--guide--painted anodized aluminum teal | Thumbwheel 3": "Thumbwheel 3",
+  "tool--wheels--guide--painted polished steel | E ring 3": "E ring 3",
   "grp--skull--painted as built printed bone | Skull": "Skull",
   "grp--base--painted as built base plate | Stand base plate": "Stand base plate",
   "grp--base--painted as built star red | Stand": "Stand",
