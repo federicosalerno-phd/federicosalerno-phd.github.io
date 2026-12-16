@@ -33,6 +33,116 @@
    cover (.mv-wait, the colour of the stage under it) over the scene until the model is drawn and the ring has gone
    entirely; then the cover fades in SCENE_FADE ms, ease-out: the scene comes in. With prefers-reduced-motion it goes at
    once. Until the model is ready the cursor on the scene is "progress" (the cover, or a clear one over a poster). */
+/* ---- FRAMING FROM THE FILE (motore 8, 2026-12-16, Federico: «il caricamento deve essere velocissimo per i modelli 3D,
+   se non istantaneo»). At load model-viewer 4.0 reads every vertex of the model three times in JavaScript to frame it
+   (ModelScene.updateBoundingBox: the box; updateFraming: the radius about the camera target and the idealAspect): 650 ms
+   on the mould before its first frame. The last step of the build of a GLB (drafts/research/tools/glb_frame.py, from
+   glb_fast.py) writes in its asset.extras.mvFrame the box model-viewer computes and the convex hull of the vertices it
+   frames: the radius and the idealAspect take their largest value over all the vertices at a vertex of that hull, for
+   any target, so the same formulas run here over a few thousand points, to the same last bit. The file is used only when it describes the
+   model loaded (as many objects with a geometry and vertices, every object visible, the root untransformed, as many
+   baked shadows marked and kept as the build found); otherwise, and for a GLB without it, model-viewer computes as
+   always. Patched once on the prototype of ModelScene, found through the first viewer. */
+(function () {
+  'use strict';
+  if (window.__mvFramePatch) return;
+  function sceneOf(v) {
+    for (var o = v; o; o = Object.getPrototypeOf(o)) {
+      var s = Object.getOwnPropertySymbols(o);
+      for (var i = 0; i < s.length; i++) if (s[i].description === 'scene') return v[s[i]];
+    }
+    return null;
+  }
+  function data(sc) {
+    var F = null;
+    try {
+      var g = sc.currentGLTF, a = g && g.parser && g.parser.json && g.parser.json.asset;
+      F = a && a.extras && a.extras.mvFrame;
+    } catch (e) { F = null; }
+    if (!F || F.v !== 1 || !F.box || F.box.length !== 6 || typeof F.hull64 !== 'string') return null;
+    if (!F.__pts) {
+      try {
+        var b = window.atob(F.hull64), u = new Uint8Array(b.length);
+        for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+        if (u.length % 24) return null;
+        F.__pts = new Float64Array(u.buffer);
+      } catch (e) { return null; }
+    }
+    return F;
+  }
+  /* the model as the file describes it: counts, nothing hidden, the root where the file has it */
+  function fits(t, F) {
+    var n = 0, m = 0, ok = true, E = t.matrix && t.matrix.elements;
+    for (var i = 0; ok && E && i < 16; i++) if (E[i] !== (i % 5 ? 0 : 1)) ok = false;
+    if (!ok || !E) return false;
+    t.traverse(function (o) {
+      if (!o.visible) ok = false;
+      var g = o.geometry, p = g && g.attributes && g.attributes.position;
+      if (p) { n += p.count; m++; }
+    });
+    return ok && n === F.n && m === F.m;
+  }
+  function patch(P) {
+    if (!P || P.__frameFromFile || typeof P.updateBoundingBox !== 'function' || typeof P.updateFraming !== 'function') return;
+    P.__frameFromFile = true;
+    var box0 = P.updateBoundingBox, frame0 = P.updateFraming;
+    P.updateBoundingBox = function () {
+      var t = this.model, F = t ? data(this) : null;
+      this.__frameF = null;
+      if (!F || !this.bakedShadows || !this.boundingBox || !fits(t, F)) return box0.apply(this, arguments);
+      this.target.remove(t);
+      /* what the reading of every vertex did on the way: the world matrices of the visible objects */
+      t.updateMatrixWorld(true);
+      this.findBakedShadows(t);
+      if (this.bakedShadows.size !== F.marked) { this.target.add(t); return box0.apply(this, arguments); }
+      this.setBakedShadowVisibility(false);
+      var B = this.boundingBox, V = B.min.constructor;
+      this.boundingBox = new B.constructor(new V(F.box[0], F.box[1], F.box[2]), new V(F.box[3], F.box[4], F.box[5]));
+      this.checkBakedShadows();
+      this.setBakedShadowVisibility();
+      if (this.bakedShadows.size !== F.kept) { this.target.add(t); return box0.apply(this, arguments); }
+      this.boundingBox.getSize(this.size);
+      this.target.add(t);
+      this.__frameF = F;
+    };
+    P.updateFraming = async function () {
+      var t = this.model, F = this.__frameF;
+      if (t == null || !F || data(this) !== F) return frame0.apply(this, arguments);
+      this.target.remove(t);
+      this.setBakedShadowVisibility(false);
+      var e = this.boundingSphere.center;
+      this.element.requestUpdate('cameraTarget');
+      await this.element.updateComplete;
+      e.copy(this.getTarget());
+      var H = F.__pts, r2 = 0, i, x, y, z, d;
+      for (i = 0; i < H.length; i += 3) {
+        x = e.x - H[i]; y = e.y - H[i + 1]; z = e.z - H[i + 2];
+        d = x * x + y * y + z * z;
+        if (d > r2) r2 = d;
+      }
+      this.boundingSphere.radius = Math.sqrt(r2);
+      var D = this.idealCameraDistance(), a = 0;
+      for (i = 0; i < H.length; i += 3) {
+        x = H[i] - e.x; y = H[i + 1] - e.y; z = H[i + 2] - e.z;
+        a = Math.max(a, Math.sqrt(x * x + z * z) / (D - Math.abs(y)));
+      }
+      this.idealAspect = a / Math.tan(this.framedFoVDeg / 2 * Math.PI / 180);
+      this.setBakedShadowVisibility();
+      this.target.add(t);
+    };
+  }
+  window.__mvFramePatch = function (v) {
+    var sc = v && sceneOf(v);
+    if (sc) patch(Object.getPrototypeOf(sc));
+  };
+  if (window.customElements && window.customElements.whenDefined) {
+    window.customElements.whenDefined('model-viewer').then(function () {
+      var v = document.querySelector('model-viewer');
+      if (v) window.__mvFramePatch(v);
+    });
+  }
+})();
+
 (function () {
   'use strict';
   if (window.__mvLoadRing) return;   /* once, whoever adds it */
@@ -135,6 +245,7 @@
   function blanks(pc) { return pc >= 100 ? 0 : pc >= 10 ? 1 : 2; }
 
   function setup(viewer) {
+    if (window.__mvFramePatch && window.customElements && window.customElements.get('model-viewer')) window.__mvFramePatch(viewer);
     if (viewer.__mvLoad) return;
     var box = el('div', 'mv-load');
     box.setAttribute('slot', 'progress-bar');
