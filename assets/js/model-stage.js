@@ -5124,10 +5124,37 @@ function chipName(c) {
      positions around it (true angles when they are at least 20 degrees apart, else 30 degrees apart), the point on
      its rim. Press a position, or drag: STATION px of hand along the arc a position (A), or turn the knob (B). */
   R.selector = function (host, o) {
-    var STATION = 24, st = o.stations, NST = st.length;
+    var STATION = 24, st = o.stations, NST = st.length, FAR = o.pivot === 'far', api = null;
     function size() { var c = R.chip(); return [c.w, o.rows * c.h]; }
     function dirOf(a) { var t = (o.base + o.dir * a) * RAD; return [Math.cos(t), -Math.sin(t)]; }
+    /* regolatori 5 (2026-12-16, Federico: «devo poter regolare tutte le posizioni e si devono vedere tutti i buchi»):
+       'far', the pivot out of the control, only the band of the arc drawn, as large as the control allows, so every
+       hole at its true angle is a hole of its own; the largest radius whose band and figures fit, computed once */
+    var FIT = null;
+    function rOutOf(r) { return FAR ? r + 4.5 : r + 5.5 + STYLE.TIP[1] + 0.5; }
+    function fitFar(ctx, w, h) {
+      if (FIT && FIT.w === w && FIT.h === h) return FIT;
+      var M = 2, a0 = st[0][0], a1 = st[NST - 1][0], out = null, r, i, j;
+      for (r = 600; r >= 20 && !out; r -= 1) {
+        var bb = [1e9, 1e9, -1e9, -1e9], ex = 6 / r / RAD;
+        var add = function (x, y, rx, ry) { bb[0] = Math.min(bb[0], x - rx); bb[1] = Math.min(bb[1], y - ry); bb[2] = Math.max(bb[2], x + rx); bb[3] = Math.max(bb[3], y + ry); };
+        for (j = 0; j <= 32; j++) { var e = dirOf(a0 - ex + (a1 - a0 + 2 * ex) * j / 32); add(e[0] * r, e[1] * r, 4.5, 4.5); }
+        RAY = null;
+        var g0 = { cx: 0, cy: 0, r: r }, rr = ray(ctx, g0);
+        for (i = 0; i < NST; i++) {
+          if (!st[i][1]) continue;
+          var e2 = dirOf(st[i][0]), b = inkBox(ctx, st[i][1]), d = rOutOf(r) + rr + entry(ctx, st[i][1], e2);
+          add(e2[0] * d, e2[1] * d, b.w / 2, b.h / 2);
+        }
+        if (bb[2] - bb[0] <= w - 2 * M && bb[3] - bb[1] <= h - 2 * M)
+          out = { w: w, h: h, r: r, cx: M - bb[0] + (w - 2 * M - (bb[2] - bb[0])) / 2, cy: M - bb[1] + (h - 2 * M - (bb[3] - bb[1])) / 2 };
+      }
+      RAY = null;
+      FIT = out || { w: w, h: h, r: 20, cx: 10, cy: 10 };
+      return FIT;
+    }
     function geo(w, h) {
+      if (FAR) return FIT && FIT.w === w && FIT.h === h ? FIT : { cx: 10, cy: 10, r: Math.min(w, h) };
       return o.pivot === 'tl' ? { cx: 14, cy: 9, r: Math.min(w - 46, h - 38) } : { cx: 10, cy: h - 15, r: Math.min(w - 52, (h - 32) / 0.94) };
     }
     /* the distance from the centre of a figure's ink to where the ray from the pivot enters it */
@@ -5137,11 +5164,11 @@ function chipName(c) {
     var RAY = null;
     function ray(ctx, g) {
       if (RAY !== null) return RAY;
-      var G = STYLE.GAP, rOut = g.r + 5.5 + STYLE.TIP[1] + 0.5, need = G;
+      var G = STYLE.GAP, rOut = rOutOf(g.r), need = G;
       for (var i = 0; i < NST; i++) {
         if (!st[i][1]) continue;
         var e = dirOf(st[i][0]), b = inkBox(ctx, st[i][1]), p = [-e[1], e[0]], s = G;
-        var pts = [[g.r + 5.5, 0], [rOut, -STYLE.TIP[0] / 2], [rOut, STYLE.TIP[0] / 2]].map(function (q) { return [e[0] * q[0] + p[0] * q[1], e[1] * q[0] + p[1] * q[1]]; });
+        var pts = (FAR ? [[rOut, 0], [g.r, -4.5], [g.r, 4.5]] : [[g.r + 5.5, 0], [rOut, -STYLE.TIP[0] / 2], [rOut, STYLE.TIP[0] / 2]]).map(function (q) { return [e[0] * q[0] + p[0] * q[1], e[1] * q[0] + p[1] * q[1]]; });
         for (var it = 0; it < 80; it++, s += 0.25) {
           var d = rOut + s + entry(ctx, st[i][1], e), cx = e[0] * d, cy = e[1] * d, m = 1e9;
           pts.forEach(function (q) { var dx = Math.max(Math.abs(q[0] - cx) - b.w / 2, 0), dy = Math.max(Math.abs(q[1] - cy) - b.h / 2, 0); m = Math.min(m, Math.hypot(dx, dy)); });
@@ -5153,13 +5180,16 @@ function chipName(c) {
       RAY = need;
       return RAY;
     }
+    /* the station the pointer is at: by its direction from the pivot (the nearest hole to the finger, however dense) */
     function aim(p) {
       var z = size(), g = geo(z[0], z[1]), dx = p[0] - g.cx, dy = p[1] - g.cy, l = Math.hypot(dx, dy) || 1, best = 0, bd = -2;
       for (var q = 0; q < NST; q++) { var e = dirOf(st[q][0]), d = (dx * e[0] + dy * e[1]) / l; if (d > bd) { bd = d; best = q; } }
       return best;
     }
+    /* the angle the pin is drawn at: on its way while it glides to a new hole, else on the chosen one */
+    function shownAng(S) { return api && api.gliding('a') && typeof S.a === 'number' ? S.a : st[S.i][0]; }
     function paint(ctx, k, S, w, h) {
-      var g = geo(w, h), L = S.L, i, c4 = tk('--text-4');
+      var g = FAR ? fitFar(ctx, w, h) : geo(w, h), L = S.L, i, c4 = tk('--text-4');
       ctx.font = font();
       {
         var a0 = st[0][0], a1 = st[NST - 1][0], t0 = -(o.base + o.dir * a0) * RAD, t1 = -(o.base + o.dir * a1) * RAD, ex = 6 / g.r;
@@ -5168,16 +5198,24 @@ function chipName(c) {
         if (F.rec) for (var j = 0; j < 24; j++) { var q0 = Math.min(t0, t1) - ex + (Math.abs(t1 - t0) + 2 * ex) * j / 24, q1 = Math.min(t0, t1) - ex + (Math.abs(t1 - t0) + 2 * ex) * (j + 1) / 24; recSeg(g.cx + g.r * Math.cos(q0), g.cy + g.r * Math.sin(q0), g.cx + g.r * Math.cos(q1), g.cy + g.r * Math.sin(q1), 4.5); }
         for (i = 0; i < NST; i++) {
           var e = dirOf(st[i][0]), x = g.cx + e[0] * g.r, y = g.cy + e[1] * g.r;
-          litDisc(ctx, k, x, y, 2.4, 2.4, { dk: tk('--surface-0'), lt: mix('--surface-0', '--control', 0.6), sp: tk('--text-1'), spk: 0, amb: 0.2 }, N.dish);
-          if (S.hv === i && i !== S.i && !L.off) disc(ctx, x, y, 2.4, col('--text-4', 0.5));
+          if (FAR && i === S.i) { disc(ctx, x, y, 3.3, col(L.off ? '--text-4' : '--accent')); continue; }
+          litDisc(ctx, k, x, y, FAR ? 2.6 : 2.4, FAR ? 2.6 : 2.4, { dk: tk('--surface-0'), lt: mix('--surface-0', '--control', 0.6), sp: tk('--text-1'), spk: 0, amb: 0.2 }, N.dish);
+          if (S.hv === i && i !== S.i && !L.off) disc(ctx, x, y, FAR ? 2.6 : 2.4, col('--text-4', 0.5));
         }
-        var d = dirOf(st[S.i][0]), px = g.cx + d[0] * g.r, py = g.cy + d[1] * g.r;
-        bar(ctx, g.cx, g.cy, px, py, 2.5, tones('metal', L), 0.4);
-        shadow(ctx, g.cx, g.cy, 4, 0.6); litDisc(ctx, k, g.cx, g.cy, 4, 4, tones('knob', L), N.sphere);
-        shadow(ctx, px, py, 3.6, 0.7); litDisc(ctx, k, px, py, 3.6, 3.6, tones('knob', L), N.sphere);
-        tip(ctx, k, px + d[0] * 5.5, py + d[1] * 5.5, Math.atan2(d[0], -d[1]), L.off);
+        var d = dirOf(FAR ? shownAng(S) : st[S.i][0]), px = g.cx + d[0] * g.r, py = g.cy + d[1] * g.r;
+        if (FAR) {
+          /* the selector: its arm from inside the arc to the pin, the pin smaller than the hole, the hole's accent round it */
+          var ri = g.r - Math.min(26, g.r * 0.4);
+          bar(ctx, g.cx + d[0] * ri, g.cy + d[1] * ri, px, py, 2.5, tones('metal', L), 0.4);
+          shadow(ctx, px, py, 2.2, 0.7); litDisc(ctx, k, px, py, 2.2, 2.2, tones('knob', L), N.sphere);
+        } else {
+          bar(ctx, g.cx, g.cy, px, py, 2.5, tones('metal', L), 0.4);
+          shadow(ctx, g.cx, g.cy, 4, 0.6); litDisc(ctx, k, g.cx, g.cy, 4, 4, tones('knob', L), N.sphere);
+          shadow(ctx, px, py, 3.6, 0.7); litDisc(ctx, k, px, py, 3.6, 3.6, tones('knob', L), N.sphere);
+          tip(ctx, k, px + d[0] * 5.5, py + d[1] * 5.5, Math.atan2(d[0], -d[1]), L.off);
+        }
         /* the figures: all on one circle, set off GAP beyond the outer end of the index (the farthest mark) */
-        var rOut = g.r + 5.5 + STYLE.TIP[1] + 0.5;
+        var rOut = rOutOf(g.r);
         for (i = 0; i < NST; i++) {
           if (!st[i][1]) continue;
           var e2 = dirOf(st[i][0]), on = i === S.i;
@@ -5194,24 +5232,30 @@ function chipName(c) {
       for (var i = 0; i < NST; i++) { var e = dirOf(st[i][0]), r = g.r; var d = Math.hypot(p[0] - g.cx - e[0] * r, p[1] - g.cy - e[1] * r); if (d < bd) { bd = d; best = i; } }
       return [best, bd];
     }
-    var api = R.Drawn(host, { cls: 'rg-sel', label: o.label, role: 'slider', size: size, paint: paint, state: { i: o.i || 0, hv: -1 }, touch: 'none',
+    /* a new hole: chosen at once (the field, the page), the pin drawn gliding there from where it is shown */
+    function pick(a, i) {
+      if (i === a.S.i) return;
+      if (FAR) { a.S.a = shownAng(a.S); a.set({ i: i }); a.glide('a', st[i][0]); }
+      else a.set({ i: i });
+    }
+    api = R.Drawn(host, { cls: 'rg-sel', label: o.label, role: 'slider', size: size, paint: paint, state: { i: o.i || 0, hv: -1, a: st[o.i || 0][0] }, touch: 'none', keepGlide: FAR,
       ends: function (S) { return S.i === 0 ? -1 : S.i === NST - 1 ? 1 : 0; },
       aria: function (S) { return { now: S.i + 1, min: 1, max: NST, text: o.fmt(S.i) }; },
       down: function (a, ev, p) {
-        a.set({ i: aim(p) });                          /* board 3: the hole the finger points at from the pivot, at once */
+        pick(a, aim(p));                               /* board 3: the hole the finger points at from the pivot, at once */
       },
       move: function (a, ev, p) {
-        a.set({ i: aim(p) });
+        pick(a, aim(p));
       },
       keys: function (a, ev) {
         var n = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key];
-        if (n) { a.set({ i: clamp(a.S.i + n, 0, NST - 1) }); return true; }
-        if (ev.key === 'Home' || ev.key === 'End') { a.set({ i: ev.key === 'Home' ? 0 : NST - 1 }); return true; }
+        if (n) { pick(a, clamp(a.S.i + n, 0, NST - 1)); return true; }
+        if (ev.key === 'Home' || ev.key === 'End') { pick(a, ev.key === 'Home' ? 0 : NST - 1); return true; }
         return false;
       },
-      notch: function (a, n) { a.set({ i: clamp(a.S.i + (n > 0 ? 1 : -1), 0, NST - 1) }); }
+      notch: function (a, n) { pick(a, clamp(a.S.i + (n > 0 ? 1 : -1), 0, NST - 1)); }
     });
-    api.el.addEventListener('pointermove', function (ev) { if (ev.buttons) return; var r = api.el.getBoundingClientRect(), p = [ev.clientX - r.left, ev.clientY - r.top], n = nearest(p); api.set({ hv: n[1] <= 12 ? n[0] : -1 }, true); });
+    api.el.addEventListener('pointermove', function (ev) { if (ev.buttons) return; var r = api.el.getBoundingClientRect(), p = [ev.clientX - r.left, ev.clientY - r.top], n = nearest(p); api.set({ hv: n[1] <= (FAR ? 7 : 12) ? n[0] : -1 }, true); });
     api.el.addEventListener('pointerleave', function () { api.set({ hv: -1 }, true); });
     return api;
   };
