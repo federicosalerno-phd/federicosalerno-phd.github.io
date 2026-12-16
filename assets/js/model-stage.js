@@ -516,26 +516,35 @@ function chipName(c) {
     }
 
     viewer.addEventListener('pointerdown', function (event) {
-      if (event.target !== viewer) return;   /* a pin, a card: they answer for themselves */
+      /* a pin answers for itself, but on a phone its area is wide (block 20): a finger that lands on it may be the
+         first or the second of a pinch, so it is counted as a finger; alone it stays the pin's tap */
+      var onPin = event.target !== viewer && event.pointerType === 'touch' && event.target.closest && !!event.target.closest('.hs-pin');
+      if (event.target !== viewer && !onPin) return;   /* a card: it answers for itself */
       var id = event.pointerId;
-      /* the orbit controls of the element never see a press: they keep the keyboard only */
-      event.stopPropagation();
       if (event.pointerType === 'touch') {
-        fingers[id] = { x: event.clientX, y: event.clientY };
+        fingers[id] = { x: event.clientX, y: event.clientY, pin: onPin };
         var ids = Object.keys(fingers).map(Number);
         if (ids.length === 1) {
+          if (onPin) return;
+          /* the orbit controls of the element never see a press: they keep the keyboard only */
+          event.stopPropagation();
           press = { id: id, x: event.clientX, y: event.clientY, t: event.timeStamp, travel: 0, touch: true };
           pending = { id: id, x: event.clientX, y: event.clientY };
           return;
         }
         /* a second finger: the turn ends and the two zoom and carry the piece together */
+        event.stopPropagation();
         press = null;
         pending = null;
         if (ids.length !== 2) return;
         end();
+        /* a finger that began on a pin is a pinch now: the tap it would end with is not the pin's */
+        ids.forEach(function (k) { if (fingers[k].pin) pinchedPin = true; });
         beginPinch(ids);
         return;
       }
+      /* the orbit controls of the element never see a press: they keep the keyboard only */
+      event.stopPropagation();
       if (event.button === 1 || wantsPan(event)) event.preventDefault();
       if (wantsPan(event)) {
         if (beginPan(id, event.clientX, event.clientY)) capture(id);
@@ -548,6 +557,12 @@ function chipName(c) {
       if (beginTurn(id, event.clientX, event.clientY)) capture(id);
     }, true);
 
+    var pinchedPin = false;
+    viewer.addEventListener('click', function (event) {
+      if (!pinchedPin) return;
+      pinchedPin = false;
+      if (event.target.closest && event.target.closest('.hs-pin')) { event.stopPropagation(); event.preventDefault(); }
+    }, true);
     viewer.addEventListener('pointermove', function (event) {
       var id = event.pointerId;
       if (fingers[id]) { fingers[id].x = event.clientX; fingers[id].y = event.clientY; }
@@ -605,6 +620,7 @@ function chipName(c) {
           }
         }
         delete fingers[id];
+        if (pinchedPin && !Object.keys(fingers).length) window.setTimeout(function () { pinchedPin = false; }, 400);
         delete muted[id];
       }, true);
     });
@@ -6987,6 +7003,112 @@ function chipName(c) {
     later();
   }
   function start() { Array.prototype.forEach.call(document.querySelectorAll('model-viewer'), watch); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+
+/* ---- 20. THE TARGETS OF A FINGER (2026-12-16, main: «bersagli da toccare sul telefono»). On a coarse pointer
+   only (the desktop is untouched): slant.css gives each small target a transparent ::after around it, a toolbar
+   button and a play 40 px, a pin 36, a small link 36; here each side of it is cut to half the gap to the next target,
+   so where two targets are close the distance wins and neither area covers the other. The chips (32 px rows), the
+   steps and the controls of a try count as neighbours with their own box. The pins move with the model: theirs are
+   computed again at every change of the camera (a circle of at most 18 px, at most half the way to the next pin,
+   and never into the area of a fixed target). */
+(function () {
+  'use strict';
+  if (!window.matchMedia || !window.matchMedia('(pointer:coarse)').matches) return;
+  var GROW = '.ct, .fig-play, .contacts a, .ghost, .orcid a, .tbar-logo-btn';
+  var KEEP = '.mv-part, .surf button, .try-step, .try-wheel, .try-syringe, .try-stick, .clip-range, .try-v, .ptr';
+  var PIN = '.hs-pin';
+  function want(e) { return e.matches('.ct, .fig-play') ? 40 : 36; }
+  function seen(e) {
+    var r = e.getBoundingClientRect();
+    if (!(r.width > 0 && r.height > 0) || e.closest('[hidden]')) return false;
+    var c = window.getComputedStyle(e);
+    return c.visibility !== 'hidden' && c.pointerEvents !== 'none' && !e.disabled;
+  }
+  function boxes(sel) {
+    var x = window.scrollX, y = window.scrollY;
+    return [].filter.call(document.querySelectorAll(sel), seen).map(function (e) {
+      var r = e.getBoundingClientRect();
+      return { e: e, l: r.left + x, t: r.top + y, r: r.right + x, b: r.bottom + y };
+    });
+  }
+  var fixed = [];                       /* the areas of the fixed targets, as laid out last */
+  function fit() {
+    var grow = boxes(GROW), keep = boxes(KEEP), all = grow.concat(keep);
+    grow.forEach(function (a) {
+      var w = want(a.e), ex = Math.max(0, (w - (a.r - a.l)) / 2), ey = Math.max(0, (w - (a.b - a.t)) / 2);
+      if (a.e.matches('.ct')) ex = Math.min(ex, 2);   /* in a row of buttons the width stays the row's pitch */
+      a.s = { t: ey, r: ex, b: ey, l: ex };
+    });
+    keep.forEach(function (a) { a.s = { t: 0, r: 0, b: 0, l: 0 }; });
+    grow.forEach(function (a) {
+      all.forEach(function (o) {
+        if (o === a || o.e.contains(a.e) || a.e.contains(o.e)) return;
+        /* would the two areas meet? */
+        if (a.l - a.s.l >= o.r + o.s.r || o.l - o.s.l >= a.r + a.s.r || a.t - a.s.t >= o.b + o.s.b || o.t - o.s.t >= a.b + a.s.b) return;
+        var gx = Math.max(o.l - a.r, a.l - o.r), gy = Math.max(o.t - a.b, a.t - o.b);
+        /* cut along the axis that parts them, at the half of the gap */
+        if (gx >= gy) {
+          var hx = Math.max(0, gx / 2);
+          if (o.l >= a.r) a.s.r = Math.min(a.s.r, hx); else a.s.l = Math.min(a.s.l, hx);
+        } else {
+          var hy = Math.max(0, gy / 2);
+          if (o.t >= a.b) a.s.b = Math.min(a.s.b, hy); else a.s.t = Math.min(a.s.t, hy);
+        }
+      });
+    });
+    grow.forEach(function (a) {
+      var st = a.e.style;
+      st.setProperty('--hit-t', a.s.t.toFixed(2) + 'px');
+      st.setProperty('--hit-r', a.s.r.toFixed(2) + 'px');
+      st.setProperty('--hit-b', a.s.b.toFixed(2) + 'px');
+      st.setProperty('--hit-l', a.s.l.toFixed(2) + 'px');
+    });
+    fixed = all.map(function (a) { return { l: a.l - a.s.l, t: a.t - a.s.t, r: a.r + a.s.r, b: a.b + a.s.b }; });
+    pins();
+  }
+  function pins() {
+    var x = window.scrollX, y = window.scrollY;
+    var ps = [].filter.call(document.querySelectorAll(PIN), seen).map(function (e) {
+      var r = e.getBoundingClientRect();
+      return { e: e, x: (r.left + r.right) / 2 + x, y: (r.top + r.bottom) / 2 + y, h: r.width / 2 };
+    });
+    ps.forEach(function (p) {
+      var R = 18;
+      ps.forEach(function (q) { if (q !== p) R = Math.min(R, Math.hypot(q.x - p.x, q.y - p.y) / 2); });
+      fixed.forEach(function (f) {
+        var dx = Math.max(f.l - p.x, 0, p.x - f.r), dy = Math.max(f.t - p.y, 0, p.y - f.b);
+        R = Math.min(R, Math.hypot(dx, dy));
+      });
+      var g = Math.max(0, R - p.h).toFixed(2) + 'px', st = p.e.style;
+      if (st.getPropertyValue('--hit-x') !== g) { st.setProperty('--hit-x', g); st.setProperty('--hit-y', g); }
+    });
+  }
+  /* after the page has settled, not at every frame: a clip that plays changes the page all the time, and a finger
+     needs the areas only once it is still (the pins are hidden while a clip plays) */
+  var queued = 0, pinQueued = 0;
+  function soon() { window.clearTimeout(queued); queued = window.setTimeout(fit, 120); }
+  function pinsSoon() { if (!pinQueued) pinQueued = window.setTimeout(function () { pinQueued = 0; pins(); }, 100); }
+  function start() {
+    soon();
+    window.addEventListener('resize', soon);
+    window.addEventListener('load', soon);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon);
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(soon);
+      [].forEach.call(document.querySelectorAll('.win, .figs, .foot, .titlebar, .mv-parts'), function (e) { ro.observe(e); });
+    }
+    if (window.MutationObserver) {
+      /* a chip shown or hidden, a try that adds its rows: the targets move */
+      new MutationObserver(soon).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
+    }
+    [].forEach.call(document.querySelectorAll('model-viewer'), function (v) {
+      v.addEventListener('camera-change', pinsSoon);
+      v.addEventListener('load', soon);
+    });
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();

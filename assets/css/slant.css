@@ -2799,3 +2799,54 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
 .mv-load-pc{display:inline-block;text-align:left}
 .mv-load-s > span{display:block;height:var(--load-lh,1.3em);line-height:var(--load-lh,1.3em);text-align:center}
 @media (prefers-reduced-motion:reduce){.mv-load-r{display:none}}
+
+/* the targets of a finger (2026-12-16, main: «bersagli da toccare sul telefono»), on a coarse pointer only: the
+   drawing stays as it is and only the sensitive area grows, a transparent ::after around the target, each side
+   --hit-t/-r/-b/-l out of the box (else --hit-y, --hit-x): a toolbar button and the play of a figure 40 px, a pin
+   36 (round), a small link 36. Block 20 of model-stage.js shortens each side to half the gap to the next target, so
+   two areas never overlap (the values here, without it, keep clear of the neighbours they always have). A chip
+   keeps its 20 px slot in a 32 px row: transparent borders above and below (the fill clipped to the padding box,
+   the caps still round) make the rest of the row its own, and the gap of the column is taken back by the margins */
+@media (pointer:coarse){
+  .ct,
+  .contacts a,
+  .ghost,
+  .orcid a,
+  .tbar-logo-btn{position:relative}
+  .ct::after,
+  .fig-play::after,
+  .hs-pin::after,
+  .contacts a::after,
+  .ghost::after,
+  .orcid a::after,
+  .tbar-logo-btn::after{
+    content:"";
+    position:absolute;
+    top:calc(0px - var(--hit-t,var(--hit-y,0px)));
+    right:calc(0px - var(--hit-r,var(--hit-x,0px)));
+    bottom:calc(0px - var(--hit-b,var(--hit-y,0px)));
+    left:calc(0px - var(--hit-l,var(--hit-x,0px)));
+  }
+  .ct{--hit-y:max(0px,(40px - var(--ct)) / 2);--hit-x:calc(var(--sp-1) / 2)}
+  .fig-play{--hit-y:max(0px,(40px - var(--chip-h)) / 2);--hit-x:max(0px,(40px - var(--chip-h)) / 2)}
+  .fig-play::after{border-radius:50%}
+  .hs-pin{--hit-y:max(0px,(36px - var(--pin)) / 2);--hit-x:max(0px,(36px - var(--pin)) / 2)}
+  .hs-pin::after{border-radius:50%}
+  /* a pin is not inside the input layer of its viewer, so its manipulation would let the browser zoom the page when
+     a pinch starts on its (now larger) area: the pan-y of the scene, and the pinch stays the scene's */
+  .hs-pin{touch-action:pan-y}
+  .contacts a{--hit-y:calc(var(--sp-1) / 2);--hit-x:calc(var(--sp-1) / 2)}
+  .ghost{--hit-y:max(0px,(36px - var(--btn-sm-h)) / 2)}
+  .orcid a{--hit-y:4px;--hit-x:4px}
+  .tbar-logo-btn{--hit-y:3px;--hit-x:3px}
+  .tbar-logo-btn::after{border-radius:50%}
+  .mv-part,
+  .surf button{
+    --chip-hit:max(0px,(32px - var(--chip-h)) / 2);
+    height:calc(var(--chip-h) + 2 * var(--chip-hit));
+    margin-block:calc(var(--sp-1) / -2);
+    border-block:var(--chip-hit) solid transparent;
+    background-clip:padding-box;
+    border-radius:calc(var(--chip-h) / 2) / calc(var(--chip-h) / 2 + var(--chip-hit));
+  }
+}
