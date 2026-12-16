@@ -136,7 +136,8 @@
                                        "Spherical markers", 78 px at 10 px in Segoe UI, fits
                                        between --chip-pad-l and the 8 px on the right at every
                                        size: 112 at 1280, 136 at 1920 */
-  --chip-h:clamp(20px,12px + .625vw,26px);   /* its height, ends rounded by half of it */
+  --chip-h:clamp(20px,12px + .625vw,24px);   /* its height, ends rounded by half of it: 24 at
+                                       1920 and no taller, so the column of chips fits the scene */
   --chip-dot:clamp(8px,4px + .3125vw,10px);  /* the dot of a chip, concentric with its left cap:
                                        the accent when on, the page's fill when off */
   --chip-pad-l:var(--chip-h);       /* where the name starts: past the square of the left cap, whose
