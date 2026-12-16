@@ -557,13 +557,6 @@
     ctx.fillStyle = col('--surface-0'); rr(ctx, X0, Y0, W, H, r); ctx.fill();
   }
   F.seat = seat;
-  /* the lateral fall-off of a band seen through a window (as the drum of the wheel): Lambert of a cylinder of radius
-     R = half / sin(TM); drawn as the page fill over it, so ticks and figures fade with it */
-  function falloff(ctx, x0, y0, w, h, TM, keep) {
-    var g = ctx.createLinearGradient(x0, 0, x0 + w, 0), R2 = (w / 2) / Math.sin(TM), s0 = tk('--surface-0');
-    for (var i = 0; i <= 16; i++) { var x = -w / 2 + w * i / 16, th = Math.asin(clamp(x / R2, -1, 1)), sh = keep + (1 - keep) * Math.pow(Math.cos(th), 1.3); g.addColorStop(i / 16, col(s0, 1 - sh)); }
-    ctx.fillStyle = g; ctx.fillRect(x0, y0, w, h);
-  }
   /* a geared drag: dx (or the move along a tangent) in px to value, continuous (regolatori 5: the hand's own value,
      the scale and the model move at every pixel; only the figure on the line is rounded) */
   function geared(a, o, du, ev, fr) {
@@ -582,74 +575,99 @@
   }
 
   /* ============================================================================= THE TAPE (straight and curved)
-     A scale that runs under a fixed index, seen through a window as tall as a chip; the hand takes the scale and the
-     number under the finger stays under the finger (o.pxu px of scale and of hand per unit). Straight: a linear
-     travel (platform Z). Curved: a goniometer, the scale printed on the edge of a disc of radius pxu * 180 / PI, so
-     an angle reads as an angle (IMTOP tilt, platform joints). The scale exists between the two mechanical stops: at
-     a stop its end is in the window. What the frame does not let it reach now is dimmed. */
+     A scale that runs under a fixed index; the hand takes the scale and the number under the finger stays under the
+     finger (o.pxu px of scale and of hand per unit). Straight: a linear travel (platform Z). Curved: a goniometer,
+     the band bent on a disc of radius ARC (an angle reads as an angle: IMTOP tilt, platform joints).
+     regolatori 6 (2026-12-16, Federico: «i finecorsa ... sono troppo spessi e poi terminano e diventano neri nei fine
+     corsa: questo è inaccettabile»): a THIN band as the wheel of the guide, BAND px tall in a seat one px wider all
+     round, as wide as a chip, the point in the accent above it, its apex on the top edge of the band. Inside the band
+     only the ticks (three lengths); the figures under the band on the fill of the column, no box, centred on their
+     tick (following the arc when curved), fading near the two sides, never cut. The band never ends: one material over
+     its whole width at every value; past a stop the ticks go on, faint and without figures, and the stop itself is a
+     tick of the whole height, lighter, which comes to rest exactly under the point. A stop of the moment (what the
+     other axes leave free, o.free) is drawn the same way, and the figures past it fade out. */
+  var TB = STYLE.TAPE = { BAND: 8, SEAT: 1, TICK: [3, 4.5, 6], OUT: 0.35, FADE: 6, STOP: '--text-3' };
   R.tape = function (host, o) {
     var curved = !!o.curved;
     o.gain = -1 / o.pxu;                                 /* drag right: the scale goes right, smaller under the index */
-    /* curved: the window is a band bent on the same disc (its sag added to the height), so the figures at the ends
-       stay inside it */
     /* a page may give the arc its own radius (data-arc-r): the platform's joints, flatter so the column fits */
-    var ARC = o.arcR || STYLE.ARC_R;
-    function sag(w) { var Rc = ARC; return curved ? Math.ceil(Rc - Math.sqrt(Rc * Rc - w * w / 4)) : 0; }
-    /* the window: its edge, the long tick, GAP, the figures, GAP, the edge (board 3: the figures never touch) */
-    function winH() { var b = inkBox(TX, '−00'), Rc = ARC, cw = R.chip().w, fm = Math.asin(cw / 2 / Rc); return Math.ceil(2.5 + STYLE.TICK[2] + 2 * STYLE.GAP + b.h + (curved ? (STYLE.GAP + b.h) * (1 / Math.cos(fm) - 1) + b.w / 2 * Math.sin(fm) + 1 : 0)); }
-    function size() { var c = R.chip(); return [c.w, F.TIPZ + winH() + sag(c.w)]; }
+    var ARC = o.arcR || STYLE.ARC_R, yb = STYLE.TIP[1], B = TB.BAND, SE = TB.SEAT;
+    function nh() { return inkBox(TX, '0').h; }
+    /* the radius of the centre of a figure's ink at the angle a of its tick: GAP below the seat along that radius */
+    function rFig(a) { return ARC - B - SE - (STYLE.GAP + nh() / 2) / Math.cos(a); }
+    /* the height: straight, the seat, GAP, the figures; curved, down to the lowest ink a figure shows (the narrowest
+       one, as far out as it goes before it is a third faded), or the ends of the seat, whichever is lower */
+    function size() { var r = raw(); return [r[0], Math.ceil(r[1] + 0.5)]; }
+    function raw() {
+      var c = R.chip(), w = c.w, h;
+      if (!curved) h = yb + B + SE + STYLE.GAP + nh();
+      else {
+        var cy = yb + ARC, xm = w / 2 - STYLE.GAP - 0.3 * TB.FADE - inkBox(TX, '0').w / 2, a = Math.asin(Math.min(1, xm / ARC)), r = rFig(a), it;
+        for (it = 0; it < 4; it++) { a = Math.asin(Math.min(1, xm / r)); r = rFig(a); }   /* the figure whose ink is a third faded */
+        var al = Math.asin((w / 2) / (ARC + SE));
+        h = Math.max(cy - r * Math.cos(a) + nh() / 2, cy - (ARC - B - SE) * Math.cos(al) + 1);
+      }
+      return [w, h];
+    }
     function fr() { return o.free ? o.free() : [o.lo, o.hi]; }
     function paint(ctx, k, S, w, h) {
-      var L = S.L, y0 = F.TIPZ, H = h - y0 - sag(w), xc = w / 2, f = fr(), v = S.v, T = tones('tape', L), i;
-      if (!curved) recRect(1, y0 + 1, w - 1, y0 + H - 1);
+      var L = S.L, xc = w / 2, f = fr(), v = S.v, T = tones('tape', L), i, Rc = ARC, AU = o.pxu / Rc, cy = yb + Rc;
       if (L.hover || L.press) T.lt = mix(T.lt, '--control-hover', 0.5);
-      var Rc = ARC, AU = o.pxu / Rc, cy = y0 + 1 + Rc, ac = 0;   /* AU: radians a unit of the scale */
-      if (curved) {                                      /* an annular sector: outer radius Rc + 1, H thick */
-        var al = Math.asin((w / 2) / (Rc + 1)), band = function (r0, r1, a) { ctx.beginPath(); ctx.arc(xc, cy, r0, -Math.PI / 2 - a, -Math.PI / 2 + a); ctx.arc(xc, cy, r1, -Math.PI / 2 + a, -Math.PI / 2 - a, true); ctx.closePath(); };
-        ctx.fillStyle = col('--surface-0'); band(Rc + 1, Rc + 1 - H, al); ctx.fill();
-        ac = Math.asin((w / 2 - 1) / Rc);
-        ctx.save(); band(Rc, Rc + 2 - H, ac); ctx.clip();
-        if (F.rec) [Rc, Rc + 2 - H].forEach(function (rr0) { for (var j = 0; j < 24; j++) { var t0 = -ac + 2 * ac * j / 24, t1 = -ac + 2 * ac * (j + 1) / 24; recSeg(xc + rr0 * Math.sin(t0), cy - rr0 * Math.cos(t0), xc + rr0 * Math.sin(t1), cy - rr0 * Math.cos(t1)); } });
-        if (F.rec) [-ac, ac].forEach(function (t0) { recSeg(xc + Rc * Math.sin(t0), cy - Rc * Math.cos(t0), xc + (Rc + 2 - H) * Math.sin(t0), cy - (Rc + 2 - H) * Math.cos(t0)); });
+      var bandC = col(T.lt), lit = col(mix(T.lt, '--text-4', 0.22)), shade = col(mix(T.lt, '--surface-0', 0.25)), lw1 = 1 / k;
+      var lip = col(mix('--control', '--control-hover', 0.35)), s0 = col('--surface-0'), ac = 0;
+      /* the seat, its lower lip, the band */
+      if (curved) {
+        var al = Math.asin((w / 2) / (Rc + SE));
+        ac = Math.asin((w / 2 - SE) / Rc);
+        var sector = function (r0, r1, a, dy) { ctx.beginPath(); ctx.arc(xc, cy + (dy || 0), r0, -Math.PI / 2 - a, -Math.PI / 2 + a); ctx.arc(xc, cy + (dy || 0), r1, -Math.PI / 2 + a, -Math.PI / 2 - a, true); ctx.closePath(); };
+        ctx.fillStyle = lip; sector(Rc + SE, Rc - B - SE, al, lw1); ctx.fill();
+        ctx.fillStyle = s0; sector(Rc + SE, Rc - B - SE, al); ctx.fill();
+        ctx.save(); sector(Rc, Rc - B, ac); ctx.clip();
+        ctx.fillStyle = bandC; ctx.fillRect(0, 0, w, h);
+        ctx.lineWidth = lw1;
+        ctx.strokeStyle = lit; ctx.beginPath(); ctx.arc(xc, cy, Rc - lw1 / 2, -Math.PI / 2 - ac, -Math.PI / 2 + ac); ctx.stroke();
+        ctx.strokeStyle = shade; ctx.beginPath(); ctx.arc(xc, cy, Rc - B + lw1 / 2, -Math.PI / 2 - ac, -Math.PI / 2 + ac); ctx.stroke();
+        if (F.rec) [Rc + SE, Rc - B - SE].forEach(function (r0) { for (var j = 0; j < 24; j++) { var t0 = -al + 2 * al * j / 24, t1 = -al + 2 * al * (j + 1) / 24; recSeg(xc + r0 * Math.sin(t0), cy - r0 * Math.cos(t0), xc + r0 * Math.sin(t1), cy - r0 * Math.cos(t1)); } });
       } else {
-        seat(ctx, k, 0, y0, w, H, 3);
-        ctx.save(); rr(ctx, E(1, k), E(y0 + 1, k), E(w - 1, k) - E(1, k), E(y0 + H - 1, k) - E(y0 + 1, k), 2); ctx.clip();
+        seat(ctx, k, 0, yb - SE, w, B + 2 * SE, STYLE.R_SEAT);
+        recRect(0, yb - SE, w, yb + B + SE);
+        var X0 = E(SE, k), X1 = E(w - SE, k), Y0 = E(yb, k), Y1 = E(yb + B, k);
+        ctx.save(); rr(ctx, X0, Y0, X1 - X0, Y1 - Y0, 1.5); ctx.clip();
+        ctx.fillStyle = bandC; ctx.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
+        ctx.fillStyle = lit; ctx.fillRect(X0, Y0, X1 - X0, lw1);
+        ctx.fillStyle = shade; ctx.fillRect(X0, Y1 - lw1, X1 - X0, lw1);
       }
-      function P(u, r) { var a = (u - v) * AU; return [xc + r * Math.sin(a), cy - r * Math.cos(a)]; }
-      /* the body of the scale, lit flat; outside the free travel a step darker */
-      function body(u0, u1, c) {
-        ctx.fillStyle = c; ctx.beginPath();
-        if (curved) { ctx.moveTo(xc, cy); ctx.arc(xc, cy, Rc + 2, (u0 - v) * AU - Math.PI / 2, (u1 - v) * AU - Math.PI / 2); ctx.closePath(); }
-        else { var xa = xc + (u0 - v) * o.pxu, xb = xc + (u1 - v) * o.pxu; ctx.rect(E(xa, k), y0, E(xb, k) - E(xa, k), H); }
-        ctx.fill();
+      /* the ticks over the whole window, past the stops too (faint there); the stops of now a tick of the whole band */
+      var c4 = tk(STYLE.TICK_TONE), offK = L.off ? 0.6 : 1, half = (w / 2 + 2) / o.pxu;
+      var i0 = Math.ceil((v - half) / o.minor - 1e-9), i1 = Math.floor((v + half) / o.minor + 1e-9);
+      function tickAt(u, len, c) {
+        if (curved) rtick(ctx, k, xc, cy, (u - v) * AU, Rc, Rc - len, c);
+        else vtick(ctx, k, xc + (u - v) * o.pxu, yb, yb + len, c, true);
       }
-      var ext = 2 / o.pxu;
-      body(o.lo - ext, o.hi + ext, col(T.lt));
-      var dim = col(mix(T.lt, '--surface-0', 0.45));
-      if (f[0] > o.lo) body(o.lo - ext, f[0], dim);
-      if (f[1] < o.hi) body(f[1], o.hi + ext, dim);
-      /* ticks and figures */
-      var half = (w / 2 + 4) / o.pxu, i0 = Math.ceil((Math.max(o.lo, v - half) - 1e-9) / o.minor), i1 = Math.floor((Math.min(o.hi, v + half) + 1e-9) / o.minor);
-      var c4 = tk(STYLE.TICK_TONE), yN = y0 + 1 + STYLE.TICK[2] + STYLE.GAP + 0.5 + inkBox(ctx, '0').h / 2;
       for (i = i0; i <= i1; i++) {
-        var u = i * o.minor, kd = tickKind(u, o.mid, o.major), out = u < f[0] - 1e-9 || u > f[1] + 1e-9, al = TA[kd] * (out ? 0.4 : 1) * (L.off ? 0.6 : 1);
-        if (curved) rtick(ctx, k, xc, cy, (u - v) * AU, Rc, Rc - F.TICK[kd], col(c4, al));
-        else vtick(ctx, k, xc + (u - v) * o.pxu, y0 + 1, y0 + 1 + F.TICK[kd], col(c4, al), true);
-        if (Math.abs(u / o.every - Math.round(u / o.every)) < 1e-6) {
-          var p = curved ? P(u, Rc - 1 - STYLE.TICK[2] - (STYLE.GAP + 0.5 + inkBox(ctx, '0').h / 2) / Math.cos((u - v) * AU)) : [xc + (u - v) * o.pxu, yN], tx = o.lab ? o.lab(u) : String(Math.round(u));
-          /* a figure fades out as it nears a side of the window, gone 3 px before it: never cut, never touching */
-          var bx = inkBox(ctx, tx), ge;
-          if (curved) {                                   /* the least distance of a corner of the ink to a radial side */
-            ge = 1e9; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { var X = p[0] + q[0] * bx.w / 2 - xc, Y = cy - (p[1] + q[1] * bx.h / 2), r = Math.hypot(X, Y), ph = Math.atan2(X, Y); ge = Math.min(ge, r * Math.sin(ac - Math.abs(ph))); });
-          } else ge = Math.min(p[0] - bx.w / 2 - 1, w - 1 - (p[0] + bx.w / 2));
-          var fa = clamp((ge - STYLE.GAP) / 6, 0, 1);
-          fig(ctx, k, tx, p[0], p[1], col(out ? STYLE.NUM_OUT[0] : STYLE.NUM_TONE, out ? STYLE.NUM_OUT[1] : 1), fa, '', true);
-        }
+        var u = i * o.minor, kd = tickKind(u, o.mid, o.major), out = u < f[0] - 1e-9 || u > f[1] + 1e-9;
+        if (Math.abs(u - f[0]) < 1e-9 || Math.abs(u - f[1]) < 1e-9) continue;
+        tickAt(u, TB.TICK[kd], col(c4, TA[kd] * (out ? TB.OUT : 1) * offK));
       }
-      falloff(ctx, 1, y0 + 1, w - 2, h - y0 - 2, 52 * RAD, 0.3);
+      var stopC = col(L.off ? '--text-4' : TB.STOP);
+      [f[0], f[1]].forEach(function (s) { if (Math.abs(s - v) <= half) tickAt(s, B, stopC); });
       ctx.restore();
-      tip(ctx, k, xc, y0, 0, L.off);
-      if (L.kbd) R.ringR(ctx, 0, y0 - 3, w, h - y0 + 3, 5, k);
+      /* the figures under the band, on the fill of the column: only on the mechanical scale, fading past a stop of the
+         moment and near the two sides of the control */
+      var j0 = Math.ceil((Math.max(o.lo, v - half - 1) - 1e-9) / o.every), j1 = Math.floor((Math.min(o.hi, v + half + 1) + 1e-9) / o.every);
+      ctx.font = font();
+      for (i = j0; i <= j1; i++) {
+        var uu = i * o.every, a = (uu - v) * AU, tx = o.lab ? o.lab(uu) : String(Math.round(uu)), bx = inkBox(ctx, tx), p;
+        if (curved) { var r = rFig(a); p = [xc + r * Math.sin(a), cy - r * Math.cos(a)]; }
+        else p = [xc + (uu - v) * o.pxu, yb + B + SE + STYLE.GAP + nh() / 2];
+        var ge = Math.min(p[0] - bx.w / 2, w - (p[0] + bx.w / 2));
+        var past = uu < f[0] ? (f[0] - uu) * o.pxu : uu > f[1] ? (uu - f[1]) * o.pxu : 0;
+        var fa = clamp((ge - STYLE.GAP) / TB.FADE, 0, 1) * clamp(1 - past / 8, 0, 1) * offK;
+        if (fa <= 0) continue;
+        fig(ctx, k, tx, p[0], p[1], col(STYLE.NUM_TONE), fa, '', true);
+      }
+      tip(ctx, k, xc, yb, 0, L.off);
+      if (L.kbd) R.ringR(ctx, 0, 0, w, h, 4, k);
     }
     var api = R.Drawn(host, { cls: curved ? 'rg-tape is-curved' : 'rg-tape', label: o.label, role: 'slider', size: size, paint: paint, state: { v: o.v }, touch: 'pan-y',
       ends: function (S) { var f = fr(); return S.v <= f[0] + 1e-9 ? -1 : S.v >= f[1] - 1e-9 ? 1 : 0; },
@@ -660,6 +678,11 @@
       notch: function (a, n, sh) { var f = fr(); a.glide('v', clamp(snapq(a.goal('v') + n * o.fine * (sh ? 10 : 1), o.fine), f[0], f[1])); },
       dbl: function (a) { a.glide('v', o.home); }
     });
+    /* the rhythm of the column is counted from the ink (--ink-b of slant.css): the white the canvas keeps below the
+       lowest ink it can show, which the tape knows (on the arc, a figure out on a side) */
+    function inkB() { host.style.setProperty('--ink-b', Math.max(0, size()[1] - raw()[1]).toFixed(2) + 'px'); }
+    inkB();
+    window.addEventListener('resize', inkB);
     return api;
   };
 
@@ -862,6 +885,19 @@
       for (var q = 0; q < NST; q++) { var e = dirOf(st[q][0]), d = (dx * e[0] + dy * e[1]) / l; if (d > bd) { bd = d; best = q; } }
       return best;
     }
+    /* regolatori 6: the link as long as it can be with both its ends inside the control at every hole (at 50 degrees it
+       ran out of the top edge and was cut), at most 26 px */
+    function linkLen(g, w, h) {
+      if (g.lk !== undefined) return g.lk;
+      var m = 1.5, L = Math.min(26, g.r * 0.4);
+      for (var i = 0; i < NST; i++) {
+        var e = dirOf(st[i][0]), x = g.cx + e[0] * g.r, y = g.cy + e[1] * g.r;
+        if (e[0] > 1e-9) L = Math.min(L, (x - m) / e[0]); else if (e[0] < -1e-9) L = Math.min(L, (w - m - x) / -e[0]);
+        if (e[1] > 1e-9) L = Math.min(L, (y - m) / e[1]); else if (e[1] < -1e-9) L = Math.min(L, (h - m - y) / -e[1]);
+      }
+      g.lk = Math.max(6, L);
+      return g.lk;
+    }
     /* the angle the pin is drawn at: on its way while it glides to a new hole, else on the chosen one */
     function shownAng(S) { return api && api.gliding('a') && typeof S.a === 'number' ? S.a : st[S.i][0]; }
     function paint(ctx, k, S, w, h) {
@@ -889,7 +925,7 @@
         var d = dirOf(FAR ? shownAng(S) : st[S.i][0]), px = g.cx + d[0] * g.r, py = g.cy + d[1] * g.r;
         if (FAR) {
           /* the selector: its arm from inside the arc to the pin, the pin smaller than the hole, the hole's accent round it */
-          var ri = g.r - Math.min(26, g.r * 0.4);
+          var ri = g.r - linkLen(g, w, h);
           bar(ctx, g.cx + d[0] * ri, g.cy + d[1] * ri, px, py, 2.5, tones('metal', L), 0.4);
           shadow(ctx, px, py, 2.2, 0.7); litDisc(ctx, k, px, py, 2.2, 2.2, tones('knob', L), N.sphere);
         } else {
@@ -1912,7 +1948,8 @@
      call. Per kind:
        tape          a straight graduated tape under the fixed point (a linear travel: Z of the platform). The scale is
                      the mechanical range (data-lo, data-hi, else min and max as the row was made); min and max are what
-                     is free now (the rest dimmed). data-pxu px of hand a unit (2), data-ticks "minor,mid,major,every"
+                     is free now (past them the ticks are faint, a
+                     tick of the whole band at each stop). data-pxu px of hand a unit (2), data-ticks "minor,mid,major,every"
                      (1,5,10,20). The hand takes the scale: drag right, smaller values under the point.
        tape-curved   the same tape bent on the one radius ARC_R (an angle: joints, tilt), pxu 4 when the range fits in
                      480 px, else 2; figures signed.

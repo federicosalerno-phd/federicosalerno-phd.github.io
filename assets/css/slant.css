@@ -1419,8 +1419,8 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 .try > * + *{margin-top:calc(var(--rg-row) - var(--ink-t,0px))}
 .try > :is(.try-n,.try-hint) + *{margin-top:calc(var(--rg-lab) - var(--ink-t,0px))}
 .try-row.is-wheel{--ink-t:1.5px;--ink-b:5px}
-.try-row.is-tape{--ink-t:0px;--ink-b:0px}
-.try-row.is-tape-curved{--ink-t:0px;--ink-b:1.5px}
+.try-row.is-tape{--ink-t:0px;--ink-b:1px}            /* the tape writes its own --ink-b: below the figures under the point */
+.try-row.is-tape-curved{--ink-t:0px;--ink-b:1px}
 .try-row.is-slide{--ink-t:1px;--ink-b:2.5px}
 .try-row.is-crank{--ink-t:1px;--ink-b:1px}
 .try-row.is-holes{--ink-t:4.5px;--ink-b:6.5px}
