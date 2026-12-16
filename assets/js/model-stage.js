@@ -2038,16 +2038,69 @@ function chipName(c) {
     if (c && c.key === key) return c;
     var n = o.geometry.attributes.position.count, pos = (c && c.pos.length === 3 * n) ? c.pos : new Float32Array(3 * n);
     var box = new Float32Array([Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]);
-    if (!VB) VB = new o.position.constructor();
-    for (i = 0; i < n; i++) {
-      o.getVertexPosition(i, VB);
-      pos[3 * i] = VB.x; pos[3 * i + 1] = VB.y; pos[3 * i + 2] = VB.z;
-      if (VB.x < box[0]) box[0] = VB.x; if (VB.y < box[1]) box[1] = VB.y; if (VB.z < box[2]) box[2] = VB.z;
-      if (VB.x > box[3]) box[3] = VB.x; if (VB.y > box[4]) box[4] = VB.y; if (VB.z > box[5]) box[5] = VB.z;
+    if (!fastBend(o, pos)) {
+      if (!VB) VB = new o.position.constructor();
+      for (i = 0; i < n; i++) {
+        o.getVertexPosition(i, VB);
+        pos[3 * i] = VB.x; pos[3 * i + 1] = VB.y; pos[3 * i + 2] = VB.z;
+      }
+    }
+    for (i = 0; i < 3 * n; i += 3) {
+      var px = pos[i], py = pos[i + 1], pz = pos[i + 2];
+      if (px < box[0]) box[0] = px; if (py < box[1]) box[1] = py; if (pz < box[2]) box[2] = pz;
+      if (px > box[3]) box[3] = px; if (py > box[4]) box[4] = py; if (pz > box[5]) box[5] = pz;
     }
     c = { key: key, pos: pos, box: box };
     if (BENT) BENT.set(o, c);
     return c;
+  }
+  /* the same sums as getVertexPosition (morph targets, then the skin: bindMatrix, the weighted bones, bindMatrixInverse)
+     over the arrays at once; false when an attribute is not a plain array (interleaved), and the slow way is taken */
+  function plain(a) { return !!a && !a.isInterleavedBufferAttribute && !!a.array; }
+  function fastBend(o, out) {
+    var g = o.geometry, pa = g.attributes.position, n = pa.count, P = pa.array, i, j, k;
+    if (!plain(pa) || pa.itemSize !== 3 || pa.normalized || !(P instanceof Float32Array)) return false;
+    var inf = o.morphTargetInfluences, ma = g.morphAttributes && g.morphAttributes.position, base = P;
+    if (inf && ma && ma.length) {
+      for (j = 0; j < ma.length; j++) if (!plain(ma[j]) || ma[j].itemSize !== 3 || ma[j].normalized || ma[j].count !== n) return false;
+      for (i = 0; i < 3 * n; i++) out[i] = P[i];
+      for (j = 0; j < ma.length; j++) {
+        var w = inf[j];
+        if (!w) continue;
+        var M = ma[j].array;
+        if (g.morphTargetsRelative) for (i = 0; i < 3 * n; i++) out[i] += w * M[i];
+        else for (i = 0; i < 3 * n; i++) out[i] += w * (M[i] - P[i]);
+      }
+      base = out;
+    }
+    if (!o.isSkinnedMesh) { if (base !== out) for (i = 0; i < 3 * n; i++) out[i] = base[i]; return true; }
+    var si = g.attributes.skinIndex, sw = g.attributes.skinWeight, sk = o.skeleton;
+    if (!plain(si) || !plain(sw) || si.itemSize !== 4 || sw.itemSize !== 4 || !sk || !sk.bones || !o.bindMatrix) return false;
+    var SI = si.array, SW = sw.array, nb = sk.bones.length, D = new Float64Array(16 * nb), T = new o.bindMatrix.constructor();
+    /* D_k = bone matrixWorld x boneInverse x bindMatrix: the vertex after the bind, moved by bone k */
+    for (k = 0; k < nb; k++) {
+      var b = sk.bones[k];
+      if (!b) { for (j = 0; j < 16; j++) D[16 * k + j] = 0; continue; }
+      T.multiplyMatrices(b.matrixWorld, sk.boneInverses[k]).multiply(o.bindMatrix);
+      for (j = 0; j < 16; j++) D[16 * k + j] = T.elements[j];
+    }
+    var wn = sw.normalized ? (SW instanceof Uint8Array ? 1 / 255 : SW instanceof Uint16Array ? 1 / 65535 : 1) : 1;
+    var E = o.bindMatrixInverse.elements;
+    for (i = 0; i < n; i++) {
+      var x = base[3 * i], y = base[3 * i + 1], z = base[3 * i + 2], sx = 0, sy = 0, sz = 0;
+      for (j = 0; j < 4; j++) {
+        var wt = SW[4 * i + j] * wn;
+        if (wt === 0) continue;
+        var q = 16 * SI[4 * i + j];
+        sx += wt * (D[q] * x + D[q + 4] * y + D[q + 8] * z + D[q + 12]);
+        sy += wt * (D[q + 1] * x + D[q + 5] * y + D[q + 9] * z + D[q + 13]);
+        sz += wt * (D[q + 2] * x + D[q + 6] * y + D[q + 10] * z + D[q + 14]);
+      }
+      out[3 * i] = E[0] * sx + E[4] * sy + E[8] * sz + E[12];
+      out[3 * i + 1] = E[1] * sx + E[5] * sy + E[9] * sz + E[13];
+      out[3 * i + 2] = E[2] * sx + E[6] * sy + E[10] * sz + E[14];
+    }
+    return true;
   }
   function bends(o) {
     var p = o.geometry.attributes.position;
@@ -2138,7 +2191,16 @@ function chipName(c) {
       }
       rayIdle(slice);
     }
-    viewer.addEventListener('load', function () { viewer.__rayReady = false; window.setTimeout(function () { rayIdle(prepare); }, 1500); });
+    /* the first hit computes the box of every mesh and reads the meshes that bend: after the load, in idle time */
+    function first() {
+      var r = viewer.getBoundingClientRect();
+      if (r.width && r.height) { try { hit(r.left + r.width / 2, r.top + r.height / 2, 0.02); } catch (e) { /* later */ } }
+    }
+    viewer.addEventListener('load', function () {
+      viewer.__rayReady = false;
+      window.setTimeout(function () { rayIdle(first); }, 300);
+      window.setTimeout(function () { rayIdle(prepare); }, 1500);
+    });
     if (viewer.loaded) window.setTimeout(function () { rayIdle(prepare); }, 1500);
     return { hit: hit };
   }
