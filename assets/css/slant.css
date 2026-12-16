@@ -1814,7 +1814,10 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   justify-content:flex-end;
   gap:var(--sp-2);
 }
-/* the stage the clip is at, while it runs: its number in accent and its name, before play */
+/* the stage the clip is at, while it runs: its name, before play. A clip of a model has all
+   the names in the box, stacked in one cell and only the current one seen, so the box keeps
+   the width of the longest one at rest and in every stage: play and the cursor never move
+   (2026-12-16). A box that holds plain text (the tour of SlantUI) is the name alone */
 .clip-phase{
   flex:0 1 auto;
   min-width:0;
@@ -1825,6 +1828,15 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   color:var(--text-2);
 }
 .clip-phase:empty{display:none}
+.clip-phase:has(> span){flex:none;display:grid;grid-template-columns:auto;justify-items:end}
+.clip-phase > span{
+  grid-area:1 / 1;
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  visibility:hidden;
+}
+.clip-phase > span.is-on{visibility:visible}
 .clip-range{
   flex:0 1 var(--clip-w);
   min-width:0;

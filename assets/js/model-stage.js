@@ -1539,6 +1539,14 @@ function chipName(c) {
       phase = document.createElement('span');
       phase.className = 'clip-phase';
       phase.setAttribute('aria-hidden', 'true');   /* the cursor says it, as its value */
+      /* every name is there from the start, one on top of the other and only the current one
+         seen: the box is as wide as the longest name whether the clip runs or not, so play
+         and the cursor never move when a name comes or goes (2026-12-16) */
+      phases.forEach(function (row) {
+        var n = document.createElement('span');
+        n.textContent = row[1];
+        phase.appendChild(n);
+      });
       set.appendChild(phase);
     }
     set.appendChild(play);
@@ -1574,7 +1582,7 @@ function chipName(c) {
       if (i === phaseAt) return;
       phaseAt = i;
       /* its name alone: the only numbers of a window are those of its parts (2026-12-11) */
-      phase.textContent = i < 0 ? '' : phases[i][1];
+      for (n = 0; n < phase.children.length; n++) phase.children[n].classList.toggle('is-on', n === i);
       flow.forEach(function (f) {
         if (i >= 0 && f[1].indexOf(phases[i][1]) >= 0) f[0].setAttribute('aria-current', 'step');
         else f[0].removeAttribute('aria-current');
