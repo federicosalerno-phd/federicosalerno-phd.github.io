@@ -5209,7 +5209,15 @@ function chipName(c) {
         if (F.rec) for (var j = 0; j < 24; j++) { var q0 = Math.min(t0, t1) - ex + (Math.abs(t1 - t0) + 2 * ex) * j / 24, q1 = Math.min(t0, t1) - ex + (Math.abs(t1 - t0) + 2 * ex) * (j + 1) / 24; recSeg(g.cx + g.r * Math.cos(q0), g.cy + g.r * Math.sin(q0), g.cx + g.r * Math.cos(q1), g.cy + g.r * Math.sin(q1), 4.5); }
         for (i = 0; i < NST; i++) {
           var e = dirOf(st[i][0]), x = g.cx + e[0] * g.r, y = g.cy + e[1] * g.r;
-          if (FAR && i === S.i) { disc(ctx, x, y, 3.3, col(L.off ? '--text-4' : '--accent')); continue; }
+          if (FAR && i === S.i) { disc(ctx, x, y, 3.7, col(L.off ? '--text-4' : '--accent')); continue; }
+          if (FAR) {
+            /* regolatori 5 (coordinator, 2026-12-16: «si devono vedere tutti i buchi»): each hole a dark well with a
+               light rim, at least 3:1 on the band at DPR 1 and 1.5; the chosen one the only accent */
+            ctx.strokeStyle = col(S.hv === i && !L.off ? '--text-2' : '--text-4'); ctx.lineWidth = 1.5;
+            disc(ctx, x, y, 3.1, col('--surface-0'));
+            ctx.beginPath(); ctx.arc(x, y, 3.1, 0, 2 * Math.PI); ctx.stroke();
+            continue;
+          }
           litDisc(ctx, k, x, y, FAR ? 2.6 : 2.4, FAR ? 2.6 : 2.4, { dk: tk('--surface-0'), lt: mix('--surface-0', '--control', 0.6), sp: tk('--text-1'), spk: 0, amb: 0.2 }, N.dish);
           if (S.hv === i && i !== S.i && !L.off) disc(ctx, x, y, FAR ? 2.6 : 2.4, col('--text-4', 0.5));
         }
