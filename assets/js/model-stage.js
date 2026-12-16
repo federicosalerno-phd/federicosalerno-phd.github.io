@@ -7758,19 +7758,28 @@ function chipName(c) {
   Array.prototype.forEach.call(document.querySelectorAll('model-viewer'), function (viewer) {
     var sc = null, items = [], hooked = null, lastName = null, t0 = -1, blended = false, blendStamp = null, want = false, lastT = 0, asking = false, lastStamp = null;
     var dur = FADE, nextDur = 0;   /* the length of the fade that runs; of the next one, when the page asked for it */
+    var via = null, nextVia = null, tau = 0.5;   /* the pose between of the fade that runs, of the next one; when it is passed */
     /* a page asks for a fade itself, before it changes the pose at a step of a choice (a hole, a direction): the
        next frame goes from the pose shown to the new one over FADE, even when the step was a direct command */
     /* __fadePose(ms) (2026-12-15, the gestures: a passage between poses as an animator would draw it): the next fade, the
        one this call starts or the one the next change of animationName starts, lasts ms (100 to 3000) instead of FADE,
-       with the same smoothstep (no speed at either end) and slerp; without ms nothing changes for the other pages */
-    viewer.__fadePose = function (ms) {
+       with the same smoothstep (no speed at either end) and slerp; without ms nothing changes for the other pages.
+       __fadePose(ms, {via: 'Pose none'}) (2026-12-16, the gestures: «passaggi senza sosta»): ONE passage to the new pose
+       through the still pose of another clip, without the stop in the middle that two fades made. Every node runs a
+       curve through the pose between (cubic in time on each half, C1 where they meet, still at both ends); the pose
+       between is reached when the bones have run their path to it in proportion to the whole path, and each node goes
+       on through it at the speed of the whole passage, or stops there if it turns back (no overshoot). A node, or a
+       property, the clip between does not move is faded as before */
+    viewer.__fadePose = function (ms, opt) {
       want = true;
       if (typeof ms === 'number' && isFinite(ms)) nextDur = Math.max(100, Math.min(3000, ms));
+      nextVia = opt && typeof opt.via === 'string' ? opt.via : null;
       if (sc && typeof sc.queueRender === 'function') sc.queueRender();
     };
     /* data-try-moves (2026-12-15, the artifact): the page carries the model into and out of its try itself, so
        entering the try is not a change of mode to fade over */
     function modeName() { return viewer.animationName + (viewer.classList.contains('is-tried') && !viewer.hasAttribute('data-try-moves') ? '|try' : ''); }
+    viewer.__fadePose.via = true;
     function shown(e) { return Math.min(e[0] * e[0] + e[1] * e[1] + e[2] * e[2], e[4] * e[4] + e[5] * e[5] + e[6] * e[6], e[8] * e[8] + e[9] * e[9] + e[10] * e[10]) > 1e-12; }
     function arm() {
       sc = sceneOf(viewer);
@@ -7782,6 +7791,7 @@ function chipName(c) {
       function add(list) { if (list) Array.prototype.forEach.call(list, function (c) { if (c && c.tracks && clips.indexOf(c) < 0) clips.push(c); }); }
       add(sc.animations);
       if (sc.animationsByName && sc.animationsByName.forEach) sc.animationsByName.forEach(function (c) { add([c]); });
+      allClips = clips; nodeOf = function (n) { return byName.get(n) || byId.get(n); };
       clips.forEach(function (c) {
         c.tracks.forEach(function (tr) {
           var i = tr.name.lastIndexOf('.');
@@ -7842,7 +7852,150 @@ function chipName(c) {
     /* after every other hook: a try writes its nodes from the pose of the clip (block 11, the scripts of the
        pages), so the fade is laid on the pose as it would be drawn, and what it puts back is that pose. A hook set
        later (a page arms after this block) is wrapped again at the next render; the wrapper left inside passes on */
-    var mine = null;
+    var mine = null, allClips = [], nodeOf = null;
+    /* ---- the pose between (voce 4) */
+    function clipNamed(n) {
+      if (sc.animationsByName && sc.animationsByName.get) { var c = sc.animationsByName.get(n); if (c) return c; }
+      for (var i = 0; i < allClips.length; i++) if (allClips[i].name === n) return allClips[i];
+      return null;
+    }
+    /* the still pose of a clip at its first frame, on each item it moves: it.Vp, it.Vq, it.Vm (null where it does not) */
+    function readVia(name) {
+      var c = clipNamed(name), byO = new Map();
+      if (!c || !nodeOf) return false;
+      items.forEach(function (it) { it.Vp = it.Vq = it.Vm = null; byO.set(it.o, it); });
+      var n = 0;
+      c.tracks.forEach(function (tr) {
+        var i = tr.name.lastIndexOf('.');
+        if (i < 1) return;
+        var o = nodeOf(tr.name.slice(0, i)), pr = tr.name.slice(i + 1).replace(/\[.*$/, ''), it = o && byO.get(o);
+        if (!it || !tr.values || !tr.times || !tr.times.length) return;
+        var k = tr.values.length / tr.times.length, v = Array.prototype.slice.call(tr.values, 0, k);
+        if (pr === 'position' && it.p && k === 3) { it.Vp = it.o.position.clone().fromArray(v); n++; }
+        else if (pr === 'quaternion' && it.q && k === 4) { it.Vq = it.o.quaternion.clone().fromArray(v).normalize(); n++; }
+        else if (pr === 'morphTargetInfluences' && it.m && k === it.Mf.length) { it.Vm = new Float32Array(v); n++; }
+      });
+      return n > 0;
+    }
+    /* log and exp of a unit quaternion, as a rotation vector */
+    function qlog(q, out) {
+      var x = q.x, y = q.y, z = q.z, w = q.w;
+      if (w < 0) { x = -x; y = -y; z = -z; w = -w; }
+      var sn = Math.sqrt(x * x + y * y + z * z), a = 2 * Math.atan2(sn, w), f = sn > 1e-9 ? a / sn : 2;
+      out[0] = x * f; out[1] = y * f; out[2] = z * f;
+    }
+    function qexp(v, q) {
+      var a = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]), f = a > 1e-9 ? Math.sin(a / 2) / a : 0.5;
+      q.set(v[0] * f, v[1] * f, v[2] * f, Math.cos(a / 2));
+    }
+    /* the speed at the pose between, per unit of the passage: 1.5 the mean slope (the speed a smoothstep has in its
+       middle), at most 3 times the steeper half. A component that turns back at the pose between does not stop there:
+       it turns a little past it (the hand opens a little more, rises a little higher), so the hand never halts
+       in the middle of a passage */
+    function midSlope(a, m, b, t) {
+      var d1 = (m - a) / t, d2 = (b - m) / (1 - t), v = 1.5 * (b - a), c = 3 * Math.max(Math.abs(d1), Math.abs(d2));
+      return Math.max(-c, Math.min(c, v));
+    }
+    /* the value at u (0..1) on the two Hermite halves a -> m -> b, still at both ends, slope v at m */
+    function curve(a, m, b, v, u, t) {
+      var s, h, s2, s3;
+      if (u < t) {
+        s = u / t; h = t; s2 = s * s; s3 = s2 * s;
+        return a * (2 * s3 - 3 * s2 + 1) + m * (3 * s2 - 2 * s3) + h * v * (s3 - s2);
+      }
+      s = (u - t) / (1 - t); h = 1 - t; s2 = s * s; s3 = s2 * s;
+      return m * (2 * s3 - 3 * s2 + 1) + h * v * (s3 - 2 * s2 + s) + b * (3 * s2 - 2 * s3);
+    }
+    /* the pose of a node at u along the passage (only what the clip between moves) */
+    function viaPose(it, u) {
+      var o = it.o, k;
+      if (it.p && it.Vp) o.position.set(curve(it.Pf.x, it.Vp.x, it.Pr.x, it.Sp[0], u, tau), curve(it.Pf.y, it.Vp.y, it.Pr.y, it.Sp[1], u, tau),
+        curve(it.Pf.z, it.Vp.z, it.Pr.z, it.Sp[2], u, tau));
+      if (it.q && it.Vq) {
+        tA[0] = curve(it.La[0], 0, it.Lb[0], it.Sq[0], u, tau); tA[1] = curve(it.La[1], 0, it.Lb[1], it.Sq[1], u, tau);
+        tA[2] = curve(it.La[2], 0, it.Lb[2], it.Sq[2], u, tau);
+        qexp(tA, o.quaternion);
+        o.quaternion.premultiply(it.Vq);
+      }
+      if (it.m && it.Vm) { var inf = o.morphTargetInfluences; for (k = 0; k < inf.length; k++) inf[k] = curve(it.Mf[k], it.Vm[k], it.Mr[k], it.Sm[k], u, tau); }
+    }
+    /* the time of the passage runs along the path of the bones, not along u: the path walked so far follows the
+       smoothstep of the time, so the hand moves fastest in the middle of the passage, wherever the pose between is */
+    var PU = null, PL = null;
+    function uAt(w) {
+      if (!PU) return w;
+      var L = w * PL[PL.length - 1], i = 1;
+      while (i < PL.length - 1 && PL[i] < L) i++;
+      var d = PL[i] - PL[i - 1];
+      return PU[i - 1] + (d > 1e-12 ? (L - PL[i - 1]) / d : 0) * (PU[i] - PU[i - 1]);
+    }
+    /* at the start of a passage: tau from the path of the bones (or of every node, in a model without bones), in the
+       frame of the root, and the slopes at the pose between */
+    var tA = [0, 0, 0];
+    function startVia() {
+      var bones = items.filter(function (it) { return it.o.isBone; }), set = bones.length ? bones : items;
+      var root = sc.target || sc, Wa = [], Wm = [], Wb = [], i;
+      function grab(into) {
+        root.updateMatrixWorld(true);
+        var R = root.matrixWorld.elements;
+        for (i = 0; i < set.length; i++) { var e = set[i].o.matrixWorld.elements; into.push(e[12] - R[12], e[13] - R[13], e[14] - R[14]); }
+      }
+      function put(which) {
+        items.forEach(function (it) {
+          var o = it.o;
+          if (which === 'b') { if (it.p) o.position.copy(it.Pr); if (it.q) o.quaternion.copy(it.Qr); if (it.m) o.morphTargetInfluences.set ? o.morphTargetInfluences.set(it.Mr) : null; return; }
+          if (!it.visF) return;
+          if (it.p) o.position.copy(which === 'a' ? it.Pf : it.Vp || it.Pf.clone().lerp(it.Pr, 0.5));
+          if (it.q) o.quaternion.copy(which === 'a' ? it.Qf : it.Vq || it.Qf.clone().slerp(it.Qr, 0.5));
+        });
+      }
+      items.forEach(function (it) {
+        if (it.p) it.Pr.copy(it.o.position);
+        if (it.q) it.Qr.copy(it.o.quaternion);
+        if (it.m) it.Mr.set(it.o.morphTargetInfluences);
+      });
+      put('a'); grab(Wa); put('m'); grab(Wm); put('b'); grab(Wb);
+      var l1 = 0, l2 = 0;
+      for (i = 0; i < Wa.length; i += 3) {
+        l1 += Math.hypot(Wm[i] - Wa[i], Wm[i + 1] - Wa[i + 1], Wm[i + 2] - Wa[i + 2]);
+        l2 += Math.hypot(Wb[i] - Wm[i], Wb[i + 1] - Wm[i + 1], Wb[i + 2] - Wm[i + 2]);
+      }
+      tau = l1 + l2 > 1e-9 ? Math.max(0.15, Math.min(0.85, l1 / (l1 + l2))) : 0.5;
+      items.forEach(function (it) {
+        var k;
+        if (it.Vp) {
+          it.Sp = [midSlope(it.Pf.x, it.Vp.x, it.Pr.x, tau), midSlope(it.Pf.y, it.Vp.y, it.Pr.y, tau), midSlope(it.Pf.z, it.Vp.z, it.Pr.z, tau)];
+        }
+        if (it.Vq) {
+          /* A and B as rotation vectors seen from M */
+          var mi = it.Vq.clone().invert();
+          it.La = [0, 0, 0]; it.Lb = [0, 0, 0];
+          qlog(mi.clone().multiply(it.Qf), it.La); qlog(mi.clone().multiply(it.Qr), it.Lb);
+          it.Sq = [midSlope(it.La[0], 0, it.Lb[0], tau), midSlope(it.La[1], 0, it.Lb[1], tau), midSlope(it.La[2], 0, it.Lb[2], tau)];
+        }
+        if (it.Vm) {
+          it.Sm = new Float32Array(it.Vm.length);
+          for (k = 0; k < it.Vm.length; k++) it.Sm[k] = midSlope(it.Mf[k], it.Vm[k], it.o.morphTargetInfluences[k], tau);
+        }
+      });
+      /* the path of the bones along u, in 32 steps */
+      var N = 32, prev = [], cur, viaItems = items.filter(function (it) { return it.visF && (it.Vp || it.Vq); });
+      viaItems.forEach(function (it) { viaPose(it, 0); });
+      grab(prev);
+      PU = [0]; PL = [0];
+      for (var n = 1; n <= N; n++) {
+        var uu = n / N;
+        viaItems.forEach(function (it) { viaPose(it, uu); });
+        cur = []; grab(cur);
+        var dl = 0;
+        for (i = 0; i < cur.length; i += 3) dl += Math.hypot(cur[i] - prev[i], cur[i + 1] - prev[i + 1], cur[i + 2] - prev[i + 2]);
+        PU.push(uu); PL.push(PL[n - 1] + dl);
+        prev = cur;
+      }
+      if (!(PL[N] > 1e-9)) PU = null;
+      put('b');
+      root.updateMatrixWorld(true);
+    }
     function install() {
       var before = sc.onBeforeRender;
       var w = function () {
@@ -7901,25 +8054,34 @@ function chipName(c) {
         t0 = now();
         dur = nextDur || FADE;
         nextDur = 0;
+        via = asked && nextVia ? nextVia : null;
+        nextVia = null;
+        PU = null;
+        if (via && !readVia(via)) via = null;
+        if (via) { try { startVia(); } catch (e) { via = null; } }
         viewer.__clipFade = (viewer.__clipFade || 0) + 1;    /* for the measures: how many fades, and what made the last */
         viewer.__clipFadeBy = asked ? 'page' : jump > JUMP ? who : 'clip';
       }
       lastName = name;
-      var w = 1;
+      var w = 1, u = 1;
       if (t0 >= 0) {
         var e = (now() - t0) / dur;
-        if (e >= 1) t0 = -1;
-        else w = e * e * (3 - 2 * e);
+        if (e >= 1) { t0 = -1; via = null; }
+        else { w = e * e * (3 - 2 * e); u = via ? uAt(w) : e; }
       }
       if (w < 1) {
         for (i = 0; i < items.length; i++) {
           it = items[i]; o = it.o;
           if (!it.visF) continue;               /* it comes into sight: it is where the clip puts it */
           it.bl = true;
-          if (it.p) { it.Pr.copy(o.position); o.position.lerpVectors(it.Pf, it.Pr, w); }
-          if (it.q) { it.Qr.copy(o.quaternion); o.quaternion.copy(it.Qf).slerp(it.Qr, w); }
+          if (it.p) { it.Pr.copy(o.position); if (!(via && it.Vp)) o.position.lerpVectors(it.Pf, it.Pr, w); }
+          if (it.q) { it.Qr.copy(o.quaternion); if (!(via && it.Vq)) o.quaternion.copy(it.Qf).slerp(it.Qr, w); }
           if (it.s) { it.Sr.copy(o.scale); if (!zero(it.Sf) && !zero(it.Sr)) o.scale.lerpVectors(it.Sf, it.Sr, w); }
-          if (it.m) { var inf = o.morphTargetInfluences; for (k = 0; k < inf.length; k++) { it.Mr[k] = inf[k]; inf[k] = it.Mf[k] + (inf[k] - it.Mf[k]) * w; } }
+          if (it.m) {
+            var inf = o.morphTargetInfluences;
+            for (k = 0; k < inf.length; k++) { it.Mr[k] = inf[k]; if (!(via && it.Vm)) inf[k] = it.Mf[k] + (inf[k] - it.Mf[k]) * w; }
+          }
+          if (via) viaPose(it, u);
         }
         sc.updateMatrixWorld(true);
         blended = true;
