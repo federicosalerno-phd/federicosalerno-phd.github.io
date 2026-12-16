@@ -2913,3 +2913,9 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
     border-radius:calc(var(--chip-h) / 2) / calc(var(--chip-h) / 2 + var(--chip-hit));
   }
 }
+/* regolatori 4 (2026-12-16, coordinator): on a phone Reset kept 4.5 px from the last line of the readout above it (the
+   ImpactGuide «Drill hole»); at least 8 px of white between the last line, or the ink of a regulator, and its fill */
+@media (pointer:coarse),(max-width:600px){
+  .try > .mv-part{margin-top:calc(var(--rg-row,10px) - 2px - var(--chip-hit,0px))}
+  .try > .try-row + .mv-part{margin-top:calc(var(--rg-row,10px) + 3px - var(--chip-hit,0px))}   /* a drawn regulator right above */
+}
