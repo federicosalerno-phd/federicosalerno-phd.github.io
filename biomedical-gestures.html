@@ -161,7 +161,7 @@
             <span class="try-hint">Pick a pose of the free hand.</span>
             <span class="try-n">Left hand</span>
             <ul class="surf"><li><button type="button" data-pose="rest" aria-pressed="true">Lowered</button></li><li><button type="button" data-pose="up" aria-pressed="false">UP</button></li><li><button type="button" data-pose="down" aria-pressed="false">DOWN</button></li><li><button type="button" data-pose="left" aria-pressed="false">LEFT</button></li><li><button type="button" data-pose="right" aria-pressed="false">RIGHT</button></li><li><button type="button" data-pose="select" aria-pressed="false">SELECT</button></li><li><button type="button" data-pose="close" aria-pressed="false">CLOSE</button></li><li><button type="button" data-pose="none" aria-pressed="false">NONE</button></li></ul>
-            <div class="try-out" role="status">Hand  lowered</div>
+            <div class="try-out" role="status"></div>
           </div>
         </div>
         <noscript><div class="mv-poster">The 3D preview requires JavaScript</div></noscript>
@@ -225,7 +225,7 @@
    its own), starting in the frame of the click, and the model stays in it. Lowered fades back to the rest square, the
    pose the page opens on, and gives the model back to the clip of the page. No easing toward a goal, no inertia. */
 (function () {
-  var CFG = {"rest":["Hand  lowered"],"moves":{"close":{"clip":"Pose close","rows":["Command  none","Units lit  25 of 48"]},"down":{"clip":"Pose down","rows":["Command  none","Units lit  22 of 48"]},"left":{"clip":"Pose left","rows":["Command  nerve","Units lit  30 of 48"]},"right":{"clip":"Pose right","rows":["Command  plane","Units lit  19 of 48"]},"select":{"clip":"Pose select","rows":["Command  confirm","Units lit  26 of 48"]},"up":{"clip":"Pose up","rows":["Command  guide","Units lit  25 of 48"]},"none":{"clip":"Pose none","rows":["Command  none","Units lit  21 of 48"]}},"restClip":"Pose rest","fade":500,"first":500,"via":{"lift":"Pose lift"}};
+  var CFG = {"rest":[],"moves":{"close":{"clip":"Pose close","rows":["Command  none","Units lit  25 of 48"]},"down":{"clip":"Pose down","rows":["Command  none","Units lit  21 of 48"]},"left":{"clip":"Pose left","rows":["Command  nerve","Units lit  30 of 48"]},"right":{"clip":"Pose right","rows":["Command  plane","Units lit  19 of 48"]},"select":{"clip":"Pose select","rows":["Command  confirm","Units lit  26 of 48"]},"up":{"clip":"Pose up","rows":["Command  guide","Units lit  25 of 48"]},"none":{"clip":"Pose none","rows":["Command  none","Units lit  21 of 48"]}},"restClip":"Pose rest","fade":500,"first":500,"via":{"lift":"Pose lift"}};
   var v = document.getElementById('mv-gestures'), box = document.getElementById('gs-try');
   if (!v || !box) return;
   var win = v.closest('.win'), out = box.querySelector('.try-out');
