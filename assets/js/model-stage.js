@@ -3913,14 +3913,16 @@ function chipName(c) {
       r.wl = S.why[T.lo_why[ba][bb]] || null; r.wh = S.why[T.hi_why[ba][bb]] || null;
       return r;
     }
-    /* the ends in units (whole clicks, whole degrees), the stop at each; a value set past an end stays */
+    /* the ends in units, the stop at each; a value set past an end stays. regolatori 5 (2026-12-16): the ends and the
+       value are no longer whole clicks or degrees: a drag is followed at every pixel and the part stops at the true
+       stop, the row writes the mm rounded */
     function limits(set, i) {
       var E = ends(set, i), a = units(set, i, E.lo), b = units(set, i, E.hi), lo, hi, wl, wh;
       if (a <= b) { lo = a; hi = b; wl = E.wl; wh = E.wh; } else { lo = b; hi = a; wl = E.wh; wh = E.wl; }
-      lo = Math.ceil(lo - 1e-6); hi = Math.floor(hi + 1e-6);
-      var g = Math.round(stateOf(setName).goal[i]);
+      lo = +lo.toFixed(6); hi = +hi.toFixed(6);
+      var g = stateOf(setName).goal[i];
       var L = [Math.min(lo, g), Math.max(hi, g)];
-      L.why = [g <= lo ? wl : null, g >= hi ? wh : null];
+      L.why = [g <= lo + 1e-6 ? wl : null, g >= hi - 1e-6 ? wh : null];
       return L;
     }
     function isStep(set) { return (set.control || spec.control) === 'step'; }
@@ -4044,12 +4046,14 @@ function chipName(c) {
       if (!setName) return;
       var set = spec.sets[setName], st = stateOf(setName);
       rows.forEach(function (r, i) {
-        var g = Math.round(st.goal[i]), lim = limits(set, i), txt = String(g);
-        if (document.activeElement !== r.field) r.field.value = txt;
+        var g = st.goal[i], lim = limits(set, i), txt = String(+g.toFixed(6));
+        if (document.activeElement !== r.field && !(Math.abs(parseFloat(r.field.value) - g) <= 1e-6)) r.field.value = txt;
         /* the range moves with the other two inputs (their stops): the field and its wheel (block 13) follow */
-        r.field.min = String(lim[0]);
-        r.field.max = String(lim[1]);
-        r.field.setAttribute('aria-label', said(set, i, lim));
+        /* written only when they change: every write of an attribute repaints the row (block 13 watches them) */
+        if (r.field.min !== String(lim[0])) r.field.min = String(lim[0]);
+        if (r.field.max !== String(lim[1])) r.field.max = String(lim[1]);
+        var lb = said(set, i, lim);
+        if (r.field.getAttribute('aria-label') !== lb) r.field.setAttribute('aria-label', lb);
         if (r.down) { r.down.disabled = g <= lim[0]; r.up.disabled = g >= lim[1]; }
       });
     }
@@ -4112,7 +4116,7 @@ function chipName(c) {
         field.setAttribute('aria-label', said(set, i, lim));
         field.addEventListener('change', function () {
           var v = parseFloat(field.value);
-          if (isFinite(v)) setGoal(i, Math.round(v));
+          if (isFinite(v)) setGoal(i, v);
           else fields();
         });
         field.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') field.blur(); });
@@ -4213,16 +4217,20 @@ function chipName(c) {
       if (!n) return;
       ev.stopPropagation();
       ev.preventDefault();
-      drag = { n: n, x: ev.clientX, y: ev.clientY, u: Math.round(stateOf(setName).goal[n.input]), id: ev.pointerId, moved: false };
+      drag = { n: n, x: ev.clientX, y: ev.clientY, u: stateOf(setName).goal[n.input], id: ev.pointerId, moved: false };
       try { stage.setPointerCapture(ev.pointerId); } catch (e) { /* not capturable */ }
       viewer.style.cursor = 'ns-resize';
     }, true);
     stage.addEventListener('pointermove', function (ev) {
       if (!drag || ev.pointerId !== drag.id) return;
       ev.stopPropagation();
-      var k = Math.round((drag.y - ev.clientY) / DRAG_PX);
-      if (k) drag.moved = true;
-      if (drag.moved) setGoal(drag.n.input, drag.u + k * stepOf(spec.sets[setName]));
+      /* regolatori 5: past a dead band of DRAG_PX / 2 the part turns with the hand at every pixel, counted from where
+         the band was left (no jump at the first pixel), a step every DRAG_PX */
+      if (!drag.moved) {
+        if (Math.abs(drag.y - ev.clientY) < DRAG_PX / 2) return;
+        drag.moved = true; drag.y = ev.clientY;
+      }
+      setGoal(drag.n.input, drag.u + (drag.y - ev.clientY) / DRAG_PX * stepOf(spec.sets[setName]));
     }, true);
     function end(ev) {
       if (!drag || ev.pointerId !== drag.id) return;
@@ -4526,8 +4534,18 @@ function chipName(c) {
       s.L = L;
       var m = Surface(w, spec.size, spec.paint, 1); m.draw(s); return m;
     };
+    /* regolatori 5: the glide of a value of the state (keys, notches, a press that chooses a place) */
+    var glides = {};
+    api.glide = function (key, to) {
+      if (!glides[key]) glides[key] = R.glider(function (v) { var p = {}; p[key] = v; api.set(p); }, function () { return api.S[key]; });
+      glides[key].go(to);
+    };
+    api.retarget = function (key, to) { if (glides[key]) glides[key].retarget(to); else { var p = {}; p[key] = to; api.set(p); } };
+    api.goal = function (key) { return glides[key] ? glides[key].goal() : api.S[key]; };
+    api.gliding = function (key) { return !!(glides[key] && glides[key].busy()); };
+    api.stopGlide = function () { for (var g in glides) glides[g].stop(); };
     if (!spec.readonly) {
-      hand(el, { look: api.look, off: api.off, paint: api.paint, down: function (ev, p) { if (spec.down) spec.down(api, ev, p); }, move: function (ev, p) { if (spec.move) spec.move(api, ev, p); }, up: function (ev) { if (spec.up) spec.up(api, ev); } });
+      hand(el, { look: api.look, off: api.off, paint: api.paint, down: function (ev, p) { if (!spec.keepGlide) api.stopGlide(); if (spec.down) spec.down(api, ev, p); }, move: function (ev, p) { if (spec.move) spec.move(api, ev, p); }, up: function (ev) { if (spec.up) spec.up(api, ev); } });
       el.addEventListener('keydown', function (ev) { if (!api.look.off && spec.keys && spec.keys(api, ev)) ev.preventDefault(); });
       if (spec.notch) notches(el, function (n, sh) { if (!api.look.off) spec.notch(api, n, sh); });
       if (spec.dbl) el.addEventListener('dblclick', function () { if (!api.look.off) spec.dbl(api); });
@@ -4554,6 +4572,38 @@ function chipName(c) {
      the fine step that asks at least MINPX px of the hand (gain: units per px) */
   R.MINPX = 2;
   R.quantum = function (fine, gain) { return fine * Math.max(1, Math.ceil(R.MINPX * gain / fine - 1e-9)); };
+  /* regolatori 5 (2026-12-16, Federico: «quando regolo qualcosa con i regolatori è come se tremolasse tutto e ci sono
+     dei glitch»): a drag is followed CONTINUOUSLY, the value is the hand's own (only the figure written is rounded), so
+     the model moves at every pixel and never waits a pixel to jump a step. A step of a key, of a notch of the mouse
+     wheel or of a press is not a jump either: the value goes there in GLIDE ms (ease out), a new step heads on from
+     where the value is to the new goal, and the hand takes the value where it is at once (no glide behind a drag). */
+  R.GLIDE = 110;
+  var REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  /* g: an object kept by the caller; put(v) writes a value; now() reads it */
+  R.glider = function (put, now) {
+    var G = { to: null, from: 0, t0: 0, raf: 0 };
+    function step() {
+      G.raf = 0;
+      if (G.to === null) return;
+      var u = Math.min(1, (performance.now() - G.t0) / R.GLIDE), e = 1 - Math.pow(1 - u, 3), to = G.to;
+      if (u >= 1) G.to = null; else G.raf = requestAnimationFrame(step);
+      put(u >= 1 ? to : G.from + (to - G.from) * e);
+    }
+    return {
+      go: function (to) {
+        var v = now();
+        if (REDUCED || v === null || !isFinite(v) || Math.abs(to - v) < 1e-9) { this.stop(); put(to); return; }
+        G.from = v; G.to = to; G.t0 = performance.now();
+        if (!G.raf) G.raf = requestAnimationFrame(step);
+      },
+      /* where the value is going (a new step adds to that), else where it is */
+      /* the same glide, its end moved (a hand that drags on during it: no new start, so never behind the hand) */
+      retarget: function (to) { if (G.to === null) put(to); else G.to = to; },
+      goal: function () { return G.to !== null ? G.to : now(); },
+      busy: function () { return G.to !== null; },
+      stop: function () { if (G.raf) cancelAnimationFrame(G.raf); G.raf = 0; G.to = null; }
+    };
+  };
 
   /* ======================================================================== ICONS of the toolbar, drawn (board 3)
      On the 24-unit grid of the site, the glyph a whole number of device px, centred on a whole device px; one stroke
@@ -4770,11 +4820,11 @@ function chipName(c) {
   }
   F.bar = bar;
   /* the index: the point of the wheel, 6 x 4, apex at (x, y); ang the way the apex points (0 down, PI up, else any) */
-  function tip(ctx, k, x, y, ang, off) {
+  function tip(ctx, k, x, y, ang, off, free) {
     var w = F.TIP[0], h = F.TIP[1], c = col(off ? '--text-4' : '--accent');
     ctx.save(); ctx.fillStyle = c; ctx.beginPath();
     if (!ang || Math.abs(ang - Math.PI) < 1e-9) {
-      var s = ang ? -1 : 1, X = Math.round(x * k * 2) / 2, Y = Math.round(y * k), hw = w * k / 2, hh = Math.round(h * k);
+      var s = ang ? -1 : 1, X = free ? x * k : Math.round(x * k * 2) / 2, Y = Math.round(y * k), hw = w * k / 2, hh = Math.round(h * k);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.moveTo(X - hw, Y - s * hh); ctx.lineTo(X + hw, Y - s * hh); ctx.lineTo(X, Y);
     } else {
@@ -4787,8 +4837,10 @@ function chipName(c) {
   }
   F.tip = tip;
   /* a tick across x (vertical), on whole device px */
-  function vtick(ctx, k, x, y0, y1, c) {
-    var t = tw(k), X = Math.round(x * k - t / 2);
+  /* free: a tick of a scale that moves with the value, placed where it is (antialiased) and never on the nearest pixel,
+     so it runs smoothly instead of in pixel steps (regolatori 5) */
+  function vtick(ctx, k, x, y0, y1, c, free) {
+    var t = tw(k), X = free ? x * k - t / 2 : Math.round(x * k - t / 2);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = c; ctx.fillRect(X, Math.round(y0 * k), t, Math.round(y1 * k) - Math.round(y0 * k)); ctx.restore();
     recSeg((X + t / 2) / k, Math.round(y0 * k) / k, (X + t / 2) / k, Math.round(y1 * k) / k, t / 2 / k);
   }
@@ -4813,8 +4865,9 @@ function chipName(c) {
     return { l: m.actualBoundingBoxLeft, r: m.actualBoundingBoxRight, a: m.actualBoundingBoxAscent, d: m.actualBoundingBoxDescent, w: m.actualBoundingBoxLeft + m.actualBoundingBoxRight, h: m.actualBoundingBoxAscent + m.actualBoundingBoxDescent };
   }
   /* THE one way a figure is written: its ink centred on (x, y), the pen on whole device px; returns the ink box */
-  function fig(ctx, k, t, x, y, c, alpha, sc) {
-    var b = inkBox(ctx, t), X = Math.round((x - (b.r - b.l) / 2) * k) / k, Y = Math.round((y + (b.a - b.d) / 2) * k) / k;
+  function fig(ctx, k, t, x, y, c, alpha, sc, free) {
+    var b = inkBox(ctx, t), X = (x - (b.r - b.l) / 2), Y = (y + (b.a - b.d) / 2);
+    if (!free) { X = Math.round(X * k) / k; Y = Math.round(Y * k) / k; }
     if (alpha === 0) return [X - b.l, Y - b.a, X + b.r, Y + b.d];
     ctx.fillStyle = c; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     var ga = ctx.globalAlpha; if (alpha != null) ctx.globalAlpha = ga * alpha; ctx.fillText(t, X, Y); ctx.globalAlpha = ga;
@@ -4846,17 +4899,19 @@ function chipName(c) {
     for (var i = 0; i <= 16; i++) { var x = -w / 2 + w * i / 16, th = Math.asin(clamp(x / R2, -1, 1)), sh = keep + (1 - keep) * Math.pow(Math.cos(th), 1.3); g.addColorStop(i / 16, col(s0, 1 - sh)); }
     ctx.fillStyle = g; ctx.fillRect(x0, y0, w, h);
   }
-  /* a geared drag: dx (or the move along a tangent) in px to value; quantum by the rule of the board */
+  /* a geared drag: dx (or the move along a tangent) in px to value, continuous (regolatori 5: the hand's own value,
+     the scale and the model move at every pixel; only the figure on the line is rounded) */
   function geared(a, o, du, ev, fr) {
-    var g = (ev && ev.shiftKey) ? o.gain / 4 : o.gain, q = (ev && ev.shiftKey) ? o.fine : R.quantum(o.fine, Math.abs(o.gain)), f = fr();
+    var g = (ev && ev.shiftKey) ? o.gain / 4 : o.gain, f = fr();
     a.__pos = clamp(a.__pos + du * g, f[0], f[1]);
-    if (a.__v0 == null) a.__v0 = a.S.v;
-    a.set({ v: a.__pos >= f[1] - 1e-9 ? f[1] : a.__pos <= f[0] + 1e-9 ? f[0] : clamp(R.fromGrab(a.__v0, a.__pos, q), f[0], f[1]) });
+    a.set({ v: a.__pos });
   }
+  /* a step of a key or a notch: on the grid of the fine change, counted from where the value is going, reached in a
+     glide */
   function keysLinear(a, ev, o, fr) {
-    var n = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key], f = fr(), put = function (v) { a.set({ v: clamp(snapq(clamp(v, f[0], f[1]), o.fine), f[0], f[1]) }); };
-    if (n) { put(a.S.v + n * o.fine * (ev.shiftKey ? 10 : 1)); return true; }
-    if (ev.key === 'PageUp' || ev.key === 'PageDown') { put(a.S.v + (ev.key === 'PageUp' ? 1 : -1) * o.step); return true; }
+    var n = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key], f = fr(), put = function (v) { a.glide('v', clamp(snapq(clamp(v, f[0], f[1]), o.fine), f[0], f[1])); };
+    if (n) { put(a.goal('v') + n * o.fine * (ev.shiftKey ? 10 : 1)); return true; }
+    if (ev.key === 'PageUp' || ev.key === 'PageDown') { put(a.goal('v') + (ev.key === 'PageUp' ? 1 : -1) * o.step); return true; }
     if (ev.key === 'Home' || ev.key === 'End') { put(ev.key === 'Home' ? f[0] : f[1]); return true; }
     return false;
   }
@@ -4914,7 +4969,7 @@ function chipName(c) {
       for (i = i0; i <= i1; i++) {
         var u = i * o.minor, kd = tickKind(u, o.mid, o.major), out = u < f[0] - 1e-9 || u > f[1] + 1e-9, al = TA[kd] * (out ? 0.4 : 1) * (L.off ? 0.6 : 1);
         if (curved) rtick(ctx, k, xc, cy, (u - v) * AU, Rc, Rc - F.TICK[kd], col(c4, al));
-        else vtick(ctx, k, xc + (u - v) * o.pxu, y0 + 1, y0 + 1 + F.TICK[kd], col(c4, al));
+        else vtick(ctx, k, xc + (u - v) * o.pxu, y0 + 1, y0 + 1 + F.TICK[kd], col(c4, al), true);
         if (Math.abs(u / o.every - Math.round(u / o.every)) < 1e-6) {
           var p = curved ? P(u, Rc - 1 - STYLE.TICK[2] - (STYLE.GAP + 0.5 + inkBox(ctx, '0').h / 2) / Math.cos((u - v) * AU)) : [xc + (u - v) * o.pxu, yN], tx = o.lab ? o.lab(u) : String(Math.round(u));
           /* a figure fades out as it nears a side of the window, gone 3 px before it: never cut, never touching */
@@ -4923,7 +4978,7 @@ function chipName(c) {
             ge = 1e9; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { var X = p[0] + q[0] * bx.w / 2 - xc, Y = cy - (p[1] + q[1] * bx.h / 2), r = Math.hypot(X, Y), ph = Math.atan2(X, Y); ge = Math.min(ge, r * Math.sin(ac - Math.abs(ph))); });
           } else ge = Math.min(p[0] - bx.w / 2 - 1, w - 1 - (p[0] + bx.w / 2));
           var fa = clamp((ge - STYLE.GAP) / 6, 0, 1);
-          num(ctx, k, tx, p[0], p[1], 'center', col(out ? STYLE.NUM_OUT[0] : STYLE.NUM_TONE, out ? STYLE.NUM_OUT[1] : 1), fa);
+          fig(ctx, k, tx, p[0], p[1], col(out ? STYLE.NUM_OUT[0] : STYLE.NUM_TONE, out ? STYLE.NUM_OUT[1] : 1), fa, '', true);
         }
       }
       falloff(ctx, 1, y0 + 1, w - 2, h - y0 - 2, 52 * RAD, 0.3);
@@ -4937,8 +4992,8 @@ function chipName(c) {
       down: function (a, ev) { a.__x = ev.clientX; a.__pos = a.S.v; a.__v0 = a.S.v; },
       move: function (a, ev) { var dx = ev.clientX - a.__x; if (!dx) return; a.__x = ev.clientX; geared(a, o, dx, ev, fr); },
       keys: function (a, ev) { return keysLinear(a, ev, o, fr); },
-      notch: function (a, n, sh) { var f = fr(); a.set({ v: clamp(snapq(a.S.v + n * o.fine * (sh ? 10 : 1), o.fine), f[0], f[1]) }); },
-      dbl: function (a) { a.set({ v: o.home }); }
+      notch: function (a, n, sh) { var f = fr(); a.glide('v', clamp(snapq(a.goal('v') + n * o.fine * (sh ? 10 : 1), o.fine), f[0], f[1])); },
+      dbl: function (a) { a.glide('v', o.home); }
     });
     return api;
   };
@@ -5037,22 +5092,28 @@ function chipName(c) {
       if (L.kbd) R.ring(ctx, w / 2, h / 2, w / 2, k);
     }
     function ang(p) { var z = size(), g = geo(z[0], z[1]); return Math.atan2(p[0] - g.cx, -(p[1] - g.cy) / g.ry) / RAD; }
+    var HUB = 6;
+    function near(p) { var z = size(), g = geo(z[0], z[1]); return Math.hypot(p[0] - g.cx, (p[1] - g.cy) / g.ry) < HUB; }
     var api = R.Drawn(host, { cls: 'rg-crank', label: o.label, role: 'slider', size: size, paint: paint, state: { v: o.v || 0 }, touch: 'none',
       aria: function (S) { return { now: +S.v.toFixed(3), text: o.fmt(S.v) }; },
-      down: function (a, ev, p) { a.__th = ang(p); },
+      /* regolatori 5: the angle of the hand is taken only once the hand is HUB px off the hub (near it the angle is
+         noise): a press near the middle, then a move out, turns nothing until the hand goes round */
+      down: function (a, ev, p) { a.__th = near(p) ? null : ang(p); },
       move: function (a, ev, p) {
-        var z = size(), g = geo(z[0], z[1]); if (Math.hypot(p[0] - g.cx, (p[1] - g.cy) / g.ry) < 6) return;
-        var th = ang(p), d = th - a.__th; a.__th = th;
+        if (near(p)) { a.__th = null; return; }
+        var th = ang(p);
+        if (a.__th === null) { a.__th = th; return; }
+        var d = th - a.__th; a.__th = th;
         while (d > 180) d -= 360; while (d < -180) d += 360;
         if (d) a.set({ v: a.S.v + d / 360 * (ev.shiftKey ? 0.25 : 1) });
       },
       keys: function (a, ev) {
         var n = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key];
-        if (n) { a.set({ v: Math.round((a.S.v + n / 24) * 24) / 24 }); return true; }
-        if (ev.key === 'PageUp' || ev.key === 'PageDown') { a.set({ v: a.S.v + (ev.key === 'PageUp' ? 1 : -1) }); return true; }
+        if (n) { a.glide('v', Math.round((a.goal('v') + n / 24) * 24) / 24); return true; }
+        if (ev.key === 'PageUp' || ev.key === 'PageDown') { a.glide('v', a.goal('v') + (ev.key === 'PageUp' ? 1 : -1)); return true; }
         return false;
       },
-      notch: function (a, n) { a.set({ v: Math.round((a.S.v + n / 24) * 24) / 24 }); }
+      notch: function (a, n) { a.glide('v', Math.round((a.goal('v') + n / 24) * 24) / 24); }
     });
     return api;
   };
@@ -5251,23 +5312,30 @@ function chipName(c) {
       var gr = ctx.createLinearGradient(cx - 3, 0, cx + 3, 0);
       for (j = 0; j <= 8; j++) { var t = -1 + j / 4; gr.addColorStop(j / 8, col(shadeAt(M, nrm([t * 0.9, -0.2, Math.sqrt(Math.max(0.05, 1 - 0.81 * t * t))])))); }
       ctx.fillStyle = gr; rr(ctx, cx - 3, g.y - 5, 6, 10, 2); ctx.fill();
-      tip(ctx, k, cx, g.y - 6, 0, L.off);
+      tip(ctx, k, cx, g.y - 6, 0, L.off, true);
       if (L.kbd) R.ringR(ctx, 0, 0, w, h, 4, k);
     }
     function q(v) { var c = [clamp(Math.round(v / o.detent) * o.detent, o.lo, o.hi), o.lo, o.hi]; c.sort(function (a, b) { return Math.abs(a - v) - Math.abs(b - v); }); return c[0]; }
-    function put(a, v) { a.set({ v: q(clamp(v, o.lo, o.hi)) }); }
+    /* regolatori 5: keys, notches and a press on the rail go to a detent in a glide; the hand drags the carriage
+       continuously (1 : 1, at every pixel), and where it lets go the pin stays */
+    function put(a, v) { a.glide('v', q(clamp(v, o.lo, o.hi))); }
     var api = R.Drawn(host, { cls: 'rg-slide', label: o.label, role: 'slider', size: size, paint: paint, state: { v: o.v }, touch: 'pan-y',
       ends: function (S) { return S.v <= o.lo + 1e-9 ? -1 : S.v >= o.hi - 1e-9 ? 1 : 0; },
       aria: function (S) { return { now: S.v, min: o.lo, max: o.hi, text: o.fmt(S.v) }; },
       down: function (a, ev, p) {
         var z = size(), g = geom(z[0]), per = (o.hi - o.lo) / (g.a1 - g.a0);
-        if (Math.abs(p[0] - at(g, a.S.v)) > 6) put(a, o.lo + (p[0] - g.a0) * per);
         a.__pos = a.S.v; a.__x = ev.clientX; a.__per = per;
+        /* a press on the rail: the carriage goes there, and a drag then carries it on from there */
+        if (Math.abs(p[0] - at(g, a.S.v)) > 6) { a.__pos = clamp(o.lo + (p[0] - g.a0) * per, o.lo, o.hi); a.glide('v', a.__pos); }
       },
-      move: function (a, ev) { var dx = ev.clientX - a.__x; if (!dx) return; a.__x = ev.clientX; a.__pos = clamp(a.__pos + dx * a.__per * (ev.shiftKey ? 0.25 : 1), o.lo, o.hi); put(a, a.__pos); },
+      move: function (a, ev) {
+        var dx = ev.clientX - a.__x; if (!dx) return; a.__x = ev.clientX;
+        a.__pos = clamp(a.__pos + dx * a.__per * (ev.shiftKey ? 0.25 : 1), o.lo, o.hi);
+        if (a.gliding('v')) a.retarget('v', a.__pos); else a.set({ v: a.__pos });
+      },
       keys: function (a, ev) {
         var n = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key], st = o.detent;
-        if (n) { put(a, n > 0 ? Math.min(o.hi, Math.floor(a.S.v / st + 1e-9) * st + st) : Math.max(o.lo, Math.ceil(a.S.v / st - 1e-9) * st - st)); return true; }
+        if (n) { var gv = a.goal('v'); put(a, n > 0 ? Math.min(o.hi, Math.floor(gv / st + 1e-9) * st + st) : Math.max(o.lo, Math.ceil(gv / st - 1e-9) * st - st)); return true; }
         if (ev.key === 'Home' || ev.key === 'End') { put(a, ev.key === 'Home' ? o.lo : o.hi); return true; }
         return false;
       },
@@ -5911,6 +5979,7 @@ function chipName(c) {
     row.parentNode.insertBefore(seg, fname.nextSibling);
     function choose(k) {
       if (off() || k === cur) return;
+      if (glide) glide.stop();
       cur = k;
       show();
       var d = detail(cur);
@@ -5979,7 +6048,8 @@ function chipName(c) {
       b.setAttribute('aria-valuemin', '0');
       b.setAttribute('aria-valuemax', f3(cap));
       b.setAttribute('aria-valuenow', f3(poured[k]));
-      b.setAttribute('aria-valuetext', Math.round(poured[k]) + ' ml poured, ' + Math.round(left) + ' ml left of ' + Math.round(cap));
+      var pr = Math.round(poured[k]);   /* whole ml that add up: poured and left from the same rounding */
+      b.setAttribute('aria-valuetext', pr + ' ml poured, ' + Math.max(0, Math.round(cap - pr)) + ' ml left of ' + Math.round(cap));
       if (off()) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
       var t = total(), u = field.getAttribute('data-unit') || 'ml', dg = num(field.getAttribute('data-digits')) || 0;
       var tx = typeof field.__show === 'function' ? field.__show(t) : t.toFixed(dg);
@@ -6021,15 +6091,20 @@ function chipName(c) {
       try {
         Object.defineProperty(field, 'value', { configurable: true,
           get: function () { return VAL.get.call(field); },
-          set: function (x) { VAL.set.call(field, x); share(num(x) || 0); show(); field.__syringe = detail(cur); } });
+          set: function (x) { if (glide) glide.stop(); VAL.set.call(field, x); share(num(x) || 0); show(); field.__syringe = detail(cur); } });
       } catch (e) { /* follows at its next change */ }
     }
     if (window.MutationObserver) new MutationObserver(function () { share(Math.min(total(), vol())); P = null; show(); }).observe(field, { attributes: true,
       attributeFilter: ['disabled', 'aria-label', 'data-unit', 'data-digits', 'data-volume', 'data-fill'] });
+    /* regolatori 5: a key, a notch or a double click pours in a glide (the fill shown); the hand stops it */
+    var glide = window.Regs && window.Regs.glider ? window.Regs.glider(function (p) { put(cur, p); }, function () { return poured[cur]; }) : null;
+    function pourTo(p) { p = Math.max(0, Math.min(capOf(cur), p)); if (glide) glide.go(p); else put(cur, p); }
+    function goal() { return glide ? glide.goal() : poured[cur]; }
     function hand(el) {
       var drag = null, pos = 0, inAt = 0, roll = 0;
       el.addEventListener('pointerdown', function (ev) {
         if (ev.button !== 0 || off()) return;
+        if (glide) glide.stop();
         drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, p0: poured[cur] };
         pos = poured[cur];
         try { el.setPointerCapture(ev.pointerId); } catch (e) { /* an old browser */ }
@@ -6043,8 +6118,8 @@ function chipName(c) {
         if (!da) return;
         /* toward the tip pours, SY_DRAG px for 100 ml at every size */
         pos = Math.max(0, Math.min(capOf(cur), pos + da * SY_CAP / SY_DRAG * (ev.shiftKey ? 0.25 : 1)));
-        /* whole ml counted from the grabbed content (board 3); the two ends are always reached */
-        put(cur, pos >= capOf(cur) - 1e-9 || pos <= 1e-9 || !window.Regs ? pos : window.Regs.fromGrab(drag.p0, pos, 1));
+        /* regolatori 5: the plunger where the hand is, continuous (only the figure is whole ml) */
+        put(cur, pos);
       });
       function end(ev) {
         if (!drag || (ev && ev.pointerId !== drag.id)) return;
@@ -6057,7 +6132,7 @@ function chipName(c) {
       el.addEventListener('pointerup', end);
       el.addEventListener('pointercancel', end);
       el.addEventListener('lostpointercapture', end);
-      el.addEventListener('dblclick', function () { put(cur, 0); });
+      el.addEventListener('dblclick', function () { pourTo(0); });
       el.addEventListener('pointerenter', function () { inAt = performance.now(); roll = 0; });
       el.addEventListener('wheel', function (ev) {
         var now = performance.now();
@@ -6066,7 +6141,7 @@ function chipName(c) {
         var k = ev.deltaMode === 1 ? NOTCH / 3 : ev.deltaMode === 2 ? NOTCH : 1;
         roll += (Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY) * k;
         var n = roll < 0 ? Math.ceil(roll / NOTCH) : Math.floor(roll / NOTCH);
-        if (n) { roll -= n * NOTCH; put(cur, poured[cur] + n * (ev.shiftKey ? 10 : 1)); }
+        if (n) { roll -= n * NOTCH; pourTo(Math.round(goal()) + n * (ev.shiftKey ? 10 : 1)); }
       }, { passive: false });
       el.addEventListener('keydown', function (ev) {
         var n = 0, big = ev.shiftKey ? 10 : 1;
@@ -6074,10 +6149,10 @@ function chipName(c) {
         else if (ev.key === 'ArrowUp' || ev.key === 'ArrowLeft') n = -big;
         else if (ev.key === 'PageDown') n = 10;
         else if (ev.key === 'PageUp') n = -10;
-        else if (ev.key === 'Home' || ev.key === 'End') { ev.preventDefault(); put(cur, ev.key === 'Home' ? 0 : capOf(cur)); return; }
+        else if (ev.key === 'Home' || ev.key === 'End') { ev.preventDefault(); pourTo(ev.key === 'Home' ? 0 : capOf(cur)); return; }
         if (!n) return;
         ev.preventDefault();
-        put(cur, poured[cur] + n);
+        pourTo(Math.round(goal()) + n);
       });
     }
     if (window.ResizeObserver) {
@@ -6235,7 +6310,12 @@ function chipName(c) {
       try {
         Object.defineProperty(field, 'value', { configurable: true,
           get: function () { return VAL.get.call(field); },
-          set: function (x) { VAL.set.call(field, x); sync(); } });
+          set: function (x) {
+            /* a page that writes another value (Reset) ends a glide; the same value written back does not */
+            var was = value(); VAL.set.call(field, x);
+            if (api.stopGlide && was !== null && Math.abs((num(x) || 0) - was) > 1e-6) api.stopGlide();
+            sync();
+          } });
       } catch (e) { /* the row then follows at its next change */ }
     }
     if (window.MutationObserver) new MutationObserver(sync).observe(field, { attributes: true, attributeFilter: WATCH });
@@ -6362,9 +6442,9 @@ function chipName(c) {
         wheel.setAttribute('aria-valuetext', tx + (u ? ' ' + u : ''));
         if (label) wheel.setAttribute('aria-label', label);
         if (o) wheel.setAttribute('aria-disabled', 'true'); else wheel.removeAttribute('aria-disabled');
-        /* the surface keeps what the hand rolled while it stands within half a fine change of the value: a page
-           that writes the field (a reset, a stop) puts it where the value is */
-        if (v !== null && (pos === null || Math.abs(pos - v) > fineOf() / 2 + 1e-9)) pos = v;
+        /* the surface stands where the value is (regolatori 5: the value is the hand's own, continuous; a page that
+           writes the field, a reset, a stop or a glide, puts it there too, at every change and not by half steps) */
+        if (v !== null) pos = v;
         look.off = o;
         turn();
       } else if (label) {
@@ -6389,12 +6469,15 @@ function chipName(c) {
       field.dispatchEvent(new Event('change', { bubbles: true }));
       return true;
     }
+    /* regolatori 5: a step (a key, a notch, a press of − or +) is reached in a glide, counted from where the value is
+       going; the hand stops the glide and takes the value where it is */
+    var glide = window.Regs && window.Regs.glider ? window.Regs.glider(function (v) { put(v); turn(); }, value) : null;
+    function goTo(v) { if (off() || !numeric()) return; v = clamp(v); if (glide) glide.go(v); else put(v); }
     function stepBy(n, fine) {
       if (off() || !numeric()) return;
-      var v0 = value();
+      var v0 = glide ? glide.goal() : value();
       if (v0 === null) v0 = clamp(0);
-      pos = null;
-      put(snap(v0 + n * (fine ? fineOf() : stepOf()), fineOf()));
+      goTo(snap(v0 + n * (fine ? fineOf() : stepOf()), fineOf()));
     }
     /* the wheel: a fine step a notch or an arrow, ten with Shift */
     function fineBy(n, ten) { stepBy(n * (ten ? 10 : 1), true); }
@@ -6405,7 +6488,11 @@ function chipName(c) {
         Object.defineProperty(field, 'value', {
           configurable: true,
           get: function () { return VAL.get.call(field); },
-          set: function (x) { VAL.set.call(field, x); sync(); }
+          set: function (x) {
+            var was = value(); VAL.set.call(field, x);
+            if (glide && glide.busy() && was !== null && Math.abs((num(x) || 0) - was) > 1e-6) glide.stop();
+            sync();
+          }
         });
       } catch (e) { /* the row then follows at its next change */ }
     }
@@ -6504,8 +6591,9 @@ function chipName(c) {
          press focuses the wheel as any press does (no ring from the mouse, the keys work after it) */
       wheel.addEventListener('pointerdown', function (ev) {
         if (ev.button !== 0 || off() || !numeric()) return;
+        if (glide) glide.stop();
         var v = value();
-        if (pos === null) pos = v === null ? clamp(0) : v;
+        pos = v === null ? clamp(0) : v;
         drag = { id: ev.pointerId, x: ev.clientX, moved: false };
         try { wheel.setPointerCapture(ev.pointerId); } catch (e) { /* an old browser */ }
         look.hover = true;
@@ -6517,13 +6605,10 @@ function chipName(c) {
         if (!dx) return;
         drag.x = ev.clientX;
         if (!drag.moved) { drag.moved = true; row.classList.add('is-turning'); }
-        /* the surface rolls as far as the hand (a quarter with Shift); at a stop the value and the surface stop */
+        /* the surface rolls as far as the hand (a quarter with Shift); at a stop the value and the surface stop.
+           regolatori 5: the value is where the hand is, continuous, never rounded to a step (only its figure is) */
         pos = clamp(pos + dx * gain() * (ev.shiftKey ? WH_SHIFT : 1));
-        /* board 3: a drag moves by whole quanta counted from the grabbed value, the least multiple of the fine change
-           that asks 2 px of hand (Shift: one fine change); the stops are always reached */
-        var R = window.Regs, qd = ev.shiftKey || !R ? fineOf() : R.quantum(fineOf(), gain());
-        if (drag.v0 === undefined) drag.v0 = value() === null ? pos : value();
-        var v = pos >= hi() - 1e-9 ? hi() : pos <= lo() + 1e-9 ? lo() : clamp(R ? R.fromGrab(drag.v0, pos, qd) : snap(pos, fineOf()));
+        var v = pos;
         if (put(v)) {
           /* the page may have held it (a stop that moved): the hand holds what the field holds */
           var got = value();
@@ -6545,7 +6630,7 @@ function chipName(c) {
       wheel.addEventListener('lostpointercapture', end);
       wheel.addEventListener('dblclick', function () {
         var h = home();
-        if (h !== null && !off() && numeric()) { pos = null; put(h); turn(); }
+        if (h !== null && !off() && numeric()) goTo(h);
       });
       /* the mouse wheel and the trackpad: a notch, a fine change (ten with Shift) */
       var inAt = 0, roll = 0;
@@ -6573,7 +6658,7 @@ function chipName(c) {
         else if (ev.key === 'PageDown') n = -10;
         else if (ev.key === 'Home' || ev.key === 'End') {
           ev.preventDefault();
-          if (!off() && numeric()) { pos = null; put(ev.key === 'Home' ? lo() : hi()); turn(); }
+          if (!off() && numeric()) goTo(ev.key === 'Home' ? lo() : hi());
           return;
         }
         if (!n) return;
