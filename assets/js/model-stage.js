@@ -4696,16 +4696,18 @@ function chipName(c) {
     o.gain = -1 / o.pxu;                                 /* drag right: the scale goes right, smaller under the index */
     /* curved: the window is a band bent on the same disc (its sag added to the height), so the figures at the ends
        stay inside it */
-    function sag(w) { var Rc = STYLE.ARC_R; return curved ? Math.ceil(Rc - Math.sqrt(Rc * Rc - w * w / 4)) : 0; }
+    /* a page may give the arc its own radius (data-arc-r): the platform's joints, flatter so the column fits */
+    var ARC = o.arcR || STYLE.ARC_R;
+    function sag(w) { var Rc = ARC; return curved ? Math.ceil(Rc - Math.sqrt(Rc * Rc - w * w / 4)) : 0; }
     /* the window: its edge, the long tick, GAP, the figures, GAP, the edge (board 3: the figures never touch) */
-    function winH() { var b = inkBox(TX, '−00'), Rc = STYLE.ARC_R, cw = R.chip().w, fm = Math.asin(cw / 2 / Rc); return Math.ceil(2.5 + STYLE.TICK[2] + 2 * STYLE.GAP + b.h + (curved ? (STYLE.GAP + b.h) * (1 / Math.cos(fm) - 1) + b.w / 2 * Math.sin(fm) + 1 : 0)); }
+    function winH() { var b = inkBox(TX, '−00'), Rc = ARC, cw = R.chip().w, fm = Math.asin(cw / 2 / Rc); return Math.ceil(2.5 + STYLE.TICK[2] + 2 * STYLE.GAP + b.h + (curved ? (STYLE.GAP + b.h) * (1 / Math.cos(fm) - 1) + b.w / 2 * Math.sin(fm) + 1 : 0)); }
     function size() { var c = R.chip(); return [c.w, F.TIPZ + winH() + sag(c.w)]; }
     function fr() { return o.free ? o.free() : [o.lo, o.hi]; }
     function paint(ctx, k, S, w, h) {
       var L = S.L, y0 = F.TIPZ, H = h - y0 - sag(w), xc = w / 2, f = fr(), v = S.v, T = tones('tape', L), i;
       if (!curved) recRect(1, y0 + 1, w - 1, y0 + H - 1);
       if (L.hover || L.press) T.lt = mix(T.lt, '--control-hover', 0.5);
-      var Rc = STYLE.ARC_R, AU = o.pxu / Rc, cy = y0 + 1 + Rc, ac = 0;   /* AU: radians a unit of the scale */
+      var Rc = ARC, AU = o.pxu / Rc, cy = y0 + 1 + Rc, ac = 0;   /* AU: radians a unit of the scale */
       if (curved) {                                      /* an annular sector: outer radius Rc + 1, H thick */
         var al = Math.asin((w / 2) / (Rc + 1)), band = function (r0, r1, a) { ctx.beginPath(); ctx.arc(xc, cy, r0, -Math.PI / 2 - a, -Math.PI / 2 + a); ctx.arc(xc, cy, r1, -Math.PI / 2 + a, -Math.PI / 2 - a, true); ctx.closePath(); };
         ctx.fillStyle = col('--surface-0'); band(Rc + 1, Rc + 1 - H, al); ctx.fill();
@@ -5824,7 +5826,7 @@ function chipName(c) {
     if (kind === 'tape' || kind === 'tape-curved') {
       var curved = kind === 'tape-curved', tks = (field.getAttribute('data-ticks') || '').split(',').map(Number);
       var pxu = at('data-pxu') || (curved ? ((hi0 - lo0) * 4 <= 480 ? 4 : 2) : 2);
-      o.lo = lo0; o.hi = hi0; o.fine = fine; o.step = stp; o.pxu = pxu; o.curved = curved; o.free = free;
+      o.lo = lo0; o.hi = hi0; o.fine = fine; o.step = stp; o.pxu = pxu; o.curved = curved; o.free = free; o.arcR = at('data-arc-r');
       o.minor = tks[0] || 1; o.mid = tks[1] || 5; o.major = tks[2] || 10; o.every = tks[3] || (curved && pxu === 4 ? 10 : 20);
       if (curved) o.lab = function (u) { return (u > 0 ? '+' : u < 0 ? '−' : '') + Math.abs(Math.round(u)); };
       api = R.tape(row, o);

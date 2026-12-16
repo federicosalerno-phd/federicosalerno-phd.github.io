@@ -91,9 +91,9 @@
     .ptr button[aria-pressed="false"]{color:var(--text-3)}
     /* the column of this window holds nine parts, seven pointers and three axes with their Reset: a little less air
        between its groups keeps it inside the 728 px of the scene at every width (2560 px, Reset shown) */
-    .mv-parts > .parts-t ~ .parts-t{margin-top:var(--sp-2)}
+    .mv-parts > .parts-t ~ .parts-t{margin-top:0}
     .mv-parts .try{gap:0}
-    .mv-parts .try-n{line-height:1.15}
+    .mv-parts,.mv-parts .try{--try-lh:1.15;--rg-row:6px}
   </style>
   <!-- preload:start (add_preload.py) -->
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*.html"},{"href_matches":"/"}]},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>
@@ -426,7 +426,9 @@
   var fields = AXES.map(function (ax, k) {
     box.appendChild(make('span', 'try-n', ax.name));
     var row = make('div', 'try-row');
-    row.setAttribute('data-control', 'wheel');
+    /* board 3 (2026-12-16, approved by Federico): Z is a straight tape (2 px a mm), the two joints a tape bent on the
+       arc of every angle; the scale is the mechanical travel, what the other two axes leave free now is lit */
+    row.setAttribute('data-control', ax.unit === 'mm' ? 'tape' : 'tape-curved');
     var field = make('input', 'try-v');
     field.type = 'number';
     field.min = String(LIM[k][0]);
@@ -440,6 +442,9 @@
     /* the gain of the wheel from the whole travel of the axis, not from the stops at the first touch (min and max
        follow the other two axes): the same 480 px for the whole travel wherever the arm is */
     field.setAttribute('data-span', String(LIM[k][1] - LIM[k][0]));
+    field.setAttribute('data-lo', String(LIM[k][0]));
+    field.setAttribute('data-hi', String(LIM[k][1]));
+    if (ax.unit !== 'mm') field.setAttribute('data-arc-r', '600');   /* flatter arcs: the column stays in the 728 px of the scene */
     field.setAttribute('aria-label', ax.name + ', ' + ax.word);
     field.addEventListener('change', function () { set(k, parseFloat(field.value)); });
     row.appendChild(field);
