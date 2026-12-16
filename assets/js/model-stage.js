@@ -3883,6 +3883,15 @@ function chipName(c) {
       fields();
       draw();
     }
+    /* what a reader hears is what the row shows (2026-12-16): mm from the planned setting with the
+       decimals of the row, never the clicks, micrometres or degrees the field counts in */
+    function mmOf(set, i, v) {
+      var mm = stroke(set, i, v) - stroke(set, i, 0), t = Math.abs(mm).toFixed(2);
+      return Number(t) === 0 ? t : (mm < 0 ? '\u2212' : '+') + t;
+    }
+    function said(set, i, lim) {
+      return set.inputs[i].name + ', mm from the planned setting, ' + mmOf(set, i, lim[0]) + ' to ' + mmOf(set, i, lim[1]);
+    }
     function fields() {
       if (!setName) return;
       var set = spec.sets[setName], st = stateOf(setName);
@@ -3892,8 +3901,7 @@ function chipName(c) {
         /* the range moves with the other two inputs (their stops): the field and its wheel (block 13) follow */
         r.field.min = String(lim[0]);
         r.field.max = String(lim[1]);
-        r.field.setAttribute('aria-label', set.inputs[i].name + ', ' + (set.unit.name === 'click' ? 'clicks' : 'degrees') +
-          ' from the planned setting, ' + lim[0] + ' to ' + lim[1]);
+        r.field.setAttribute('aria-label', said(set, i, lim));
         if (r.down) { r.down.disabled = g <= lim[0]; r.up.disabled = g >= lim[1]; }
       });
     }
@@ -3903,7 +3911,6 @@ function chipName(c) {
       out = stopNote = null;
       if (!setName) return;
       var set = spec.sets[setName], click = set.unit.name === 'click';
-      var word = click ? 'clicks' : 'degrees';
       if (spec.hint) {
         var h = document.createElement('span');
         h.className = 'try-hint';
@@ -3923,7 +3930,7 @@ function chipName(c) {
           b.type = 'button';
           b.className = 'try-step';
           b.textContent = sign < 0 ? '−' : '+';
-          b.setAttribute('aria-label', inp.name + (sign < 0 ? ', back ' : ', on ') + (click ? 'one click' : stepOf(set) + ' degrees'));
+          b.setAttribute('aria-label', inp.name + (sign < 0 ? ', back ' : ', on ') + mmOf(set, i, stepOf(set)).replace(/^[+\u2212]/, '') + ' mm');
           b.addEventListener('click', function () { setGoal(i, Math.round(stateOf(setName).goal[i]) + sign * stepOf(set)); });
           return b;
         }
@@ -3946,11 +3953,8 @@ function chipName(c) {
         /* the row shows the travel in mm from the planned setting, not the clicks (2026-12-12, guide): block 13
            reads field.__show; the field still holds the clicks or degrees the controls step by */
         field.setAttribute('data-unit', 'mm');
-        field.__show = function (v) {
-          var mm = (stroke(set, i, v) - stroke(set, i, 0)), t = Math.abs(mm).toFixed(2);
-          return Number(t) === 0 ? t : (mm < 0 ? '\u2212' : '+') + t;
-        };
-        field.setAttribute('aria-label', inp.name + ', ' + word + ' from the planned setting, ' + lim[0] + ' to ' + lim[1]);
+        field.__show = function (v) { return mmOf(set, i, v); };
+        field.setAttribute('aria-label', said(set, i, lim));
         field.addEventListener('change', function () {
           var v = parseFloat(field.value);
           if (isFinite(v)) setGoal(i, Math.round(v));
