@@ -425,7 +425,9 @@
     window.setTimeout(function () { if (moved()) fade(); restart(); show(); draw(); }, wait ? Math.max(HOLE_MS, TURN_MS) + 30 : 0);
   });
   box.appendChild(reset);
-  title.hidden = box.hidden = true;
+  /* its place from the start (motore 8, 2026-12-16: no jump of the page at the load): shown at once with what the
+     page knows, worked once the model is ready */
+  box.inert = true;
   col.appendChild(title);
   col.appendChild(box);
 
@@ -647,8 +649,10 @@
       };
     }
     title.hidden = box.hidden = false;
+    box.inert = false;
     show();
   }
+  try { show(); } catch (e) { /* written again at the load */ }
   viewer.addEventListener('load', function () { window.requestAnimationFrame(arm); });
   if (viewer.loaded) arm();
 })();

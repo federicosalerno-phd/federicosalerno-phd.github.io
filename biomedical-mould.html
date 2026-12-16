@@ -689,11 +689,16 @@
     if (list.indexOf(CYCLE) < 0) { if (title) title.hidden = box.hidden = true; return; }
     build();
     title.hidden = box.hidden = false;
+    box.inert = false;
   }
   viewer.addEventListener('load', function () {
     if (active) { active = false; viewer.__pourMl = null; paint(); }
     window.requestAnimationFrame(function () { arm(120); });
   });
+  /* its place from the start (motore 8, 2026-12-16: no jump of the page at the load): built at once with what the
+     page knows, worked once the model has its clip */
+  build();
+  if (!viewer.loaded) box.inert = true;
   if (viewer.loaded) arm(120);
 })();
 </script>

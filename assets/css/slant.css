@@ -2889,6 +2889,20 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
   .orcid a{--hit-y:4px;--hit-x:4px}
   .tbar-logo-btn{--hit-y:3px;--hit-x:3px}
   .tbar-logo-btn::after{border-radius:50%}
+  /* (motore 8, 2026-12-16) a toolbar button and a pin: the box of the area is the largest block 20 can give (--hit-cx,
+     --hit-cy, the values above), from the first frame; block 20's cuts only clip it, so they move no box and are no
+     layout shift (the pins changed theirs at every load: CLS) */
+  .ct{--hit-cy:max(0px,(40px - var(--ct)) / 2);--hit-cx:calc(var(--sp-1) / 2)}
+  .hs-pin{--hit-cy:max(0px,(36px - var(--pin)) / 2);--hit-cx:max(0px,(36px - var(--pin)) / 2)}
+  .ct::after,
+  .hs-pin::after{
+    top:calc(0px - var(--hit-cy));
+    right:calc(0px - var(--hit-cx));
+    bottom:calc(0px - var(--hit-cy));
+    left:calc(0px - var(--hit-cx));
+  }
+  .ct::after{clip-path:inset(calc(var(--hit-cy) - var(--hit-t,var(--hit-y,0px))) calc(var(--hit-cx) - var(--hit-r,var(--hit-x,0px))) calc(var(--hit-cy) - var(--hit-b,var(--hit-y,0px))) calc(var(--hit-cx) - var(--hit-l,var(--hit-x,0px))))}
+  .hs-pin::after{clip-path:circle(calc(var(--pin) / 2 + var(--hit-x,0px)) at 50% 50%)}
   .mv-part,
   .surf button{
     --chip-hit:max(0px,(32px - var(--chip-h)) / 2);
