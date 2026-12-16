@@ -8661,139 +8661,16 @@ function chipName(c) {
   else start();
 })();
 
-/* ---- 21. SIXTY FRAMES WHILE A MODEL MOVES (2026-12-16, Federico: «quando faccio ruotare la scena 3D tutto deve essere
-   perfettamente fluido e reattivo come su Blender»; «regolazioni animate da regolatori super fluide, senza inerzia e
-   reattive»). On an integrated graphics card at a device pixel ratio of 1.5 a heavy scene fills its pixels in more
-   than one frame, and a scene whose pose changes draws itself twice: once for the contact shadow (every mesh again,
-   into the target of the shadow, then two passes of blur), once for the picture. While a model keeps being drawn
-   frame after frame (a turn, a pinch, the wheel, a regulator, a clip), this block
-     - when its frames are late, draws the shadow at most every SHADOW_MS (20 times a second), and always once more as soon as the pose has stopped: a pose that is
-       left without its last shadow is drawn again, so the shadow at rest is the one of the pose shown;
-     - watches the frames: two of the last three late (over 1.5 vsync and over 20 ms) take the renderer of the element
-       one step down its own scale (1, 0.79, 0.62, 0.5 of the pixels), then three frames to see the effect, never
-       under about one pixel per CSS pixel (0.9: at DPR 1.5 the floor is 0.62, at DPR 1 there is no step at all), so a
-       scene that keeps its frames never changes resolution. The step found is where the next movement starts.
-   The element steps down only once its frames have averaged 60 ms, which a page held at 33 ms never reaches; while
-   this block holds the scale, that average is kept in the middle of its band so the two never fight. At rest the
-   picture is at full scale: the element draws it by itself on the first frame without a change, and a clip that
-   keeps playing gets it back QUIET ms after the last change, in one frame. The inside of the element is reached in
-   one place, inside(): if it has changed (no scaleStep, no avgFrameDuration, a scale that is not in the table, a
-   scene without renderShadow) nothing is done. */
+/* ---- 21. ONE RESOLUTION, ALWAYS (2026-12-16, Federico: «quando regolo qualcosa con i regolatori è come se tremolasse
+   tutto e ci sono dei glitch»). A renderer that lowers its resolution when its frames are late and raises it again when
+   the model stops redraws the whole scene at another size at every touch of a regulator: the picture trembles. So the
+   scale of model-viewer is held at 1 for good: the resolution, the framing and the shadow never change while something
+   moves. Speed is to be found in what is drawn, never here. */
 (function () {
   'use strict';
-  var STEPS = [1, 0.79, 0.62, 0.5];
-  var QUIET = 150, HOLD = 3, SHADOW_MS = 50, RUN = 3;
-  var R = null, scenes = [];
-  function sym(el, name) {
-    for (var o = el; o; o = Object.getPrototypeOf(o)) {
-      var s = Object.getOwnPropertySymbols(o);
-      for (var i = 0; i < s.length; i++) if (s[i].description === name) return el[s[i]];
-    }
-    return null;
-  }
-  var lastDraw = -1e9, runFrames = 0, drew = false, pressed = false;
-  function inside(v) {
-    if (v.__m21) return;
-    var r = null, sc = null;
-    try { r = sym(v, 'renderer'); sc = sym(v, 'scene'); } catch (e) { return; }
-    if (!r || typeof r.scaleStep !== 'number' || typeof r.avgFrameDuration !== 'number' ||
-        r.scaleFactor !== STEPS[r.scaleStep]) return;
-    if (!sc || typeof sc.renderShadow !== 'function' || typeof sc.queueRender !== 'function') return;
-    v.__m21 = true;
-    R = r;
-    var draw = sc.renderShadow, at = -1e9, again = 0;
-    sc.renderShadow = function (renderer) {
-      var now = window.performance.now(), sh = this.shadow;
-      lastDraw = now;
-      drew = true;
-      if (sh && sh.needsUpdate) {
-        if (pressed && runFrames >= RUN && now - at < SHADOW_MS) {
-          /* the pose moved again before the interval: this shadow waits, and if nothing else is drawn by then
-             the scene is drawn once more for it */
-          if (!again) {
-            var self = this;
-            again = window.setTimeout(function () {
-              again = 0;
-              if (self.shadow && self.shadow.needsUpdate) self.queueRender();
-            }, SHADOW_MS - (now - at) + 1);
-          }
-          return;
-        }
-        at = now;
-      }
-      return draw.call(this, renderer);
-    };
-    scenes.push(sc);
-  }
-  function arm(v) {
-    if (v.loaded) inside(v);
-    v.addEventListener('load', function () { inside(v); });
-  }
-  function floorStep() {
-    var d = window.devicePixelRatio || 1, k = 0;
-    for (var i = 1; i < STEPS.length; i++) if (d * STEPS[i] >= 0.9) k = i;
-    return k;
-  }
-  var need = 0, active = false, last = 0, late = [], hold = 0, vsync = 16.7;
-  function frame(now) {
-    var dt = now - last;
-    last = now;
-    var r = R;
-    if (r) {
-      var drawing = now - lastDraw < QUIET;
-      if (drew) runFrames++;
-      else if (!drawing) runFrames = 0;
-      drew = false;
-      if (drawing && runFrames >= RUN) {
-        if (!active) {
-          active = true;
-          late = [];
-          hold = HOLD;
-          if (r.scaleStep < need) r.scaleStep = need;
-        } else if (dt > 0 && dt < 2000) {
-          if (dt > 4 && dt < vsync) vsync = Math.max(4, dt);
-          late.push(dt > Math.max(1.5 * vsync, 20));
-          if (late.length > 3) late.shift();
-          if (hold > 0) hold--;
-          else if (late.filter(Boolean).length >= 2 && r.scaleStep < floorStep()) {
-            r.scaleStep++;
-            need = r.scaleStep;
-            hold = HOLD;
-            late = [];
-          }
-        }
-        r.avgFrameDuration = 50;
-        pressed = r.scaleStep > 0 || late.filter(Boolean).length >= 2;
-      } else if (active && !drawing) {
-        pressed = false;
-        active = false;
-        r.avgFrameDuration = 50;
-        if (r.scaleStep > 0) r.scaleStep = 0;
-      }
-    }
-    window.requestAnimationFrame(frame);
-  }
-  function start() {
-    Array.prototype.forEach.call(document.querySelectorAll('model-viewer'), arm);
-    /* the viewers a page adds later (My projects clones its own from templates) */
-    if (window.MutationObserver) {
-      new MutationObserver(function (list) {
-        list.forEach(function (m) {
-          Array.prototype.forEach.call(m.addedNodes, function (n) {
-            if (n.nodeType !== 1) return;
-            if (n.tagName === 'MODEL-VIEWER') arm(n);
-            else if (n.querySelectorAll) Array.prototype.forEach.call(n.querySelectorAll('model-viewer'), arm);
-          });
-        });
-      }).observe(document.body, { childList: true, subtree: true });
-    }
-    last = window.performance.now();
-    window.requestAnimationFrame(frame);
-  }
-  if (window.customElements && window.customElements.whenDefined) {
-    window.customElements.whenDefined('model-viewer').then(function () {
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-      else start();
-    });
-  }
+  if (!window.customElements || !window.customElements.whenDefined) return;
+  window.customElements.whenDefined('model-viewer').then(function () {
+    var V = window.customElements.get('model-viewer');
+    try { if (V && 'minimumRenderScale' in V) V.minimumRenderScale = 1; } catch (e) {}
+  });
 })();
