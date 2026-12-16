@@ -272,15 +272,17 @@
   }
   /* gesti 6: a passage in two times, as a real hand does (half the time each, 0.5 s in all): from or to the rest square
      the hand first rises off the table (Pose lift), then turns; between two raised poses the fingers first open
-     (Pose none), then close into the new pose */
+     (Pose none), then close into the new pose. Since 2026-12-16 one movement through that pose, without a stop in the
+     middle, when the engine can draw it (__fadePose.via) */
   var shown = 'rest';
   function clipOf(p) { return p === 'rest' ? CFG.restClip : (CFG.via[p] || CFG.moves[p].clip); }
-  function fadeTo(p, ms) {
+  function fadeTo(p, ms, mid) {
     /* the engine fades every node from the pose shown to the new one, eased at both ends (block 17); model-viewer's own
-       crossfade is linear, so it is off when the engine can do it */
+       crossfade is linear, so it is off when the engine can do it. With mid, ONE passage through the still pose of that
+       clip (2026-12-16: no stop in the middle) */
     if (v.__fadePose && ms) {
       try { v.animationCrossfadeDuration = 0; } catch (e) { /* older element */ }
-      v.__fadePose(ms);
+      if (mid) v.__fadePose(ms, { via: mid }); else v.__fadePose(ms);
     } else {
       try { v.animationCrossfadeDuration = ms; } catch (e) { /* older element */ }
     }
@@ -303,7 +305,9 @@
     var mid = ms ? viaOf(shown, pose) : null;
     if (timer) window.clearTimeout(timer);
     var half = mid ? Math.round(ms / 2) : ms;
-    if (mid) {
+    if (mid && v.__fadePose && v.__fadePose.via) {
+      fadeTo(pose, ms, clipOf(mid)); shown = pose; later(ms);
+    } else if (mid) {
       fadeTo(mid, half); shown = mid;
       timer = window.setTimeout(function () { fadeTo(pose, half); shown = pose; later(half); }, half);
     } else {
