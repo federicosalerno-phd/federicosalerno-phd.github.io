@@ -848,14 +848,14 @@
   function show() {
     showChoice();
     var g = at;
-    /* the readout (contract 4.5, REVIEW_2 C5): at most two rows, what the point is, then its coordinates in the local
-       frame as the result; nothing the stepper already shows, no state sentence */
+    /* the readout (contract 4.5, REVIEW_2 C5): the coordinates of the point in the local frame, nothing the map's line
+       already shows, no state sentence */
     var REF = { L1: 'origin of the local frame', L2: 'on the x axis', L3: 'in the xy plane' };
+    /* one line, so Reset never moves (regolatori 4, 2026-12-16): the map's line already names the point */
     var head1 = g.park ? 'Pointer  on the board' : 'Point  ' + (g.name[0] === 'L' ? g.name : g.name + ' of 36');
-    out.textContent = head1;
+    out.textContent = g.park ? head1 : '';
     if (!g.park) {
       var r = function (v) { var n = Math.round(v); return (n < 0 ? '−' : '') + Math.abs(n); };
-      out.appendChild(document.createTextNode('\n'));
       out.appendChild(make('b', '', 'x y z  ' + r(g.xyz[0]) + ', ' + r(g.xyz[1]) + ', ' + r(g.xyz[2]) + ' mm'));
       out.setAttribute('aria-label', head1.replace('  ', ' ') + ', ' + (REF[g.name] || g.surf) + ', in the local frame: x ' + g.xyz[0].toFixed(1) + ', y ' + g.xyz[1].toFixed(1) + ', z ' + g.xyz[2].toFixed(1) + ' mm');
     } else out.setAttribute('aria-label', 'The pointer is on the board');
