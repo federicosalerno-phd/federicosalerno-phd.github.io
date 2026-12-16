@@ -142,6 +142,13 @@ function chipName(c) {
      home and nothing else, whatever the magnification, a close-up of a clip included.
      GRIP is the one number to tune: 1 is exact surface tracking at the framing of the HTML. */
   var GRIP = 1;
+  /* THE TURN OF A DRAG, as in Blender (2026-12-16, Federico: «tutti i modelli 3D sono super
+     lenti a essere ruotati e inerti come fossero pesanti»). The grip above made a pixel worth
+     2 PI s / height rad, which on a tall scene was 0.19 deg: twice the drag Blender asks for.
+     A drag now turns the piece by TURN_DEG degrees per CSS pixel, in azimuth and in elevation
+     alike, whatever the zoom, the size of the window, the mouse or the finger: 300 px are 120
+     deg. orbit-sensitivity is still written from GRIP, for the keyboard of the element. */
+  var TURN_DEG = 0.4;
   /* the commands of a model are the toolbar of its window, drawn like every toolbar icon
      of the site (My projects too): a 24-unit grid, stroked and never filled, stroke and
      caps from .ct svg in /assets/css/slant.css */
@@ -332,7 +339,7 @@ function chipName(c) {
       start('turn', id, x, y);
       drag.theta = cam.world;
       drag.phi = cam.phi;
-      drag.rate = 2 * Math.PI * (parseFloat(viewer.getAttribute('orbit-sensitivity')) || 1) / h;
+      drag.rate = TURN_DEG * Math.PI / 180;
       drag.lo = isFinite(opt.minimumPolarAngle) ? opt.minimumPolarAngle : 0;
       drag.hi = isFinite(opt.maximumPolarAngle) ? opt.maximumPolarAngle : Math.PI;
       drag.radius = tokens[2] || (cam.radius + 'm');
@@ -398,16 +405,49 @@ function chipName(c) {
       drag.from = from;
       drag.centre = centre;
       drag.give = PAN_GIVE * rho;
-      drag.reach = PAN_SOFT * rho;
+      /* free within PAN_SOFT radii of the scene, or as far as the edge of the view when the
+         lens is far and the scene small in it: a pan can always take the piece to the border */
+      drag.reach = Math.max(PAN_SOFT * rho, rho + cam.radius * Math.tan(fov * Math.PI / 360) *
+        Math.max(1, viewer.clientWidth / h));
       if (centre && rho > 0) {
         var ox = from[0] - centre[0], oy = from[1] - centre[1], oz = from[2] - centre[2];
         drag.reach = Math.max(drag.reach, Math.sqrt(ox * ox + oy * oy + oz * oz));
       }
       drag.right = [ct, 0, -st];
       drag.up = [-st * cp, sp, -ct * cp];
-      drag.mpp = 2 * cam.radius * Math.tan(fov * Math.PI / 360) / h;
+      /* the point under the pointer, not the plane of the target, is the one that stays
+         under it: one pixel is worth the world a pixel covers at ITS depth. The background,
+         or a pinch (which only uses mpp as a unit), takes the plane of the target */
+      var depth = id !== undefined ? depthAt(x, y, cam, from) : 0;
+      drag.mpp = 2 * (depth || cam.radius) * Math.tan(fov * Math.PI / 360) / h;
       return true;
     }
+    /* the distance along the view from the camera to the model under a client point, 0 if
+       there is none: camera at T + radius v, v = (sin phi sin theta, cos phi, sin phi cos theta)
+       in the frame of the target, the frame the element answers a hit in */
+    function depthAt(x, y, cam, T) {
+      if (typeof viewer.positionAndNormalFromPoint !== 'function') return 0;
+      try {
+        var hit = viewer.positionAndNormalFromPoint(x, y);
+        if (!hit || !hit.position) return 0;
+        var st = Math.sin(cam.theta), ct = Math.cos(cam.theta), sp = Math.sin(cam.phi), cp = Math.cos(cam.phi);
+        var v = [sp * st, cp, sp * ct];
+        var C = [T[0] + cam.radius * v[0], T[1] + cam.radius * v[1], T[2] + cam.radius * v[2]];
+        var d = -((hit.position.x - C[0]) * v[0] + (hit.position.y - C[1]) * v[1] + (hit.position.z - C[2]) * v[2]);
+        return d > cam.radius * 0.02 ? d : 0;
+      } catch (e) { return 0; }
+    }
+    /* the first hit on a model builds the bounds of every mesh (75-80 ms on the bench and the
+       mould), the next ones take a few: that first one is paid while the page is idle after the
+       load, not on the press of a pan or a pinch */
+    viewer.addEventListener('load', function () {
+      var idle = window.requestIdleCallback || function (f) { return window.setTimeout(f, 200); };
+      idle(function () {
+        if (typeof viewer.positionAndNormalFromPoint !== 'function') return;
+        var r = viewer.getBoundingClientRect();
+        try { viewer.positionAndNormalFromPoint(r.left + r.width / 2, r.top + r.height / 2); } catch (e) { /* later */ }
+      }, { timeout: 2000 });
+    });
 
     /* the target for a drag of dx, dy pixels from where the pan began */
     function movePan(dx, dy) {
@@ -841,10 +881,10 @@ function chipName(c) {
          factor the current magnification is DIVIDED by, hence the sign. */
       var steps = Math.max(-3, Math.min(3, event.deltaY * unit));
       if (!steps) return;
-      /* the goal moves a step per notch but the camera is left to the damper of the
-         element, so a run of notches reads as one continuous glide and never as a
-         ladder of jumps: the wheel writes where to go, the element decides how */
-      zoom(Math.pow(ZOOM_STEP, steps), false);
+      /* the camera is where the notch says in the same frame, with no tail after the last
+         one (2026-12-16, Federico: «come su Blender»): a trackpad sends many small deltas,
+         so its zoom is continuous all the same */
+      zoom(Math.pow(ZOOM_STEP, steps), true);
     }, { passive: false });
 
     function control(label, content, action) {
