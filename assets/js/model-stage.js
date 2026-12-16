@@ -6177,10 +6177,12 @@ function chipName(c) {
       var src = row.querySelector('script.try-map');
       try { map = JSON.parse(src ? src.textContent : 'null'); } catch (e) { map = null; }
       if (!map) return false;
-      o.data = map; o.i = Math.max(0, Math.round(o.v) - 1);
+      o.data = map; o.i = Math.max(-1, Math.round(o.v) - 1);
       o.name = function (i) { return typeof field.__show === 'function' ? field.__show(i + 1) : String(i + 1); };
       o.fmt = function (i) { return o.name(i); };
-      o.peek = function (t) { peeking = t; sync(); };
+      /* the name under the mouse on the line only: the state is not read back from the field here, since the map calls
+         this before the hand's value has reached the field (a press was undone, regolatori 4) */
+      o.peek = function (t) { peeking = t; line(); };
       api = R.map(row, o);
     }
     function idx(v) {
@@ -6192,18 +6194,23 @@ function chipName(c) {
     function stateOf(v) {
       if (v === null) return null;
       if (kind === 'holes') return { i: idx(v) };
-      if (kind === 'map') return { i: Math.max(0, Math.min(map.pts.length - 1, Math.round(v) - 1)) };
+      /* the map: no divot chosen below 1 (the artifact, its pointer on the board), drawn without its index */
+      if (kind === 'map') return { i: Math.max(-1, Math.min(map.pts.length - 1, Math.round(v) - 1)) };
       return { v: v };
     }
     function valueOf(S) { return kind === 'holes' ? st[S.i] : kind === 'map' ? S.i + 1 : S.v; }
     row.insertBefore(out, row.firstChild);
     var lbl = o.label;
-    function sync() {
-      var v = value(), u = field.getAttribute('data-unit') || '', tx = peeking || text(v), off = field.disabled;
+    function line() {
+      var v = value(), u = field.getAttribute('data-unit') || '', tx = peeking || text(v);
       if (figs.nodeValue !== tx) figs.nodeValue = tx;
       var uu = peeking ? '' : u;
       if (unit.textContent !== uu) { unit.textContent = uu; unit.classList.toggle('is-tight', uu === '°' || uu === '%' || uu === ''); }
       out.classList.toggle('is-peek', !!peeking);
+    }
+    function sync() {
+      var v = value(), off = field.disabled;
+      line();
       if (row.classList.contains('is-off') !== off) row.classList.toggle('is-off', off);
       var l2 = field.getAttribute('aria-label') || '';
       if (l2 !== lbl) { lbl = l2; api.el.setAttribute('aria-label', l2); }
