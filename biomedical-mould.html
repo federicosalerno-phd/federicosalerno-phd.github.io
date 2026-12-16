@@ -75,6 +75,9 @@
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
   <link rel="modulepreload" href="https://unpkg.com/@google/model-viewer@4.0.0/dist/model-viewer.min.js" crossorigin />
   <link rel="preload" as="fetch" crossorigin href="/assets/biomedical/face-mould/model/mould.glb" />
+  <link rel="preload" as="image" href="/assets/biomedical/face-mould/photos/poster.webp" fetchpriority="high" />
+  <style>model-viewer:not(:defined){display:block;position:relative}model-viewer:has(> .mv-poster-img){width:100%}</style>
+  <script>document.addEventListener("model-visibility",function(e){var v=e.target,n=0,p=v&&v.querySelector&&v.querySelector(".mv-poster-img");if(!p||!e.detail||!e.detail.visible)return;(function f(){if(++n<5)requestAnimationFrame(f);else p.remove();})();},true);</script>
   <link rel="preload" as="fetch" crossorigin href="/assets/env/studio.hdr" />
   <!-- preload:end -->
   <script type="module" src="https://unpkg.com/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
@@ -134,6 +137,7 @@
           min-field-of-view="0.2deg"
           max-camera-orbit="Infinity 157.5deg 3600%"
           interaction-prompt="none" shadow-intensity="1" shadow-softness="0.6" exposure="0.75" tone-mapping="neutral" environment-image="/assets/env/studio.hdr" loading="eager">
+          <img class="mv-poster-img" slot="progress-bar" src="/assets/biomedical/face-mould/photos/poster.webp" alt="" decoding="async" fetchpriority="high" style="position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;object-position:50% 50%;pointer-events:none;will-change:transform">
           <div class="mv-poster" slot="poster">3D preview, loading</div>
           <div class="hs" slot="hotspot-1" data-group="outer" data-position="-0.062m 0.17m 0.0222m" data-normal="-0.871m 0.256m 0.419m"><button type="button" class="hs-pin" aria-label="1, Outer shell">1</button></div>
           <div class="hs" slot="hotspot-2" data-group="core" data-position="0.052m 0.15m 0.0346m" data-normal="0.665m -0.227m 0.711m"><button type="button" class="hs-pin" aria-label="2, Core">2</button></div>
