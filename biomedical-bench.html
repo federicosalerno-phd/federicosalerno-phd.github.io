@@ -79,6 +79,7 @@
   <style>model-viewer:not(:defined){display:block;position:relative;contain:paint}model-viewer:has(> .mv-poster-img){width:100%}</style>
   <script>(function(){function d(c){var v=c.parentNode,i=c._i;if(!v||!v.getBoundingClientRect)return;var r=v.getBoundingClientRect(),w=r.width,h=r.height,p=devicePixelRatio||1,W=Math.ceil(w*p),H=Math.ceil(h*p);if(!w||!h)return;c.style.width=Math.ceil(w)+"px";c.style.height=Math.ceil(h)+"px";if(c.width!==W)c.width=W;if(c.height!==H)c.height=H;if(!i||!i.naturalWidth||c._d===W+"x"+H)return;c._d=W+"x"+H;var q=+c.dataset.ideal,s=q?h/i.naturalHeight*Math.min(1,w/h/q):(c.dataset.fit==="cover"?Math.max:Math.min)(w/i.naturalWidth,h/i.naturalHeight),fw=i.naturalWidth*s,fh=i.naturalHeight*s,x=c.getContext("2d");x.clearRect(0,0,W,H);x.imageSmoothingQuality="high";x.drawImage(i,(w-fw)/2*W/w,(h-fh)/2*H/h,fw*W/w,fh*H/h);if(!c._s){c._s=1;c.style.opacity="1";if(c.animate&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))c.animate([{opacity:0},{opacity:1}],{duration:200,easing:"ease-out"});}}function u(c){if(c._i)return;var i=c._i=new Image();i.onerror=function(){var v=c.parentNode;if(v)v.setAttribute("data-poster-failed","");c.remove();};i.src=c.dataset.src;d(c);(i.decode?i.decode():Promise.reject()).catch(function(){}).then(function(){d(c);});i.onload=function(){d(c);};if(window.ResizeObserver)new ResizeObserver(function(){if(c.isConnected)d(c);}).observe(c.parentNode);}var o=new MutationObserver(function(){var c=document.querySelector("canvas.mv-poster-img");if(c&&c.parentNode){u(c);o.disconnect();}});o.observe(document.documentElement,{childList:true,subtree:true});document.addEventListener("model-visibility",function(e){var v=e.target,n=0,p=v&&v.querySelector&&v.querySelector(".mv-poster-img");if(!p||!e.detail||!e.detail.visible)return;(function f(){if(++n<5)requestAnimationFrame(f);else p.remove();})();},true);})();</script>
   <link rel="preload" as="fetch" crossorigin href="/assets/env/studio.hdr" />
+  <link rel="preload" as="script" href="/assets/js/try-controls.js" />
   <!-- preload:end -->
   <script type="module" src="https://unpkg.com/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
   <script src="/assets/js/model-tone.js" defer></script>
@@ -161,6 +162,7 @@
           <button type="button" class="mv-part" data-group="arm" data-spot="8" data-note="Turns about the head and carries the phone and the scanner." aria-pressed="true"><b>8</b>Sensor arm</button>
           <button type="button" class="mv-part" data-group="base" data-spot="9" data-note="Board, aluminium frame, printed ring track and two LED panels." aria-pressed="true"><b>9</b>Base, lights</button>
         </div>
+        <script src="/assets/js/try-controls.js"></script>
         <noscript><div class="mv-poster">The 3D preview requires JavaScript</div></noscript>
         </div>
         <div class="win-status">
@@ -426,9 +428,8 @@
     window.setTimeout(function () { if (moved()) fade(); restart(); show(); draw(); }, wait ? Math.max(HOLE_MS, TURN_MS) + 30 : 0);
   });
   box.appendChild(reset);
-  /* its place from the start (motore 8, 2026-12-16: no jump of the page at the load): shown at once with what the
-     page knows, worked once the model is ready */
-  box.inert = true;
+  /* its place and its controls from the start (motore 9, 2026-12-16: the bench try answers before the model): a control moved before the
+     model is there answers at once, and its pose goes to the model when it arrives */
   col.appendChild(title);
   col.appendChild(box);
 
@@ -514,7 +515,7 @@
   }
   /* any control puts the clip and the Explode at rest first: the trial is drawn on the bench as it stands */
   function act() {
-    if (!sc) return false;
+    if (!sc) { active = true; return true; }   /* before the model: the values move, the pose waits for it */
     if (!active) {
       var need = !atRest();
       if (viewer.__explode) viewer.__explode.reset();
@@ -650,8 +651,8 @@
       };
     }
     title.hidden = box.hidden = false;
-    box.inert = false;
-    show();
+    /* moved before the model was there: the pose is written now */
+    if (active) { active = false; act(); show(); draw(); } else show();
   }
   try { show(); } catch (e) { /* written again at the load */ }
   viewer.addEventListener('load', function () { window.requestAnimationFrame(arm); });
