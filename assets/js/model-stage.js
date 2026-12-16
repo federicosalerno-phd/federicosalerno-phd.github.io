@@ -3975,9 +3975,10 @@ function chipName(c) {
         var name = document.createElement('span');
         name.className = 'try-n';
         name.textContent = inp.name;
-        var row = document.createElement('div'), wheel = !isStep(set);
+        /* board 3 (2026-12-16): the sliding pins are a slide on their rail, with 1 mm detents and the two stops */
+        var slide = !!(set.unit && set.unit.what === 'pin'), row = document.createElement('div'), wheel = !slide && !isStep(set);
         row.className = 'try-row';
-        row.setAttribute('data-control', wheel ? 'wheel' : 'step');
+        row.setAttribute('data-control', slide ? 'slide' : wheel ? 'wheel' : 'step');
         function stepper(sign) {
           var b = document.createElement('button');
           b.type = 'button';
@@ -3987,7 +3988,7 @@ function chipName(c) {
           b.addEventListener('click', function () { setGoal(i, Math.round(stateOf(setName).goal[i]) + sign * stepOf(set)); });
           return b;
         }
-        var down = wheel ? null : stepper(-1), up = wheel ? null : stepper(1);
+        var down = wheel || slide ? null : stepper(-1), up = wheel || slide ? null : stepper(1);
         var field = document.createElement('input');
         field.type = 'number';
         field.className = 'try-v';
@@ -4007,6 +4008,12 @@ function chipName(c) {
            reads field.__show; the field still holds the clicks or degrees the controls step by */
         field.setAttribute('data-unit', 'mm');
         field.__show = function (v) { return mmOf(set, i, v); };
+        if (slide) {
+          field.setAttribute('data-lo', String(units(set, i, inp.min_mm)));
+          field.setAttribute('data-hi', String(units(set, i, inp.max_mm)));
+          field.setAttribute('data-detent', String(stepOf(set)));
+          field.setAttribute('data-major', String(5 * stepOf(set)));
+        }
         field.setAttribute('aria-label', said(set, i, lim));
         field.addEventListener('change', function () {
           var v = parseFloat(field.value);
