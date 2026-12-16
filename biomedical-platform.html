@@ -413,11 +413,19 @@
   var cur = HOME.slice();
   function q(k, v) { var f = AXES[k].fine; return Math.round(v / f) * f; }
   function freeAt(k, v) { var p = cur.slice(); p[k] = v; return clear(p); }
+  /* regolatori 5 (2026-12-16): the axis follows the tape continuously, so its travel ends at the true stop, not at
+     the last whole fine step before it: walked in fine steps, then the last step halved twelve times */
   function travel(k) {
-    var f = AXES[k].fine, lo = cur[k], hi = cur[k];
+    var f = AXES[k].fine, lo = cur[k], hi = cur[k], a, b, m, i;
     while (lo - f >= LIM[k][0] - 1e-9 && freeAt(k, lo - f)) lo = q(k, lo - f);
     while (hi + f <= LIM[k][1] + 1e-9 && freeAt(k, hi + f)) hi = q(k, hi + f);
-    return [lo, hi];
+    a = lo; b = Math.max(LIM[k][0], lo - f);
+    if (b < a - 1e-9) { if (freeAt(k, b)) a = b; else for (i = 0; i < 12; i++) { m = (a + b) / 2; if (freeAt(k, m)) a = m; else b = m; } }
+    lo = Math.min(cur[k], a);
+    a = hi; b = Math.min(LIM[k][1], hi + f);
+    if (b > a + 1e-9) { if (freeAt(k, b)) a = b; else for (i = 0; i < 12; i++) { m = (a + b) / 2; if (freeAt(k, m)) a = m; else b = m; } }
+    hi = Math.max(cur[k], a);
+    return [+lo.toFixed(4), +hi.toFixed(4)];
   }
 
   /* ---- the controls, in the chip column under their own title: the rows of block 13 */
@@ -463,7 +471,11 @@
   var reset = make('button', 'mv-part', 'Reset');
   reset.type = 'button';
   reset.setAttribute('aria-label', 'Back to home: Z 50 mm, both joints at 0 degrees');
-  reset.addEventListener('click', function () { if (act()) { cur = HOME.slice(); draw(); } });
+  reset.addEventListener('click', function () {
+    if (!act()) return;
+    if (away() && viewer.hasAttribute('data-try-moves') && typeof viewer.__fadePose === 'function') viewer.__fadePose(250);
+    cur = HOME.slice(); draw();
+  });
   box.appendChild(reset);
   /* its place and its controls from the start (motore 8, 2026-12-16: «i regolatori devono comparire subito»): a control moved
      before the model is there answers at once, and its pose goes to the model when it arrives */
@@ -500,6 +512,9 @@
   function act() {
     if (!sc) { active = true; return true; }   /* before the model: the values move, the pose waits for it */
     if (!active) {
+      /* regolatori 5: from the pose at rest the arm moves itself from the first pixel, with no fade of the clip's
+         window over it (that fade made the first step late); from a clip under way the change is faded as before */
+      if (atRest()) viewer.setAttribute('data-try-moves', ''); else viewer.removeAttribute('data-try-moves');
       if (viewer.__explode) viewer.__explode.reset();
       if (viewer.__clip && !viewer.__clip.idle()) viewer.__clip.assemble();
       active = true;
@@ -547,12 +562,14 @@
   function set(k, v) {
     if (!isFinite(v) || !act()) { show(); return; }
     var g = travel(k);
-    cur[k] = Math.min(g[1], Math.max(g[0], q(k, v)));
+    cur[k] = Math.min(g[1], Math.max(g[0], v));   /* the hand's own value: the pose moves at every pixel */
     draw();
   }
   /* the clip or the Explode takes the arm: back home, as the clip draws it at rest. The nodes are put home here: the
      mixer of the element writes a value only when it differs from the one it wrote last, and it last wrote home */
   function stop() {
+    if (viewer.hasAttribute('data-try-moves') && typeof viewer.__fadePose === 'function') viewer.__fadePose(250);
+    viewer.removeAttribute('data-try-moves');
     active = false;
     if (nodes) {
       nodes.j0.position.set(D.j0[0], D.j0[1], D.j0[2]);

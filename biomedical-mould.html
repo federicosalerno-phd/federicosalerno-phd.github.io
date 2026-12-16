@@ -608,18 +608,23 @@
     active = true;
     return true;
   }
-  var again = false;
+  var again = false, painted = null;
   function command() {
     if (!viewer.loaded) { again = true; return; }   /* the syringe moves, the cavity fills when the model is there */
     var d = state();
     /* nothing poured and fill 1 shown: the rest pose in every respect, the try lets the window go */
     if (!(d.poured > 1e-6) && d.k === 1) { leave(); return; }
+    /* regolatori 5: input, change and syringe all come from one move of the hand; its pose is written once */
+    var key = d.k + '|' + d.content + '|' + d.poured;
+    if (active && key === painted) return;
     var first = enter();
     paint();
+    painted = key;
     /* the element takes the clip in on its next update: the pose is written again there, once */
     if (first) (viewer.updateComplete || Promise.resolve()).then(function () { if (active) paint(); });
   }
   function leave() {
+    painted = null;
     var was = active;
     active = false;
     viewer.__pourMl = null;
