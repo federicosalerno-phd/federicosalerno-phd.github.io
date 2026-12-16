@@ -8,38 +8,38 @@
   "duration": 5.0,
   "rest_box": [
    [
-    -0.333,
-    -0.0153,
+    -0.6734,
+    -0.0139,
     -0.1719
    ],
    [
-    0.6715,
-    0.6118,
+    0.206,
+    0.6119,
     0.6761
    ]
   ],
   "box": [
    [
-    -0.333,
-    -0.0153,
+    -0.6734,
+    -0.0139,
     -0.1719
    ],
    [
-    0.6715,
-    0.6118,
+    0.206,
+    0.6119,
     0.6761
    ]
   ],
   "focus_box": [
    [
     -0.0597,
-    0.087,
+    0.0928,
     0.0047
    ],
    [
-    0.024,
-    0.162,
-    0.1013
+    0.0183,
+    0.1625,
+    0.0913
    ]
   ]
  },
@@ -98,14 +98,16 @@
   "tool--spheres--tools--painted polished steel | Registration pointer": "Registration pointer",
   "tool--spheres--tools--painted as built anodized titanium grey | Registration pointer": "Registration pointer",
   "tool--spheres--tools--painted anodized aluminum teal | Registration pointer": "Registration pointer",
+  "tool--wheels--guide--painted polished steel | Cap screws": "Cap screws",
+  "tool--wheels--guide--painted as built anodized titanium grey | Cover": "Cover",
+  "tool--wheels--guide--painted polished steel | Detent balls": "Detent balls",
+  "tool--wheels--guide--painted polished steel | Detent screws": "Detent screws",
+  "tool--wheels--guide--painted polished steel | Detent springs": "Detent springs",
   "tool--wheels--guide--painted polished steel | Locating pins": "Locating pins",
   "tool--wheels--guide--painted as built anodized titanium grey | Support": "Support",
-  "tool--wheels--guide--painted satin plastic graphite | Support": "Support",
   "tool--wheels--ar--painted as built far | Blade point": "Blade point",
   "tool--wheels--ar--painted as built near | Blade point": "Blade point",
   "tool--wheels--guide--painted as built anodized titanium grey | Blade plate": "Blade plate",
-  "tool--wheels--guide--painted satin plastic graphite | Blade plate": "Blade plate",
-  "tool--wheels--guide--painted satin plastic graphite peek | Ball joint seats": "Ball joint seats",
   "tool--wheels--guide--painted polished steel | Magnetic hub": "Magnetic hub",
   "tool--aruco.wheels--ar--painted as built badge | ArUco centre": "ArUco centre",
   "tool--aruco.wheels--ar--painted as built badge ring | ArUco centre": "ArUco centre",
@@ -114,24 +116,22 @@
   "tool--aruco.wheels--marker--painted low gloss plastic white | ArUco pattern": "ArUco pattern",
   "tool--aruco.wheels--marker--painted low gloss plastic black | ArUco pattern": "ArUco pattern",
   "tool--spheres.wheels--marker--painted as built anodized titanium grey | Sphere array holder": "Sphere array holder",
-  "tool--spheres.wheels--marker--painted as built retroreflective light grey | Passive sphere 2": "Passive sphere 2",
-  "tool--spheres.wheels--marker--painted as built retroreflective light grey | Passive sphere 3": "Passive sphere 3",
-  "tool--spheres.wheels--marker--painted as built retroreflective light grey | Passive sphere 4": "Passive sphere 4",
   "tool--spheres.wheels--marker--painted as built retroreflective light grey | Passive sphere 1": "Passive sphere 1",
+  "tool--spheres.wheels--guide--painted polished steel | Marker mount": "Marker mount",
   "tool--spheres.wheels--marker--painted polished steel | Marker mount": "Marker mount",
-  "tool--spheres.wheels--marker--painted polished steel | Sphere studs": "Sphere studs",
+  "tool--wheels--guide--painted polished steel | Capsule 1": "Capsule 1",
+  "tool--wheels--guide--painted satin plastic graphite peek | Capsule 1": "Capsule 1",
+  "tool--wheels--guide--painted polished steel | Capsule 2": "Capsule 2",
+  "tool--wheels--guide--painted satin plastic graphite peek | Capsule 2": "Capsule 2",
+  "tool--wheels--guide--painted polished steel | Capsule 3": "Capsule 3",
+  "tool--wheels--guide--painted satin plastic graphite peek | Capsule 3": "Capsule 3",
   "tool--wheels--guide--painted polished steel | Bone screw": "Bone screw",
   "tool--wheels--guide--painted polished steel | Threaded strut 1": "Threaded strut 1",
   "tool--wheels--guide--painted anodized aluminum teal | Thumbwheel 1": "Thumbwheel 1",
-  "tool--wheels--guide--painted satin plastic graphite | Thumbwheel 1": "Thumbwheel 1",
   "tool--wheels--guide--painted polished steel | Threaded strut 2": "Threaded strut 2",
   "tool--wheels--guide--painted anodized aluminum teal | Thumbwheel 2": "Thumbwheel 2",
-  "tool--wheels--guide--painted satin plastic graphite | Thumbwheel 2": "Thumbwheel 2",
   "tool--wheels--guide--painted polished steel | Threaded strut 3": "Threaded strut 3",
   "tool--wheels--guide--painted anodized aluminum teal | Thumbwheel 3": "Thumbwheel 3",
-  "tool--wheels--guide--painted satin plastic graphite | Thumbwheel 3": "Thumbwheel 3",
-  "tool--aruco.wheels--marker--painted as built anodized titanium grey | Marker mount": "Marker mount",
-  "tool--spheres.wheels--marker--painted as built anodized titanium grey | Marker mount": "Marker mount",
   "grp--skull--painted as built printed bone | Skull": "Skull",
   "grp--base--painted as built base plate | Stand base plate": "Stand base plate",
   "grp--base--painted as built star red | Stand": "Stand",
@@ -162,14 +162,6 @@
   "tool--spheres.new--tracker--painted as built infrared beam | IR camera field": "IR camera field",
   "tool--spheres.old--tracker--painted as built infrared beam | IR camera field": "IR camera field",
   "tool--spheres.wheels--tracker--painted as built infrared beam | IR camera field": "IR camera field",
-  "tool--spheres--tracker--painted as built badge | Tracked sphere centre": "Tracked sphere centre",
-  "tool--spheres--tracker--painted as built badge number | Tracked sphere centre": "Tracked sphere centre",
-  "tool--spheres.new--tracker--painted as built badge | Tracked sphere centre": "Tracked sphere centre",
-  "tool--spheres.new--tracker--painted as built badge number | Tracked sphere centre": "Tracked sphere centre",
-  "tool--spheres.old--tracker--painted as built badge | Tracked sphere centre": "Tracked sphere centre",
-  "tool--spheres.old--tracker--painted as built badge number | Tracked sphere centre": "Tracked sphere centre",
-  "tool--spheres.wheels--tracker--painted as built badge | Tracked sphere centre": "Tracked sphere centre",
-  "tool--spheres.wheels--tracker--painted as built badge number | Tracked sphere centre": "Tracked sphere centre",
   "tool--spheres--tracker--painted as built frame axis x | Marker frame": "Marker frame",
   "tool--spheres--tracker--painted as built frame axis y | Marker frame": "Marker frame",
   "tool--spheres--tracker--painted as built frame axis z | Marker frame": "Marker frame",

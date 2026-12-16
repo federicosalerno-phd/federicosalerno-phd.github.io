@@ -7,38 +7,38 @@
   "duration": 5.0,
   "rest_box": [
    [
-    -0.0421,
-    -0.0368,
-    -0.0401
+    -0.0398,
+    -0.0347,
+    -0.0357
    ],
    [
-    0.0408,
-    0.0432,
-    0.0396
+    0.0358,
+    0.0414,
+    0.036
    ]
   ],
   "box": [
    [
-    -0.0421,
-    -0.0486,
-    -0.0495
+    -0.0398,
+    -0.0447,
+    -0.0449
    ],
    [
-    0.0525,
-    0.0432,
-    0.054
+    0.0526,
+    0.0414,
+    0.0487
    ]
   ],
   "focus_box": [
    [
-    -0.0333,
-    -0.0486,
-    -0.0495
+    -0.0369,
+    -0.0447,
+    -0.0449
    ],
    [
-    0.0525,
-    0.0334,
-    0.054
+    0.0526,
+    0.0247,
+    0.0487
    ]
   ]
  },
@@ -48,24 +48,25 @@
   "tool--old--adjusters--polished steel | Adjusting screw 3": "Adjusting screw 3",
   "tool--old--support--pla yellow plastic | Support": "Support",
   "tool--old--blade--pla green plastic | Blade slot": "Blade slot",
-  "tool--old--adjusters--polished steel | Ball joint 1": "Ball joint 1",
-  "tool--old--adjusters--polished steel | Ball joint 2": "Ball joint 2",
-  "tool--old--adjusters--polished steel | Ball joint 3": "Ball joint 3",
-  "tool--aruco.old--marker--pla white plastic | ArUco plate": "ArUco plate",
-  "tool--aruco.old--marker--pla black plastic | ArUco pattern": "ArUco pattern",
   "tool--wheels--adjusters--painted polished steel | Threaded strut 1": "Threaded strut 1",
   "tool--wheels--adjusters--painted polished steel | Threaded strut 2": "Threaded strut 2",
   "tool--wheels--adjusters--painted polished steel | Threaded strut 3": "Threaded strut 3",
   "tool--wheels--adjusters--painted anodized aluminum teal | Thumbwheel 1": "Thumbwheel 1",
-  "tool--wheels--adjusters--painted satin plastic graphite | Thumbwheel 1": "Thumbwheel 1",
   "tool--wheels--adjusters--painted anodized aluminum teal | Thumbwheel 2": "Thumbwheel 2",
-  "tool--wheels--adjusters--painted satin plastic graphite | Thumbwheel 2": "Thumbwheel 2",
   "tool--wheels--adjusters--painted anodized aluminum teal | Thumbwheel 3": "Thumbwheel 3",
-  "tool--wheels--adjusters--painted satin plastic graphite | Thumbwheel 3": "Thumbwheel 3",
   "tool--wheels--blade--painted as built anodized titanium grey | Blade plate": "Blade plate",
-  "tool--wheels--blade--painted satin plastic graphite | Blade plate": "Blade plate",
+  "tool--wheels--support--painted polished steel | Cap screws": "Cap screws",
+  "tool--wheels--support--painted polished steel | Capsule 1": "Capsule 1",
+  "tool--wheels--support--painted satin plastic graphite peek | Capsule 1": "Capsule 1",
+  "tool--wheels--support--painted polished steel | Capsule 2": "Capsule 2",
+  "tool--wheels--support--painted satin plastic graphite peek | Capsule 2": "Capsule 2",
+  "tool--wheels--support--painted polished steel | Capsule 3": "Capsule 3",
+  "tool--wheels--support--painted satin plastic graphite peek | Capsule 3": "Capsule 3",
+  "tool--wheels--support--painted as built anodized titanium grey | Cover": "Cover",
+  "tool--wheels--adjusters--painted polished steel | Detent balls": "Detent balls",
+  "tool--wheels--adjusters--painted polished steel | Detent screws": "Detent screws",
+  "tool--wheels--adjusters--painted polished steel | Detent springs": "Detent springs",
   "tool--wheels--support--painted polished steel | Bone screw": "Bone screw",
-  "tool--wheels--blade--painted satin plastic graphite peek | Ball joint seats": "Ball joint seats",
   "tool--wheels--support--painted polished steel | Magnetic hub": "Magnetic hub",
   "tool--aruco.wheels--marker--painted as built anodized titanium grey | ArUco holder": "ArUco holder",
   "tool--aruco.wheels--marker--painted polished steel | Marker mount": "Marker mount",
@@ -73,14 +74,15 @@
   "tool--aruco.wheels--marker--painted low gloss plastic black | ArUco pattern": "ArUco pattern",
   "tool--spheres.wheels--marker--painted as built anodized titanium grey | Sphere array holder": "Sphere array holder",
   "tool--spheres.wheels--marker--painted as built retroreflective light grey | Passive sphere 1": "Passive sphere 1",
-  "tool--spheres.wheels--marker--painted as built retroreflective light grey | Passive sphere 2": "Passive sphere 2",
-  "tool--spheres.wheels--marker--painted as built retroreflective light grey | Passive sphere 3": "Passive sphere 3",
-  "tool--spheres.wheels--marker--painted as built retroreflective light grey | Passive sphere 4": "Passive sphere 4",
+  "tool--spheres.wheels--support--painted polished steel | Marker mount": "Marker mount",
   "tool--spheres.wheels--marker--painted polished steel | Marker mount": "Marker mount",
-  "tool--spheres.wheels--marker--painted polished steel | Sphere studs": "Sphere studs",
   "tool--wheels--support--painted polished steel | Locating pins": "Locating pins",
   "tool--wheels--support--painted as built anodized titanium grey | Support": "Support",
-  "tool--wheels--support--painted satin plastic graphite | Support": "Support",
+  "tool--old--adjusters--polished steel | Ball joint 1": "Ball joint 1",
+  "tool--old--adjusters--polished steel | Ball joint 2": "Ball joint 2",
+  "tool--old--adjusters--polished steel | Ball joint 3": "Ball joint 3",
+  "tool--aruco.old--marker--pla white plastic | ArUco plate": "ArUco plate",
+  "tool--aruco.old--marker--pla black plastic | ArUco pattern": "ArUco pattern",
   "tool--spheres.old--marker--pla white plastic | Passive sphere array": "Passive sphere array",
   "tool--spheres.old--marker--painted as built steel posts | Passive sphere array": "Passive sphere array",
   "tool--spheres.old--marker--painted as built passive sphere | Passive sphere 1": "Passive sphere 1",
