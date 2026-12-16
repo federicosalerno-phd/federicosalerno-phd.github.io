@@ -6629,11 +6629,16 @@ function chipName(c) {
     var old = el.querySelector('.try-stick-knob');
     if (old) old.parentNode.removeChild(old);
     el.removeAttribute('tabindex');
-    var L36 = (el.getAttribute('data-lim') || '').split(',').map(Number).filter(function (x) { return isFinite(x) && x > 0; });
-    var lim = L36.length === 36 ? function (th) {
+    /* data-lim is read again whenever it changes (regolatori 4): the page writes it once the model and the camera
+       are known, since the joint's stop in a direction of the knob depends on how the window sees the marker */
+    var limS = null, L36 = [];
+    function lim(th) {
+      var t = el.getAttribute('data-lim') || '';
+      if (t !== limS) { limS = t; L36 = t.split(',').map(Number).filter(function (x) { return isFinite(x) && x > 0; }); }
+      if (L36.length !== 36) return num(el.getAttribute('data-max')) || 55.5;
       var x = ((th % 360) + 360) % 360 / 10, i = Math.floor(x) % 36, j = (i + 1) % 36, s = x - Math.floor(x);
       return L36[i] * (1 - s) + L36[j] * s;
-    } : null;
+    }
     var keyHeld = false, wasHeld = false;
     el.stick = { x: 0, y: 0, rx: 0, ry: 0, held: false };
     function isOff() { return el.classList.contains('is-off') || el.getAttribute('aria-disabled') === 'true'; }
