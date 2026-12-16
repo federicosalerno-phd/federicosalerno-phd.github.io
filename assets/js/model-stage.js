@@ -6132,11 +6132,14 @@ function chipName(c) {
    is away from its data-home.
    The pages keep their own .is-apart and .is-tried as they were; this one is checked here, on every command and
    five times a second, whoever moved the model, so a pin is never left floating where its part stood.
+   They go at once and come back late (2026-12-16, Federico: «i bollini [...] flickerano, lampeggiano»): a drag that
+   crosses the home value lit all of them for a few frames. Back at rest they wait for the hand to let go of the try
+   and for BACK ms of rest without a break; the Reset follows the same held state, so it does not blink either.
    The Reset of a try follows the same test: at rest it stays where it is, same size, dimmed and not clickable
    (disabled), never hidden, so the column keeps its height; away from rest it is on. */
 (function () {
   'use strict';
-  var EPS = 2e-3;
+  var EPS = 2e-3, BACK = 400;
   /* a Reset the page hides at rest is shown, dimmed (2026-12-15: every column has room for it, page_qc measures the
      worst case) */
   var SHOW_RESET = true;
@@ -6164,10 +6167,24 @@ function chipName(c) {
   function watch(viewer) {
     var win = viewer.closest ? viewer.closest('.win') : null;
     if (!win || viewer.__pinRest) return;
-    var was = null;
+    var was = null, since = 0, held = false, timer = 0;
+    win.addEventListener('pointerdown', function (event) {
+      if (event.target && event.target.closest && event.target.closest('.mv-parts .try')) held = true;
+    }, true);
+    ['pointerup', 'pointercancel', 'blur'].forEach(function (type) {
+      window.addEventListener(type, function (event) { if (held && (type !== 'blur' || event.target === window)) { held = false; window.requestAnimationFrame(check); } }, true);
+    });
     function check() {
       if (!viewer.loaded) return;
-      var rest = atRest(viewer, win);
+      var rest = atRest(viewer, win), now = performance.now();
+      if (!rest) since = 0;
+      else if (was === false) {
+        if (held || !since) since = now;
+        if (held || now - since < BACK) {
+          rest = false;
+          if (!timer) timer = window.setTimeout(function () { timer = 0; check(); }, BACK + 10);
+        }
+      }
       if (rest !== was) {
         was = rest;
         if (!rest && viewer.__hs) viewer.__hs.select(-1);

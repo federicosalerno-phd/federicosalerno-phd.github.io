@@ -289,7 +289,7 @@
       cover.setAttribute('slot', 'progress-bar');
       cover.setAttribute('aria-hidden', 'true');
       var plain = !poster(viewer);
-      cover.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;cursor:progress;' +
+      cover.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;' +
         (plain ? 'background:' + under(viewer) + ';' : '');
       viewer.insertBefore(cover, box);
       if (plain) viewer.setAttribute('data-mv-wait', '');
