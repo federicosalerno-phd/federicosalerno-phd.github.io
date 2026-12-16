@@ -731,7 +731,10 @@ function chipName(c) {
       zoomAt = 1;   /* the reset undoes the zoom as well as the projection */
       /* and the pan: with no attribute the target goes back to auto, the centre of the
          model, so Reset is a real reset however far a pan has carried it */
-      viewer.removeAttribute('camera-target');
+      /* data-home-target (2026-12-16), when the markup gives one, is the target at rest instead of the centre of the
+         model: the same in Reset, in the rest of a clip (follow) and in the stage (put) */
+      if (viewer.getAttribute('data-home-target')) viewer.setAttribute('camera-target', viewer.getAttribute('data-home-target'));
+      else viewer.removeAttribute('camera-target');
       projection(false, false, framed(homeAngles));
       rotate(spin);
       viewer.dispatchEvent(new CustomEvent('stage-reset'));
@@ -1697,7 +1700,9 @@ function chipName(c) {
       var still = !offset[0] && !offset[1] && !offset[2];
       if (whole && still) {
         /* the finished model, untouched: exactly the page without a clip */
-        if (now !== null) viewer.removeAttribute('camera-target');
+        var home = viewer.getAttribute('data-home-target');
+        if (home) { if (now !== home) viewer.setAttribute('camera-target', home); }
+        else if (now !== null) viewer.removeAttribute('camera-target');
         sent = null;
       } else {
         var text = (f.centre[0] + offset[0]).toFixed(4) + 'm ' +
@@ -2339,7 +2344,8 @@ function chipName(c) {
     }
     function put(c, k, text) {
       if (text === undefined) text = c[0].toFixed(4) + 'm ' + c[1].toFixed(4) + 'm ' + c[2].toFixed(4) + 'm';
-      if (text === null) viewer.removeAttribute('camera-target');
+      if (text === null) text = viewer.getAttribute('data-home-target');   /* the target at rest, see Reset */
+      if (!text) viewer.removeAttribute('camera-target');
       else if (viewer.getAttribute('camera-target') !== text) viewer.setAttribute('camera-target', text);
       /* the stage leaves out a change under 1e-4, so the last hair of a glide would stay:
          one step off first, then the exact factor */
