@@ -4949,7 +4949,6 @@ function chipName(c) {
       if (own && down) { down.disabled = o || atLo; up.disabled = o || atHi; }
       var label = field.getAttribute('aria-label') || '';
       if (wheel) {
-      } else if (wheel) {
         if (n) {
           wheel.setAttribute('aria-valuemin', String(lo()));
           wheel.setAttribute('aria-valuemax', String(hi()));
