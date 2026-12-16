@@ -398,10 +398,10 @@
     built = true;
     title = make('span', 'parts-t', 'Try it');
     box = make('div', 'try');
-    box.appendChild(make('span', 'try-hint', 'Tilt the hand unit about the wound. Eq. 1 takes the photograph face on.'));
+    /* no hint line (board 3, 2026-12-16): the arc says what it is, as on every page */
     box.appendChild(make('span', 'try-n', 'Tilt'));
     var row = make('div', 'try-row');
-    row.setAttribute('data-control', 'wheel');
+    row.setAttribute('data-control', 'tape-curved');   /* board 3: an angle between two stops on an arc */
     field = make('input', 'try-v');
     field.type = 'number';
     field.min = String(A0);
