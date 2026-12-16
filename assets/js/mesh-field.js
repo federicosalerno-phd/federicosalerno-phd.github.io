@@ -1117,6 +1117,11 @@
        pointer that happened to be over a page while it was arriving has not
        been looking for anything to click */
     if (busy()) return;
+    /* nor while a button is held: a drag belongs to what it holds (a model turning,
+       a wheel, a cursor), and a hit test plus a redraw of the lattice in every frame
+       of it took frames from the model on a modest GPU (2026-12-16, Federico: the
+       mould «a scatti»). The next free movement brings the field back to the pointer */
+    if (e.buttons) return;
     if (!hintDone) {
       /* both a number of movements and a stretch of time: a page left open in a
          background window earns no hint, and neither does a pointer that merely
