@@ -4231,6 +4231,875 @@ function chipName(c) {
   });
 })();
 
+/* ---- 13 (library). THE FAMILY OF REGULATORS (drafts/research/controls_fix, board 3, approved by Federico on
+   2026-12-16): window.Regs, the drawn regulators of block 13 (tape, slide, crank, selector, map, stick) and the play
+   of a figure (block 14). Copied from regs3.js and fam3.js of the board; nothing here runs until a row asks for it. */
+(function (root) {
+  'use strict';
+  var R = {};
+  /* ---- tokens ---------------------------------------------------------------------------------------------- */
+  var CS = null, TK = {};
+  function rgb(s) {
+    s = (s || '').trim(); var m;
+    if ((m = /^#([0-9a-f]{3,8})$/i.exec(s))) { var h = m[1]; if (h.length <= 4) h = h.split('').map(function (c) { return c + c; }).join(''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+    if ((m = /rgba?\(([^)]+)\)/i.exec(s))) return m[1].split(/[ ,/]+/).slice(0, 3).map(Number);
+    return [128, 128, 128];
+  }
+  function tk(n) { if (!TK[n]) { CS = CS || getComputedStyle(document.documentElement); TK[n] = rgb(CS.getPropertyValue(n)); } return TK[n]; }
+  function mix(a, b, t) { a = typeof a === 'string' ? tk(a) : a; b = typeof b === 'string' ? tk(b) : b; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  function col(c, al) { c = typeof c === 'string' ? tk(c) : c; return 'rgba(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ',' + (al === undefined ? 1 : al) + ')'; }
+  function px(n) { CS = CS || getComputedStyle(document.documentElement); var p = document.createElement('div'); p.style.width = 'var(' + n + ')'; p.style.position = 'absolute'; p.style.visibility = 'hidden'; document.body.appendChild(p); var w = p.getBoundingClientRect().width; p.remove(); return w; }
+  R.tk = tk; R.mix = mix; R.col = col; R.px = px;
+  R.chip = function () { return { w: px('--chip-w'), h: px('--chip-h') }; };
+  window.addEventListener('resize', function () { CS = null; TK = {}; });
+
+  /* ---- snapping: an edge on a device pixel, a line of lwd device px centred on pixels -------------------------- */
+  function E(x, k) { return Math.round(x * k) / k; }
+  function C(x, k, lwd) { return lwd % 2 ? (Math.floor(x * k) + 0.5) / k : Math.round(x * k) / k; }
+  function LW(css, k) { return Math.max(1, Math.round(css * k)); }
+  R.E = E; R.C = C; R.LW = LW;
+
+  /* ---- a canvas in device pixels ----------------------------------------------------------------------------- */
+  /* every canvas re-snapped whenever the page may have moved it: scroll, resize, any change of the height of the page
+     (content above it laid out again), batched in one frame */
+  var SNAPS = [], snapPend = 0;
+  function resnap() { if (snapPend) return; snapPend = requestAnimationFrame(function () { snapPend = 0; for (var i = 0; i < SNAPS.length; i++) SNAPS[i](); }); }
+  window.addEventListener('scroll', resnap, { passive: true });
+  window.addEventListener('resize', resnap);
+  if (document.body) new ResizeObserver(resnap).observe(document.body);
+  else document.addEventListener('DOMContentLoaded', function () { new ResizeObserver(resnap).observe(document.body); });
+  R.resnap = resnap;
+  function Surface(host, size, painter, scale) {
+    scale = scale || 1;
+    var cv = document.createElement('canvas'), ctx = cv.getContext('2d'), Wp = 0, Hp = 0, z = [0, 0], S = null, ro, after = [];
+    cv.className = 'rg-cv';
+    host.appendChild(cv);
+    function fit() {
+      z = size();
+      cv.style.width = z[0] * scale + 'px'; cv.style.height = z[1] * scale + 'px';
+    }
+    function draw(s) {
+      if (s) S = s;
+      if (!Wp || !S) return;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, Wp, Hp);
+      var k = Wp / z[0];
+      ctx.setTransform(k, 0, 0, k, 0, 0);
+      painter(ctx, k, S, z[0], z[1]);
+      for (var i = 0; i < after.length; i++) after[i]();
+    }
+    fit();
+    /* what a copy needs to draw the same thing again at another size (the 3x of board 2: redrawn, never enlarged) */
+    cv.__rg = { paint: painter, state: function () { return S; }, size: function () { return z; } };
+    ro = new ResizeObserver(function (en) {
+      var e = en[0], d = e.devicePixelContentBoxSize && e.devicePixelContentBoxSize[0];
+      var dpr = window.devicePixelRatio || 1, cw = e.contentRect.width, ch = e.contentRect.height;
+      Wp = d ? d.inlineSize : 0; Hp = d ? d.blockSize : 0;
+      /* as the engine: the device box only when it agrees with the ratio (an emulated ratio does not move it) */
+      if (Math.abs(Wp - cw * dpr) > 1.5 || Math.abs(Hp - ch * dpr) > 1.5) { Wp = Math.round(cw * dpr); Hp = Math.round(ch * dpr); }
+      if (cv.width !== Wp || cv.height !== Hp) { cv.width = Wp; cv.height = Hp; }
+      snap();
+      draw();
+    });
+    /* board 2: the canvas moved by less than half a device px so that its first pixel is a whole device pixel of the
+       screen (a box at 1.25 or 1.5 often starts between two): the drawing is never resampled */
+    function snap() {
+      var dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect(), x = r.left - (cv.__dx || 0), y = r.top - (cv.__dy || 0);
+      var fx = x * dpr - Math.round(x * dpr), fy = y * dpr - Math.round(y * dpr);
+      cv.__dx = -fx / dpr; cv.__dy = -fy / dpr;
+      cv.style.transform = Math.abs(fx) > 0.01 || Math.abs(fy) > 0.01 ? 'translate(' + cv.__dx.toFixed(4) + 'px,' + cv.__dy.toFixed(4) + 'px)' : '';
+    }
+    SNAPS.push(function () { if (cv.isConnected) snap(); });
+    try { ro.observe(cv, { box: 'device-pixel-content-box' }); } catch (e) { ro.observe(cv); }
+    window.addEventListener('resize', function () { var o = z.join(); fit(); if (o !== z.join()) draw(); });
+    return { cv: cv, draw: draw, after: after, refit: function () { fit(); draw(); }, size: function () { return z; } };
+  }
+  R.Surface = Surface;
+  /* ---- drawing bits ------------------------------------------------------------------------------------------ */
+  /* a dome lit from the top left (a knob, a carriage, a handle): fills only */
+  function dome(ctx, cx, cy, r, L) {
+    var hl = L.off ? 0.08 : L.press ? 0.42 : L.hover ? 0.5 : 0.32;
+    var g = ctx.createRadialGradient(cx - 0.35 * r, cy - 0.4 * r, 0, cx, cy, r);
+    g.addColorStop(0, col(mix('--control-hover', '--text-4', hl)));
+    g.addColorStop(0.55, col(L.off ? '--control-active' : '--control-hover'));
+    g.addColorStop(1, col(L.off ? mix('--control', '--surface-0', 0.3) : '--control'));
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.fill();
+  }
+  function disc(ctx, cx, cy, r, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.fill(); }
+  function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+  function ring(ctx, cx, cy, r, k) { var w = LW(2, k) / k; ctx.strokeStyle = col('--accent-text'); ctx.lineWidth = w; ctx.beginPath(); ctx.arc(cx, cy, r - w / 2, 0, 2 * Math.PI); ctx.stroke(); }
+  function ringR(ctx, x, y, w, h, r, k) { var lw = LW(2, k) / k; ctx.strokeStyle = col('--accent-text'); ctx.lineWidth = lw; rr(ctx, x + lw / 2, y + lw / 2, w - lw, h - lw, Math.max(0, r - lw / 2)); ctx.stroke(); }
+  /* a line of 1 css px (whole device px), axis-aligned ones on pixel centres */
+  function line(ctx, k, x1, y1, x2, y2, c, w) {
+    var lwd = LW(w || 1, k), lw = lwd / k;
+    if (x1 === x2) { x1 = x2 = C(x1, k, lwd); y1 = E(y1, k); y2 = E(y2, k); }
+    else if (y1 === y2) { y1 = y2 = C(y1, k, lwd); x1 = E(x1, k); x2 = E(x2, k); }
+    ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.lineCap = 'butt';
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  }
+  R.dome = dome; R.disc = disc; R.rr = rr; R.line = line; R.ring = ring; R.ringR = ringR;
+
+  /* ---- the hand: pointer captured, local CSS coordinates; looks: hover, press, kbd -------------------------- */
+  function hand(el, H) {
+    var drag = null;
+    function loc(ev) { var r = el.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; }
+    el.addEventListener('pointerdown', function (ev) {
+      if (ev.button !== 0 || H.off()) return;
+      drag = { id: ev.pointerId };
+      try { el.setPointerCapture(ev.pointerId); } catch (e) { /* old */ }
+      H.look.press = true; H.look.kbd = false;
+      if (ev.pointerType !== 'mouse') ev.preventDefault();
+      H.down(ev, loc(ev));
+      H.paint();
+    });
+    el.addEventListener('pointermove', function (ev) { if (drag && ev.pointerId === drag.id) H.move(ev, loc(ev)); });
+    function end(ev) {
+      if (!drag || ev.pointerId !== drag.id) return;
+      drag = null; H.look.press = false;
+      if (H.up) H.up(ev); H.paint();
+    }
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
+    el.addEventListener('pointerenter', function (ev) { if (ev.pointerType === 'mouse' && matchMedia('(hover:hover)').matches) { H.look.hover = true; H.paint(); } });
+    el.addEventListener('pointerleave', function () { if (H.look.hover) { H.look.hover = false; H.paint(); } });
+    el.addEventListener('focus', function () { H.look.kbd = el.matches(':focus-visible'); H.paint(); });
+    el.addEventListener('blur', function () { H.look.kbd = false; H.paint(); });
+  }
+  /* the mouse wheel on a control: a fine step a notch, only once the pointer has been over it a moment */
+  function notches(el, fn) {
+    var inAt = 0, roll = 0;
+    el.addEventListener('pointerenter', function () { inAt = performance.now(); roll = 0; });
+    el.addEventListener('wheel', function (ev) {
+      if (document.activeElement !== el && performance.now() - inAt < 250) return;
+      ev.preventDefault();
+      var m = ev.deltaMode === 1 ? 33 : ev.deltaMode === 2 ? 100 : 1, side = Math.abs(ev.deltaX) > Math.abs(ev.deltaY);
+      roll += (side ? ev.deltaX : -ev.deltaY) * m;
+      var n = roll < 0 ? Math.ceil(roll / 100) : Math.floor(roll / 100);
+      if (n) { roll -= n * 100; fn(n, ev.shiftKey); }
+    }, { passive: false });
+  }
+  R.hand = hand; R.notches = notches;
+
+  /* ---- a drawn control: the common part --------------------------------------------------------------------- */
+  /* spec: size() -> [w, h]; paint(ctx, k, S, w, h); state (object); pointer: down/move/up; keys(ev) -> bool; role;
+     aria(S) -> {now, text}; touch ('none' | 'pan-y' | 'manipulation') */
+  function Drawn(host, spec) {
+    var el = document.createElement('div');
+    el.className = 'rg ' + (spec.cls || '');
+    el.tabIndex = spec.readonly ? -1 : 0;
+    if (spec.role) el.setAttribute('role', spec.role);
+    if (spec.label) el.setAttribute('aria-label', spec.label);
+    el.style.touchAction = spec.touch || 'none';
+    host.appendChild(el);
+    var api = { el: el, look: { hover: false, press: false, kbd: false, off: false, end: 0 }, S: spec.state, mirrors: [], listeners: [] };
+    var surf = Surface(el, spec.size, function (ctx, k, S, w, h) { spec.paint(ctx, k, S, w, h); }, 1);
+    api.surf = surf;
+    function full() { var o = {}; for (var a in api.S) o[a] = api.S[a]; o.L = api.look; return o; }
+    api.paint = function () {
+      var s = full();
+      surf.draw(s);
+      api.mirrors.forEach(function (m) { m.draw(s); });
+      if (spec.aria) { var a = spec.aria(api.S); if (a.now !== undefined) el.setAttribute('aria-valuenow', String(a.now)); if (a.text) el.setAttribute('aria-valuetext', a.text); if (a.min !== undefined) el.setAttribute('aria-valuemin', String(a.min)); if (a.max !== undefined) el.setAttribute('aria-valuemax', String(a.max)); }
+      el.classList.toggle('is-off', api.look.off);
+    };
+    /* a change of state: drawn and sent in this call */
+    api.set = function (patch, quiet) {
+      var ch = false;
+      for (var a in patch) if (api.S[a] !== patch[a]) { api.S[a] = patch[a]; ch = true; }
+      if (spec.ends) api.look.end = spec.ends(api.S);
+      api.paint();
+      if (ch && !quiet) api.listeners.forEach(function (f) { f(api.S); });
+      return ch;
+    };
+    api.on = function (f) { api.listeners.push(f); };
+    api.off = function () { return api.look.off; };
+    /* the 3x: the device pixels of the control, each one drawn 3 x 3 (no smoothing): what the screen shows, enlarged */
+    /* the copy at 3x (or any scale): the same painter on a canvas N times as large, so a drawing and never pixels */
+    api.mirror = function (h2, N) { var m = Surface(h2, spec.size, spec.paint, N || 3); api.mirrors.push(m); m.draw(full()); return m; };
+    api.still = function (h2, look, state) {      /* a state of the strip: drawn once */
+      var w = document.createElement('div'); w.className = 'rg rg-still'; h2.appendChild(w);
+      var s = {}; var a; for (a in api.S) s[a] = api.S[a]; if (state) for (a in state) s[a] = state[a];
+      var L = { hover: false, press: false, kbd: false, off: false, end: 0 }; for (a in look) L[a] = look[a];
+      if (spec.ends && !('end' in look)) L.end = spec.ends(s);
+      s.L = L;
+      var m = Surface(w, spec.size, spec.paint, 1); m.draw(s); return m;
+    };
+    if (!spec.readonly) {
+      hand(el, { look: api.look, off: api.off, paint: api.paint, down: function (ev, p) { if (spec.down) spec.down(api, ev, p); }, move: function (ev, p) { if (spec.move) spec.move(api, ev, p); }, up: function (ev) { if (spec.up) spec.up(api, ev); } });
+      el.addEventListener('keydown', function (ev) { if (!api.look.off && spec.keys && spec.keys(api, ev)) ev.preventDefault(); });
+      if (spec.notch) notches(el, function (n, sh) { if (!api.look.off) spec.notch(api, n, sh); });
+      if (spec.dbl) el.addEventListener('dblclick', function () { if (!api.look.off) spec.dbl(api); });
+    }
+    if (spec.ends) api.look.end = spec.ends(api.S);
+    api.paint();
+    return api;
+  }
+  R.Drawn = Drawn;
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function snapq(v, q) { return q ? Math.round(v / q) * q : v; }
+  R.clamp = clamp; R.snapq = snapq;
+  /* board 2: a drag moves the value by whole quanta counted from the value it grabbed, so the first change comes after a
+     whole quantum of hand (2 px or more), never after half of one; a value at a stop or off the grid joins the grid of
+     the quantum only when it moves */
+  R.fromGrab = function (v0, pos, q) {
+    if (!q) return pos;
+    var n = (pos - v0) / q, m = n > 0 ? Math.floor(n + 1e-9) : Math.ceil(n - 1e-9);
+    if (!m) return v0;
+    var t = v0 + m * q, g = Math.round(t / q) * q;
+    return Math.abs(g - t) < q / 2 ? (m > 0 ? Math.min(g, t) : Math.max(g, t)) : t;
+  };
+  /* THE RULE OF BOARD 2 for every continuous control: the smallest step a drag can make is the least whole multiple of
+     the fine step that asks at least MINPX px of the hand (gain: units per px) */
+  R.MINPX = 2;
+  R.quantum = function (fine, gain) { return fine * Math.max(1, Math.ceil(R.MINPX * gain / fine - 1e-9)); };
+
+  /* the play of a figure: a filled triangle 7 x 8, its centre of area on the middle of the disc, flat side on a whole
+     device px, top and bottom mirrored; the stop a square of 6, its side of the parity of the disc so it is centred */
+  R.figTri = function (ctx, k, w, h, playing, color) {
+    var Wp = Math.round(w * k), Hp = Math.round(h * k), mx = Wp / 2, my = Hp / 2;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = color;
+    function par(v, P) { var r = Math.round(v); return (r - P) % 2 ? (v > r ? r + 1 : r - 1) : r; }
+    if (playing) { var sw = par(6 * k, Wp), sh = par(6 * k, Hp); ctx.fillRect((Wp - sw) / 2, (Hp - sh) / 2, sw, sh); ctx.restore(); return; }
+    /* the width chosen of 7k and the whole device px around it so that the centre of area (a third of the width from
+       the flat side) falls nearest the middle: under half a device px at every ratio (1.5: 10 px, 0.33 off) */
+    var tw = 7 * k, x0 = Math.round(mx - tw / 3), th = par(8 * k, Hp), y0 = (Hp - th) / 2;
+    [Math.floor(7 * k), Math.ceil(7 * k), 7 * k].forEach(function (w2) { var a = Math.round(mx - w2 / 3); if (Math.abs(a + w2 / 3 - mx) < Math.abs(x0 + tw / 3 - mx) - 1e-6) { tw = w2; x0 = a; } });
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + tw, my); ctx.lineTo(x0, Hp - y0); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  };
+  root.Regs = R;
+})(window);
+
+/* THE FAMILY OF BOARD 2 (controls_fix, 2026-12-16): one hand for every drawn regulator. Loaded after regs2.js, it
+   adds the common measures and the light, and replaces the drawn controls of board 1 (stick, crank, selector, map)
+   and adds the tape (straight and curved) and the quadrant.
+   One language: fills only, no outline; a SEAT (a hole of the page fill, --surface-0) where something moves; a PLATE
+   or a WELL in the fill of a resting control (--control); a BODY (knob, arm, grip, pin) a step lighter, lit by one
+   light from the top left with Lambert plus a soft highlight, computed per device pixel or per gradient stop from
+   the normal of the shape (sphere, dish, flat face with a bevel, cylinder), never a gradient by eye. One measure for
+   the ticks (TICK: 3, 5, 7 px long, one device px wide below 200 %), one for a rail (RAIL 4), one index: the point
+   6 x 4 in the accent of the wheel, the only accent of a control. Figures in the font of the site at --fs-xs, every
+   NUMGAP px at most. Every continuous control: the smallest step a drag can make asks at least R.MINPX px of the hand,
+   the whole travel at most about STROKE px; the pointer is captured, so a drag counts outside the control too. */
+(function (R) {
+  'use strict';
+  var col = R.col, mix = R.mix, tk = R.tk, E = R.E, clamp = R.clamp, snapq = R.snapq, rr = R.rr, disc = R.disc, RAD = Math.PI / 180;
+  /* tokens in px, cached: R.px lays out an element, a painter must never do that */
+  var pxc = {}, px0 = R.px, FONT = null;
+  R.px = function (n) { var v = pxc[n]; if (v === undefined) v = pxc[n] = px0(n); return v; };
+  R.chip = function () { return { w: R.px('--chip-w'), h: R.px('--chip-h') }; };
+  window.addEventListener('resize', function () { pxc = {}; FONT = null; }, true);
+  /* ======================================================================= THE STYLE SHEET OF EVERY REGULATOR
+     (board 3) one table, read by every painter and by the CSS of the board (custom properties written at load); no
+     painter keeps a measure of its own. Lengths in CSS px. */
+  var STYLE = R.STYLE = {
+    NUM_SIZE: '--fs-xs',          /* the one size of every figure and letter of a regulator (the chips' size) */
+    NUM_WEIGHT: 400,              /* one weight: the chosen value is told by its tone, never by bold */
+    NUM_TONE: '--text-3',         /* a figure of a scale, a station not chosen */
+    NUM_ON: '--text-1',           /* the figure of the chosen station */
+    NUM_OUT: ['--text-4', 0.55],  /* a figure outside the reachable travel */
+    GAP: 4,                       /* the least white between a figure and anything else: tick, edge, index, figure */
+    TICK: [3, 5, 7],              /* unit, 5 units, 10 units */
+    TICK_INK: [0.5, 0.75, 1],     /* their ink, of --text-4 */
+    TICK_TONE: '--text-4',
+    TICK_W: 1,                    /* in DEVICE px below 200 %, two at 200 % and over: always whole device px */
+    RAIL: 4,                      /* a rail (the slot of the pins) */
+    NEEDLE: 2.5,                  /* a needle, a link, a pointer arm */
+    TIP: [6, 4],                  /* the index, in --accent: the point of the wheel */
+    R_SEAT: 3, R_PLATE: 2,        /* corner radii of a seat (a window) and of what slides in it */
+    ROUND: 50,                    /* the one diameter of the round regulators (stick, crank) */
+    ARC_R: 230,                   /* the one radius of every curved scale: the curved tapes look alike whatever their range */
+    LIGHT: [-0.5, -0.6, 0.62],    /* from the top left, toward the eye */
+    LIP: 0.35,                    /* the lower lip of a seat: --control toward --control-hover */
+    /* the lit materials: [dark end, light end] as [token, token, mix], ambient, highlight */
+    TONE: {
+      knob:  { dk: ['--control', '--surface-0', 0.2], lt: ['--control-hover', '--text-3', 0.46], amb: 0.22, spk: 0.32 },
+      metal: { dk: ['--control', '--surface-0', 0.1], lt: ['--control-hover', '--text-3', 0.3], amb: 0.22, spk: 0.2 },
+      well:  { dk: ['--surface-0', '--control', 0.15], lt: ['--control', '--control-hover', 0.5], amb: 0.3, spk: 0.06 },
+      plate: { dk: ['--surface-0', '--control', 0.5], lt: ['--control', '--control-hover', 0.55], amb: 0.35, spk: 0.06 },
+      tape:  { dk: ['--surface-0', '--control', 0.4], lt: ['--control', '--control-hover', 0.6], amb: 0.4, spk: 0.06 }
+    }
+  };
+  var F = R.F = { TICK: STYLE.TICK, RAIL: STYLE.RAIL, TIP: STYLE.TIP, TIPZ: STYLE.TIP[1], NUMGAP: 40, STROKE: 480, GAP: STYLE.GAP };
+  function font() { if (!FONT) FONT = STYLE.NUM_WEIGHT + ' ' + R.px(STYLE.NUM_SIZE) + 'px ' + getComputedStyle(document.body).fontFamily; return FONT; }
+  function capH() { return 0.7 * R.px(STYLE.NUM_SIZE); }
+  function tw(k) { return Math.max(1, Math.floor(k + 0.01)); }
+  F.font = font; F.tw = tw;
+
+  /* ---------------------------------------------------------------------------------------------- the light */
+  function nrm(v) { var l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+  var LD = nrm(STYLE.LIGHT), HV = nrm([LD[0], LD[1], LD[2] + 1]);
+  /* the ends of a lit material: dk where the light does not reach, lt in full light */
+  function tones(kind, look) {
+    look = look || {};
+    var t = STYLE.TONE[kind] || STYLE.TONE.tape, dk = mix(t.dk[0], t.dk[1], t.dk[2]), lt = mix(t.lt[0], t.lt[1], t.lt[2]), spk = t.spk, amb = t.amb;
+    if (look.off) { lt = mix(dk, lt, 0.45); spk *= 0.2; }
+    else if ((kind === 'knob' || kind === 'metal') && (look.hover || look.press)) lt = mix(lt, '--text-2', 0.18);
+    return { dk: dk, lt: lt, sp: tk('--text-1'), spk: spk, amb: amb };
+  }
+  function shadeAt(T, n) {
+    var d = n[0] * LD[0] + n[1] * LD[1] + n[2] * LD[2], h = n[0] * HV[0] + n[1] * HV[1] + n[2] * HV[2];
+    var i = T.amb + (1 - T.amb) * (d > 0 ? d : 0), s = h > 0 ? Math.pow(h, 22) * T.spk : 0;
+    return [T.dk[0] + (T.lt[0] - T.dk[0]) * i + T.sp[0] * s, T.dk[1] + (T.lt[1] - T.dk[1]) * i + T.sp[1] * s, T.dk[2] + (T.lt[2] - T.dk[2]) * i + T.sp[2] * s];
+  }
+  /* normals of a unit disc (u right, v down, z to the eye) */
+  var N = {
+    sphere: function (u, v) { return [u, v, Math.sqrt(Math.max(0, 1 - u * u - v * v))]; },
+    dome: function (u, v) { return nrm([0.8 * u, 0.8 * v, Math.sqrt(Math.max(0.05, 1 - 0.64 * (u * u + v * v)))]); },
+    dish: function (u, v) { var q = Math.hypot(u, v); return q > 0.9 ? nrm([u * 1.6, v * 1.6, 1]) : nrm([-0.5 * u, -0.5 * v, 1]); },
+    flat: function (b) { return function (u, v) { var q = Math.hypot(u, v); if (q < 1 - b) return [0, 0, 1]; var t = Math.min(1, (q - 1 + b) / b) * 1.1; return nrm([u / q * t, v / q * t, 1]); }; },
+    tilt: function (n0, b) { return function (u, v) { var q = Math.hypot(u, v); if (q < 1 - b) return n0; var t = Math.min(1, (q - 1 + b) / b) * 0.9; return nrm([n0[0] + u / q * t, n0[1] + v / q * t, n0[2]]); }; }
+  };
+  F.N = N; F.tones = tones;
+  /* a lit ellipse (cx, cy, rx, ry in CSS px of the control), painted per device pixel, 4 x 4 samples on the edge */
+  var TMP = document.createElement('canvas'), TX = TMP.getContext('2d');
+  function litDisc(ctx, k, cx, cy, rx, ry, T, nf, alpha) {
+    recDisc(cx, cy, Math.max(rx, ry));
+    var X = cx * k, Y = cy * k, RX = rx * k, RY = ry * k;
+    var x0 = Math.floor(X - RX) - 1, y0 = Math.floor(Y - RY) - 1, W = Math.ceil(X + RX) + 2 - x0, H = Math.ceil(Y + RY) + 2 - y0;
+    if (W <= 0 || H <= 0 || RX <= 0 || RY <= 0) return;
+    if (TMP.width < W || TMP.height < H) { TMP.width = Math.max(TMP.width, W); TMP.height = Math.max(TMP.height, H); }
+    var img = TX.createImageData(W, H), d = img.data, e = 1.5 / Math.min(RX, RY), lo = (1 - e) * (1 - e), hi = (1 + e) * (1 + e), A = 255 * (alpha === undefined ? 1 : alpha);
+    for (var py = 0; py < H; py++) for (var px = 0; px < W; px++) {
+      var u = (x0 + px + 0.5 - X) / RX, v = (y0 + py + 0.5 - Y) / RY, q = u * u + v * v, cov = 1;
+      if (q > hi) continue;
+      if (q > lo) {
+        cov = 0;
+        for (var j = 0; j < 4; j++) for (var i = 0; i < 4; i++) { var a = (x0 + px + (i + 0.5) / 4 - X) / RX, b = (y0 + py + (j + 0.5) / 4 - Y) / RY; if (a * a + b * b <= 1) cov++; }
+        if (!cov) continue; cov /= 16;
+        var r = Math.sqrt(q); if (r > 0.999) { u /= r * 1.001; v /= r * 1.001; }
+      }
+      var c = shadeAt(T, nf(u, v)), o = 4 * (py * W + px);
+      d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = A * cov;
+    }
+    TX.putImageData(img, 0, 0);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(TMP, 0, 0, W, H, x0, y0, W, H); ctx.restore();
+  }
+  F.litDisc = litDisc;
+  /* the soft shadow a body throws on what it stands on: a Gaussian fall-off, offset away from the light */
+  function shadow(ctx, cx, cy, r, a) {
+    var g = ctx.createRadialGradient(cx + 1, cy + 1.4, 0, cx + 1, cy + 1.4, r * 1.45), s0 = tk('--surface-0');
+    for (var i = 0; i <= 8; i++) { var t = i / 8; g.addColorStop(t, col(s0, (a || 0.7) * Math.exp(-3.2 * t * t) * (1 - t))); }
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx + 1, cy + 1.4, r * 1.45, 0, 2 * Math.PI); ctx.fill();
+  }
+  F.shadow = shadow;
+  /* a bar (an arm, a needle, a link): a rounded stroke whose shade across it is that of a flattened cylinder */
+  function bar(ctx, x1, y1, x2, y2, w, T, flat) {
+    var L = Math.hypot(x2 - x1, y2 - y1) || 1, ax = -(y2 - y1) / L, ay = (x2 - x1) / L, mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    var g = ctx.createLinearGradient(mx - ax * w / 2, my - ay * w / 2, mx + ax * w / 2, my + ay * w / 2), f = flat === undefined ? 0.75 : flat;
+    for (var i = 0; i <= 12; i++) { var t = -1 + i / 6, s = t * (1 - f) + (Math.abs(t) > 0.7 ? Math.sign(t) * (Math.abs(t) - 0.7) / 0.3 * f : 0); g.addColorStop(i / 12, col(shadeAt(T, nrm([s * ax, s * ay, Math.sqrt(Math.max(0.02, 1 - s * s))])))); }
+    ctx.strokeStyle = g; ctx.lineWidth = w; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    recSeg(x1, y1, x2, y2, w / 2);
+  }
+  F.bar = bar;
+  /* the index: the point of the wheel, 6 x 4, apex at (x, y); ang the way the apex points (0 down, PI up, else any) */
+  function tip(ctx, k, x, y, ang, off) {
+    var w = F.TIP[0], h = F.TIP[1], c = col(off ? '--text-4' : '--accent');
+    ctx.save(); ctx.fillStyle = c; ctx.beginPath();
+    if (!ang || Math.abs(ang - Math.PI) < 1e-9) {
+      var s = ang ? -1 : 1, X = Math.round(x * k * 2) / 2, Y = Math.round(y * k), hw = w * k / 2, hh = Math.round(h * k);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.moveTo(X - hw, Y - s * hh); ctx.lineTo(X + hw, Y - s * hh); ctx.lineTo(X, Y);
+    } else {
+      ctx.translate(x, y); ctx.rotate(ang);
+      ctx.moveTo(-w / 2, -h); ctx.lineTo(w / 2, -h); ctx.lineTo(0, 0);
+    }
+    ctx.closePath(); ctx.fill(); ctx.restore();
+    var sa = Math.sin(ang || 0), ca = Math.cos(ang || 0), P = function (u, v) { return [x + u * ca - v * sa, y + u * sa + v * ca]; }, A = P(-w / 2, -h), B = P(w / 2, -h);
+    recSeg(A[0], A[1], B[0], B[1]); recSeg(B[0], B[1], x, y); recSeg(x, y, A[0], A[1]);
+  }
+  F.tip = tip;
+  /* a tick across x (vertical), on whole device px */
+  function vtick(ctx, k, x, y0, y1, c) {
+    var t = tw(k), X = Math.round(x * k - t / 2);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = c; ctx.fillRect(X, Math.round(y0 * k), t, Math.round(y1 * k) - Math.round(y0 * k)); ctx.restore();
+    recSeg((X + t / 2) / k, Math.round(y0 * k) / k, (X + t / 2) / k, Math.round(y1 * k) / k, t / 2 / k);
+  }
+  function rtick(ctx, k, cx, cy, a, r0, r1, c) {        /* radial, a clockwise from 12 o'clock, radians */
+    var s = Math.sin(a), q = Math.cos(a);
+    ctx.strokeStyle = c; ctx.lineWidth = tw(k) / k; ctx.lineCap = 'butt';
+    ctx.beginPath(); ctx.moveTo(cx + r0 * s, cy - r0 * q); ctx.lineTo(cx + r1 * s, cy - r1 * q); ctx.stroke();
+    recSeg(cx + r0 * s, cy - r0 * q, cx + r1 * s, cy - r1 * q, tw(k) / k / 2);
+  }
+  /* board 3, measuring only: the record of a paint. Every figure's INK box (from the outlines of its glyphs, as the
+     font draws them) and every other mark (ticks, edges, needles, the index, discs), in CSS px of the control. A
+     figure with a scope (the label of the map, in its pill) is compared only with the marks of its scope. */
+  F.rec = null;
+  function recNum(b, sc) { if (F.rec) F.rec.push(['n', b, sc || '']); }
+  function recSeg(x1, y1, x2, y2, hw, sc) { if (F.rec) F.rec.push(['s', [x1, y1, x2, y2, hw || 0], sc || '']); }
+  function recDisc(x, y, r) { if (F.rec) F.rec.push(['d', [x, y, r], '']); }
+  function recRect(x0, y0, x1, y1, sc) { recSeg(x0, y0, x1, y0, 0, sc); recSeg(x1, y0, x1, y1, 0, sc); recSeg(x1, y1, x0, y1, 0, sc); recSeg(x0, y1, x0, y0, 0, sc); }
+  F.recSeg = recSeg; F.recDisc = recDisc; F.recRect = recRect;
+  /* the ink box of a figure */
+  function inkBox(ctx, t) {
+    ctx.font = font(); var m = ctx.measureText(t);
+    return { l: m.actualBoundingBoxLeft, r: m.actualBoundingBoxRight, a: m.actualBoundingBoxAscent, d: m.actualBoundingBoxDescent, w: m.actualBoundingBoxLeft + m.actualBoundingBoxRight, h: m.actualBoundingBoxAscent + m.actualBoundingBoxDescent };
+  }
+  /* THE one way a figure is written: its ink centred on (x, y), the pen on whole device px; returns the ink box */
+  function fig(ctx, k, t, x, y, c, alpha, sc) {
+    var b = inkBox(ctx, t), X = Math.round((x - (b.r - b.l) / 2) * k) / k, Y = Math.round((y + (b.a - b.d) / 2) * k) / k;
+    if (alpha === 0) return [X - b.l, Y - b.a, X + b.r, Y + b.d];
+    ctx.fillStyle = c; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    var ga = ctx.globalAlpha; if (alpha != null) ctx.globalAlpha = ga * alpha; ctx.fillText(t, X, Y); ctx.globalAlpha = ga;
+    var box = [X - b.l, Y - b.a, X + b.r, Y + b.d]; if (alpha == null || alpha > 0.05) recNum(box, sc); return box;
+  }
+  /* a figure set off a point along a unit direction: its ink starts GAP beyond the point */
+  function figOff(ctx, k, t, ax, ay, ex, ey, c) {
+    var b = inkBox(ctx, t), d = STYLE.GAP + Math.abs(ex) * b.w / 2 + Math.abs(ey) * b.h / 2;
+    return fig(ctx, k, t, ax + ex * d, ay + ey * d, c);
+  }
+  function num(ctx, k, t, x, y, align, c, alpha) { return fig(ctx, k, t, x, y, c, alpha); }   /* y: the middle of the ink */
+  F.fig = fig; F.figOff = figOff; F.inkBox = inkBox;
+  F.vtick = vtick; F.rtick = rtick; F.num = num;
+  var TA = STYLE.TICK_INK;
+  function tickKind(u, mid, major) { var e = 1e-6; if (Math.abs(u / major - Math.round(u / major)) < e) return 2; if (mid && Math.abs(u / mid - Math.round(u / mid)) < e) return 1; return 0; }
+  /* a seat cut into the column (surface-2): the hollow in the page fill, and its lower lip, which faces the light, one
+     device px lighter all along the bottom (the same shape one device px lower, under it): without the lip a seat of
+     #0D0D0F on #121216 is dark on dark and vanishes */
+  function seat(ctx, k, x, y, w, h, r) {
+    var X0 = E(x, k), Y0 = E(y, k), W = E(x + w, k) - X0, H = E(y + h, k) - Y0;
+    ctx.fillStyle = col(mix('--control', '--control-hover', 0.35)); rr(ctx, X0, Y0 + 1 / k, W, H, r); ctx.fill();
+    ctx.fillStyle = col('--surface-0'); rr(ctx, X0, Y0, W, H, r); ctx.fill();
+  }
+  F.seat = seat;
+  /* the lateral fall-off of a band seen through a window (as the drum of the wheel): Lambert of a cylinder of radius
+     R = half / sin(TM); drawn as the page fill over it, so ticks and figures fade with it */
+  function falloff(ctx, x0, y0, w, h, TM, keep) {
+    var g = ctx.createLinearGradient(x0, 0, x0 + w, 0), R2 = (w / 2) / Math.sin(TM), s0 = tk('--surface-0');
+    for (var i = 0; i <= 16; i++) { var x = -w / 2 + w * i / 16, th = Math.asin(clamp(x / R2, -1, 1)), sh = keep + (1 - keep) * Math.pow(Math.cos(th), 1.3); g.addColorStop(i / 16, col(s0, 1 - sh)); }
+    ctx.fillStyle = g; ctx.fillRect(x0, y0, w, h);
+  }
+  /* a geared drag: dx (or the move along a tangent) in px to value; quantum by the rule of the board */
+  function geared(a, o, du, ev, fr) {
+    var g = (ev && ev.shiftKey) ? o.gain / 4 : o.gain, q = (ev && ev.shiftKey) ? o.fine : R.quantum(o.fine, Math.abs(o.gain)), f = fr();
+    a.__pos = clamp(a.__pos + du * g, f[0], f[1]);
+    if (a.__v0 == null) a.__v0 = a.S.v;
+    a.set({ v: a.__pos >= f[1] - 1e-9 ? f[1] : a.__pos <= f[0] + 1e-9 ? f[0] : clamp(R.fromGrab(a.__v0, a.__pos, q), f[0], f[1]) });
+  }
+  function keysLinear(a, ev, o, fr) {
+    var n = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key], f = fr(), put = function (v) { a.set({ v: clamp(snapq(clamp(v, f[0], f[1]), o.fine), f[0], f[1]) }); };
+    if (n) { put(a.S.v + n * o.fine * (ev.shiftKey ? 10 : 1)); return true; }
+    if (ev.key === 'PageUp' || ev.key === 'PageDown') { put(a.S.v + (ev.key === 'PageUp' ? 1 : -1) * o.step); return true; }
+    if (ev.key === 'Home' || ev.key === 'End') { put(ev.key === 'Home' ? f[0] : f[1]); return true; }
+    return false;
+  }
+
+  /* ============================================================================= THE TAPE (straight and curved)
+     A scale that runs under a fixed index, seen through a window as tall as a chip; the hand takes the scale and the
+     number under the finger stays under the finger (o.pxu px of scale and of hand per unit). Straight: a linear
+     travel (platform Z). Curved: a goniometer, the scale printed on the edge of a disc of radius pxu * 180 / PI, so
+     an angle reads as an angle (IMTOP tilt, platform joints). The scale exists between the two mechanical stops: at
+     a stop its end is in the window. What the frame does not let it reach now is dimmed. */
+  R.tape = function (host, o) {
+    var curved = !!o.curved;
+    o.gain = -1 / o.pxu;                                 /* drag right: the scale goes right, smaller under the index */
+    /* curved: the window is a band bent on the same disc (its sag added to the height), so the figures at the ends
+       stay inside it */
+    function sag(w) { var Rc = STYLE.ARC_R; return curved ? Math.ceil(Rc - Math.sqrt(Rc * Rc - w * w / 4)) : 0; }
+    /* the window: its edge, the long tick, GAP, the figures, GAP, the edge (board 3: the figures never touch) */
+    function winH() { var b = inkBox(TX, '−00'), Rc = STYLE.ARC_R, cw = R.chip().w, fm = Math.asin(cw / 2 / Rc); return Math.ceil(2.5 + STYLE.TICK[2] + 2 * STYLE.GAP + b.h + (curved ? (STYLE.GAP + b.h) * (1 / Math.cos(fm) - 1) + b.w / 2 * Math.sin(fm) + 1 : 0)); }
+    function size() { var c = R.chip(); return [c.w, F.TIPZ + winH() + sag(c.w)]; }
+    function fr() { return o.free ? o.free() : [o.lo, o.hi]; }
+    function paint(ctx, k, S, w, h) {
+      var L = S.L, y0 = F.TIPZ, H = h - y0 - sag(w), xc = w / 2, f = fr(), v = S.v, T = tones('tape', L), i;
+      if (!curved) recRect(1, y0 + 1, w - 1, y0 + H - 1);
+      if (L.hover || L.press) T.lt = mix(T.lt, '--control-hover', 0.5);
+      var Rc = STYLE.ARC_R, AU = o.pxu / Rc, cy = y0 + 1 + Rc, ac = 0;   /* AU: radians a unit of the scale */
+      if (curved) {                                      /* an annular sector: outer radius Rc + 1, H thick */
+        var al = Math.asin((w / 2) / (Rc + 1)), band = function (r0, r1, a) { ctx.beginPath(); ctx.arc(xc, cy, r0, -Math.PI / 2 - a, -Math.PI / 2 + a); ctx.arc(xc, cy, r1, -Math.PI / 2 + a, -Math.PI / 2 - a, true); ctx.closePath(); };
+        ctx.fillStyle = col('--surface-0'); band(Rc + 1, Rc + 1 - H, al); ctx.fill();
+        ac = Math.asin((w / 2 - 1) / Rc);
+        ctx.save(); band(Rc, Rc + 2 - H, ac); ctx.clip();
+        if (F.rec) [Rc, Rc + 2 - H].forEach(function (rr0) { for (var j = 0; j < 24; j++) { var t0 = -ac + 2 * ac * j / 24, t1 = -ac + 2 * ac * (j + 1) / 24; recSeg(xc + rr0 * Math.sin(t0), cy - rr0 * Math.cos(t0), xc + rr0 * Math.sin(t1), cy - rr0 * Math.cos(t1)); } });
+        if (F.rec) [-ac, ac].forEach(function (t0) { recSeg(xc + Rc * Math.sin(t0), cy - Rc * Math.cos(t0), xc + (Rc + 2 - H) * Math.sin(t0), cy - (Rc + 2 - H) * Math.cos(t0)); });
+      } else {
+        seat(ctx, k, 0, y0, w, H, 3);
+        ctx.save(); rr(ctx, E(1, k), E(y0 + 1, k), E(w - 1, k) - E(1, k), E(y0 + H - 1, k) - E(y0 + 1, k), 2); ctx.clip();
+      }
+      function P(u, r) { var a = (u - v) * AU; return [xc + r * Math.sin(a), cy - r * Math.cos(a)]; }
+      /* the body of the scale, lit flat; outside the free travel a step darker */
+      function body(u0, u1, c) {
+        ctx.fillStyle = c; ctx.beginPath();
+        if (curved) { ctx.moveTo(xc, cy); ctx.arc(xc, cy, Rc + 2, (u0 - v) * AU - Math.PI / 2, (u1 - v) * AU - Math.PI / 2); ctx.closePath(); }
+        else { var xa = xc + (u0 - v) * o.pxu, xb = xc + (u1 - v) * o.pxu; ctx.rect(E(xa, k), y0, E(xb, k) - E(xa, k), H); }
+        ctx.fill();
+      }
+      var ext = 2 / o.pxu;
+      body(o.lo - ext, o.hi + ext, col(T.lt));
+      var dim = col(mix(T.lt, '--surface-0', 0.45));
+      if (f[0] > o.lo) body(o.lo - ext, f[0], dim);
+      if (f[1] < o.hi) body(f[1], o.hi + ext, dim);
+      /* ticks and figures */
+      var half = (w / 2 + 4) / o.pxu, i0 = Math.ceil((Math.max(o.lo, v - half) - 1e-9) / o.minor), i1 = Math.floor((Math.min(o.hi, v + half) + 1e-9) / o.minor);
+      var c4 = tk(STYLE.TICK_TONE), yN = y0 + 1 + STYLE.TICK[2] + STYLE.GAP + 0.5 + inkBox(ctx, '0').h / 2;
+      for (i = i0; i <= i1; i++) {
+        var u = i * o.minor, kd = tickKind(u, o.mid, o.major), out = u < f[0] - 1e-9 || u > f[1] + 1e-9, al = TA[kd] * (out ? 0.4 : 1) * (L.off ? 0.6 : 1);
+        if (curved) rtick(ctx, k, xc, cy, (u - v) * AU, Rc, Rc - F.TICK[kd], col(c4, al));
+        else vtick(ctx, k, xc + (u - v) * o.pxu, y0 + 1, y0 + 1 + F.TICK[kd], col(c4, al));
+        if (Math.abs(u / o.every - Math.round(u / o.every)) < 1e-6) {
+          var p = curved ? P(u, Rc - 1 - STYLE.TICK[2] - (STYLE.GAP + 0.5 + inkBox(ctx, '0').h / 2) / Math.cos((u - v) * AU)) : [xc + (u - v) * o.pxu, yN], tx = o.lab ? o.lab(u) : String(Math.round(u));
+          /* a figure fades out as it nears a side of the window, gone 3 px before it: never cut, never touching */
+          var bx = inkBox(ctx, tx), ge;
+          if (curved) {                                   /* the least distance of a corner of the ink to a radial side */
+            ge = 1e9; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { var X = p[0] + q[0] * bx.w / 2 - xc, Y = cy - (p[1] + q[1] * bx.h / 2), r = Math.hypot(X, Y), ph = Math.atan2(X, Y); ge = Math.min(ge, r * Math.sin(ac - Math.abs(ph))); });
+          } else ge = Math.min(p[0] - bx.w / 2 - 1, w - 1 - (p[0] + bx.w / 2));
+          var fa = clamp((ge - STYLE.GAP) / 6, 0, 1);
+          num(ctx, k, tx, p[0], p[1], 'center', col(out ? STYLE.NUM_OUT[0] : STYLE.NUM_TONE, out ? STYLE.NUM_OUT[1] : 1), fa);
+        }
+      }
+      falloff(ctx, 1, y0 + 1, w - 2, h - y0 - 2, 52 * RAD, 0.3);
+      ctx.restore();
+      tip(ctx, k, xc, y0, 0, L.off);
+      if (L.kbd) R.ringR(ctx, 0, y0 - 3, w, h - y0 + 3, 5, k);
+    }
+    var api = R.Drawn(host, { cls: curved ? 'rg-tape is-curved' : 'rg-tape', label: o.label, role: 'slider', size: size, paint: paint, state: { v: o.v }, touch: 'pan-y',
+      ends: function (S) { var f = fr(); return S.v <= f[0] + 1e-9 ? -1 : S.v >= f[1] - 1e-9 ? 1 : 0; },
+      aria: function (S) { return { now: S.v, min: fr()[0], max: fr()[1], text: o.fmt(S.v) }; },
+      down: function (a, ev) { a.__x = ev.clientX; a.__pos = a.S.v; a.__v0 = a.S.v; },
+      move: function (a, ev) { var dx = ev.clientX - a.__x; if (!dx) return; a.__x = ev.clientX; geared(a, o, dx, ev, fr); },
+      keys: function (a, ev) { return keysLinear(a, ev, o, fr); },
+      notch: function (a, n, sh) { var f = fr(); a.set({ v: clamp(snapq(a.S.v + n * o.fine * (sh ? 10 : 1), o.fine), f[0], f[1]) }); },
+      dbl: function (a) { a.set({ v: o.home }); }
+    });
+    return api;
+  };
+
+  /* ===================================================================================================== THE STICK
+     Two axes of position. The pose is a function of where the hand is only: o.G px of hand per degree of tilt in
+     every direction, the rim is the real stop of that direction (o.lim), let go it comes back in BACK ms (the one
+     animation of the family). A: a round well, the knob a sphere; the rim is the stop. B: the well is the shape of the
+     real stops (14 to 55 degrees with the direction), rings every 10 degrees, a smaller knob. State: x, y, the share
+     of the stop (as board 1). */
+  R.stick = function (host, o) {
+    o = o || {};
+    var BACK = 130, back = null, raf = 0, G = o.G || 2, MAX = o.max || 55.5;
+    function size() { var c = R.chip(); return [3 * c.h, STYLE.ROUND + 2]; }
+    function lim(th) { return o.lim ? o.lim(th) : MAX; }
+    function paint(ctx, k, S, w, h) {
+      var c = R.chip(), cx = w / 2, cy = h / 2, L = S.L, r = STYLE.ROUND / 2, d = Math.min(1, Math.hypot(S.x, S.y)), th = Math.atan2(S.y, S.x), t = d * lim(th / RAD), kx, ky, rk;
+      {
+        litDisc(ctx, k, cx, cy, r, r, tones('well', L), N.dish);
+        rk = c.h / 2; var T = r - rk - 1.5;
+        if (d > 0.999 && !L.off) {
+          ctx.strokeStyle = col(mix('--control-hover', '--text-4', 0.35)); ctx.lineWidth = 1.5; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(cx, cy, r - 1.2, -th - 0.5, -th + 0.5); ctx.stroke();
+        }
+        kx = cx + d * T * Math.cos(th); ky = cy - d * T * Math.sin(th);
+      }
+      shadow(ctx, kx, ky, rk, 0.75);
+      litDisc(ctx, k, kx, ky, rk, rk, tones('knob', L), N.dome);
+      disc(ctx, kx, ky, 1.75, col(L.off ? '--text-4' : '--accent'));
+      if (L.kbd) R.ring(ctx, cx, cy, w / 2, k);
+    }
+    function pose(hx, hy) {                               /* hand vector (px, y up) to the state */
+      var th = Math.atan2(hy, hx), m = lim(th / RAD), t = Math.min(Math.hypot(hx, hy) / G, m), d = m ? t / m : 0;
+      return { x: d * Math.cos(th), y: d * Math.sin(th) };
+    }
+    var api = R.Drawn(host, { cls: 'rg-stick', label: o.label, role: 'group', size: size, paint: paint, state: { x: 0, y: 0 }, touch: 'none',
+      aria: function (S) { return { text: o.text ? o.text(S) : '' }; },
+      down: function (a, ev) {
+        stopBack();
+        var d = Math.hypot(a.S.x, a.S.y), th = Math.atan2(a.S.y, a.S.x), m = lim(th / RAD) * G * d;   /* taken where it is */
+        a.__o = [ev.clientX - m * Math.cos(th), ev.clientY + m * Math.sin(th)];
+      },
+      move: function (a, ev) { a.set(pose(ev.clientX - a.__o[0], -(ev.clientY - a.__o[1]))); },
+      up: function (a) { letGo(a); },
+      keys: function (a, ev) {
+        var A = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[ev.key];
+        if (!A) return false;
+        stopBack();
+        var s = ev.shiftKey ? 0.25 : 1, x = A[0] ? A[0] * s : a.S.x, y = A[1] ? A[1] * s : a.S.y, d = Math.hypot(x, y);
+        if (d > 1) { x /= d; y /= d; }
+        a.set({ x: x, y: y });
+        return true;
+      }
+    });
+    api.el.addEventListener('keyup', function (ev) { if (/^Arrow/.test(ev.key)) letGo(api); });
+    function stopBack() { back = null; if (raf) cancelAnimationFrame(raf); raf = 0; }
+    function letGo(a) {
+      if (!a.S.x && !a.S.y) return;
+      back = { x: a.S.x, y: a.S.y, t0: performance.now() };
+      raf = requestAnimationFrame(function step() {
+        raf = 0; if (!back) return;
+        var s = Math.min(1, (performance.now() - back.t0) / BACK), e = 1 - Math.pow(1 - s, 3);
+        a.set({ x: back.x * (1 - e), y: back.y * (1 - e) });
+        if (s < 1) raf = requestAnimationFrame(step); else back = null;
+      });
+    }
+    return api;
+  };
+
+  /* ===================================================================================================== THE CRANK
+     The crank of the bench at its proportions (bench.glb: handle radius 45 mm, grip 19 mm across and 36 long, arm
+     ends 9 mm round, pulley 16 mm), on a disc that turns with it and carries 24 ticks (the arrow step, 15 degrees)
+     read under the fixed point. Turned by the hand around the hub, endless both ways: one turn of the hand, one turn.
+     A: seen from the front. B: from above at 30 degrees, the grip standing on the arm. Value in turns. */
+  R.crank = function (host, o) {
+    var RY = 1;
+    function size() { var c = R.chip(); return [3 * c.h, STYLE.TIP[1] + 1 + STYLE.ROUND + 1]; }
+    function geo(w, h) {
+      var R0 = STYLE.ROUND / 2; return { cx: w / 2, cy: STYLE.TIP[1] + 1 + R0, R: R0, s: (R0 - 1.5) / 54.5, ry: 1 };
+    }
+    function paint(ctx, k, S, w, h) {
+      var g = geo(w, h), L = S.L, a = S.v * 2 * Math.PI, cx = g.cx, cy = g.cy, s = g.s, i;
+      var hr = 45 * s, gx = cx + hr * Math.sin(a), gy = cy - hr * Math.cos(a) * g.ry;
+      {
+        shadow(ctx, cx, cy, g.R, 0.5);
+        litDisc(ctx, k, cx, cy, g.R, g.R, tones('plate', L), N.flat(0.1));
+        for (i = 0; i < 24; i++) { var kd = i % 6 ? 0 : 1; rtick(ctx, k, cx, cy, a + i * 15 * RAD, g.R - 1.5, g.R - 1.5 - F.TICK[kd], col('--text-4', TA[kd])); }
+        litDisc(ctx, k, cx, cy, 8 * s + 1, 8 * s + 1, tones('metal', L), N.flat(0.35));
+        shadow(ctx, (cx + gx) / 2, (cy + gy) / 2, 6, 0.35);
+        bar(ctx, cx, cy, gx, gy, 18 * s, tones('metal', L), 0.8);
+        litDisc(ctx, k, cx, cy, 4 * s + 0.6, 4 * s + 0.6, tones('knob', L), N.sphere);
+        shadow(ctx, gx, gy, 9.5 * s, 0.8);
+        litDisc(ctx, k, gx, gy, 9.5 * s, 9.5 * s, tones('knob', L), N.flat(0.45));
+        tip(ctx, k, cx, cy - g.R, 0, L.off);
+      }
+      if (L.kbd) R.ring(ctx, w / 2, h / 2, w / 2, k);
+    }
+    function ang(p) { var z = size(), g = geo(z[0], z[1]); return Math.atan2(p[0] - g.cx, -(p[1] - g.cy) / g.ry) / RAD; }
+    var api = R.Drawn(host, { cls: 'rg-crank', label: o.label, role: 'slider', size: size, paint: paint, state: { v: o.v || 0 }, touch: 'none',
+      aria: function (S) { return { now: +S.v.toFixed(3), text: o.fmt(S.v) }; },
+      down: function (a, ev, p) { a.__th = ang(p); },
+      move: function (a, ev, p) {
+        var z = size(), g = geo(z[0], z[1]); if (Math.hypot(p[0] - g.cx, (p[1] - g.cy) / g.ry) < 6) return;
+        var th = ang(p), d = th - a.__th; a.__th = th;
+        while (d > 180) d -= 360; while (d < -180) d += 360;
+        if (d) a.set({ v: a.S.v + d / 360 * (ev.shiftKey ? 0.25 : 1) });
+      },
+      keys: function (a, ev) {
+        var n = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key];
+        if (n) { a.set({ v: Math.round((a.S.v + n / 24) * 24) / 24 }); return true; }
+        if (ev.key === 'PageUp' || ev.key === 'PageDown') { a.set({ v: a.S.v + (ev.key === 'PageUp' ? 1 : -1) }); return true; }
+        return false;
+      },
+      notch: function (a, n) { a.set({ v: Math.round((a.S.v + n / 24) * 24) / 24 }); }
+    });
+    return api;
+  };
+
+  /* ===================================================================================== THE SELECTOR OF POSITIONS
+     A: the positions on their true arc: a raised band with a hole at every position, a pin in the chosen hole, the
+     link from the pivot to the pin, the point outside the band on the chosen one. B: a rotary switch: a knob, its
+     positions around it (true angles when they are at least 20 degrees apart, else 30 degrees apart), the point on
+     its rim. Press a position, or drag: STATION px of hand along the arc a position (A), or turn the knob (B). */
+  R.selector = function (host, o) {
+    var STATION = 24, st = o.stations, NST = st.length;
+    function size() { var c = R.chip(); return [c.w, o.rows * c.h]; }
+    function dirOf(a) { var t = (o.base + o.dir * a) * RAD; return [Math.cos(t), -Math.sin(t)]; }
+    function geo(w, h) {
+      return o.pivot === 'tl' ? { cx: 14, cy: 9, r: Math.min(w - 46, h - 38) } : { cx: 10, cy: h - 15, r: Math.min(w - 52, (h - 32) / 0.94) };
+    }
+    /* the distance from the centre of a figure's ink to where the ray from the pivot enters it */
+    function entry(ctx, t, e) { var b = inkBox(ctx, t), ax = Math.abs(e[0]) > 1e-6 ? b.w / 2 / Math.abs(e[0]) : 1e9, ay = Math.abs(e[1]) > 1e-6 ? b.h / 2 / Math.abs(e[1]) : 1e9; return Math.min(ax, ay); }
+    /* the one gap along the ray, the same for every figure: the least that keeps every figure GAP from the band and
+       from the index standing on its own hole (the base corners of the point reach sideways) */
+    var RAY = null;
+    function ray(ctx, g) {
+      if (RAY !== null) return RAY;
+      var G = STYLE.GAP, rOut = g.r + 5.5 + STYLE.TIP[1] + 0.5, need = G;
+      for (var i = 0; i < NST; i++) {
+        if (!st[i][1]) continue;
+        var e = dirOf(st[i][0]), b = inkBox(ctx, st[i][1]), p = [-e[1], e[0]], s = G;
+        var pts = [[g.r + 5.5, 0], [rOut, -STYLE.TIP[0] / 2], [rOut, STYLE.TIP[0] / 2]].map(function (q) { return [e[0] * q[0] + p[0] * q[1], e[1] * q[0] + p[1] * q[1]]; });
+        for (var it = 0; it < 80; it++, s += 0.25) {
+          var d = rOut + s + entry(ctx, st[i][1], e), cx = e[0] * d, cy = e[1] * d, m = 1e9;
+          pts.forEach(function (q) { var dx = Math.max(Math.abs(q[0] - cx) - b.w / 2, 0), dy = Math.max(Math.abs(q[1] - cy) - b.h / 2, 0); m = Math.min(m, Math.hypot(dx, dy)); });
+          var nx = Math.max(Math.abs(cx) - b.w / 2, 0), ny = Math.max(Math.abs(cy) - b.h / 2, 0);    /* the nearest ink to the pivot */
+          if (m >= G && Math.hypot(nx, ny) - (g.r + 4.5) >= G - 1e-9) break;
+        }
+        need = Math.max(need, s);
+      }
+      RAY = need;
+      return RAY;
+    }
+    function aim(p) {
+      var z = size(), g = geo(z[0], z[1]), dx = p[0] - g.cx, dy = p[1] - g.cy, l = Math.hypot(dx, dy) || 1, best = 0, bd = -2;
+      for (var q = 0; q < NST; q++) { var e = dirOf(st[q][0]), d = (dx * e[0] + dy * e[1]) / l; if (d > bd) { bd = d; best = q; } }
+      return best;
+    }
+    function paint(ctx, k, S, w, h) {
+      var g = geo(w, h), L = S.L, i, c4 = tk('--text-4');
+      ctx.font = font();
+      {
+        var a0 = st[0][0], a1 = st[NST - 1][0], t0 = -(o.base + o.dir * a0) * RAD, t1 = -(o.base + o.dir * a1) * RAD, ex = 6 / g.r;
+        ctx.strokeStyle = col(shadeAt(tones('plate', L), [0, 0, 1])); ctx.lineWidth = 9; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(g.cx, g.cy, g.r, Math.min(t0, t1) - ex, Math.max(t0, t1) + ex); ctx.stroke();
+        if (F.rec) for (var j = 0; j < 24; j++) { var q0 = Math.min(t0, t1) - ex + (Math.abs(t1 - t0) + 2 * ex) * j / 24, q1 = Math.min(t0, t1) - ex + (Math.abs(t1 - t0) + 2 * ex) * (j + 1) / 24; recSeg(g.cx + g.r * Math.cos(q0), g.cy + g.r * Math.sin(q0), g.cx + g.r * Math.cos(q1), g.cy + g.r * Math.sin(q1), 4.5); }
+        for (i = 0; i < NST; i++) {
+          var e = dirOf(st[i][0]), x = g.cx + e[0] * g.r, y = g.cy + e[1] * g.r;
+          litDisc(ctx, k, x, y, 2.4, 2.4, { dk: tk('--surface-0'), lt: mix('--surface-0', '--control', 0.6), sp: tk('--text-1'), spk: 0, amb: 0.2 }, N.dish);
+          if (S.hv === i && i !== S.i && !L.off) disc(ctx, x, y, 2.4, col('--text-4', 0.5));
+        }
+        var d = dirOf(st[S.i][0]), px = g.cx + d[0] * g.r, py = g.cy + d[1] * g.r;
+        bar(ctx, g.cx, g.cy, px, py, 2.5, tones('metal', L), 0.4);
+        shadow(ctx, g.cx, g.cy, 4, 0.6); litDisc(ctx, k, g.cx, g.cy, 4, 4, tones('knob', L), N.sphere);
+        shadow(ctx, px, py, 3.6, 0.7); litDisc(ctx, k, px, py, 3.6, 3.6, tones('knob', L), N.sphere);
+        tip(ctx, k, px + d[0] * 5.5, py + d[1] * 5.5, Math.atan2(d[0], -d[1]), L.off);
+        /* the figures: all on one circle, set off GAP beyond the outer end of the index (the farthest mark) */
+        var rOut = g.r + 5.5 + STYLE.TIP[1] + 0.5;
+        for (i = 0; i < NST; i++) {
+          if (!st[i][1]) continue;
+          var e2 = dirOf(st[i][0]), on = i === S.i;
+          /* board 3 (2026-12-16): every figure the same distance from the arc along its radius: the ray from the pivot
+             enters its ink GAP beyond the outer end of the index, whatever the direction */
+          var d2 = rOut + ray(ctx, g) + entry(ctx, st[i][1], e2);
+          fig(ctx, k, st[i][1], g.cx + e2[0] * d2, g.cy + e2[1] * d2, col(on ? STYLE.NUM_ON : STYLE.NUM_TONE));
+        }
+      }
+      if (L.kbd) R.ringR(ctx, 0, 0, w, h, 4, k);
+    }
+    function nearest(p) {
+      var z = size(), g = geo(z[0], z[1]), best = 0, bd = 1e9;
+      for (var i = 0; i < NST; i++) { var e = dirOf(st[i][0]), r = g.r; var d = Math.hypot(p[0] - g.cx - e[0] * r, p[1] - g.cy - e[1] * r); if (d < bd) { bd = d; best = i; } }
+      return [best, bd];
+    }
+    var api = R.Drawn(host, { cls: 'rg-sel', label: o.label, role: 'slider', size: size, paint: paint, state: { i: o.i || 0, hv: -1 }, touch: 'none',
+      ends: function (S) { return S.i === 0 ? -1 : S.i === NST - 1 ? 1 : 0; },
+      aria: function (S) { return { now: S.i + 1, min: 1, max: NST, text: o.fmt(S.i) }; },
+      down: function (a, ev, p) {
+        a.set({ i: aim(p) });                          /* board 3: the hole the finger points at from the pivot, at once */
+      },
+      move: function (a, ev, p) {
+        a.set({ i: aim(p) });
+      },
+      keys: function (a, ev) {
+        var n = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key];
+        if (n) { a.set({ i: clamp(a.S.i + n, 0, NST - 1) }); return true; }
+        if (ev.key === 'Home' || ev.key === 'End') { a.set({ i: ev.key === 'Home' ? 0 : NST - 1 }); return true; }
+        return false;
+      },
+      notch: function (a, n) { a.set({ i: clamp(a.S.i + (n > 0 ? 1 : -1), 0, NST - 1) }); }
+    });
+    api.el.addEventListener('pointermove', function (ev) { if (ev.buttons) return; var r = api.el.getBoundingClientRect(), p = [ev.clientX - r.left, ev.clientY - r.top], n = nearest(p); api.set({ hv: n[1] <= 12 ? n[0] : -1 }, true); });
+    api.el.addEventListener('pointerleave', function () { api.set({ hv: -1 }, true); });
+    return api;
+  };
+
+  /* ================================================================================================= THE POINT MAP
+     The plan of the artifact from its CAD (the top view of the figure «Order of the picked points», same way up as
+     the window), its 39 divots. The point nearest the pointer is the one a press picks: it grows and shows its name
+     before the press. The chosen one: a light bead with the point above it. Arrows: the previous and the next in the
+     order of the protocol. A: the plate flat. B: the plate in relief, each surface lit by its own normal (the
+     tilted plane, the convex and the concave caps), the divots as lit pits. */
+  R.map = function (host, o) {
+    var D = o.data, GN = { ref: 'Reference', hor: 'Horizontal', til: 'Tilted', cvx: 'Convex', ccv: 'Concave' };
+    var paths = D.paths.map(function (p) { return [p[0], new Path2D(p[1])]; });
+    function size() { var w = R.chip().w; return [w, w]; }
+    function tf(w) { var b = D.box, s = (w - 10) / Math.max(b[2] - b[0], b[3] - b[1]); return { s: s, X: function (x) { return 5 + (x - b[0]) * s; }, Y: function (y) { return 5 + (y - b[1]) * s; } }; }
+    /* the caps of the two spherical surfaces: centre (their first divot) and the radius of their ring of five, from
+       the divots of the page */
+    function caps() {
+      var out = {};
+      ['cvx', 'ccv'].forEach(function (g) { var q = D.pts.filter(function (p) { return p[2] === g; }), c = q[0], r = 0; q.forEach(function (p) { r = Math.max(r, Math.hypot(p[0] - c[0], p[1] - c[1])); }); out[g] = [c[0], c[1], r]; });
+      return out;
+    }
+    var CAPS = caps();
+    function paint(ctx, k, S, w, h) {
+      var T = tf(w), L = S.L, cur = D.pts[S.i], lw = F.tw(k) / k;
+      ctx.save(); ctx.translate(T.X(0), T.Y(0)); ctx.scale(T.s, T.s);
+      var outline = paths.filter(function (p) { return p[0] === 'fg-o'; });
+      ctx.fillStyle = col(mix('--control', '--control-hover', 0.25));
+      outline.forEach(function (p) { ctx.fill(p[1], 'evenodd'); });
+      ctx.restore();
+      ctx.save(); ctx.translate(T.X(0), T.Y(0)); ctx.scale(T.s, T.s);
+      ctx.lineWidth = lw / T.s; ctx.lineJoin = 'round';
+      paths.forEach(function (p) { ctx.strokeStyle = col('--text-4', p[0] === 'fg-o' ? 0.75 : 0.45); ctx.stroke(p[1]); });
+      ctx.restore();
+      var same = cur ? cur[2] : null;
+      D.pts.forEach(function (p, i) {
+        if (i === S.i) return;
+        var x = T.X(p[0]), y = T.Y(p[1]), hv = S.hv === i && !L.off, r = hv ? 2.6 : p[2] === 'ref' ? 1.7 : 1.4;
+        disc(ctx, x, y, r, col(hv ? '--text-1' : p[2] === same ? '--text-3' : '--text-4', hv ? 1 : p[2] === same ? 1 : 0.8));
+      });
+      if (cur) {
+        var cx = T.X(cur[0]), cy = T.Y(cur[1]);
+        shadow(ctx, cx, cy, 2.6, 0.8); litDisc(ctx, k, cx, cy, 2.6, 2.6, tones('knob', L), N.sphere);
+        tip(ctx, k, cx, cy - 3.5, 0, L.off);
+      }
+      /* board 3 (2026-12-16, Federico): no label over the drawing; the name of the point under the pointer is read on
+         the line of the row (o.peek), in a muted tone, and becomes the value on the press */
+      if (L.kbd) R.ringR(ctx, 0, 0, w, h, 4, k);
+    }
+    function label(i) { var p = D.pts[i]; return p[2] === 'ref' ? p[3] : GN[p[2]].slice(0, 3) + ' ' + p[3]; }
+    function pick(p) {
+      var T = tf(size()[0]), best = -1, bd = 1e9;
+      D.pts.forEach(function (q, i) { var d = Math.hypot(T.X(q[0]) - p[0], T.Y(q[1]) - p[1]); if (d < bd) { bd = d; best = i; } });
+      return best;
+    }
+    var api = R.Drawn(host, { cls: 'rg-map', label: o.label, role: 'slider', size: size, paint: paint, state: { i: o.i || 0, hv: -1 }, touch: 'none',
+      ends: function (S) { return S.i === 0 ? -1 : S.i === D.pts.length - 1 ? 1 : 0; },
+      aria: function (S) { return { now: S.i + 1, min: 1, max: D.pts.length, text: o.fmt ? o.fmt(S.i) : label(S.i) }; },
+      down: function (a, ev, p) { a.set({ i: pick(p), hv: -1 }); },
+      move: function (a, ev, p) { a.set({ i: pick(p) }); },
+      keys: function (a, ev) {
+        var n = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key], M = D.pts.length;
+        if (n) { a.set({ i: clamp(a.S.i + n, 0, M - 1) }); return true; }
+        if (ev.key === 'Home' || ev.key === 'End') { a.set({ i: ev.key === 'Home' ? 0 : M - 1 }); return true; }
+        return false;
+      },
+      notch: function (a, n) { a.set({ i: clamp(a.S.i + (n > 0 ? 1 : -1), 0, D.pts.length - 1) }); }
+    });
+    function peek() { if (o.peek) o.peek(api.S.hv >= 0 && api.S.hv !== api.S.i && !api.look.off ? (o.name || label)(api.S.hv) : null); }
+    api.el.addEventListener('pointermove', function (ev) { if (ev.buttons || ev.pointerType !== 'mouse') return; var r = api.el.getBoundingClientRect(); api.set({ hv: pick([ev.clientX - r.left, ev.clientY - r.top]) }, true); peek(); });
+    api.el.addEventListener('pointerleave', function () { api.set({ hv: -1 }, true); peek(); });
+    api.on(function () { peek(); });
+    api.label = label;
+    return api;
+  };
+
+  /* =============================================================================== THE SLIDE (pins, 1 mm detents)
+     The rail of the family with its true scale under it, a lit carriage with the point above it, the walls of the two
+     mechanical stops. Detents where the real pin has them (whole mm, plus the two stops). Press the carriage: taken
+     where it is; press the rail: it goes there; the hand moves it 1 : 1. */
+  R.slide = function (host, o) {
+    function size() { var c = R.chip(); return [c.w, c.h + F.TIPZ]; }
+    function geom(w) { return { a0: 8, a1: w - 8, y: F.TIPZ + 7 }; }
+    function at(g, v) { return g.a0 + (v - o.lo) / (o.hi - o.lo) * (g.a1 - g.a0); }
+    function paint(ctx, k, S, w, h) {
+      var g = geom(w), L = S.L, j, c4 = tk('--text-4');
+      seat(ctx, k, g.a0 - 5, g.y - F.RAIL / 2, g.a1 - g.a0 + 10, F.RAIL, 2);
+      for (j = Math.ceil(o.lo / o.minor - 1e-9); j * o.minor <= o.hi + 1e-9; j++) {
+        var u = j * o.minor, kd = tickKind(u, 0, o.major), x = at(g, u);
+        vtick(ctx, k, x, g.y + F.RAIL / 2 + 2, g.y + F.RAIL / 2 + 2 + F.TICK[kd === 2 ? 2 : 0], col(c4, TA[kd === 2 ? 2 : 0]));
+      }
+      [[o.lo, -1], [o.hi, 1]].forEach(function (s) {
+        var x = at(g, s[0]) + s[1] * 4;
+        ctx.fillStyle = col(L.end === s[1] ? '--text-2' : '--text-4'); ctx.fillRect(E(x - 1, k), E(g.y - 4, k), E(2, k), E(8, k));
+      });
+      var cx = at(g, S.v), M = tones('knob', L);
+      shadow(ctx, cx, g.y, 4, 0.7);
+      var gr = ctx.createLinearGradient(cx - 3, 0, cx + 3, 0);
+      for (j = 0; j <= 8; j++) { var t = -1 + j / 4; gr.addColorStop(j / 8, col(shadeAt(M, nrm([t * 0.9, -0.2, Math.sqrt(Math.max(0.05, 1 - 0.81 * t * t))])))); }
+      ctx.fillStyle = gr; rr(ctx, cx - 3, g.y - 5, 6, 10, 2); ctx.fill();
+      tip(ctx, k, cx, g.y - 6, 0, L.off);
+      if (L.kbd) R.ringR(ctx, 0, 0, w, h, 4, k);
+    }
+    function q(v) { var c = [clamp(Math.round(v / o.detent) * o.detent, o.lo, o.hi), o.lo, o.hi]; c.sort(function (a, b) { return Math.abs(a - v) - Math.abs(b - v); }); return c[0]; }
+    function put(a, v) { a.set({ v: q(clamp(v, o.lo, o.hi)) }); }
+    var api = R.Drawn(host, { cls: 'rg-slide', label: o.label, role: 'slider', size: size, paint: paint, state: { v: o.v }, touch: 'pan-y',
+      ends: function (S) { return S.v <= o.lo + 1e-9 ? -1 : S.v >= o.hi - 1e-9 ? 1 : 0; },
+      aria: function (S) { return { now: S.v, min: o.lo, max: o.hi, text: o.fmt(S.v) }; },
+      down: function (a, ev, p) {
+        var z = size(), g = geom(z[0]), per = (o.hi - o.lo) / (g.a1 - g.a0);
+        if (Math.abs(p[0] - at(g, a.S.v)) > 6) put(a, o.lo + (p[0] - g.a0) * per);
+        a.__pos = a.S.v; a.__x = ev.clientX; a.__per = per;
+      },
+      move: function (a, ev) { var dx = ev.clientX - a.__x; if (!dx) return; a.__x = ev.clientX; a.__pos = clamp(a.__pos + dx * a.__per * (ev.shiftKey ? 0.25 : 1), o.lo, o.hi); put(a, a.__pos); },
+      keys: function (a, ev) {
+        var n = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key], st = o.detent;
+        if (n) { put(a, n > 0 ? Math.min(o.hi, Math.floor(a.S.v / st + 1e-9) * st + st) : Math.max(o.lo, Math.ceil(a.S.v / st - 1e-9) * st - st)); return true; }
+        if (ev.key === 'Home' || ev.key === 'End') { put(a, ev.key === 'Home' ? o.lo : o.hi); return true; }
+        return false;
+      },
+      notch: function (a, n) { a.el.dispatchEvent(new KeyboardEvent('keydown', { key: n > 0 ? 'ArrowRight' : 'ArrowLeft' })); },
+      dbl: function (a) { put(a, o.home); }
+    });
+    return api;
+  };
+})(window.Regs);
+
 /* ---- 13. THE CONTROLS OF A TRY (2026-12-11 evening, Federico: the wheel of the morning was «un
    mix mascherato di slider», and «nessuna isteresi e nessuna inerzia fra il comando e il
    modello»). A row of a try, whoever built it (block 11, or the script of a page), is
@@ -4484,7 +5353,7 @@ function chipName(c) {
     if (box.__chosen === undefined) box.__chosen = chosen(box);
     var rows = box.querySelectorAll('.try-row'), m = chosen(box) !== box.__chosen;
     for (var i = 0; !m && i < rows.length; i++) if (rows[i].__away && rows[i].__away()) m = true;
-    if (r.hidden === m) r.hidden = !m;
+    box.__away = m;      /* Reset stays in its place, dimmed at rest: block 19 (2026-12-16) */
   }
   document.addEventListener('click', function (ev) {
     var box = tryOf(ev.target);
@@ -4552,7 +5421,8 @@ function chipName(c) {
     [17, SY_Z0 - 1.2], [SY_OD / 2 - 0.6, SY_Z0 - 0.4], [SY_OD / 2, SY_Z0 + 0.4], [SY_OD / 2, SY_ZF - 5], [SY_OD / 2 + 0.8, SY_ZF - 5],
     [SY_OD / 2 + 0.8, SY_ZF]];
   var SY_LTOT = SY_Z0 + SY_CAP * SY_ML + 13 + SY_ROD + 2 + 2.5 + 30;  /* tip to the top of the ring, drawn out to 100 ml */
-  var SY_MIN = 240, SY_MAX = 400, SY_DRAG = 240, SY_NARROW = '(max-width:600px)';
+  var SY_MIN = 240, SY_MAX = 400, SY_DRAG = 200, SY_NARROW = '(max-width:600px)';
+  var SY_SC = 1 / SY_ML;    /* board 3: standing, 100 ml are 100 px (the syringe 298 px tall); the hand 2 px a ml */
   var syUid = 0;
   function syEl(tag, attrs, parent) {
     var n = document.createElementNS(SY_NS, tag);
@@ -4611,17 +5481,31 @@ function chipName(c) {
       [SY_ZF + SY_FT, -fl + fr], [SY_ZF + SY_FT - 0.6, -fl], [SY_ZF + 0.6, -fl]]) }, svg);
     /* the print: a line every 10 ml on whole device pixels, the figures every `every` ml */
     var dpr = window.devicePixelRatio || 1, pr = syEl('g', { 'class': 'sy-print' }, svg);
-    var len = o === 'h' ? 0.42 * SY_OD : Math.max(0.2 * SY_OD, Math.min(0.42 * SY_OD, (SY_OD * sc - 4 - 1.75 * fs) / sc));
+    /* board 3: the lines as long as leaves a figure of three digits GAP from its line and from the wall */
+    var GAP = window.Regs && window.Regs.STYLE ? window.Regs.STYLE.GAP : 4;
+    var len = o === 'h' ? 0.42 * SY_OD : Math.max(0.12 * SY_OD, Math.min(0.42 * SY_OD, ((SY_ID + SY_OD) / 2 * sc - 2 * GAP - 0.5 - 1.8 * fs) / sc));
     for (var m = 0; m <= SY_CAP; m += 10) {
       var z = SY_Z0 + m * SY_ML, a = P(z, SY_OD / 2 - 0.3), b = P(z, SY_OD / 2 - len);
       if (o === 'v') { var y = (Math.floor(a[1] * dpr) + 0.5) / dpr; syEl('line', { x1: f3(a[0]), x2: f3(b[0]), y1: f3(y), y2: f3(y) }, pr); }
       else { var x = (Math.floor(a[0] * dpr) + 0.5) / dpr; syEl('line', { x1: f3(x), x2: f3(x), y1: f3(a[1]), y2: f3(b[1]) }, pr); }
-      if (every && m > 0 && m % every === 0) {      /* no figures where even every 50 ml they would touch */
+      /* no figures where even every 50 ml they would touch; none that cannot keep GAP from the flange */
+      var fy = P(SY_ZF, 0), my2 = P(z, 0), clearF = o !== 'v' || Math.abs(fy[1] - my2[1]) - 0.37 * fs >= GAP;
+      if (every && m > 0 && m % every === 0 && clearF) {
         var tx = syEl('text', { 'class': 'sy-n', 'dominant-baseline': 'central' }, pr), e = P(z, SY_OD / 2 - len);
-        if (o === 'v') { tx.setAttribute('x', f3(e[0] - 2)); tx.setAttribute('y', f3(e[1])); tx.setAttribute('text-anchor', 'end'); }
+        if (o === 'v') { tx.setAttribute('x', f3(e[0] - GAP - 0.5)); tx.setAttribute('y', f3(e[1])); tx.setAttribute('text-anchor', 'end'); }
         else { tx.setAttribute('x', f3(e[0])); tx.setAttribute('y', f3(e[1] + 1.5 + fs * 0.55)); tx.setAttribute('text-anchor', 'middle'); }
         tx.textContent = String(m);
       }
+    }
+    /* board 3 (2026-12-16, Federico): a figure over the dark rubber of the seal is drawn again in a light tone, clipped
+       to the seal, so every figure reads at every level («100» at rest sits on the seal) */
+    var clip = syEl('clipPath', { id: uid + 'k' }, defs), crect = syEl('rect', { x: '0', y: '0', width: '0', height: '0' }, clip);
+    var lit = syEl('g', { 'class': 'sy-print is-on', 'clip-path': 'url(#' + uid + 'k)' }, svg);
+    Array.prototype.forEach.call(pr.querySelectorAll('text'), function (t) { lit.appendChild(t.cloneNode(true)); });
+    function seal(ml) {
+      var a = P(SY_Z0 + ml * SY_ML - 3, SY_OD / 2), b = P(SY_Z0 + ml * SY_ML + 13, -SY_OD / 2);
+      crect.setAttribute('x', f3(Math.min(a[0], b[0]))); crect.setAttribute('y', f3(Math.min(a[1], b[1])));
+      crect.setAttribute('width', f3(Math.abs(b[0] - a[0]))); crect.setAttribute('height', f3(Math.abs(b[1] - a[1])));
     }
     return {
       w: w, h: h, sc: sc, o: o,
@@ -4630,6 +5514,7 @@ function chipName(c) {
         var d = ml * SY_ML * sc;
         mv.setAttribute('transform', o === 'v' ? 'translate(0 ' + f3(-d) + ')' : 'translate(' + f3(-d) + ' 0)');
         var s = SY_Z0 + ml * SY_ML;
+        seal(ml);
         sil.setAttribute('d', ml <= 1e-6 ? '' : side([[1.45, 0.3], [1.5, SY_Z3], [2.6, SY_Z0 - 2.4], [SY_ID / 2 - 2, SY_Z0 - 0.3], [h2, SY_Z0], [h2, s + 0.4],
           [15.5, s - 0.4], [12.5, s - 1.4], [6, s - 2.8], [0, s - 3]]));
       }
@@ -4686,20 +5571,51 @@ function chipName(c) {
       cur = Math.min(cur, N() - 1);
     }
     share(num(raw()) || 0);
-    /* the stepper of the fill: a row of this block */
-    var srow = document.createElement('div'), sf = document.createElement('input');
-    srow.className = 'try-row try-fillstep';
-    srow.setAttribute('data-control', 'step');
-    sf.type = 'number';
-    sf.className = 'try-v';
-    sf.min = '1'; sf.step = '1'; sf.value = '1';
-    sf.setAttribute('data-digits', '0');
-    sf.__show = function (v) { return 'Fill ' + Math.round(v) + ' of ' + N(); };
-    srow.appendChild(sf);
-    row.parentNode.insertBefore(srow, row.nextSibling);
+    /* the fills (board 3, 2026-12-16): one segment a fill under the name «Fill», the level of each segment is what is
+       left in that fill, the chosen one tinted; a press or the arrows choose the fill the syringe shows */
+    var fname = document.createElement('span'), seg = document.createElement('div'), cells = [];
+    fname.className = 'try-n'; fname.textContent = 'Fill';
+    seg.className = 'try-fills';
+    seg.setAttribute('role', 'radiogroup');
+    seg.setAttribute('aria-label', 'Fill of the syringe shown');
+    row.parentNode.insertBefore(fname, row.nextSibling);
+    row.parentNode.insertBefore(seg, fname.nextSibling);
+    function choose(k) {
+      if (off() || k === cur) return;
+      cur = k;
+      show();
+      var d = detail(cur);
+      field.__syringe = d;
+      row.dispatchEvent(new CustomEvent('syringe', { bubbles: true, detail: d }));
+    }
+    function cellsUp() {
+      var n = N();
+      if (cells.length === n) return;
+      while (seg.firstChild) seg.removeChild(seg.firstChild);
+      cells = [];
+      for (var k = 0; k < n; k++) {
+        var c = document.createElement('button'), i = document.createElement('i');
+        c.type = 'button'; c.className = 'try-fill';
+        c.setAttribute('role', 'radio');
+        c.appendChild(document.createTextNode(String(k + 1)));
+        i.appendChild(document.createElement('b'));
+        c.appendChild(i);
+        c.addEventListener('click', choose.bind(null, k));
+        c.addEventListener('keydown', function (ev) {
+          var d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key];
+          if (!d) return;
+          ev.preventDefault();
+          var k2 = Math.max(0, Math.min(N() - 1, cur + d));
+          choose(k2);
+          cells[k2].focus({ preventScroll: true });
+        });
+        seg.appendChild(c);
+        cells.push(c);
+      }
+    }
     /* lying under 600 px, and wherever the column leaves less than SY_MIN px for it standing (a low window): never a
        squeezed syringe in between */
-    function orient(room) { return (window.matchMedia && matchMedia(SY_NARROW).matches) || room < SY_MIN ? 'h' : 'v'; }
+    function orient(room) { return (window.matchMedia && matchMedia(SY_NARROW).matches) || room < SY_LTOT * SY_SC - 0.5 ? 'h' : 'v'; }
     /* the drawing, made again when the orientation, the width, the room, the volume or the type change */
     function build() {
       var Wc = wrap.clientWidth, fs = parseFloat(getComputedStyle(wrap).fontSize) || 11;
@@ -4710,7 +5626,7 @@ function chipName(c) {
       if (P === k) return;
       P = k;
       while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
-      var sc = o === 'v' ? Math.min(Wc / SY_FL, hgt / SY_LTOT) : Wc / SY_LTOT;
+      var sc = o === 'v' ? SY_SC : Wc / SY_LTOT;
       var pitch = 10 * SY_ML * sc, need = o === 'v' ? fs * 1.15 : fs * 1.75 + 3, every = pitch >= need ? 10 : 2 * pitch >= need ? 20 : 5 * pitch >= need ? 50 : 0;
       wrap.classList.toggle('is-h', o === 'h');
       var had = b && document.activeElement === b;
@@ -4741,10 +5657,15 @@ function chipName(c) {
       if (figs.nodeValue !== tx) figs.nodeValue = tx;
       if (unit.textContent !== u) unit.textContent = u;
       if (row.classList.contains('is-off') !== off()) row.classList.toggle('is-off', off());
-      var n = String(N());
-      if (sf.max !== n) sf.max = n;
-      if (sf.value !== String(cur + 1)) sf.value = String(cur + 1);
-      if (sf.disabled !== off()) sf.disabled = off();
+      cellsUp();
+      cells.forEach(function (c, k) {
+        var on = k === cur, cap = capOf(k), left = cap - poured[k], w = (100 * left / cap).toFixed(2) + '%';
+        if (c.getAttribute('aria-checked') !== String(on)) c.setAttribute('aria-checked', String(on));
+        c.tabIndex = on ? 0 : -1;
+        if (c.disabled !== off()) c.disabled = off();
+        c.setAttribute('aria-label', 'Fill ' + (k + 1) + ' of ' + N() + ', ' + Math.round(left) + ' ml left');
+        if (c.lastChild.firstChild.style.width !== w) c.lastChild.firstChild.style.width = w;
+      });
       var fc = field.getAttribute('data-fill') || row.getAttribute('data-fill');
       if (fc && wrap.__fill !== fc) { wrap.__fill = fc; wrap.style.setProperty('--syr-fill', fc); }
       moved(tryOf(row));
@@ -4780,7 +5701,7 @@ function chipName(c) {
       var drag = null, pos = 0, inAt = 0, roll = 0;
       el.addEventListener('pointerdown', function (ev) {
         if (ev.button !== 0 || off()) return;
-        drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+        drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, p0: poured[cur] };
         pos = poured[cur];
         try { el.setPointerCapture(ev.pointerId); } catch (e) { /* an old browser */ }
         el.classList.add('is-held');
@@ -4793,7 +5714,8 @@ function chipName(c) {
         if (!da) return;
         /* toward the tip pours, SY_DRAG px for 100 ml at every size */
         pos = Math.max(0, Math.min(capOf(cur), pos + da * SY_CAP / SY_DRAG * (ev.shiftKey ? 0.25 : 1)));
-        put(cur, pos);
+        /* whole ml counted from the grabbed content (board 3); the two ends are always reached */
+        put(cur, pos >= capOf(cur) - 1e-9 || pos <= 1e-9 || !window.Regs ? pos : window.Regs.fromGrab(drag.p0, pos, 1));
       });
       function end(ev) {
         if (!drag || (ev && ev.pointerId !== drag.id)) return;
@@ -4829,18 +5751,6 @@ function chipName(c) {
         put(cur, poured[cur] + n);
       });
     }
-    sf.addEventListener('change', function () {
-      var n = Math.max(0, Math.min(N() - 1, Math.round(num(sf.value) || 1) - 1));
-      if (n === cur) return;
-      cur = n;
-      show();
-      var d = detail(cur);
-      field.__syringe = d;
-      row.dispatchEvent(new CustomEvent('syringe', { bubbles: true, detail: d }));
-    });
-    upgrade(srow);
-    sf.setAttribute('aria-label', 'Fill of the syringe shown, of ' + N());
-    srow.__away = function () { return false; };
     if (window.ResizeObserver) {
       var ro = new ResizeObserver(function () { show(); });
       ro.observe(wrap);
@@ -4854,12 +5764,158 @@ function chipName(c) {
     show();
   }
 
+  /* THE DRAWN REGULATORS (board 3 of drafts/research/controls_fix, approved by Federico 2026-12-16: «stesso stile,
+     lettere e numeri non attaccati, ben proporzionati, parti di una stessa libreria»). Each is one <canvas> painted in
+     device pixels by window.Regs (above this block): one style sheet (Regs.STYLE), one light, one index (the point 6 x 4
+     in the accent), figures in the site font at --fs-xs with at least GAP px of white round their ink. A row
+         <div class="try-row" data-control="tape|tape-curved|slide|crank|holes|map"><input class="try-v" ...></div>
+     reads its field as the wheel does (min, max, value, step, data-fine, data-digits, data-unit, data-sign, data-home,
+     aria-label, field.__show) and writes it back in the call of the pointer or key event that moved it, then "input"
+     and "change" leave in that call (the page sets its nodes and asks for a frame there: the model is drawn in the
+     next frame, the regulator in this one). A page that writes field.value, min, max or disabled is followed in that
+     call. Per kind:
+       tape          a straight graduated tape under the fixed point (a linear travel: Z of the platform). The scale is
+                     the mechanical range (data-lo, data-hi, else min and max as the row was made); min and max are what
+                     is free now (the rest dimmed). data-pxu px of hand a unit (2), data-ticks "minor,mid,major,every"
+                     (1,5,10,20). The hand takes the scale: drag right, smaller values under the point.
+       tape-curved   the same tape bent on the one radius ARC_R (an angle: joints, tilt), pxu 4 when the range fits in
+                     480 px, else 2; figures signed.
+       slide         a rail with its scale, a lit carriage and the two stops (the sliding pins of the guide): detents
+                     every data-detent (else step) plus the two stops; data-major ticks (5 detents).
+       crank         the crank of the bench at its proportions, endless both ways: the field in turns, one turn of the
+                     hand round the hub one turn; arrows 1/24 turn, Page one turn.
+       holes         positions on their true arc, a pin in the chosen hole and the link from the pivot (the release hole
+                     of the bench): the stations min, min + step ... max, in degrees from the vertical; data-labels the
+                     stations that carry a figure (all if absent). Press or drag: the hole the finger points at.
+       map           the plan of the points (the artifact): data in <script type="application/json" class="try-map">
+                     inside the row ({box, paths, pts}); the field is the index from 1. The name of the point under the
+                     mouse is read on the line of the row in a muted tone, and becomes the value on the press. */
+  var RG_KINDS = { tape: 1, 'tape-curved': 1, slide: 1, crank: 1, holes: 1, map: 1 };
+  function rgUp(row, kind) {
+    var R = window.Regs, field = row.querySelector('.try-v');
+    if (!R || !R.tape) return false;
+    var out = document.createElement('output'), figs = document.createTextNode(''), unit = document.createElement('span');
+    out.className = 'try-num'; unit.className = 'try-u';
+    out.appendChild(figs); out.appendChild(unit);
+    out.setAttribute('aria-hidden', 'true');
+    row.classList.add('is-ctl', 'is-rg', 'is-' + kind);
+    function raw() { return VAL && VAL.get ? VAL.get.call(field) : field.value; }
+    function setRaw(x) { if (VAL && VAL.set) VAL.set.call(field, x); else field.value = x; }
+    function at(n) { return num(field.getAttribute(n)); }
+    function value() { return num(raw()); }
+    var lo0 = at('data-lo'), hi0 = at('data-hi');
+    if (lo0 === null) lo0 = num(field.min);
+    if (hi0 === null) hi0 = num(field.max);
+    var stp = at('data-step') || num(field.step) || 1, fine = at('data-fine') || stp, rest = value();
+    function free() { var a = num(field.min), b = num(field.max); return [a === null ? lo0 : a, b === null ? hi0 : b]; }
+    function digits() { var d = at('data-digits'); return d !== null ? Math.max(0, Math.min(6, Math.round(d))) : decimals(fine); }
+    function text(v) {
+      if (v === null || v === undefined) return raw();
+      if (typeof field.__show === 'function') return field.__show(v);
+      var t = Math.abs(v).toFixed(digits()), zero = Number(t) === 0;
+      if (v < 0 && !zero) return '−' + t;
+      return (v > 0 && !zero && field.getAttribute('data-sign') === 'always' ? '+' : '') + t;
+    }
+    function said(v) { var u = field.getAttribute('data-unit') || ''; return text(v) + (u === '°' || u === '%' ? u : u ? ' ' + u : ''); }
+    var home = at('data-home');
+    if (home === null) home = rest === null ? 0 : rest;
+    var api = null, st = null, map = null, peeking = null;
+    var o = { label: field.getAttribute('aria-label') || '', fmt: said, home: home, v: rest === null ? 0 : rest };
+    if (kind === 'tape' || kind === 'tape-curved') {
+      var curved = kind === 'tape-curved', tks = (field.getAttribute('data-ticks') || '').split(',').map(Number);
+      var pxu = at('data-pxu') || (curved ? ((hi0 - lo0) * 4 <= 480 ? 4 : 2) : 2);
+      o.lo = lo0; o.hi = hi0; o.fine = fine; o.step = stp; o.pxu = pxu; o.curved = curved; o.free = free;
+      o.minor = tks[0] || 1; o.mid = tks[1] || 5; o.major = tks[2] || 10; o.every = tks[3] || (curved && pxu === 4 ? 10 : 20);
+      if (curved) o.lab = function (u) { return (u > 0 ? '+' : u < 0 ? '−' : '') + Math.abs(Math.round(u)); };
+      api = R.tape(row, o);
+    } else if (kind === 'slide') {
+      var det = at('data-detent') || stp;
+      o.lo = lo0; o.hi = hi0; o.detent = det; o.fine = det; o.step = det; o.minor = det; o.major = at('data-major') || 5 * det;
+      api = R.slide(row, o);
+    } else if (kind === 'crank') {
+      api = R.crank(row, o);
+    } else if (kind === 'holes') {
+      var labs = (field.getAttribute('data-labels') || '').split(',').filter(Boolean).map(Number), list = [];
+      for (var h = lo0; h <= hi0 + 1e-9; h += stp) list.push(+h.toFixed(6));
+      st = list;
+      o.stations = list.map(function (v) { return [v, !labs.length || labs.some(function (l) { return Math.abs(l - v) < 1e-9; }) ? String(Math.round(v)) : '']; });
+      o.rows = at('data-rows') || 4; o.pivot = field.getAttribute('data-pivot') || 'tl';
+      o.base = at('data-base') === null ? -90 : at('data-base'); o.dir = at('data-dir') || 1;
+      o.i = idx(o.v);
+      o.fmt = function (i) { return said(st[i]); };
+      api = R.selector(row, o);
+    } else if (kind === 'map') {
+      var src = row.querySelector('script.try-map');
+      try { map = JSON.parse(src ? src.textContent : 'null'); } catch (e) { map = null; }
+      if (!map) return false;
+      o.data = map; o.i = Math.max(0, Math.round(o.v) - 1);
+      o.name = function (i) { return typeof field.__show === 'function' ? field.__show(i + 1) : String(i + 1); };
+      o.fmt = function (i) { return o.name(i); };
+      o.peek = function (t) { peeking = t; sync(); };
+      api = R.map(row, o);
+    }
+    function idx(v) {
+      var b = 0;
+      for (var i = 1; i < st.length; i++) if (Math.abs(st[i] - v) < Math.abs(st[b] - v)) b = i;
+      return b;
+    }
+    /* the state of the drawing from the value of the field */
+    function stateOf(v) {
+      if (v === null) return null;
+      if (kind === 'holes') return { i: idx(v) };
+      if (kind === 'map') return { i: Math.max(0, Math.min(map.pts.length - 1, Math.round(v) - 1)) };
+      return { v: v };
+    }
+    function valueOf(S) { return kind === 'holes' ? st[S.i] : kind === 'map' ? S.i + 1 : S.v; }
+    row.insertBefore(out, row.firstChild);
+    var lbl = o.label;
+    function sync() {
+      var v = value(), u = field.getAttribute('data-unit') || '', tx = peeking || text(v), off = field.disabled;
+      if (figs.nodeValue !== tx) figs.nodeValue = tx;
+      var uu = peeking ? '' : u;
+      if (unit.textContent !== uu) { unit.textContent = uu; unit.classList.toggle('is-tight', uu === '°' || uu === '%' || uu === ''); }
+      out.classList.toggle('is-peek', !!peeking);
+      if (row.classList.contains('is-off') !== off) row.classList.toggle('is-off', off);
+      var l2 = field.getAttribute('aria-label') || '';
+      if (l2 !== lbl) { lbl = l2; api.el.setAttribute('aria-label', l2); }
+      var s = stateOf(v), ch = api.look.off !== off;
+      api.look.off = off;
+      if (s) api.set(s, true); else if (ch) api.paint();
+      moved(tryOf(row));
+    }
+    /* the hand moved it: the field, the line, then the page, in this call */
+    api.on(function (S) {
+      var v = valueOf(S);
+      if (field.disabled || v === null || v === undefined) return;
+      var v0 = value();
+      if (v0 !== null && Math.abs(v - v0) < 1e-9) return;
+      setRaw(String(+(+v).toFixed(6)));
+      peeking = null;
+      sync();
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    if (VAL && VAL.get && VAL.set) {
+      try {
+        Object.defineProperty(field, 'value', { configurable: true,
+          get: function () { return VAL.get.call(field); },
+          set: function (x) { VAL.set.call(field, x); sync(); } });
+      } catch (e) { /* the row then follows at its next change */ }
+    }
+    if (window.MutationObserver) new MutationObserver(sync).observe(field, { attributes: true, attributeFilter: WATCH });
+    row.__away = function () { var v = value(); return rest !== null && v !== null && Math.abs(v - rest) > 1e-9; };
+    row.__rg = api;
+    sync();
+    return true;
+  }
+
   function upgrade(row) {
     if (row.__try) return;
     var field = row.querySelector('.try-v');
     if (!field) return;
     row.__try = true;
     if (row.getAttribute('data-control') === 'syringe') { syringeUp(row); return; }
+    if (RG_KINDS[row.getAttribute('data-control')] && rgUp(row, row.getAttribute('data-control'))) return;
     var isWheel = row.getAttribute('data-control') === 'wheel';
     var old = row.querySelectorAll('.try-step');
     var down = old.length > 1 ? old[0] : null, up = old.length > 1 ? old[old.length - 1] : null;
@@ -5127,7 +6183,11 @@ function chipName(c) {
         if (!drag.moved) { drag.moved = true; row.classList.add('is-turning'); }
         /* the surface rolls as far as the hand (a quarter with Shift); at a stop the value and the surface stop */
         pos = clamp(pos + dx * gain() * (ev.shiftKey ? WH_SHIFT : 1));
-        var v = clamp(snap(pos, fineOf()));
+        /* board 3: a drag moves by whole quanta counted from the grabbed value, the least multiple of the fine change
+           that asks 2 px of hand (Shift: one fine change); the stops are always reached */
+        var R = window.Regs, qd = ev.shiftKey || !R ? fineOf() : R.quantum(fineOf(), gain());
+        if (drag.v0 === undefined) drag.v0 = value() === null ? pos : value();
+        var v = pos >= hi() - 1e-9 ? hi() : pos <= lo() + 1e-9 ? lo() : clamp(R ? R.fromGrab(drag.v0, pos, qd) : snap(pos, fineOf()));
         if (put(v)) {
           /* the page may have held it (a stop that moved): the hand holds what the field holds */
           var got = value();
@@ -5220,138 +6280,52 @@ function chipName(c) {
      the hand as far as the rim; the mouse, a finger (touch-action none, pointer captured) and the arrow keys (a held
      arrow pushes the knob toward the rim at a constant speed, the whole travel in STICK_KEY s, Shift four times
      slower, two arrows together go diagonally; let go, the knob goes back). el.stick is { x, y, rx, ry, held }. */
-  var STICK_BACK = 130, STICK_KEY = 0.8;
+  /* the drawing and the hand of the stick are Regs.stick (board 3, form A, approved 2026-12-16): a round well and a
+     lit dome as knob, the rim the stop in that direction, data-g px of hand a degree (2) up to data-max degrees (55.5),
+     data-lim the 36 real stops every 10 degrees (from the direction to the right, counterclockwise) when they differ
+     with the direction; arrows put the knob on the rim on that side (Shift a quarter), let go it comes back to the
+     middle in 130 ms, the one animation. */
   function stickUp(el) {
     if (el.__stick) return;
-    var knob = el.querySelector('.try-stick-knob');
-    if (!knob) { knob = document.createElement('span'); knob.className = 'try-stick-knob'; el.appendChild(knob); }
+    var R = window.Regs;
+    if (!R || !R.stick) return;
     el.__stick = true;
-    if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
-    el.setAttribute('role', 'group');
-    el.setAttribute('aria-roledescription', 'joystick');
-    var rx = 0, ry = 0, ptr = null, keys = {}, shift = false, raf = 0, last = 0, back = null;
+    var old = el.querySelector('.try-stick-knob');
+    if (old) old.parentNode.removeChild(old);
+    el.removeAttribute('tabindex');
+    var L36 = (el.getAttribute('data-lim') || '').split(',').map(Number).filter(function (x) { return isFinite(x) && x > 0; });
+    var lim = L36.length === 36 ? function (th) {
+      var x = ((th % 360) + 360) % 360 / 10, i = Math.floor(x) % 36, j = (i + 1) % 36, s = x - Math.floor(x);
+      return L36[i] * (1 - s) + L36[j] * s;
+    } : null;
+    var keyHeld = false, wasHeld = false;
     el.stick = { x: 0, y: 0, rx: 0, ry: 0, held: false };
     function isOff() { return el.classList.contains('is-off') || el.getAttribute('aria-disabled') === 'true'; }
-    function travel() { return Math.max(1, (el.clientWidth - knob.offsetWidth) / 2); }
-    function shape() {
-      var d = Math.min(1, Math.sqrt(rx * rx + ry * ry));
-      var dz = num(el.getAttribute('data-dead')), cv = num(el.getAttribute('data-curve'));
-      dz = dz === null ? 0 : Math.max(0, Math.min(0.5, dz));
-      cv = cv === null ? 1 : Math.max(1, cv);
-      if (d <= dz || d === 0) return [0, 0];
-      var m = Math.pow((d - dz) / (1 - dz), cv), k = m / d;
-      return [rx * k, ry * k];
+    var api = R.stick(el, { G: num(el.getAttribute('data-g')) || 2, max: num(el.getAttribute('data-max')) || 55.5, lim: lim,
+      label: el.getAttribute('aria-label') || 'Stick',
+      text: function (S) { var d = Math.min(1, Math.sqrt(S.x * S.x + S.y * S.y)); return d ? Math.round(d * 100) + ' percent of the stop, toward ' + Math.round((Math.atan2(S.y, S.x) * 180 / Math.PI + 360) % 360) + ' degrees' : 'Centre'; } });
+    api.el.setAttribute('aria-roledescription', 'joystick');
+    function send(S) {
+      var held = api.look.press || keyHeld;
+      el.stick.x = el.stick.rx = S.x; el.stick.y = el.stick.ry = S.y; el.stick.held = held;
+      el.classList.toggle('is-held', held);
+      var end = !held && !S.x && !S.y;
+      if (end && !wasHeld && !el.__moved) return;
+      wasHeld = held; el.__moved = !end;
+      el.dispatchEvent(new CustomEvent('stick', { bubbles: true, detail: { x: S.x, y: S.y, rx: S.x, ry: S.y, held: held, end: end } }));
     }
-    function draw() {
-      var T = travel(), dpr = window.devicePixelRatio || 1;
-      var x = Math.round(rx * T * dpr) / dpr, y = Math.round(-ry * T * dpr) / dpr;
-      knob.style.transform = x || y ? 'translate(' + x + 'px,' + y + 'px)' : '';
+    api.on(send);
+    api.el.addEventListener('keydown', function (ev) { if (/^Arrow/.test(ev.key) && !isOff()) keyHeld = true; }, true);
+    api.el.addEventListener('keyup', function (ev) { if (/^Arrow/.test(ev.key)) keyHeld = false; }, true);
+    function offNow() {
+      var o = isOff();
+      if (o === api.look.off) return;
+      api.look.off = o;
+      if (o) { keyHeld = false; api.set({ x: 0, y: 0 }); } else api.paint();
     }
-    function send(end) {
-      var v = shape();
-      el.stick.x = v[0]; el.stick.y = v[1]; el.stick.rx = rx; el.stick.ry = ry;
-      el.dispatchEvent(new CustomEvent('stick', { bubbles: true, detail: { x: v[0], y: v[1], rx: rx, ry: ry, held: el.stick.held, end: !!end } }));
-    }
-    function set(x, y) {               /* the knob to x, y (clamped to the rim), drawn and sent at once */
-      var d = Math.sqrt(x * x + y * y);
-      if (d > 1) { x /= d; y /= d; }
-      if (x === rx && y === ry) return;
-      rx = x; ry = y;
-      draw();
-      send(false);
-    }
-    function loop() { if (!raf) { last = performance.now(); raf = window.requestAnimationFrame(tick); } }
-    function tick(t) {                 /* only while a key holds the knob or the knob goes back */
-      raf = 0;
-      var dt = Math.min(0.05, Math.max(0, (t - last) / 1000));
-      last = t;
-      if (back) {
-        var s = Math.min(1, (performance.now() - back.t0) / STICK_BACK), e = 1 - (1 - s) * (1 - s) * (1 - s);   /* ease out: quick, then settles */
-        if (s >= 1) {
-          back = null; rx = ry = 0; draw(); el.classList.remove('is-held'); send(true);
-          return;
-        }
-        set(back.x * (1 - e), back.y * (1 - e));
-      } else if (el.stick.held && !ptr) {
-        var x = 0, y = 0, k;
-        for (k in keys) if (keys[k]) { x += ARROW[k][0]; y += ARROW[k][1]; }
-        var d = Math.sqrt(x * x + y * y);
-        if (d) { var sp = dt / STICK_KEY / (shift ? 4 : 1); set(rx + x / d * sp, ry + y / d * sp); }
-      } else return;
-      raf = window.requestAnimationFrame(tick);
-    }
-    function hold() {
-      back = null;
-      if (el.stick.held) return;
-      el.stick.held = true;
-      el.classList.add('is-held');
-    }
-    function letGo() {                 /* the knob back to the middle by itself, STICK_BACK ms */
-      if (!el.stick.held) return;
-      el.stick.held = false;
-      if (!rx && !ry) { el.classList.remove('is-held'); send(true); return; }
-      back = { x: rx, y: ry, t0: performance.now() };
-      loop();
-    }
-    function stop() {                  /* switched off: the knob in the middle at once */
-      ptr = null; keys = {}; back = null; el.stick.held = false;
-      if (raf) { window.cancelAnimationFrame(raf); raf = 0; }
-      el.classList.remove('is-held');
-      if (rx || ry) { rx = ry = 0; draw(); send(true); }
-    }
-    el.addEventListener('pointerdown', function (ev) {
-      if (ev.button !== 0 || isOff() || ptr) return;
-      /* the press focuses the well as any press does (no ring from the mouse), the arrows work after it; a press
-         on a knob going back takes it where it is, so it does not jump */
-      var T = travel();
-      ptr = { id: ev.pointerId, x: ev.clientX - rx * T, y: ev.clientY + ry * T };
-      try { el.setPointerCapture(ev.pointerId); } catch (e) { /* an old browser */ }
-      keys = {};
-      hold();
-      send(false);
-    });
-    el.addEventListener('pointermove', function (ev) {
-      if (!ptr || ev.pointerId !== ptr.id) return;
-      var T = travel();
-      set((ev.clientX - ptr.x) / T, -(ev.clientY - ptr.y) / T);
-    });
-    var end = function (ev) {
-      if (!ptr || (ev && ev.pointerId !== ptr.id)) return;
-      var id = ptr.id;
-      ptr = null;
-      try { el.releasePointerCapture(id); } catch (e) { /* already */ }
-      letGo();
-    };
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointercancel', end);
-    el.addEventListener('lostpointercapture', end);
-    var ARROW = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
-    function fromKeys() {
-      var k, any = false;
-      for (k in keys) if (keys[k]) any = true;
-      if (!any) { letGo(); return; }
-      hold(); loop();
-    }
-    el.addEventListener('keydown', function (ev) {
-      shift = ev.shiftKey;
-      if (!ARROW[ev.key] || isOff() || ptr) return;
-      ev.preventDefault();
-      if (ev.repeat && keys[ev.key]) return;
-      keys[ev.key] = true;
-      fromKeys();
-    });
-    el.addEventListener('keyup', function (ev) {
-      shift = ev.shiftKey;
-      if (!ARROW[ev.key] || ptr) return;
-      ev.preventDefault();
-      keys[ev.key] = false;
-      fromKeys();
-    });
-    el.addEventListener('blur', function () { if (!ptr) { keys = {}; letGo(); } });
-    if (window.MutationObserver) {
-      new MutationObserver(function () { el.classList.toggle('is-off', el.getAttribute('aria-disabled') === 'true'); if (isOff()) stop(); })
-        .observe(el, { attributes: true, attributeFilter: ['aria-disabled'] });
-    }
+    if (window.MutationObserver) new MutationObserver(function () { el.classList.toggle('is-off', el.getAttribute('aria-disabled') === 'true'); offNow(); })
+      .observe(el, { attributes: true, attributeFilter: ['aria-disabled'] });
+    offNow();
   }
 
   function scan(root) {
@@ -5434,6 +6408,18 @@ function chipName(c) {
       return p;
     }).filter(function (p) { return p.k.length; });
     if (!parts.length) { btn.hidden = true; return; }
+    /* board 3 (2026-12-16): the triangle and the square drawn in device pixels (Regs.figTri): the flat side on a whole
+       device px, the centre of area within half a device px of the centre of the disc at every ratio */
+    if (window.Regs && window.Regs.Surface && !btn.__drawn) {
+      var RG = window.Regs;
+      btn.__drawn = true;
+      btn.classList.add('is-drawn');
+      var surf = RG.Surface(btn, function () { var h = RG.px('--chip-h'); return [h, h]; },
+        function (ctx, k, S, w, h) { RG.figTri(ctx, k, w, h, S.on, RG.col('--accent')); }, 1);
+      var redraw = function () { surf.draw({ on: btn.getAttribute('aria-pressed') === 'true' }); };
+      redraw();
+      if (window.MutationObserver) new MutationObserver(redraw).observe(btn, { attributes: true, attributeFilter: ['aria-pressed'] });
+    }
     var raf = 0, start = 0;
     function put(t) {
       parts.forEach(function (p) {
