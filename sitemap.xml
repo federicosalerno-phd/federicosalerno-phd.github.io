@@ -6,15 +6,15 @@
   </url>
   <url>
     <loc>https://federicosalerno.phd/about.html</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://federicosalerno.phd/projects.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://federicosalerno.phd/biomedical.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://federicosalerno.phd/biomedical-artifact.html</loc>
@@ -47,6 +47,10 @@
   <url>
     <loc>https://federicosalerno.phd/biomedical-gestures.html</loc>
     <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://federicosalerno.phd/sheet-digitizer.html</loc>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://federicosalerno.phd/slantui.html</loc>

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="google-site-verification" content="MNWCgu7jJLDu3dV_eR-QcmXRab5yPNUmY1I76dgaRys" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta property="og:site_name" content="Federico Salerno" />
+  <link rel="canonical" href="https://federicosalerno.phd/sheet-digitizer.html" />
+  <meta name="description" content="A method and its scripts for redrawing a hand drawing kept behind glass as vectors, from phone photographs. Two sheets of 1989-90 as examples." />
+  <meta property="og:title" content="Sheet digitizer, Federico Salerno" />
+  <meta property="og:description" content="A method and its scripts for redrawing a hand drawing kept behind glass as vectors, from phone photographs. Two sheets of 1989-90 as examples." />
+  <meta property="og:url" content="https://federicosalerno.phd/sheet-digitizer.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://federicosalerno.phd/assets/tools/sheet-digitizer/shot-grid.png" />
+  <meta property="og:image:width" content="820" />
+  <meta property="og:image:height" content="820" />
+  <meta property="og:image:alt" content="Boxes of a theatre, detail of a sheet redrawn as vectors" />
+  <meta name="twitter:card" content="summary" />
+  <title>Sheet digitizer, Federico Salerno</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "copyrightHolder": { "@type": "Person", "name": "Federico Salerno" },
+        "copyrightYear": 2026,
+        "datePublished": "2026-12-26",
+        "dateModified": "2026-12-26",
+        "@id": "https://federicosalerno.phd/sheet-digitizer.html",
+        "url": "https://federicosalerno.phd/sheet-digitizer.html",
+        "name": "Sheet digitizer",
+        "description": "A method and its scripts for redrawing a hand drawing kept behind glass as vectors, from phone photographs. Two sheets of 1989-90 as examples.",
+        "inLanguage": "en",
+        "image": "https://federicosalerno.phd/assets/tools/sheet-digitizer/shot-grid.png",
+        "isPartOf": {
+          "@type": "WebSite",
+          "@id": "https://federicosalerno.phd/#website",
+          "name": "Federico Salerno",
+          "url": "https://federicosalerno.phd/"
+        },
+        "author": { "@id": "https://federicosalerno.phd/#person" },
+        "breadcrumb": { "@id": "https://federicosalerno.phd/sheet-digitizer.html#breadcrumb" }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://federicosalerno.phd/#person",
+        "name": "Federico Salerno",
+        "url": "https://federicosalerno.phd/"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://federicosalerno.phd/sheet-digitizer.html#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Federico Salerno", "item": "https://federicosalerno.phd/" },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Research and tools",
+            "item": "https://federicosalerno.phd/biomedical.html"
+          },
+          { "@type": "ListItem", "position": 3, "name": "Sheet digitizer" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/css/slant.css">
+  <style>
+    /* This page only: the stage of the two sheets. A layer fills the stage and is clipped at the edge (--e, px); its plane
+       is the sheet, placed and scaled by the script, the same in both layers */
+    .sd{position:relative;flex:1 1 auto;min-width:0;height:var(--stage-h);overflow:hidden;outline:none;cursor:ew-resize;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+    .sd.is-near{cursor:grab}
+    .sd.is-near:active{cursor:grabbing}
+    .sd-sheet,.sd-layer{position:absolute;inset:0;overflow:hidden}
+    .sd-sheet[hidden]{display:none}
+    .sd-org{clip-path:inset(0 calc(100% - var(--e,50%)) 0 0)}
+    .sd-plane{position:absolute;left:0;top:0;transform-origin:0 0}
+    .sd-plane img{position:absolute;display:block;max-width:none;pointer-events:none}
+    .sd-plane > img:first-child{left:0;top:0;width:100%;height:100%}
+    /* no line on the edge: the two pictures make it. A short grip at the foot says that it moves */
+    .sd-grip{position:absolute;left:var(--e,50%);bottom:var(--sp-1);width:4px;height:28px;margin-left:-2px;border-radius:var(--pill);background:var(--accent);pointer-events:none}
+    .win-stage:has(.sd:focus-visible)::after{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
+    @media (max-width:600px){.sd{height:auto;aspect-ratio:4000 / 3397}}
+    .fig > .fig-hd{padding-left:0}
+    .rights + .rights{margin-top:var(--sp-2)}
+  </style>
+  <!-- preload:start (add_preload.py) -->
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*.html"},{"href_matches":"/"}]},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>
+  <!-- preload:end -->
+</head>
+<body>
+<a class="skip" href="#works">Skip to the content</a>
+
+<header class="titlebar">
+  <div class="tbar-brand">
+    <a class="tbar-logo-btn" href="/" aria-label="Home"><img class="tbar-logo" src="/assets/icon.svg" alt="" width="22" height="22"></a>
+    <span class="tbar-name"><b>Federico Salerno</b><span class="tbar-page">Sheet digitizer</span></span>
+  </div>
+</header>
+
+<main class="wrap rp">
+  <header>
+    <a class="back" href="/biomedical.html">Back to Research and tools</a>
+    <p class="kind">Computer vision &#183; Vector drawing</p>
+    <h1>Sheet digitizer</h1>
+    <p class="lede">A method, with its scripts, for redrawing a hand drawing kept behind glass as a vector drawing, from phone photographs.</p>
+    <p class="meta">Examples: two sheets for the Teatro Sociale in Valenza, drawn and coloured by hand at 1:50 in 1989-90.</p>
+  </header>
+
+  <!-- One window, two pictures of the same sheet with the same crop and size: the original merged from the photographs and
+       the redrawn one. The vertical edge between them follows the pointer. Whole views 2000 px wide; tiles of the redrawn
+       view 4000 px wide only when a zoom needs them. The original stays at 2000 px, as in the repository. Images: drafts/research/pages_new/assets_sheet.py and assets_steps.py. -->
+  <ol class="works" id="works">
+    <li class="work feature" id="sheet-digitizer">
+      <div class="feature-grid">
+        <div class="feature-media">
+        <div class="win">
+        <div class="win-bar"><div class="win-head"><p class="win-name" id="sd-name">Longitudinal section</p></div></div>
+        <div class="win-tools">
+          <div class="ct-set">
+            <button class="ct" type="button" data-zoom="-1" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg></button>
+            <button class="ct" type="button" data-zoom="1" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></button>
+            <button class="ct" type="button" data-zoom="0" aria-label="Whole sheet" title="Whole sheet"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+          </div>
+        </div>
+        <div class="win-stage stage">
+        <div class="mv-split">
+        <div class="sd" id="sd" tabindex="0" role="slider" aria-label="Edge between the original, on its left, and the redrawn sheet, on its right"
+          aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 % original">
+          <div class="sd-sheet" data-sheet="section" data-w="4000" data-h="3397">
+            <div class="sd-layer sd-red"><div class="sd-plane"><img src="/assets/tools/sheet-digitizer/section/redrawn.avif" alt="" width="2000" height="1698" draggable="false" decoding="async"></div></div>
+            <div class="sd-layer sd-org"><div class="sd-plane"><img src="/assets/tools/sheet-digitizer/section/original.avif" alt="" width="2000" height="1698" draggable="false" decoding="async"></div></div>
+          </div>
+          <div class="sd-sheet" data-sheet="elevation" data-w="4000" data-h="3384" hidden>
+            <div class="sd-layer sd-red"><div class="sd-plane"><img src="/assets/tools/sheet-digitizer/elevation/redrawn.avif" alt="" width="2000" height="1692" draggable="false" loading="lazy" decoding="async"></div></div>
+            <div class="sd-layer sd-org"><div class="sd-plane"><img src="/assets/tools/sheet-digitizer/elevation/original.avif" alt="" width="2000" height="1692" draggable="false" loading="lazy" decoding="async"></div></div>
+          </div>
+          <span class="sd-grip" aria-hidden="true"></span>
+        </div>
+        </div>
+        <div class="mv-parts" role="group" aria-label="Sheet">
+          <span class="parts-t">Sheet</span>
+          <button type="button" class="mv-part" data-pick="section" aria-pressed="true">Section</button>
+          <button type="button" class="mv-part" data-pick="elevation" aria-pressed="false">Elevation</button>
+        </div>
+        </div>
+        <div class="win-status">
+          <p class="status-text" id="sd-status">Left of the edge, the original merged from 50 photographs. Right of it, the same sheet as vectors.</p>
+        </div>
+        </div>
+        </div>
+        <div class="feature-text">
+          <p class="dek-q">The photographs are merged into one measured image of the sheet. On that image the drawing is made again, element by element.</p>
+        </div>
+      </div>
+
+      <section class="rp-sec" id="method" aria-labelledby="method-t"><h2 class="rp-lbl" id="method-t">Method</h2><div class="figs">
+        <figure class="fig fig-1" id="fig-1">
+          <div class="fig-hd"><h3 class="fig-t">Registration</h3></div>
+          <div class="fig-b"><svg class="fg" viewBox="0 0 480 240" width="480" height="240" role="img" aria-label="The framed sheet in perspective, with the 50 cameras placed in front of it"><image href="/assets/tools/sheet-digitizer/method/registration.webp" width="480" height="240"/></svg></div>
+          <figcaption class="fig-c">Every photograph is placed on the plane of the frame. Here, the 50 cameras of the section.</figcaption>
+        </figure>
+        <figure class="fig fig-1" id="fig-2">
+          <div class="fig-hd"><h3 class="fig-t">Paper relief</h3></div>
+          <div class="fig-b"><svg class="fg" viewBox="0 0 480 240" width="480" height="240" role="img" aria-label="Map of the height of the paper, from 4 mm away from the glass to 2 mm towards it"><image href="/assets/tools/sheet-digitizer/method/relief.webp" width="480" height="240"/><text class="fg-s" x="15.7143" y="236" text-anchor="middle">&#8722;4</text><text class="fg-s" x="78.5714" y="236" text-anchor="middle">&#8722;2</text><text class="fg-s" x="141.429" y="236" text-anchor="middle">0</text><text class="fg-s" x="204.286" y="236" text-anchor="middle">2</text><text class="fg-s" x="236" y="236" text-anchor="start">mm towards the glass</text></svg></div>
+          <figcaption class="fig-c">The height of the wavy paper is estimated together with the camera poses. Contours every 1&nbsp;mm.</figcaption>
+        </figure>
+        <figure class="fig fig-1" id="fig-3">
+          <div class="fig-hd"><h3 class="fig-t">Merging</h3></div>
+          <div class="fig-b"><svg class="fg" viewBox="0 0 480 240" width="480" height="240" role="img" aria-label="Two photographs of the same area, one with a reflection, and their merge"><image href="/assets/tools/sheet-digitizer/method/merging.webp" width="480" height="240"/><text class="fg-s" x="0" y="236" text-anchor="start">View 1</text><text class="fg-s" x="163.3" y="236" text-anchor="start">View 2</text><text class="fg-t" x="326.7" y="236" text-anchor="start">Merged</text></svg></div>
+          <figcaption class="fig-c">Per-pixel median of the views, with the detail from the views without a reflection.</figcaption>
+        </figure>
+        <figure class="fig fig-1" id="fig-4">
+          <div class="fig-hd"><h3 class="fig-t">Construction lines</h3></div>
+          <div class="fig-b"><svg class="fg" viewBox="0 0 480 240" width="480" height="240" role="img" aria-label="A detail of the section with the measured lines and arcs drawn over it"><image href="/assets/tools/sheet-digitizer/method/lines.webp" width="480" height="240"/></svg></div>
+          <figcaption class="fig-c">Straight lines, arcs and regular series are measured on the merged image. Arcs in white.</figcaption>
+        </figure>
+        <figure class="fig fig-1" id="fig-5">
+          <div class="fig-hd"><h3 class="fig-t">Elements</h3></div>
+          <div class="fig-b"><svg class="fg" viewBox="0 0 480 240" width="480" height="240" role="img" aria-label="Ten copies of a painted ornament, their mean, and the prototype drawn with arcs on two axes"><image href="/assets/tools/sheet-digitizer/method/elements.webp" width="480" height="240"/><text class="fg-s" x="0" y="236" text-anchor="start">Mean of ten copies</text><text class="fg-t" x="245" y="236" text-anchor="start">Prototype</text></svg></div>
+          <figcaption class="fig-c">Every part is a closed shape. A repeated ornament is drawn once, from its copies.</figcaption>
+        </figure>
+        <figure class="fig fig-1" id="fig-6">
+          <div class="fig-hd"><h3 class="fig-t">Union and export</h3></div>
+          <div class="fig-b"><svg class="fg" viewBox="0 0 480 240" width="480" height="240" role="img" aria-label="The redrawn section with the outlines of its 16 zones"><image href="/assets/tools/sheet-digitizer/method/union.webp" width="480" height="240"/></svg></div>
+          <figcaption class="fig-c">The zones are joined on one sheet and the files are written at true size.</figcaption>
+        </figure>
+      </div></section>
+    </li>
+  </ol>
+
+  <section class="rp-links" id="links" aria-labelledby="links-t">
+    <h2 class="rp-lbl" id="links-t">Links</h2>
+    <ul class="links">
+      <li><a href="https://github.com/federicosalerno-phd/sheet-digitizer" target="_blank" rel="noopener">Source on GitHub</a></li>
+    </ul>
+  </section>
+  <p class="rights">The original drawings are sheets of the degree thesis of Laura Barbin and Vincenzo Salerno, Politecnico di Torino, Faculty of Architecture, academic year 1989-90, and belong to their authors.</p>
+  <p class="rights">© 2026 Federico Salerno, all rights reserved. First published on this site on 26 December 2026.</p>
+</main>
+
+<footer class="foot" id="foot">
+  <div class="foot-inner">
+    <ul class="contacts">
+      <li><a href="mailto:federico.salerno@polito.it">federico.salerno@polito.it</a></li>
+      <li><a href="https://scholar.google.com/citations?user=8L0Gc0IAAAAJ" target="_blank" rel="noopener">Scholar</a></li>
+      <li><a href="https://orcid.org/0000-0001-5282-9513" target="_blank" rel="noopener">ORCID</a></li>
+      <li><a href="https://www.linkedin.com/in/f-salerno" target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://github.com/federicosalerno-phd" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="/federico_salerno_cv.pdf" target="_blank" rel="noopener">CV</a></li>
+    </ul>
+    <p class="copy">© 2026 Federico Salerno</p>
+  </div>
+</footer>
+
+<script src="/assets/js/mesh-field.js" defer></script>
+<script>
+  (function () {
+    'use strict';
+    var sd = document.getElementById('sd');
+    if (!sd || !window.ResizeObserver || !window.PointerEvent) return;
+    var DIR = '/assets/tools/sheet-digitizer/', T = 1000, BASE = 2000, MAX = 6, STEP = 1.4;
+    var TEXT = {
+      section: ['Longitudinal section', 'Left of the edge, the original merged from 50 photographs. Right of it, the same sheet as vectors.'],
+      elevation: ['Elevation on Corso Garibaldi', 'Left of the edge, the original merged from 66 photographs. Right of it, the same sheet as vectors.']
+    };
+    var name = document.getElementById('sd-name'), status = document.getElementById('sd-status');
+    var W = 0, H = 0, edge = 0.5;     /* the stage, and the edge as a share of its width */
+    var on = null, sheets = {};
+    Array.prototype.forEach.call(sd.querySelectorAll('.sd-sheet'), function (el) {
+      sheets[el.getAttribute('data-sheet')] = {
+        el: el, key: el.getAttribute('data-sheet'), w: +el.getAttribute('data-w'), h: +el.getAttribute('data-h'),
+        planes: Array.prototype.slice.call(el.querySelectorAll('.sd-plane')), z: 1, x: 0, y: 0, fw: 0, fh: 0, got: {}
+      };
+    });
+
+    function setEdge(px) {
+      edge = Math.min(1, Math.max(0, px / W));
+      sd.style.setProperty('--e', edge * W + 'px');
+      var v = Math.round(edge * 100);
+      sd.setAttribute('aria-valuenow', v);
+      sd.setAttribute('aria-valuetext', v + ' % original');
+    }
+    /* the sheet stays in the stage: centred while it fits, never past its own border when it does not */
+    function clampTo(v, size, box) { return size <= box ? (box - size) / 2 : Math.min(0, Math.max(box - size, v)); }
+    function place() {
+      var s = on;
+      s.x = clampTo(s.x, s.fw * s.z, W);
+      s.y = clampTo(s.y, s.fh * s.z, H);
+      s.planes.forEach(function (p) { p.style.transform = 'translate(' + s.x + 'px,' + s.y + 'px) scale(' + s.z + ')'; });
+      sd.classList.toggle('is-near', s.z > 1);
+      tiles();
+    }
+    function zoomTo(z, cx, cy) {
+      var s = on, k;
+      z = Math.min(MAX, Math.max(1, z));
+      k = z / s.z;
+      s.x = cx - (cx - s.x) * k;
+      s.y = cy - (cy - s.y) * k;
+      s.z = z;
+      place();
+    }
+    /* the finer tiles under the stage, once the whole view is drawn larger than its own pixels */
+    function tiles() {
+      var s = on, k = s.fw * s.z / s.w;
+      if (s.fw * s.z * (window.devicePixelRatio || 1) < BASE * 1.05) return;
+      for (var r = Math.max(0, Math.floor(-s.y / k / T)); r * T < s.h && r * T * k + s.y < H; r++) {
+        for (var c = Math.max(0, Math.floor(-s.x / k / T)); c * T < s.w && c * T * k + s.x < W; c++) {
+          if (s.got[r + '' + c]) continue;
+          s.got[r + '' + c] = true;
+          ['redrawn'].forEach(function (n, i) {
+            var im = new Image();
+            im.alt = '';
+            im.draggable = false;
+            im.style.cssText = 'left:' + c * T / s.w * 100 + '%;top:' + r * T / s.h * 100 + '%;width:' +
+              Math.min(T, s.w - c * T) / s.w * 100 + '%;height:' + Math.min(T, s.h - r * T) / s.h * 100 + '%';
+            im.src = DIR + s.key + '/' + n + '-' + r + c + '.avif';
+            s.planes[i].appendChild(im);
+          });
+        }
+      }
+    }
+    function fit() {
+      var w = sd.clientWidth, h = sd.clientHeight, old = W;
+      if (!w || !h) return;
+      W = w; H = h;
+      Object.keys(sheets).forEach(function (n) {
+        var s = sheets[n], k = Math.min(W / s.w, H / s.h), cx = s.fw ? (old / 2 - s.x) / (s.fw * s.z) : 0.5, cy = s.fw ? (s.oh / 2 - s.y) / (s.fh * s.z) : 0.5;
+        s.fw = s.w * k; s.fh = s.h * k; s.oh = H;
+        s.x = W / 2 - cx * s.fw * s.z; s.y = H / 2 - cy * s.fh * s.z;
+        s.planes.forEach(function (p) { p.style.width = s.fw + 'px'; p.style.height = s.fh + 'px'; });
+      });
+      setEdge(edge * W);
+      place();
+    }
+    function pick(n) {
+      on = sheets[n];
+      Object.keys(sheets).forEach(function (m) { sheets[m].el.hidden = m !== n; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-pick]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-pick') === n)); });
+      name.textContent = TEXT[n][0];
+      status.textContent = TEXT[n][1];
+      if (W) place();
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pick]'), function (b) {
+      b.addEventListener('click', function () { pick(b.getAttribute('data-pick')); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-zoom]'), function (b) {
+      var d = +b.getAttribute('data-zoom');
+      b.addEventListener('click', function () { zoomTo(d ? on.z * Math.pow(STEP, d) : 1, W / 2, H / 2); });
+    });
+
+    /* the hand. A mouse moves the edge by passing over the sheet and drags the sheet with the button down, once it is
+       larger than the stage; one finger across moves the edge, two fingers zoom and carry the sheet, one finger up or
+       down is the page's (touch-action). Everything is written in the event itself */
+    var hands = {}, pinch = null, tap = null;
+    function at(e) { var r = sd.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    function two() {
+      var k = Object.keys(hands), a = hands[k[0]], b = hands[k[1]];
+      return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) };
+    }
+    sd.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button > 1) return;
+      if (e.button === 1) e.preventDefault();
+      hands[e.pointerId] = at(e);
+      sd.setPointerCapture(e.pointerId);
+      var n = Object.keys(hands).length;
+      tap = n === 1 && e.pointerType !== 'mouse' ? { x: hands[e.pointerId].x, moved: false } : null;
+      pinch = n === 2 ? two() : null;
+    });
+    sd.addEventListener('pointermove', function (e) {
+      var p = at(e), h = hands[e.pointerId], q;
+      if (e.pointerType === 'mouse') {
+        if (h && on.z > 1) { on.x += p.x - h.x; on.y += p.y - h.y; place(); }
+        if (h) hands[e.pointerId] = p;
+        setEdge(p.x);
+        return;
+      }
+      if (!h) return;
+      hands[e.pointerId] = p;
+      if (pinch && Object.keys(hands).length === 2) {
+        q = two();
+        on.x += q.x - pinch.x; on.y += q.y - pinch.y;
+        zoomTo(on.z * q.d / pinch.d, q.x, q.y);
+        pinch = q;
+      } else if (tap) {
+        if (Math.abs(p.x - tap.x) > 4) tap.moved = true;
+        if (tap.moved) setEdge(p.x);
+      }
+    });
+    function drop(e) {
+      if (e.type === 'pointerup' && tap && !tap.moved && hands[e.pointerId]) setEdge(at(e).x);
+      delete hands[e.pointerId];
+      pinch = null;
+      if (!Object.keys(hands).length) tap = null;
+    }
+    sd.addEventListener('pointerup', drop);
+    sd.addEventListener('pointercancel', drop);
+    sd.addEventListener('wheel', function (e) {
+      if (!e.ctrlKey) return;      /* the plain wheel is the page's, as over the models */
+      e.preventDefault();
+      var p = at(e);
+      zoomTo(on.z * Math.pow(1.0022, -e.deltaY * (e.deltaMode ? 33 : 1)), p.x, p.y);
+    }, { passive: false });
+    sd.addEventListener('keydown', function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      var k = e.key, d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[k];
+      if (d) setEdge((edge + d * 0.02) * W);
+      else if (k === 'Home') setEdge(0);
+      else if (k === 'End') setEdge(W);
+      else if (k === '+' || k === '=') zoomTo(on.z * STEP, W / 2, H / 2);
+      else if (k === '-') zoomTo(on.z / STEP, W / 2, H / 2);
+      else if (k === '0') zoomTo(1, W / 2, H / 2);
+      else return;
+      e.preventDefault();
+    });
+
+    pick('section');
+    fit();
+    new ResizeObserver(fit).observe(sd);
+    /* the other sheet once the page is loaded, so its chip answers at once */
+    window.addEventListener('load', function () {
+      Array.prototype.forEach.call(sd.querySelectorAll('img[loading="lazy"]'), function (im) { im.loading = 'eager'; });
+    });
+  })();
+</script>
+</body>
+</html>
