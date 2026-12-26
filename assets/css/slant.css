@@ -2919,3 +2919,31 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
   .try > .mv-part{margin-top:calc(var(--rg-row,10px) - 2px - var(--chip-hit,0px))}
   .try > .try-row + .mv-part{margin-top:calc(var(--rg-row,10px) + 3px - var(--chip-hit,0px))}   /* a drawn regulator right above */
 }
+
+/* ---------------------------------------------------------------- the turntable of pictures (2026-12-26)
+   The avatar on projects.html and about.html: 72 pictures of one turn, five degrees apart, rendered with the light and
+   the fill of the models. .turn is the stage; the still picture stands in it until the sheets of the turn are there,
+   then a canvas covers it. One finger across turns it, one finger up or down scrolls the page, two zoom the page. */
+.turn{
+  position:relative;
+  flex:1 1 auto;
+  min-width:0;
+  height:var(--stage-h);
+  overflow:hidden;
+  cursor:grab;
+  touch-action:pan-y pinch-zoom;
+  -webkit-user-select:none;
+  user-select:none;
+  outline:none;
+}
+.turn:active{cursor:grabbing}
+.turn > img,
+.turn > canvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  pointer-events:none;
+}
+.win-stage:has(.turn:focus-visible)::after{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}

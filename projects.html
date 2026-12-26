@@ -55,13 +55,13 @@
 <main class="wrap">
   <header>
     <h1>3D assets</h1>
-    <p class="lede">Personal projects, modelled in CAD with SolidWorks and mostly printed in 3D. Open a
-      card for its photos and a model you can rotate.</p>
+    <p class="lede">Personal projects, most of them modelled in CAD with SolidWorks and printed in 3D. Open a
+      card for its photos and a view you can rotate.</p>
     <noscript><p class="note">The detail of a project opens in a panel that needs JavaScript. Without it
       this page shows the previews only.</p></noscript>
   </header>
 
-  <!-- Nineteen cards in one grid, group by group; the group is the second line of each
+  <!-- Twenty cards in one grid, group by group; the group is the second line of each
        card (.card-kind), so no row ends half empty under a heading. A card is a button with
        the shot-grid render, taken at the 30deg field of view of the page so it reads as a
        photograph with depth, and the name. The <template> beside it holds the model, its three views
@@ -702,11 +702,36 @@
             </div>
           </template>
         </li>
+        <li id="work-20">
+          <button class="card" type="button" aria-haspopup="dialog">
+            <img src="/assets/creations/avatar/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
+            <span class="card-name"><span>Avatar</span></span>
+            <span class="card-meta card-kind">Game character</span>
+          </button>
+          <!-- no model here, on purpose: it holds the scan of a head. Seventy two pictures of one turn, see turntable() -->
+          <template>
+            <div class="mv-split">
+              <div class="turn" data-src="/assets/creations/avatar/turn" tabindex="0" role="slider"
+                aria-label="Avatar of Federico Salerno, full figure. Drag or use the arrow keys to turn it"
+                aria-valuemin="0" aria-valuemax="355" aria-valuenow="0" aria-valuetext="0 degrees">
+                <img src="/assets/creations/avatar/turn/l-still.webp" alt="" width="380" height="1100" draggable="false">
+              </div>
+              <ul class="shots">
+                <li><img src="/assets/creations/avatar/photos/shot-front.png" alt="Avatar, front view" width="820" height="820" loading="lazy" decoding="async"></li>
+                <li><img src="/assets/creations/avatar/photos/shot-side.png" alt="Avatar, side view" width="820" height="820" loading="lazy" decoding="async"></li>
+                <li><img src="/assets/creations/avatar/photos/shot-iso.png" alt="Avatar, three quarter view" width="820" height="820" loading="lazy" decoding="async"></li>
+              </ul>
+            </div>
+            <div class="win-status">
+              <p class="status-text">My game character, built from a 3D scan of my head. A portrait, so pictures only: no download, all rights reserved.</p>
+            </div>
+          </template>
+        </li>
     </ul>
   </div>
 
-  <!-- To add another project, copy the block above, give it the next id (work-20,
-       work-21, ...), write its group in the card-kind line (Mechanisms and machine parts,
+  <!-- To add another project, copy the block above, give it the next id (work-21,
+       work-22, ...), write its group in the card-kind line (Mechanisms and machine parts,
        Tools and household objects, Replicas and models) and keep the cards of a group
        together, point the card image
        (shot-grid.png) and the template to its own folder under assets/creations/ and keep
@@ -2199,6 +2224,112 @@
     var at = 0;            /* the project on show, or last shown */
     var fromVeil = false;
 
+    /* THE TURNTABLE OF PICTURES (2026-12-26), the same code on projects.html and about.html:
+       72 pictures of one turn, in sheets, no model on the page. The angle is where the hand
+       is, picture by picture, in the event itself: no easing, no inertia, nothing turns by
+       itself. The hand holds the surface: the figure is 0.139 of the stage in radius, so a
+       pixel is worth 412 / height degrees. Two sizes of the pictures, chosen once by the
+       pixels of the stage. load() asks for the sheets, the one on show first. */
+    function turntable(el) {
+      var N = 72, SIZES = { l: [380, 1100, 6], s: [249, 720, 12] };
+      var set = null, sheets = [], az = 0, shown = -1, wanted = false, hold = null, seen = null;
+      var cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+      cv.setAttribute('aria-hidden', 'true');
+
+      function frame() { return ((Math.round(az * N / 360) % N) + N) % N; }
+      function draw(again) {
+        var i = frame(), deg = i * 360 / N;
+        if (el.getAttribute('aria-valuenow') !== String(deg)) {
+          el.setAttribute('aria-valuenow', deg);
+          el.setAttribute('aria-valuetext', deg + ' degrees');
+          if (seen) seen(deg);
+        }
+        if (!set) return;
+        var s = SIZES[set], sheet = sheets[Math.floor(i / s[2])];
+        if (!sheet || (i === shown && !again)) return;
+        var W = cv.width, H = cv.height, k = Math.min(W / s[0], H / s[1]), w = s[0] * k, h = s[1] * k;
+        ctx.clearRect(0, 0, W, H);
+        ctx.drawImage(sheet, (i % s[2]) * s[0], 0, s[0], s[1], (W - w) / 2, (H - h) / 2, w, h);
+        shown = i;
+        if (!cv.parentNode) {
+          el.appendChild(cv);
+          el.querySelector('img').style.visibility = 'hidden';
+        }
+      }
+      function fit() {
+        var r = window.devicePixelRatio || 1, W = Math.round(el.clientWidth * r), H = Math.round(el.clientHeight * r);
+        if (!W || !H) return;
+        if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; draw(true); }
+        if (wanted && !set) start(H);
+      }
+      function start(H) {
+        set = el.getAttribute('data-size') || (H > 800 && window.innerWidth > 600 ? 'l' : 's');
+        var per = SIZES[set][2], n = N / per, first = Math.floor(frame() / per), order = [], k;
+        for (k = 0; k < n; k++) order.push((first + (k % 2 ? (k + 1) / 2 : n - k / 2)) % n);
+        /* the sheet on show alone, then the others two by two, outwards from it */
+        function next() {
+          if (!order.length) return;
+          var j = order.shift(), im = new Image();
+          im.onload = function () {
+            (window.createImageBitmap ? createImageBitmap(im) : Promise.resolve(im)).then(function (b) {
+              sheets[j] = b;
+              draw();
+              next();
+              if (sheets.filter(Boolean).length === 1) next();
+            });
+          };
+          im.src = el.getAttribute('data-src') + '/' + set + '-' + (j < 10 ? '0' : '') + j + '.webp';
+        }
+        next();
+      }
+      function load() { wanted = true; fit(); }
+      function to(deg) { az = deg; load(); draw(); }
+
+      new ResizeObserver(fit).observe(el);
+      el.addEventListener('pointerdown', function (e) {
+        load();
+        if (hold || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        hold = { id: e.pointerId, x: e.clientX, az: az };
+        el.setPointerCapture(e.pointerId);
+      });
+      el.addEventListener('pointermove', function (e) {
+        if (!hold || e.pointerId !== hold.id) return;
+        az = hold.az - (e.clientX - hold.x) * 412 / el.clientHeight;
+        draw();
+      });
+      function drop(e) { if (hold && e.pointerId === hold.id) hold = null; }
+      el.addEventListener('pointerup', drop);
+      el.addEventListener('pointercancel', drop);
+      el.addEventListener('keydown', function (e) {
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        var d = { ArrowRight: -5, ArrowUp: -5, ArrowLeft: 5, ArrowDown: 5 }[e.key];
+        if (e.key === 'Home') to(0);
+        else if (d) to(frame() * 360 / N + d);
+        else return;
+        e.preventDefault();
+      });
+      return { load: load, to: to, onturn: function (f) { seen = f; } };
+    }
+
+    /* the window of the avatar: the turntable, and its three photos that send it to their own
+       angle, the accent on the one it shows */
+    function enhanceTurn(view) {
+      var turn = turntable(view.querySelector('.turn')), items = [];
+      Array.prototype.forEach.call(view.querySelectorAll('.shots li'), function (li, i) {
+        var image = li.querySelector('img'), b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('aria-label', 'Turn the avatar to the ' + ['front', 'side', 'three quarter'][i] + ' view');
+        li.insertBefore(b, image);
+        b.appendChild(image);
+        b.addEventListener('click', function () { turn.to([0, 90, 45][i]); mark([0, 90, 45][i]); });
+        items.push(li);
+      });
+      function mark(deg) { items.forEach(function (li, i) { li.classList.toggle('is-current', [0, 90, 45][i] === deg); }); }
+      turn.onturn(mark);
+      mark(0);
+      turn.load();
+    }
+
     function build(i) {
       if (built[i]) return built[i];
       var part = cards[i].nextElementSibling.content.cloneNode(true);
@@ -2217,6 +2348,7 @@
       stageBox.appendChild(view);
       win.appendChild(status);
       var set = enhanceStage(view) || null;
+      if (view.querySelector('.turn')) enhanceTurn(view);
       if (set) toolBox.insertBefore(set, endSet);
       built[i] = { view: view, status: status, set: set };
       return built[i];
@@ -2268,7 +2400,7 @@
 
     dlg.addEventListener('keydown', function (e) {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      if (e.target.closest && e.target.closest('model-viewer')) return;
+      if (e.target.closest && e.target.closest('model-viewer, .turn')) return;
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault();
         show(at + (e.key === 'ArrowLeft' ? -1 : 1));
