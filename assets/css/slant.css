@@ -1312,6 +1312,24 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   padding:var(--sp-3);
   background:var(--surface-2);
 }
+/* no command ever goes missing (2026-12-26): the column is never taller than the scene. In a low window its white
+   closes up first, and what still does not fit scrolls inside the column, with a thin bar in its right margin */
+@media (min-width:601px){
+  .stage:has(> .mv-parts) > .mv-parts{
+    height:0;                       /* nothing of its own to the height of the row, then all of it */
+    min-height:100%;
+    overflow:hidden auto;
+    scrollbar-width:thin;
+    scrollbar-color:var(--control-active) transparent;
+  }
+}
+@media (min-width:601px) and (max-height:960px){
+  .stage:has(> .mv-parts) > .mv-parts{gap:3px;padding-block:var(--sp-2);--rg-row:8px;--rg-lab:3px}
+  .stage:has(> .mv-parts) > .mv-parts .try{--rg-row:8px;--rg-lab:3px}
+  .mv-parts > .surf{gap:3px}
+  .mv-parts > .parts-t{margin-bottom:0}
+  .mv-parts > .parts-t ~ .parts-t{margin-top:var(--sp-2)}
+}
 .parts-t{
   grid-column:1 / -1;
   font-size:var(--fs-xs);
@@ -1599,7 +1617,7 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 .try-stop{display:none}
 .try .mv-part{width:var(--chip-w);max-width:100%}
 .try .mv-part[hidden]{display:none}
-.try .mv-part:disabled{color:var(--text-4);cursor:default;background:var(--control)}
+.try .mv-part:disabled{color:var(--text-4);cursor:default;background-color:var(--control)}
 /* an action of a try (Reset, Release) is a capsule with its word in the middle and no dot:
    a dot says on or off, and an action is neither. One that does keep a state (aria-pressed)
    is a switch and keeps the dot */
@@ -1662,11 +1680,11 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 .try-fill:only-child{border-radius:calc(var(--chip-h) / 2)}
 .try-fill i{position:absolute;inset:0;z-index:-1}
 .try-fill i b{position:absolute;left:0;top:0;bottom:0;background:var(--control-hover)}
-.try-fill[aria-checked="true"]{background:var(--accent-surface);color:var(--accent-text)}
+.try-fill[aria-checked="true"]{background-color:var(--accent-surface);color:var(--accent-text)}
 .try-fill[aria-checked="true"] i b{background:color-mix(in srgb,var(--accent) 22%,var(--accent-surface))}
 .try-fill:not(:disabled):hover{color:var(--text-1)}
-.try-fill[aria-checked="true"]:not(:disabled):hover{background:var(--accent-surface-hover);color:var(--accent-text)}
-.try-fill:not(:disabled):active{background:var(--control-active)}
+.try-fill[aria-checked="true"]:not(:disabled):hover{background-color:var(--accent-surface-hover);color:var(--accent-text)}
+.try-fill:not(:disabled):active{background-color:var(--control-active)}
 .try-fill:focus{outline:none}
 .try-fill:focus-visible{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
 .try-fill:disabled{color:var(--text-4);cursor:default}
@@ -1865,7 +1883,7 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   opacity:0;
 }
 @media (pointer:coarse){
-  .clip-rail > .clip-range{height:max(var(--ct),40px)}
+  .clip-rail > .clip-range{height:max(var(--ct),32px)}   /* its own row and no more: the buttons of the row above keep theirs */
   /* the areas of a finger that stand out of the toolbar (a button, the cursor: 40 px in a row of 32) above the stage,
      which comes after it and used to cover their lower part */
   .win-tools{position:relative;z-index:2}
@@ -2876,7 +2894,10 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
     bottom:calc(0px - var(--hit-b,var(--hit-y,0px)));
     left:calc(0px - var(--hit-l,var(--hit-x,0px)));
   }
-  .ct{--hit-y:max(0px,(40px - var(--ct)) / 2);--hit-x:calc(var(--sp-1) / 2)}
+  /* a button keeps its size: the white between two of them is what brings each area to 32 px */
+  .win-tools,.clip{--ct-gap:max(var(--sp-1),32px - var(--ct))}
+  .ct-set{gap:var(--ct-gap)}
+  .ct{--hit-y:max(0px,(40px - var(--ct)) / 2);--hit-x:calc(var(--ct-gap,var(--sp-1)) / 2)}
   .fig-play{--hit-y:max(0px,(40px - var(--chip-h)) / 2);--hit-x:max(0px,(40px - var(--chip-h)) / 2)}
   .fig-play::after{border-radius:50%}
   .hs-pin{--hit-y:max(0px,(36px - var(--pin)) / 2);--hit-x:max(0px,(36px - var(--pin)) / 2)}
@@ -2884,7 +2905,7 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
   /* a pin is not inside the input layer of its viewer, so its manipulation would let the browser zoom the page when
      a pinch starts on its (now larger) area: the pan-y of the scene, and the pinch stays the scene's */
   .hs-pin{touch-action:pan-y}
-  .contacts a{--hit-y:calc(var(--sp-1) / 2);--hit-x:calc(var(--sp-1) / 2)}
+  .contacts a{--hit-y:max(var(--sp-1) / 2,(32px - var(--btn-sm-h)) / 2);--hit-x:calc(var(--sp-1) / 2)}
   .ghost{--hit-y:max(0px,(36px - var(--btn-sm-h)) / 2)}
   .orcid a{--hit-y:4px;--hit-x:4px}
   .tbar-logo-btn{--hit-y:3px;--hit-x:3px}
@@ -2892,7 +2913,7 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
   /* (motore 8, 2026-12-16) a toolbar button and a pin: the box of the area is the largest block 20 can give (--hit-cx,
      --hit-cy, the values above), from the first frame; block 20's cuts only clip it, so they move no box and are no
      layout shift (the pins changed theirs at every load: CLS) */
-  .ct{--hit-cy:max(0px,(40px - var(--ct)) / 2);--hit-cx:calc(var(--sp-1) / 2)}
+  .ct{--hit-cy:max(0px,(40px - var(--ct)) / 2);--hit-cx:calc(var(--ct-gap,var(--sp-1)) / 2)}
   .hs-pin{--hit-cy:max(0px,(36px - var(--pin)) / 2);--hit-cx:max(0px,(36px - var(--pin)) / 2)}
   .ct::after,
   .hs-pin::after{
@@ -2912,6 +2933,12 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
     background-clip:padding-box;
     border-radius:calc(var(--chip-h) / 2) / calc(var(--chip-h) / 2 + var(--chip-hit));
   }
+  .rg-tape::before{content:"";position:absolute;inset:-4px 0}   /* the strip is thin, its area is not */
+  /* the fills of the syringe: the same 32 px, the same look */
+  .try-fills{position:relative;z-index:1}
+  .try > .try-fills + .mv-part{margin-top:6px}
+  .try-fills{--chip-hit:max(0px,(32px - var(--chip-h)) / 2)}
+  .try-fill{height:calc(var(--chip-h) + 2 * var(--chip-hit));margin-block:calc(-1 * var(--chip-hit));border-block:var(--chip-hit) solid transparent;background-clip:padding-box}
 }
 /* regolatori 4 (2026-12-16, coordinator): on a phone Reset kept 4.5 px from the last line of the readout above it (the
    ImpactGuide «Drill hole»); at least 8 px of white between the last line, or the ink of a regulator, and its fill */

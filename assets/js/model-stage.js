@@ -6264,7 +6264,7 @@ function chipName(c) {
     var grow = boxes(GROW), keep = boxes(KEEP), all = grow.concat(keep);
     grow.forEach(function (a) {
       var w = want(a.e), ex = Math.max(0, (w - (a.r - a.l)) / 2), ey = Math.max(0, (w - (a.b - a.t)) / 2);
-      if (a.e.matches('.ct')) ex = Math.min(ex, 2);   /* in a row of buttons the width stays the row's pitch */
+      if (a.e.matches('.ct')) ex = Math.min(ex, 4);   /* in a row of buttons the width stays the row's pitch, 32 px */
       a.s = { t: ey, r: ex, b: ey, l: ex };
     });
     keep.forEach(function (a) { a.s = { t: 0, r: 0, b: 0, l: 0 }; });
@@ -6294,12 +6294,39 @@ function chipName(c) {
     fixed = all.map(function (a) { return { l: a.l - a.s.l, t: a.t - a.s.t, r: a.r + a.s.r, b: a.b + a.s.b }; });
     pins();
   }
+  /* two pins never lie one on the other (2026-12-26, Federico: «non ci devono essere scritte sovrapposte»): a small
+     screen brings them together, so those that touch are moved apart, each as little as it takes and half each, until a
+     pixel is left between them. The move is a translate of the pin, over the point it belongs to; it is worked out
+     again with the areas, at rest */
+  function apart(ps) {
+    ps.forEach(function (p) { p.dx = p.e.__dx || 0; p.dy = p.e.__dy || 0; p.x -= p.dx; p.y -= p.dy; p.px = p.x; p.py = p.y; });
+    for (var k = 0; k < 60; k++) {
+      var hit = false;
+      for (var i = 0; i < ps.length; i++) for (var j = i + 1; j < ps.length; j++) {
+        var a = ps[i], b = ps[j], w = a.h + b.h + 1;
+        if (a.v !== b.v) continue;
+        var ux = b.x - a.x, uy = b.y - a.y, d = Math.hypot(ux, uy);
+        if (d >= w - .05) continue;
+        hit = true;
+        if (d < .01) { ux = 1; uy = 0; d = 1; }
+        var m = (w - Math.hypot(b.x - a.x, b.y - a.y)) / 2 / d;
+        a.x -= ux * m; a.y -= uy * m; b.x += ux * m; b.y += uy * m;
+      }
+      if (!hit) break;
+    }
+    ps.forEach(function (p) {
+      var dx = Math.round((p.x - p.px) * 10) / 10, dy = Math.round((p.y - p.py) * 10) / 10;
+      if (dx !== p.dx || dy !== p.dy) { p.e.style.translate = dx || dy ? dx + 'px ' + dy + 'px' : ''; p.e.__dx = dx; p.e.__dy = dy; }
+      p.x = p.px + dx; p.y = p.py + dy;
+    });
+  }
   function pins() {
     var x = window.scrollX, y = window.scrollY;
     var ps = [].filter.call(document.querySelectorAll(PIN), seen).map(function (e) {
       var r = e.getBoundingClientRect();
-      return { e: e, x: (r.left + r.right) / 2 + x, y: (r.top + r.bottom) / 2 + y, h: r.width / 2 };
+      return { e: e, v: e.closest('model-viewer'), x: (r.left + r.right) / 2 + x, y: (r.top + r.bottom) / 2 + y, h: r.width / 2 };
     });
+    apart(ps);
     ps.forEach(function (p) {
       var R = 18;
       ps.forEach(function (q) { if (q !== p) R = Math.min(R, Math.hypot(q.x - p.x, q.y - p.y) / 2); });

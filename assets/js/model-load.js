@@ -316,7 +316,7 @@
       if (!mem(src)) size();
       st.done = false;
       st.poster = !!poster(viewer);
-      if (src && !viewer.loaded) wait();
+      if ((src || viewer.hasAttribute('data-later')) && !viewer.loaded) wait();
     }
     reset();
     function size() {
