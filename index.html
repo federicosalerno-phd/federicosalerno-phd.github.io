@@ -125,6 +125,8 @@
     .home::before{order:1;min-height:var(--v-xl)}
     .home .wrap{order:2}
     .home::after{order:3}
+    /* on a phone the rhythm is fixed: menu, identity and works one section jump apart, what is left goes under the works */
+    @media (max-width:599px){.home::before{flex:none;height:var(--v-xl)}}
     .menu,
     .wrap{flex:none;width:var(--col);max-width:none;margin:0;padding:0}
     .pills{display:grid;grid-template-columns:repeat(var(--cols),var(--track));gap:var(--sp-3) var(--gap)}
@@ -193,7 +195,7 @@
     /* the video has the black of the page baked in: screened over surface-0 its ground comes out a
        little lighter than the page, so the disc is seen whole and its edge stands on the column's */
     .avatar{position:absolute;inset:0;border-radius:var(--round);overflow:hidden;background:var(--surface-0);isolation:isolate}
-    .avatar-head{display:block;width:100%;height:100%;border-radius:var(--round);object-fit:cover;mix-blend-mode:screen}
+    .face-fill{mix-blend-mode:screen}
     /* the picture covers the button, so the keyboard ring is drawn on a layer above it */
     .avatar-btn::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
     .avatar-btn:focus-visible::after{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
@@ -286,9 +288,7 @@
     <li><a class="pill" href="/biomedical.html">Research and tools</a></li>
     <li><a class="pill" href="/projects.html">3D assets</a></li>
     <li><a class="pill" href="/cv.html">Academic CV</a></li>
-    <!-- opens with /avatar.html; the menu holds five entries and six
     <li><a class="pill" href="/avatar.html">Avatar</a></li>
-    -->
     <li><a class="pill" href="/dogs.html">My pets</a></li>
     <li><a class="pill" href="/about.html">About me</a></li>
   </ul>
@@ -303,10 +303,13 @@
     <button class="avatar-btn" type="button" aria-label="Federico Salerno, 3D avatar. Open the photo" aria-haspopup="dialog" aria-controls="portrait">
       <!-- face:start -->
       <span class="avatar">
-        <video class="avatar-head" width="320" height="320" muted loop playsinline disablepictureinpicture preload="none" poster="/assets/home/avatar-head.webp" role="img" aria-label="Federico Salerno, 3D avatar">
-          <source src="/assets/home/avatar-head.webm" type="video/webm">
-          <source src="/assets/home/avatar-head.mp4" type="video/mp4">
-        </video>
+        <span class="face-fill" style="position:relative;display:block;width:100%;height:100%">
+          <video class="face-loop" style="display:block;width:100%;height:100%;object-fit:cover" width="480" height="480" muted loop playsinline disablepictureinpicture preload="none" poster="/assets/home/avatar-head.webp" role="img" aria-label="Federico Salerno, 3D avatar">
+            <source src="/assets/home/avatar-head.webm" type="video/webm">
+            <source src="/assets/home/avatar-head.mp4" type="video/mp4">
+          </video>
+          <canvas class="face-live" style="position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .18s linear" width="1" height="1" aria-hidden="true"></canvas>
+        </span>
       </span>
       <!-- face:end -->
     </button>
@@ -401,16 +404,192 @@
   });
 })();
 </script>
-<!-- face-js:start -->
+<!-- face-js:start, the loop of the face and the head that follows the pointer -->
 <script>
-/* Starts after the page has loaded, stops out of view and in a hidden tab; with reduced motion the poster stays. */
+/* The head of the avatar. At rest a video that loops: it starts after the page has loaded and stops out of
+   view and in a hidden tab; with reduced motion its first frame stays. The head follows the mouse; without
+   a mouse, the finger on the page (it only listens, the page scrolls as ever) and, where the browser gives
+   it without asking, the tilt of the phone. Pictures of the head in a grid of orientations, no model on the
+   page, asked for once the page has loaded: a light set for phones. The head goes after its aim as a
+   critically damped spring (about 130 ms behind, no overshoot), blends the pictures around its pose while
+   it moves and stops on one of them. When nothing leads it any more it goes back to the front, where the
+   loop begins. */
 (() => {
-  const v = document.querySelector('.avatar-head'), still = matchMedia('(prefers-reduced-motion: reduce)');
-  let loaded = document.readyState === 'complete', seen = false;
-  const sync = () => {
-    if (loaded && seen && !document.hidden && !still.matches) v.play().catch(() => {});
-    else { v.pause(); if (still.matches && v.readyState) v.load(); }
-  };
+  const v = document.querySelector('.face-loop'), cv = document.querySelector('.face-live');
+  if (!v || !cv || !window.ResizeObserver || !window.createImageBitmap) return;
+  const still = matchMedia('(prefers-reduced-motion: reduce)'), fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const G = ({"head":{"dir":"head","cell":360,"r":[26,18,304,342],"cols":12,"yaw":[-45,-39,-33,-27,-21,-18,-15,-12,-9,-6,-3,0,3,6,9,12,15,18,21,27,33,39,45,51],"pitch":[-9.0,-4.5,0.0,4.5,9.0,13.5,18.0],"eye":[144,104,24],"ex":[67,72,76,81,88,89,94,96,98,102,104,107,110,111,114,115,117,121,121,126,132,139,142,150,62,68,73,80,85,88,90,94,98,101,104,105,108,111,115,117,120,122,125,132,136,144,146,154,58,64,69,75,84,86,90,93,96,100,104,106,109,111,115,118,121,124,127,131,138,143,154,160,54,61,67,74,81,85,88,93,96,99,102,105,109,113,116,121,122,127,129,136,140,150,156,166,48,57,64,72,79,83,87,91,95,99,103,107,110,113,119,120,124,127,131,138,145,153,164,164,45,52,60,68,76,81,86,89,93,98,102,107,109,113,117,120,126,130,134,141,149,153,162,171,42,50,58,66,75,79,84,88,93,97,103,107,111,116,120,124,128,129,136,143,153,160,169,176],"ey":[57,63,64,64,59,59,60,60,60,61,63,61,63,63,63,62,61,61,68,68,67,59,61,59,80,70,70,67,67,68,67,67,69,70,69,69,70,71,71,71,70,69,72,71,68,70,68,69,89,76,77,76,75,76,76,76,77,78,78,77,78,79,79,79,78,78,87,82,101,80,73,75,79,84,83,84,84,84,85,86,85,85,86,87,92,87,88,87,87,88,88,87,89,84,82,85,87,89,91,92,94,94,94,94,95,95,96,96,96,98,98,102,101,101,100,101,98,98,99,94,96,99,100,103,105,106,106,104,111,111,112,106,106,111,106,113,110,110,113,108,104,105,99,103,117,113,111,113,116,117,114,120,118,115,123,125,118,123,125,119,122,124,122,122,120,116,110,114]},"head-s":{"dir":"head-s","cell":216,"r":[18,10,184,206],"cols":8,"yaw":[-42,-36,-30,-24,-18,-12,-6,0,6,12,18,24,30,36,42,48],"pitch":[-9.0,-4.5,0.0,4.5,9.0,13.5,18.0],"eye":[88,40,24],"ex":[40,43,46,50,53,56,60,63,67,70,73,76,80,84,85,88,37,41,44,48,52,56,59,63,67,71,74,78,82,86,88,91,35,38,43,46,51,55,59,63,68,72,75,79,84,87,92,94,33,36,40,45,49,54,59,64,68,73,77,81,86,90,93,98,30,34,38,43,48,53,58,64,68,73,78,83,88,92,96,101,27,32,37,42,48,52,58,64,69,74,79,84,89,94,99,103,25,30,35,41,46,52,57,64,69,75,80,86,91,96,102,106],"ey":[44,45,46,46,46,47,47,47,48,48,47,47,47,46,46,46,49,50,51,51,51,52,52,52,53,53,52,52,51,51,50,51,54,54,55,56,56,57,57,58,58,58,57,57,56,56,55,54,59,60,61,61,61,62,62,63,63,63,62,62,62,60,59,59,64,65,66,67,67,68,68,69,69,69,68,68,67,66,64,64,69,72,71,74,73,74,74,75,75,75,74,74,73,71,70,69,75,77,78,79,79,80,80,81,81,81,80,80,78,77,76,75]}})[fine ? 'head' : 'head-s'];
+  const YS = G.yaw, PS = G.pitch, NY = YS.length, NP = PS.length, [RX, RY, RW, RH] = G.r, [EW, EH, EC] = G.eye;
+  const PATH = [0.0,0.0,-0.1,-0.0,-0.2,-0.1,-0.3,-0.2,-0.3,-0.4,-0.2,-0.6,-0.2,-0.8,-0.0,-1.0,0.2,-1.2,0.4,-1.5,0.7,-1.7,1.1,-1.9,1.6,-2.2,2.2,-2.4,2.8,-2.6,3.5,-2.8,4.3,-2.9,5.3,-3.0,6.3,-3.1,7.4,-3.1,8.6,-3.1,10.0,-3.0,11.5,-2.9,13.1,-2.7,14.8,-2.4,16.5,-2.2,18.4,-1.9,20.3,-1.5,22.3,-1.1,24.3,-0.8,26.3,-0.4,28.3,0.0,30.4,0.4,32.4,0.8,34.5,1.2,36.5,1.5,38.4,1.8,40.4,2.1,42.2,2.4,44.0,2.6,45.7,2.8,47.2,2.9,48.7,2.9,50.1,2.9,51.3,2.8,52.3,2.6,53.3,2.4,54.0,2.0,54.6,1.5,55.0,1.0,55.2,0.4,55.2,-0.3,55.1,-1.0,54.8,-1.7,54.4,-2.5,53.8,-3.3,53.1,-4.0,52.2,-4.8,51.1,-5.5,50.0,-6.1,48.6,-6.7,47.2,-7.2,45.6,-7.7,43.9,-8.0,42.1,-8.2,40.2,-8.3,38.2,-8.2,36.0,-8.0,33.7,-7.6,31.4,-7.1,29.0,-6.4,26.5,-5.6,24.0,-4.8,21.5,-3.8,19.0,-2.8,16.5,-1.8,14.1,-0.8,11.7,0.3,9.4,1.3,7.2,2.2,5.1,3.1,3.1,3.9,1.3,4.6,-0.3,5.2,-1.7,5.6,-3.0,5.9,-4.0,6.0,-4.8,5.9,-5.3,5.6,-5.7,5.2,-5.9,4.6,-6.0,3.8,-6.0,2.8,-5.9,1.6,-5.7,0.2,-5.6,-1.3,-5.4,-2.7,-5.3,-3.9,-5.3,-4.9,-5.3,-5.9,-5.5,-6.8,-5.8,-7.6,-6.3,-8.4,-7.0,-9.0,-7.9,-9.5,-9.1,-9.8,-10.4,-10.1,-12.0,-10.2,-13.6,-10.2,-15.5,-10.1,-17.4,-9.9,-19.5,-9.5,-21.6,-9.0,-23.8,-8.4,-26.0,-7.6,-28.3,-6.7,-30.5,-5.8,-32.7,-4.9,-35.0,-4.0,-37.1,-3.1,-39.2,-2.3,-41.2,-1.5,-43.0,-0.7,-44.8,0.0,-46.3,0.8,-47.8,1.6,-49.0,2.3,-50.0,3.0,-50.8,3.7,-51.4,4.3,-51.7,4.9,-51.9,5.5,-51.8,6.0,-51.6,6.5,-51.2,6.9,-50.6,7.3,-49.9,7.7,-49.0,8.0,-48.0,8.3,-46.9,8.6,-45.6,8.8,-44.2,9.0,-42.7,9.1,-41.1,9.1,-39.5,9.2,-37.7,9.2,-35.9,9.1,-34.0,9.0,-32.1,8.8,-30.1,8.7,-28.1,8.4,-26.0,8.1,-24.0,7.8,-21.9,7.5,-19.8,7.1,-17.8,6.8,-15.8,6.3,-13.8,5.9,-11.9,5.5,-10.0,5.0,-8.2,4.6,-6.4,4.1,-4.7,3.6,-3.2,3.2,-1.7,2.7,-0.3,2.3,0.9,1.8,2.0,1.4,3.0,1.0,3.8,0.6,4.5,0.3,5.1,-0.1,5.5,-0.4,5.8,-0.7,6.0,-1.0,6.1,-1.2,6.2,-1.4,6.1,-1.6,6.0,-1.8,5.8,-1.9,5.6,-2.0,5.3,-2.1,5.0,-2.1,4.7,-2.1,4.3,-2.1,4.0,-2.0,3.7,-1.9,3.3,-1.8,3.0,-1.6,2.7,-1.5,2.3,-1.3,2.0,-1.1,1.7,-0.9,1.5,-0.7,1.2,-0.6,0.9,-0.4,0.7,-0.2,0.5,-0.1,0.3,-0.1,0.1,-0.0];      /* yaw and pitch of the loop, ten a second */
+  const W = 15, QUIET = 90, SPAN = 20;      /* stiffness, 1/s; ms before it settles on a picture; degrees of tilt for the whole range */
+  const ctx = cv.getContext('2d'), sheets = [];
+  let loaded = document.readyState === 'complete', seen = false, base = null, shut = null, asked = false, ready = false;
+  let live = false, home = false, raf = 0, last = 0, at = 0, y = 0, p = 0, vy = 0, vp = 0, blink = 0, nap = 0, rest = 0, hush = 0, top = 1;
+  let lead = null, px = 0, py = 0, finger = false;       /* who leads: 'point' or 'tilt' */
+  const on = () => loaded && seen && !document.hidden && !still.matches;
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), D = 180 / Math.PI;
+  /* the picture before x in a list of angles and the way to the next, 0 to 1 */
+  const place = (x, L) => { let i = 0; while (i < L.length - 2 && L[i + 1] <= x + 1e-6) i++; return [i, clamp((x - L[i]) / (L[i + 1] - L[i]), 0, 1)]; };
+  const near = (x, L) => { const [i, a] = place(x, L); return L[a > .5 ? i + 1 : i]; };
+
+  function sync() {
+    if (on()) {
+      if (!live) v.play().catch(() => {});
+      const save = !fine && navigator.connection && navigator.connection.saveData;
+      if (!asked && !save) { asked = true; (window.requestIdleCallback || setTimeout)(fetchAll); }
+    } else {
+      v.pause();
+      if (live) off();
+      if (still.matches && v.readyState) v.load();
+    }
+  }
+  async function fetchAll() {
+    /* drawn once, unseen, a frame apart: the copy to the graphics memory is done before the first move */
+    const warm = b => new Promise(f => requestAnimationFrame(() => { fit(); ctx.drawImage(b, 0, 0, RW, RH, 0, 0, cv.width, cv.height); f(); }));
+    const get = async s => { const i = new Image(); i.src = s; await i.decode(); return createImageBitmap(i); };
+    try {
+      base = await get(v.poster);
+      for (let i = 0; i < NP; i++) await warm(sheets[i] = await get('/assets/home/' + G.dir + '/' + i + '.avif'));
+      await warm(shut = await get('/assets/home/' + G.dir + '/shut.avif'));
+      ready = true;
+      /* and one rehearsal of the whole thing, over the loop at one part in a hundred, which nobody sees */
+      top = .01; px = innerWidth; py = innerHeight; lead = 'point'; led(0);
+      await new Promise(f => setTimeout(f, 600));
+      top = 1; if (live) { if (finger) { cv.style.opacity = 1; v.pause(); } else off(); }
+    } catch (e) { return; /* the loop alone */ }
+    /* only listened to, the permission is never asked for: on iOS nothing arrives and the finger is enough */
+    if (!fine) addEventListener('deviceorientation', tilt, { passive: true });
+  }
+
+  /* ---- drawing */
+  /* the canvas is as large as the frame, in the pixels of the screen */
+  function fit() {
+    const s = Math.round(cv.clientWidth * (window.devicePixelRatio || 1));
+    if (!s || cv.width === s) return;
+    cv.width = cv.height = s; ctx.imageSmoothingQuality = 'high';
+    if (live) draw(performance.now());
+  }
+  function draw(now) {
+    const s = cv.width, k = s / G.cell, [j, a] = place(y, YS), [i, b] = place(p, PS);
+    ctx.globalAlpha = 1;
+    ctx.drawImage(base, 0, 0, s, s);
+    let sum = 0;                                  /* four opaque pictures, each over the last: the weights come out bilinear */
+    for (const [m, n, w] of [[i, j, (1 - a) * (1 - b)], [i, j + 1, a * (1 - b)], [i + 1, j, (1 - a) * b], [i + 1, j + 1, a * b]]) {
+      if (w < .002) continue;
+      sum += w; ctx.globalAlpha = w / sum;
+      /* a pixel less on every side, or the picture beside it in the sheet shows through as a line */
+      ctx.drawImage(sheets[m], n % G.cols * RW + 1, Math.floor(n / G.cols) * RH + 1, RW - 2, RH - 2, (RX + 1) * k, (RY + 1) * k, (RW - 2) * k, (RH - 2) * k);
+    }
+    const t = now - blink, c = t < 0 ? 0 : t < 70 ? t / 70 : t < 110 ? 1 : t < 230 ? 1 - (t - 110) / 120 : 0;
+    if (c > 0) {
+      const q = (b > .5 ? i + 1 : i) * NY + (a > .5 ? j + 1 : j);
+      ctx.globalAlpha = c;
+      ctx.drawImage(shut, q % EC * EW + 1, Math.floor(q / EC) * EH + 1, EW - 2, EH - 2, (G.ex[q] + 1) * k, (G.ey[q] + 1) * k, (EW - 2) * k, (EH - 2) * k);
+    }
+    return t < 230;
+  }
+
+  /* ---- where to look */
+  function aim(now) {
+    if (home || !lead) return [0, 0];
+    let ty, tp;
+    if (lead === 'tilt') {
+      const u = x => { x = clamp(x / SPAN, -1, 1); return x * (1.5 - .5 * x * x); };
+      ty = 42 * u(lean[0] - zero[0]); tp = u(lean[1] - zero[1]); tp *= tp > 0 ? 18 : 9;
+    } else {
+      /* the pointer as a point on a plane in front of the face: the nose then points along the line from
+         the face to the pointer. Wider below, where the page is */
+      const r = cv.getBoundingClientRect(), z = Math.max(fine ? 300 : 200, innerWidth * .32), dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height * .42);
+      const soft = (a, m) => m * Math.tanh(a * D / m);
+      ty = soft(Math.atan2(dx, z), 44); tp = soft(Math.atan2(dy, Math.hypot(dx, z)), dy > 0 ? 20 : 11);
+    }
+    ty = clamp(ty, YS[0], YS[NY - 1]); tp = clamp(tp, PS[0], PS[NP - 1]);
+    return now - at > QUIET ? [near(ty, YS), near(tp, PS)] : [ty, tp];
+  }
+  function lookAt(x, yy, ms) {
+    px = x; py = yy; lead = 'point';
+    led(ms);
+  }
+  /* something leads the head: go, and go back to the loop ms after the last sign of it */
+  function led(ms) {
+    at = performance.now(); home = false;
+    clearTimeout(rest); if (ms) rest = setTimeout(back, ms);
+    if (live) start(); else enter();
+  }
+
+  /* The tilt, from the direction of gravity on the screen: right side down, and foot down, in degrees. It is
+     read against how the phone is held, a zero that drifts after it in some seconds. A step under .35 degrees
+     is the tremble of the hand */
+  let lean = null, zero = null, mark = null, slow = null, when = 0;
+  function tilt(e) {
+    if (e.beta === null || e.gamma === null || !on()) return;
+    const b = e.beta / D, g = e.gamma / D, o = ((screen.orientation && screen.orientation.angle) || 0) / D;
+    const gx = Math.cos(b) * Math.sin(g), gy = -Math.sin(b), gz = -Math.cos(b) * Math.cos(g), sx = gx * Math.cos(o) - gy * Math.sin(o), sy = gx * Math.sin(o) + gy * Math.cos(o);
+    const now = performance.now(), dt = Math.min(.25, (now - when) / 1000), raw = [Math.asin(clamp(sx, -1, 1)) * D, Math.atan2(-sy, -gz) * D]; when = now;
+    if (!slow || Math.abs(raw[1] - slow[1]) > 120) { slow = raw; lean = raw; zero = raw; mark = raw; return; }
+    const f = 1 - Math.exp(-dt / .04), h = 1 - Math.exp(-dt / 6);
+    slow = slow.map((x, i) => x + (raw[i] - x) * f);
+    zero = zero.map((x, i) => x + (slow[i] - x) * h);
+    const far = (a, c) => Math.hypot(a[0] - c[0], a[1] - c[1]);
+    if (finger) { mark = slow; return; }
+    /* it takes the lead with a clear move, 2.5 degrees; then every step counts */
+    if (lead === 'tilt' && live && !home) { if (far(slow, lean) > .35) { lean = slow; if (far(slow, mark) > 1.2) { mark = slow; led(4000); } else { at = now; start(); } } }
+    else if (far(slow, mark) > 2.5) { mark = slow; lean = slow; lead = 'tilt'; led(4000); }
+    else if (!live) mark = mark.map((x, i) => x + (slow[i] - x) * h);
+  }
+
+  /* ---- the pose */
+  function step(now) {
+    raf = 0;
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (now < hush) { follow(); draw(now); return wake(); }     /* while it fades in, the canvas moves as the loop under it */
+    const [ty, tp] = aim(now), f = Math.exp(-W * dt);
+    /* the exact solution of the critically damped spring, the same at any frame rate */
+    const go = (x, u, t) => { const d = x - t, c = u + W * d; return [t + (d + c * dt) * f, (u - W * c * dt) * f]; };
+    [y, vy] = go(y, vy, ty); [p, vp] = go(p, vp, tp);
+    const there = Math.abs(y - ty) + Math.abs(p - tp) < .06 && Math.abs(vy) + Math.abs(vp) < .6;
+    if (there) { y = ty; p = tp; vy = vp = 0; }
+    const lids = draw(now);
+    if (there && home && !lids) return leave();
+    if (!there || lids || now - at <= QUIET) wake();
+  }
+  function wake() { if (!raf && live) raf = requestAnimationFrame(step); }
+  function start() { if (!raf) last = performance.now(); wake(); }
+
+  /* the pose and the speed of the loop at this instant */
+  function follow() {
+    const q = PATH, n = q.length / 2, t = (v.currentTime * 10) % n, i = Math.floor(t) % n, m = (i + 1) % n, a = t - Math.floor(t), g = v.paused ? 0 : 10;
+    y = q[2 * i] + (q[2 * m] - q[2 * i]) * a; p = q[2 * i + 1] + (q[2 * m + 1] - q[2 * i + 1]) * a;
+    vy = (q[2 * m] - q[2 * i]) * g; vp = (q[2 * m + 1] - q[2 * i + 1]) * g;
+  }
+  function enter() {
+    follow(); hush = performance.now() + 100;
+    live = true; blink = 0; last = performance.now();
+    fit(); draw(last); cv.style.transitionDuration = '.09s'; cv.style.opacity = top;
+    if (top === 1) setTimeout(() => { if (live) v.pause(); }, 200);
+    nod(); wake();
+  }
+  function leave() {
+    /* the front: frame 0 of the loop is this same picture */
+    clearTimeout(nap);
+    const go = () => { if (!live || !home) return; live = false; lead = null; cv.style.transitionDuration = '.18s'; cv.style.opacity = 0; if (on()) v.play().catch(() => {}); };
+    if (v.currentTime === 0) return go();
+    v.addEventListener('seeked', go, { once: true });
+    v.pause(); v.currentTime = 0;
+  }
+  function off() { live = false; lead = null; cancelAnimationFrame(raf); raf = 0; clearTimeout(nap); clearTimeout(rest); cv.style.transitionDuration = '.18s'; cv.style.opacity = 0; }
+  function nod() { clearTimeout(nap); nap = setTimeout(() => { if (!live) return; blink = performance.now(); start(); nod(); }, 1800 + Math.random() * 2600); }
+  function back() { clearTimeout(rest); if (live && !home) { home = true; start(); } }
+
+  addEventListener('pointermove', e => { if (e.pointerType !== 'touch' && ready && on()) lookAt(e.clientX, e.clientY, 4000); }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') back(); });
+  /* touch events and not pointer events: these go on while the page scrolls under the finger */
+  const touch = e => { finger = true; if (ready && on()) lookAt(e.touches[0].clientX, e.touches[0].clientY, 0); };
+  const lift = e => { if (e.touches.length) return; finger = false; if (live && lead === 'point') { clearTimeout(rest); rest = setTimeout(back, 3000); } };
+  addEventListener('touchstart', touch, { passive: true }); addEventListener('touchmove', touch, { passive: true });
+  addEventListener('touchend', lift, { passive: true }); addEventListener('touchcancel', lift, { passive: true });
+  addEventListener('blur', back);
+  new ResizeObserver(fit).observe(cv);
   new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; sync(); }).observe(v);
   if (!loaded) addEventListener('load', () => { loaded = true; sync(); }, { once: true });
   document.addEventListener('visibilitychange', sync);

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="google-site-verification" content="MNWCgu7jJLDu3dV_eR-QcmXRab5yPNUmY1I76dgaRys" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta property="og:site_name" content="Federico Salerno" />
+  <link rel="canonical" href="https://federicosalerno.phd/avatar.html" />
+  <meta name="description" content="The 3D avatar of Federico Salerno, made from a head scan: turn the figure, lift an arm, make it wave, turn the head, smile, wink, nod." />
+  <meta property="og:title" content="Avatar, Federico Salerno" />
+  <meta property="og:description" content="The 3D avatar of Federico Salerno, made from a head scan: turn the figure, lift an arm, make it wave, turn the head, smile, wink, nod." />
+  <meta property="og:url" content="https://federicosalerno.phd/avatar.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://federicosalerno.phd/assets/creations/avatar/photos/shot-grid.png" />
+  <meta property="og:image:width" content="820" />
+  <meta property="og:image:height" content="820" />
+  <meta property="og:image:alt" content="The 3D avatar of Federico Salerno, full figure" />
+  <meta name="twitter:card" content="summary" />
+  <title>Avatar, Federico Salerno</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://federicosalerno.phd/avatar.html",
+        "url": "https://federicosalerno.phd/avatar.html",
+        "name": "Avatar",
+        "description": "The 3D avatar of Federico Salerno, made from a head scan: turn the figure, lift an arm, make it wave, turn the head, smile, wink, nod.",
+        "inLanguage": "en",
+        "copyrightHolder": {
+          "@type": "Person",
+          "name": "Federico Salerno"
+        },
+        "copyrightYear": 2026,
+        "datePublished": "2026-12-26",
+        "dateModified": "2026-12-26",
+        "image": "https://federicosalerno.phd/assets/creations/avatar/photos/shot-grid.png",
+        "isPartOf": {
+          "@type": "WebSite",
+          "@id": "https://federicosalerno.phd/#website",
+          "name": "Federico Salerno",
+          "url": "https://federicosalerno.phd/"
+        },
+        "about": {
+          "@id": "https://federicosalerno.phd/#person"
+        },
+        "author": {
+          "@id": "https://federicosalerno.phd/#person"
+        },
+        "breadcrumb": {
+          "@id": "https://federicosalerno.phd/avatar.html#breadcrumb"
+        }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://federicosalerno.phd/#person",
+        "name": "Federico Salerno",
+        "url": "https://federicosalerno.phd/"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://federicosalerno.phd/avatar.html#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Federico Salerno",
+            "item": "https://federicosalerno.phd/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Avatar"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preload" as="image" href="/assets/creations/avatar/pose/body.avif" type="image/avif" fetchpriority="high">
+  <link rel="stylesheet" href="/assets/css/slant.css">
+  <style>
+    /* This page only: the stage of the pictures. One canvas over the picture at rest, the same size and place */
+    /* the whole window, from the hair to the shoes and the line under them, in the first screen: the head of the page
+       gives way with the height of the screen and the stage takes what is left. --av-rest: band, title, line, bars */
+    :root{--av-top:clamp(16px,4svh,var(--block));--av-gap:clamp(12px,2.6svh,var(--slot));--av-rest:208px;--stage-h:clamp(240px,calc(100svh - var(--av-rest) - var(--av-top) - var(--av-gap)),960px)}
+    @supports (height:round(down,1.5px,1px)){.av.av{height:round(down,var(--stage-h),1px)}.wrap.wrap{padding-top:round(var(--av-top),1px)}.wrap > header + .works.works{margin-top:round(var(--av-gap),1px)}}      /* whole pixels */
+    .wrap{padding-top:var(--av-top)}
+    .wrap > header > .lede{margin-top:var(--sp-2)}
+    .wrap > header + .works{margin-top:var(--av-gap)}
+    @media (min-width:1500px){:root{--av-rest:228px}}
+    /* on a phone the first row of buttons too; no taller than the picture of the figure is on that width */
+    @media (max-width:600px){:root{--av-rest:218px;--stage-h:clamp(240px,min(calc(100svh - var(--av-rest) - var(--av-top) - var(--av-gap)),calc((100vw - 32px) * 1041 / 900)),960px)}}
+    .av{position:relative;flex:1 1 auto;min-width:0;height:var(--stage-h);overflow:hidden;outline:none;cursor:ew-resize;touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+    @media (pointer:coarse){:root{--ct:28px;--btn-sm-h:28px}}
+    .av.on-hand{cursor:grab}
+    .av.is-held.on-hand{cursor:grabbing}
+    .av > img,.av > canvas{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;pointer-events:none}
+    .av > img{object-fit:contain}
+    .win-stage:has(.av.is-key)::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
+    .av:focus-visible{box-shadow:none}
+    .win-stage > .mv-split{padding:0}      /* the bust goes down to the bar under it */
+    /* the fill of a touched button stays inside its slot: the shorthand of :hover in slant.css drops the clip */
+    .av-chips .mv-part{background-clip:padding-box !important}
+  </style>
+  <!-- preload:start (add_preload.py) -->
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*.html"},{"href_matches":"/"}]},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>
+  <!-- preload:end -->
+</head>
+<body>
+<a class="skip" href="#works">Skip to the content</a>
+
+<header class="titlebar">
+  <div class="tbar-brand">
+    <a class="tbar-logo-btn" href="/" aria-label="Home"><img class="tbar-logo" src="/assets/icon.svg" alt="" width="22" height="22"></a>
+    <span class="tbar-name"><b>Federico Salerno</b><span class="tbar-page">Avatar</span></span>
+  </div>
+</header>
+
+<main class="wrap rp">
+  <header>
+    <h1>Avatar</h1>
+    <p class="lede">My 3D avatar, made from a scan of my head.</p>
+  </header>
+
+  <!-- Pictures only, rendered beforehand; the model is never on the site. Images and script: drafts/research/avatar_page/build.py -->
+  <ol class="works" id="works">
+    <li class="work feature" id="avatar">
+      <div class="feature-grid">
+        <div class="feature-media">
+        <div class="win">
+        <div class="win-bar"><div class="win-head"><p class="win-name">Avatar</p></div></div>
+        <div class="win-stage stage">
+        <div class="mv-split">
+        <div class="av" id="av" tabindex="0" role="slider" aria-label="Avatar, full figure. The arrow keys turn it" aria-valuemin="0" aria-valuemax="355" aria-valuenow="0" aria-valuetext="0 degrees">
+          <img id="av-still" src="/assets/creations/avatar/pose/body.avif" alt="" width="900" height="1041" draggable="false" fetchpriority="high">
+        </div>
+        </div>
+        <div class="mv-parts av-chips" role="group" aria-label="Avatar">
+          <span class="parts-t">View</span>
+          <button type="button" class="mv-part" data-do="body" aria-pressed="true">Body</button>
+          <button type="button" class="mv-part" data-do="face" aria-pressed="false">Face</button>
+          <span class="parts-t">Body</span>
+          <button type="button" class="mv-part" data-do="wave" aria-pressed="false">Wave</button>
+          <span class="parts-t">Face</span>
+          <button type="button" class="mv-part" data-do="smile" aria-pressed="false">Smile</button>
+          <button type="button" class="mv-part" data-do="wink" aria-pressed="false">Wink</button>
+          <button type="button" class="mv-part" data-do="yes" aria-pressed="false">Yes</button>
+          <button type="button" class="mv-part" data-do="no" aria-pressed="false">No</button>
+        </div>
+        </div>
+        <div class="win-status">
+          <p class="status-text" id="av-status">Drag a hand to lift the arm, or the body to turn.</p>
+        </div>
+        </div>
+        </div>
+      </div>
+    </li>
+  </ol>
+  <p class="rights">© 2026 Federico Salerno, all rights reserved. A portrait: pictures only, no model download.</p>
+
+  <a class="back" href="/">Back to home</a>
+</main>
+
+<footer class="foot" id="foot">
+  <div class="foot-inner">
+    <ul class="contacts">
+      <li><a href="mailto:federico.salerno@polito.it">federico.salerno@polito.it</a></li>
+      <li><a href="https://scholar.google.com/citations?user=8L0Gc0IAAAAJ" target="_blank" rel="noopener">Scholar</a></li>
+      <li><a href="https://orcid.org/0000-0001-5282-9513" target="_blank" rel="noopener">ORCID</a></li>
+      <li><a href="https://www.linkedin.com/in/f-salerno" target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://github.com/federicosalerno-phd" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="/federico_salerno_cv.pdf" target="_blank" rel="noopener">CV</a></li>
+    </ul>
+    <p class="copy">© 2026 Federico Salerno</p>
+  </div>
+</footer>
+
+<script src="/assets/js/mesh-field.js" defer></script>
+<script>
+/* THE AVATAR IN PICTURES. No model on the page: every pose is a picture rendered beforehand, and the pose
+   is a function of where the pointer is, in the event itself, with no easing and no inertia. A sequence that
+   starts from the picture at rest stores only the pixels that change: its hole is cut once from that picture
+   (the plate) and a frame is the plate with one cell in the hole, so frame 0 is the picture at rest itself.
+   Cells: [sheet, x, y, w, h, left, top]. Made by drafts/research/avatar_page (pack.py, make_page.py). */
+(() => {
+  'use strict';
+  const DATA = {"turn":{"n":3,"f":[[0,0,0,281,873,309,104],[0,283,0,281,873,312,104],[0,566,0,281,874,315,104],[0,849,0,279,874,319,104],[0,1130,0,276,875,324,104],[0,0,877,270,875,330,104],[0,272,877,263,874,336,105],[0,537,877,252,874,344,105],[0,791,877,242,875,351,105],[0,1035,877,229,875,360,105],[0,1266,877,219,875,365,105],[0,0,1754,211,873,368,106],[0,213,1754,201,873,372,106],[0,416,1754,193,873,374,106],[0,611,1754,184,872,375,106],[0,797,1754,175,871,377,107],[0,974,1754,171,870,379,107],[0,1147,1754,166,870,382,107],[0,1315,1754,163,868,385,108],[0,0,2629,166,868,384,108],[0,168,2629,169,867,382,108],[0,339,2629,179,867,379,108],[0,520,2629,188,866,377,109],[0,710,2629,197,866,376,109],[0,909,2629,204,866,375,109],[1,0,0,210,865,374,110],[1,212,0,218,865,371,110],[1,432,0,230,865,363,110],[1,664,0,241,865,356,110],[1,907,0,251,865,348,110],[1,1160,0,258,863,342,111],[1,0,867,264,863,336,111],[1,266,867,267,863,331,111],[1,535,867,271,862,325,111],[1,808,867,274,862,320,111],[1,1084,867,275,862,316,111],[1,0,1732,277,861,312,111],[1,279,1732,275,862,310,111],[1,556,1732,274,862,307,111],[1,832,1732,272,862,304,111],[1,1106,1732,269,863,302,111],[1,0,2597,264,863,301,111],[1,266,2597,258,864,300,110],[1,526,2597,250,865,301,110],[1,778,2597,240,865,303,110],[1,1020,2597,229,865,307,110],[1,1251,2597,222,866,311,109],[1,0,3465,214,866,316,109],[1,216,3465,206,866,321,109],[1,424,3465,199,866,327,109],[1,625,3465,190,866,334,109],[1,817,3465,180,867,342,108],[1,999,3465,170,867,349,108],[1,1171,3465,167,868,350,108],[1,0,4335,163,869,352,107],[2,0,0,165,870,352,107],[2,167,0,170,870,350,107],[2,339,0,174,872,348,106],[2,515,0,182,872,341,106],[2,699,0,192,873,333,106],[2,893,0,199,873,327,106],[2,1094,0,206,874,321,105],[2,0,876,217,874,316,105],[2,219,876,231,875,311,105],[2,452,876,243,875,307,105],[2,697,876,253,875,304,104],[2,952,876,262,875,301,104],[2,1216,876,269,875,300,104],[2,0,1753,274,875,300,104],[2,276,1753,277,874,302,104],[2,555,1753,280,874,304,104],[2,837,1753,281,873,306,104]],"deg":0.596},"armL":{"n":2,"f":[[0,0,0,263,436,327,203],[0,265,0,273,434,327,203],[0,540,0,284,432,327,203],[0,826,0,295,429,327,203],[0,1123,0,307,427,327,203],[0,0,438,318,423,327,203],[0,320,438,328,419,327,203],[0,650,438,339,415,327,203],[0,991,438,350,411,327,203],[0,0,863,360,405,327,203],[0,362,863,370,400,327,203],[0,734,863,380,394,327,203],[0,0,1270,390,388,327,203],[0,392,1270,400,381,327,203],[0,794,1270,410,374,327,203],[0,0,1660,420,367,327,203],[0,422,1660,430,359,327,203],[0,854,1660,439,351,327,203],[0,0,2029,448,343,327,203],[0,450,2029,456,334,327,203],[0,908,2029,465,325,327,203],[0,0,2374,473,322,327,203],[0,475,2374,481,322,327,203],[0,958,2374,488,322,327,203],[0,0,2698,495,322,327,203],[0,497,2698,502,322,327,203],[0,0,3022,508,322,327,203],[0,510,3022,514,322,327,203],[0,0,3346,520,322,327,203],[0,522,3346,526,322,327,203],[0,0,3670,531,322,327,203],[0,533,3670,536,322,327,203],[0,0,3994,540,322,327,203],[0,542,3994,544,322,327,203],[0,0,4318,548,322,327,203],[0,550,4318,551,322,327,203],[0,0,4642,554,322,327,203],[0,556,4642,557,322,327,203],[0,0,4966,559,322,327,203],[1,0,0,561,322,327,203],[1,563,0,563,322,327,203],[1,0,324,564,322,327,203],[1,566,324,564,322,327,203],[1,0,648,564,322,327,203],[1,566,648,564,322,327,203],[1,0,972,563,332,327,193],[1,565,972,562,343,327,182],[1,0,1317,560,355,327,170],[1,562,1317,558,367,327,158],[1,0,1686,556,379,327,146],[1,558,1686,553,390,327,135],[1,0,2078,549,402,327,123],[1,551,2078,545,413,327,112],[1,0,2493,541,424,327,101],[1,543,2493,536,435,327,90],[1,0,2930,532,446,327,79],[1,534,2930,526,457,327,68],[1,0,3389,520,468,327,57],[1,522,3389,514,478,327,47],[1,0,3869,507,489,327,36],[1,509,3869,501,499,327,26]],"h":[326,24],"j":[[[534,285],[560,439],[577,562],[575,625]],[[534,284],[565,438],[586,559],[587,623]],[[534,284],[571,436],[596,556],[599,620]],[[534,283],[576,433],[606,553],[611,617]],[[534,282],[581,431],[616,550],[623,613]],[[534,281],[587,429],[625,546],[635,609]],[[534,280],[592,426],[634,542],[646,605]],[[534,280],[597,423],[644,538],[658,600]],[[534,279],[602,420],[653,533],[669,594]],[[535,278],[607,417],[662,528],[680,589]],[[535,278],[612,413],[671,523],[691,583]],[[535,277],[617,410],[679,517],[702,576]],[[535,276],[621,406],[688,511],[712,570]],[[535,275],[626,402],[696,505],[722,563]],[[535,274],[630,398],[704,498],[732,555]],[[535,274],[634,394],[712,492],[742,547]],[[535,273],[639,390],[719,484],[752,539]],[[535,272],[643,385],[727,477],[761,531]],[[535,271],[647,381],[734,470],[770,522]],[[535,270],[650,376],[741,462],[779,513]],[[535,270],[654,371],[747,454],[787,503]],[[535,269],[657,366],[754,445],[795,494]],[[535,268],[661,361],[760,437],[803,484]],[[535,267],[664,356],[766,428],[810,474]],[[535,267],[667,350],[771,419],[818,463]],[[535,266],[670,345],[776,410],[824,452]],[[535,265],[672,340],[781,401],[831,441]],[[535,264],[674,334],[786,392],[837,430]],[[535,264],[677,328],[790,382],[842,419]],[[534,263],[679,322],[794,372],[847,407]],[[534,262],[681,316],[798,362],[852,395]],[[534,261],[682,311],[801,352],[857,384]],[[534,260],[684,305],[804,342],[861,371]],[[534,260],[685,299],[807,332],[864,359]],[[534,259],[686,293],[809,322],[868,347]],[[534,258],[687,286],[811,311],[870,334]],[[534,257],[688,280],[813,301],[873,322]],[[534,257],[689,274],[814,290],[875,309]],[[533,256],[689,268],[815,280],[876,297]],[[533,255],[689,262],[816,269],[878,284]],[[533,254],[689,256],[816,259],[878,271]],[[533,254],[689,249],[816,248],[879,258]],[[533,253],[688,243],[815,238],[878,246]],[[533,252],[688,237],[814,227],[878,233]],[[532,251],[687,231],[813,216],[877,220]],[[532,251],[686,225],[812,206],[876,207]],[[532,250],[685,219],[810,195],[874,194]],[[532,249],[683,213],[808,185],[871,182]],[[532,248],[682,206],[805,175],[869,169]],[[531,248],[680,201],[802,164],[866,157]],[[531,247],[678,195],[799,154],[862,145]],[[531,246],[676,189],[795,144],[858,132]],[[530,246],[673,183],[792,134],[854,120]],[[530,245],[671,177],[787,125],[849,108]],[[530,244],[668,172],[783,115],[844,97]],[[530,243],[665,166],[778,106],[838,85]],[[529,243],[662,161],[773,96],[832,74]],[[529,242],[659,156],[767,87],[826,63]],[[529,241],[656,150],[762,78],[820,52]],[[528,240],[652,145],[755,70],[812,41]],[[528,240],[648,140],[749,61],[805,30]]],"a":[8.8,10.7,12.9,15.0,17.2,19.2,21.3,23.5,25.6,27.8,29.9,32.0,34.3,36.4,38.6,40.7,42.9,45.1,47.2,49.5,51.6,54.0,56.1,58.4,60.5,62.7,64.8,67.0,69.2,71.5,73.7,75.9,78.1,80.2,82.3,84.6,86.7,89.0,91.0,93.2,95.3,97.5,99.5,101.7,103.9,105.9,108.1,110.1,112.1,114.3,116.3,118.4,120.3,122.3,124.3,126.3,128.3,130.4,132.2,134.2,136.2]},"head":{"n":5,"f":[[0,0,0,590,663,260,69],[0,592,0,590,663,260,69],[0,0,665,590,663,260,69],[0,592,665,590,663,260,69],[0,0,1330,590,664,260,68],[0,592,1330,590,664,260,68],[0,0,1996,590,664,260,68],[0,592,1996,590,664,260,68],[0,0,2662,590,664,260,68],[0,592,2662,590,664,260,68],[0,0,3328,590,664,260,68],[0,592,3328,590,664,260,68],[1,0,0,590,664,260,68],[1,592,0,590,664,260,68],[1,0,666,590,664,260,68],[1,592,666,590,664,260,68],[1,0,1332,590,664,260,68],[1,592,1332,590,664,260,68],[1,0,1998,590,665,260,67],[1,592,1998,590,665,260,67],[1,0,2665,590,665,260,67],[1,592,2665,590,665,260,67],[1,0,3332,590,665,260,67],[1,592,3332,590,665,260,67],[2,0,0,590,665,260,67],[2,592,0,590,665,260,67],[2,0,667,590,665,260,67],[2,592,667,590,665,260,67],[2,0,1334,590,664,260,68],[2,592,1334,590,664,260,68],[2,0,2000,590,665,260,67],[2,592,2000,590,665,260,67],[2,0,2667,590,665,260,67],[2,592,2667,590,665,260,67],[2,0,3334,590,665,260,67],[2,592,3334,590,665,260,67],[2,0,4001,590,665,260,67],[2,592,4001,590,665,260,67],[3,0,0,590,665,260,67],[3,592,0,590,664,260,68],[3,0,667,590,664,260,68],[3,592,667,590,664,260,68],[3,0,1333,590,664,260,68],[3,592,1333,590,664,260,68],[3,0,1999,590,664,260,68],[3,592,1999,590,664,260,68],[3,0,2665,590,664,260,68],[3,592,2665,590,664,260,68],[3,0,3331,590,664,260,68],[3,592,3331,590,664,260,68],[4,0,0,590,664,260,68]],"h":[260,65],"deg":0.2862,"step":1.6,"front":25},"smile":{"n":2,"f":[[0,0,0,560,654,278,67],[0,562,0,560,654,278,67],[0,0,656,560,654,278,67],[0,562,656,560,654,278,67],[0,0,1312,560,654,278,67],[0,562,1312,560,654,278,67],[0,0,1968,560,654,278,67],[0,562,1968,560,654,278,67],[0,0,2624,560,654,278,67],[0,562,2624,560,654,278,67],[0,0,3280,560,654,278,67],[0,562,3280,560,654,278,67],[0,0,3936,560,654,278,67],[1,0,0,560,654,278,67],[1,562,0,560,654,278,67],[1,0,656,560,654,278,67]],"h":[278,65]},"armR":{"n":4,"f":[[0,0,0,261,438,309,201],[0,263,0,271,436,299,201],[0,536,0,281,434,289,201],[0,819,0,292,432,278,201],[0,1113,0,304,429,266,201],[0,0,440,315,425,255,201],[0,317,440,325,421,245,201],[0,644,440,336,417,234,201],[0,982,440,347,413,223,201],[0,0,867,357,408,213,201],[0,359,867,367,402,203,201],[0,728,867,377,396,193,201],[1,0,0,387,390,183,201],[1,389,0,397,383,173,201],[1,788,0,407,376,163,201],[1,0,392,417,369,153,201],[1,419,392,427,361,143,201],[1,848,392,436,353,134,201],[1,0,763,445,345,125,201],[1,447,763,454,336,116,201],[1,903,763,462,327,108,201],[1,0,1110,470,324,100,201],[1,472,1110,478,324,92,201],[1,952,1110,485,324,85,201],[2,0,0,492,324,78,201],[2,494,0,499,324,71,201],[2,995,0,505,324,65,201],[2,0,326,511,324,59,201],[2,513,326,517,324,53,201],[2,0,652,523,324,47,201],[2,525,652,528,324,42,201],[2,0,978,533,324,37,201],[2,535,978,537,324,33,201],[2,0,1304,541,324,29,201],[2,543,1304,545,324,25,201],[2,0,1630,548,324,22,201],[2,550,1630,552,324,18,201],[2,0,1956,554,324,16,201],[2,556,1956,557,324,13,201],[2,0,2282,559,324,11,201],[2,561,2282,560,324,10,201],[2,0,2608,561,324,9,201],[2,563,2608,561,324,9,201],[2,0,2934,562,324,8,201],[2,564,2934,561,324,9,201],[2,0,3260,560,333,10,192],[2,562,3260,559,343,11,182],[2,0,3605,558,355,12,170],[2,560,3605,555,367,15,158],[2,0,3974,553,379,17,146],[2,555,3974,550,390,20,135],[2,0,4366,547,402,23,123],[2,549,4366,543,413,27,112],[2,0,4781,538,424,32,101],[2,540,4781,534,435,36,90],[2,0,5218,529,446,41,79],[2,531,5218,523,457,47,68],[2,0,5677,517,468,53,57],[2,519,5677,511,478,59,47],[2,0,6157,505,489,65,36],[3,0,0,498,499,72,26]],"h":[6,24],"j":[[[366,285],[340,439],[323,562],[325,625]],[[366,284],[335,438],[314,559],[313,623]],[[366,284],[329,436],[304,556],[301,620]],[[366,283],[324,433],[294,553],[289,617]],[[366,282],[319,431],[284,550],[277,613]],[[366,281],[313,429],[275,546],[265,609]],[[366,280],[308,426],[266,542],[254,605]],[[366,280],[303,423],[256,538],[242,600]],[[366,279],[298,420],[247,533],[231,595]],[[365,278],[293,417],[238,528],[220,589]],[[365,278],[288,413],[229,523],[209,583]],[[365,277],[283,410],[221,517],[198,577]],[[365,276],[279,406],[212,511],[188,570]],[[365,275],[274,402],[204,505],[177,563]],[[365,274],[270,398],[196,498],[167,555]],[[365,274],[266,394],[188,492],[158,548]],[[365,273],[261,390],[181,484],[148,539]],[[365,272],[257,385],[173,477],[139,531]],[[365,271],[253,381],[166,470],[130,522]],[[365,270],[250,376],[159,462],[121,513]],[[365,270],[246,371],[153,454],[113,503]],[[365,269],[243,366],[146,445],[105,494]],[[365,268],[239,361],[140,437],[97,484]],[[365,267],[236,356],[134,428],[89,474]],[[365,267],[233,350],[129,419],[82,463]],[[365,266],[230,345],[124,410],[76,452]],[[365,265],[228,340],[119,401],[69,441]],[[365,264],[226,334],[114,392],[63,430]],[[365,264],[223,328],[110,382],[58,419]],[[366,263],[221,322],[106,372],[52,407]],[[366,262],[219,316],[102,362],[48,395]],[[366,261],[218,311],[99,352],[43,384]],[[366,260],[216,305],[96,342],[39,371]],[[366,260],[215,299],[93,332],[35,359]],[[366,259],[214,293],[91,322],[32,347]],[[366,258],[213,286],[89,311],[29,334]],[[366,257],[212,280],[87,301],[27,322]],[[366,257],[211,274],[86,290],[25,309]],[[367,256],[211,268],[85,280],[23,297]],[[367,255],[211,262],[84,269],[22,284]],[[367,254],[211,256],[84,259],[22,271]],[[367,254],[211,249],[84,248],[21,258]],[[367,253],[212,243],[85,238],[21,246]],[[367,252],[212,237],[86,227],[22,233]],[[368,251],[213,231],[87,216],[23,220]],[[368,251],[214,225],[88,206],[24,207]],[[368,250],[215,219],[90,195],[26,194]],[[368,249],[217,213],[92,185],[28,182]],[[368,248],[218,206],[95,175],[31,169]],[[369,248],[220,201],[98,164],[34,157]],[[369,247],[222,195],[101,154],[38,145]],[[369,246],[224,189],[105,144],[42,132]],[[370,246],[227,183],[108,134],[46,120]],[[370,245],[229,177],[113,125],[51,108]],[[370,244],[232,172],[117,115],[56,97]],[[370,243],[235,166],[122,106],[62,85]],[[371,243],[238,161],[127,96],[67,74]],[[371,242],[241,156],[133,87],[74,63]],[[371,241],[244,150],[138,78],[80,52]],[[372,240],[248,145],[145,70],[87,41]],[[372,240],[252,140],[151,61],[95,30]]],"a":[8.8,10.7,12.9,15.0,17.2,19.2,21.3,23.5,25.6,27.8,29.9,32.0,34.3,36.4,38.6,40.7,42.9,45.1,47.2,49.5,51.6,54.0,56.1,58.4,60.5,62.7,64.8,67.0,69.2,71.5,73.7,75.9,78.1,80.2,82.3,84.6,86.7,89.0,91.0,93.2,95.3,97.5,99.5,101.7,103.9,105.9,108.1,110.1,112.1,114.3,116.3,118.4,120.3,122.3,124.3,126.3,128.3,130.4,132.2,134.2,136.2]},"wave":{"n":4,"f":[[0,0,0,253,435,309,204],[0,255,0,253,435,309,204],[0,510,0,253,435,309,204],[0,765,0,253,435,309,204],[0,1020,0,253,435,309,204],[0,0,437,253,435,309,204],[0,255,437,254,434,308,204],[0,511,437,254,433,308,204],[0,767,437,255,430,307,204],[0,1024,437,256,423,306,204],[0,0,874,258,411,304,204],[0,260,874,263,392,299,204],[1,0,0,271,366,291,204],[1,273,0,281,334,281,204],[1,556,0,292,320,270,204],[1,850,0,304,320,258,204],[1,1156,0,317,320,245,204],[1,0,368,328,320,234,204],[1,330,368,337,320,225,204],[1,669,368,344,320,218,204],[1,1015,368,349,320,213,204],[1,0,690,351,320,211,204],[1,353,690,352,322,210,202],[1,707,690,353,335,209,189],[2,0,0,354,344,208,180],[2,356,0,355,350,207,174],[2,713,0,361,352,201,172],[2,1076,0,371,352,191,172],[2,0,354,380,351,182,173],[2,382,354,385,350,177,174],[2,769,354,381,351,181,173],[2,0,707,370,353,192,171],[2,372,707,353,355,209,169],[2,727,707,334,355,228,169],[2,1063,707,327,355,235,169],[2,0,1064,325,353,237,171],[2,327,1064,326,352,236,172],[2,655,1064,329,352,233,172],[2,986,1064,334,353,228,171],[2,0,1419,341,354,221,170],[2,343,1419,361,354,201,170],[2,706,1419,379,351,183,173],[2,1087,1419,391,349,171,175],[2,0,1775,397,347,165,177],[2,399,1775,395,347,167,177],[2,796,1775,386,349,176,175],[2,0,2126,372,352,190,172],[2,374,2126,354,355,208,169],[2,730,2126,334,355,228,169],[2,1066,2126,327,355,235,169],[2,0,2483,325,353,237,171],[2,327,2483,326,352,236,172],[2,655,2483,329,352,233,172],[2,986,2483,334,353,228,171],[2,0,2838,341,354,221,170],[2,343,2838,361,354,201,170],[2,706,2838,379,351,183,173],[2,1087,2838,391,349,171,175],[2,0,3194,397,347,165,177],[2,399,3194,395,347,167,177],[3,0,0,386,349,176,175],[3,388,0,372,352,190,172],[3,762,0,354,355,208,169],[3,1118,0,334,355,228,169],[3,0,357,327,355,235,169],[3,329,357,325,353,237,171],[3,656,357,326,352,236,172],[3,984,357,331,352,231,172],[3,0,714,336,353,226,171],[3,338,714,343,354,219,170],[3,683,714,353,354,209,170],[3,1038,714,357,354,205,170],[3,0,1070,357,354,205,170],[3,359,1070,355,354,207,170],[3,716,1070,354,353,208,171],[3,1072,1070,353,348,209,176],[3,0,1426,354,341,208,183],[3,356,1426,353,330,209,194],[3,711,1426,352,320,210,204],[3,1065,1426,350,320,212,204],[3,0,1769,345,320,217,204],[3,347,1769,338,320,224,204],[3,687,1769,329,320,233,204],[3,1018,1769,317,320,245,204],[3,0,2091,303,320,259,204],[3,305,2091,290,320,272,204],[3,597,2091,278,343,284,204],[3,877,2091,268,376,294,204],[3,1147,2091,260,402,302,204],[3,0,2495,257,418,305,204],[3,259,2495,255,428,307,204],[3,516,2495,254,432,308,204],[3,772,2495,254,434,308,204],[3,1028,2495,253,435,309,204],[3,0,2932,253,435,309,204],[3,255,2932,253,435,309,204],[3,510,2932,253,435,309,204]],"h":[163,167]},"wink":{"n":2,"f":[[0,0,0,576,650,270,67],[0,578,0,576,650,270,67],[0,0,652,576,649,270,68],[0,578,652,576,649,270,68],[0,0,1303,576,649,270,68],[0,578,1303,576,649,270,68],[0,0,1954,576,649,270,68],[0,578,1954,576,649,270,68],[0,0,2605,576,649,270,68],[0,578,2605,576,648,270,69],[0,0,3256,576,648,270,69],[0,578,3256,576,648,270,69],[0,0,3906,576,648,270,69],[1,0,0,576,647,270,70],[1,578,0,576,648,270,69],[1,0,650,576,647,270,70]],"h":[270,65]},"body":[900,1041],"face":[1120,800],"yes":{"n":2,"f":[[0,0,0,556,661,282,67],[0,558,0,556,661,282,67],[0,0,663,556,660,282,68],[0,558,663,556,660,282,68],[0,0,1325,556,660,282,68],[0,558,1325,556,660,282,68],[0,0,1987,556,660,282,68],[0,558,1987,556,659,282,69],[0,0,2649,556,658,282,70],[0,558,2649,556,658,282,70],[0,0,3309,556,657,282,71],[0,558,3309,556,657,282,71],[0,0,3968,556,656,282,72],[1,0,0,556,656,282,72],[1,558,0,556,655,282,73],[1,0,658,556,654,282,74],[1,558,658,556,653,282,75],[1,0,1314,556,652,282,76],[1,558,1314,556,651,282,77]],"h":[282,65]},"no":{"n":2,"f":[[0,0,0,578,662,268,67],[0,580,0,578,662,268,67],[0,0,664,578,662,268,67],[0,580,664,578,662,268,67],[0,0,1328,578,661,268,68],[0,580,1328,578,661,268,68],[0,0,1991,578,661,268,68],[0,580,1991,578,661,268,68],[0,0,2654,578,661,268,68],[0,580,2654,578,662,268,67],[0,0,3318,578,662,268,67],[0,580,3318,578,662,268,67],[0,0,3982,578,662,268,67],[0,580,3982,578,662,268,67],[0,0,4646,578,662,268,67],[1,0,0,578,662,268,67],[1,580,0,578,662,268,67],[1,0,664,578,662,268,67],[1,580,664,578,662,268,67],[1,0,1328,578,661,268,68],[1,580,1328,578,662,268,67],[1,0,1992,578,662,268,67],[1,580,1992,578,661,268,68],[1,0,2656,578,662,268,67],[1,580,2656,578,662,268,67],[1,0,3320,578,661,268,68],[1,580,3320,578,661,268,68],[1,0,3983,578,662,268,67],[1,580,3983,578,662,268,67],[1,0,4647,578,662,268,67]],"h":[268,65]},"up":20};
+  const el = document.getElementById('av'), still = document.getElementById('av-still'), status = document.getElementById('av-status');
+  if (!el || !window.ResizeObserver || !window.PointerEvent || !window.createImageBitmap) return;
+  const DIR = '/assets/creations/avatar/pose/', calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const VIEWS = {
+    body: { w: DATA.body[0], h: DATA.body[1], seqs: ['armR', 'armL', 'turn', 'wave'], line: 'Drag a hand to lift the arm, or the body to turn.', side: 'Drag the body to turn.' },
+    face: { w: DATA.face[0], h: DATA.face[1], seqs: ['head', 'smile', 'wink', 'yes', 'no'], line: 'Drag the head to turn it.' }
+  };
+  /* rise, hold, fall in ms */
+  const PLAY = { smile: [380, 800, 480], wink: [150, 170, 240] }, MOVES = ['wave', 'smile', 'wink', 'yes', 'no'];
+  /* the head goes from one angle to the next: [ms, degrees]. Two nods, two shakes */
+  const HEAD = { yes: [[0, 0], [260, 13.5], [500, 3], [750, 12], [1130, 0]], no: [[0, 0], [230, 16.5], [530, -16.5], [820, 15], [1080, -12], [1400, 0]] };
+  /* the frame of an angle. No: 0 at rest, 1-3 and 27-29 the first degrees to either side, where the expression comes and
+     goes, 4-26 the whole swing with it */
+  const frameOf = (seq, a, edge) => { if (seq === 'yes') return Math.round(a / .75); const n = Math.round(a / 1.5); return !edge || Math.abs(n) > 3 ? 15 + n : n > 0 ? n : n ? 26 - n : 0; };
+  const FRONT = DATA.head.front, STEP = DATA.head.step, NT = 72;
+  const cv = document.createElement('canvas'), ctx = cv.getContext('2d'), pic = document.createElement('canvas'), pc = pic.getContext('2d');
+  cv.setAttribute('aria-hidden', 'true');
+  const chips = {};
+  document.querySelectorAll('.av-chips [data-do]').forEach(b => { chips[b.dataset.do] = b; });
+
+  let view = 'body', shown = '', k = 1, ox = 0, oy = 0;
+  let az = 0, yaw = 0;                       /* degrees */
+  let arm = null, lift = 0;                  /* the arm that is up, and its frame */
+  let move = null;                           /* {seq, i}: a move of a button on show */
+  let hold = null, run = 0, task = null;     /* the pointer; the frame request and what it plays */
+  /* the body stands in the middle of its picture; its pieces were cut on another one, DATA.up pixels lower */
+  VIEWS.body.seqs.forEach(n => { const d = DATA[n]; d.f.forEach(f => { f[6] -= DATA.up; }); if (d.h) d.h[1] -= DATA.up; if (d.j) d.j.forEach(j => j.forEach(p => { p[1] -= DATA.up; })); });
+  const mod = (a, n) => ((a % n) + n) % n, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ease = u => u * u * (3 - 2 * u);
+
+  /* ---------------------------------------------------------------- pictures */
+  const rest = {}, seqs = {};
+  const bitmap = async src => { const i = new Image(); i.decoding = 'async'; i.src = src; await i.decode(); return createImageBitmap(i); };
+  const getRest = v => rest[v] || (rest[v] = { p: bitmap(DIR + v + '.avif').then(b => { rest[v].b = b; draw(true); return b; }) });
+  function need(name) {
+    if (seqs[name]) return seqs[name].p;
+    const d = DATA[name], v = VIEWS.body.seqs.includes(name) ? 'body' : 'face', s = seqs[name] = { sheets: [], ok: false };
+    s.p = (async () => {
+      const all = Array.from({ length: d.n }, (_, i) => bitmap(DIR + name + '-' + i + '.avif').then(b => { s.sheets[i] = b; if (!d.h) draw(); }));
+      if (d.h) {
+        const [r, h] = await Promise.all([getRest(v).p || rest[v].b, bitmap(DIR + name + '-hole.webp')]);
+        const c = document.createElement('canvas'); c.width = VIEWS[v].w; c.height = VIEWS[v].h;
+        const x = c.getContext('2d'); x.drawImage(r, 0, 0); x.globalCompositeOperation = 'destination-out'; x.drawImage(h, d.h[0], d.h[1]); s.plate = c;
+      }
+      await Promise.all(all); s.ok = true; draw();
+    })();
+    return s.p;
+  }
+  function drop(v) {                         /* on a phone the pictures of the other view are let go */
+    VIEWS[v].seqs.forEach(n => { const s = seqs[n]; if (s && s.ok) { s.sheets.forEach(b => b.close()); delete seqs[n]; } });
+  }
+
+  /* what is on show: a sequence and a frame, or the picture at rest */
+  function now() {
+    if (view === 'face') return move ? [move.seq, move.i] : yawFrame() === FRONT ? null : ['head', yawFrame()];
+    const t = turnFrame();
+    return move ? [move.seq, move.i] : t ? ['turn', t] : arm && lift ? [arm, lift] : null;
+  }
+  const yawFrame = () => clamp(FRONT + Math.round(yaw / STEP), 0, 2 * FRONT);
+  const turnFrame = () => mod(Math.round(az * NT / 360), NT);
+  function draw(again) {
+    let n = now(); if (n && n[1] === 0 && n[0] !== 'turn' && n[0] !== 'head') n = null;
+    const key = view + (n ? n.join() : ''); if (key === shown && !again) return;
+    const V = VIEWS[view], r = rest[view] && rest[view].b; if (!r || !cv.width) return;
+    if (pic.width !== V.w || pic.height !== V.h) { pic.width = V.w; pic.height = V.h; } else pc.clearRect(0, 0, V.w, V.h);
+    if (n) {
+      const s = seqs[n[0]], d = DATA[n[0]], f = d.f[n[1]];
+      if (!s || !s.sheets[f[0]] || (d.h && !s.plate)) { need(n[0]); return; }
+      if (s.plate) pc.drawImage(s.plate, 0, 0);
+      pc.drawImage(s.sheets[f[0]], f[1], f[2], f[3], f[4], f[5], f[6], f[3], f[4]);
+    } else pc.drawImage(r, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(pic, ox, oy, V.w * k, V.h * k);
+    shown = key;
+    if (!cv.parentNode) { el.appendChild(cv); still.style.visibility = 'hidden'; }
+    say();
+  }
+  function fit() {
+    const q = window.devicePixelRatio || 1, W = Math.round(el.clientWidth * q), H = Math.round(el.clientHeight * q), V = VIEWS[view]; if (!W || !H) return;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; ctx.imageSmoothingQuality = 'high'; }
+    /* the whole figure, or the bust as tall as the stage */
+    k = view === 'body' ? Math.min(W / V.w, H / V.h) : H / V.h; ox = (W - V.w * k) / 2; oy = (H - V.h * k) / 2; draw(true);
+  }
+  function say() {
+    const line = view === 'body' && turnFrame() ? VIEWS.body.side : VIEWS[view].line; if (status.textContent !== line) status.textContent = line;
+    const d = view === 'body' ? mod(turnFrame() * 360 / NT, 360) : yawFrame() * STEP - FRONT * STEP, t = view === 'body' ? d + ' degrees' : Math.abs(d) < .1 ? 'front' : Math.round(Math.abs(d)) + ' degrees to the ' + (d > 0 ? 'right' : 'left') + ' of the picture';
+    if (el.getAttribute('aria-valuetext') === t) return;
+    el.setAttribute('aria-valuemin', view === 'body' ? 0 : -40); el.setAttribute('aria-valuemax', view === 'body' ? 355 : 40);
+    el.setAttribute('aria-valuenow', Math.round(d)); el.setAttribute('aria-valuetext', t);
+  }
+
+  /* ---------------------------------------------------------------- short plays: one at a time, each a function of time */
+  function play(ms, f, done) {
+    cancelAnimationFrame(run); task = f; const t0 = performance.now();
+    const go = t => {
+      const u = ms ? clamp((t - t0) / ms, 0, 1) : 1; f(u); draw();
+      if (u < 1) run = requestAnimationFrame(go); else { task = null; if (done) done(); }
+    };
+    if (ms) run = requestAnimationFrame(go); else go(t0);
+  }
+  const lit = name => MOVES.forEach(n => chips[n].setAttribute('aria-pressed', String(n === name)));
+  /* back to the picture at rest from wherever the figure is, then what comes next. true if it was already there */
+  function home(then, keepTurn) {
+    cancelAnimationFrame(run); task = null; lit('');
+    if (move) {
+      const m = move, a = m.i, b = m.seq === 'wave' && a > 48 ? 96 : 0, n = m.seq === 'wave' ? 48 : 15;
+      if (HEAD[m.seq]) { const g = m.a || 0; return play(clamp(16 * Math.abs(g), 60, 250), u => { m.i = frameOf(m.seq, g * (1 - ease(u)), true); }, () => { move = null; draw(); then(); }); }
+      return play(clamp(250 * Math.abs(b - a) / n, 60, 250), u => { m.i = Math.round(a + (b - a) * ease(u)); }, () => { move = null; draw(); then(); });
+    }
+    if (arm && lift) { const a = lift, n = DATA[arm].f.length - 1; return play(clamp(250 * a / n, 60, 250), u => { lift = Math.round(a * (1 - ease(u))); }, () => { arm = null; lift = 0; draw(); then(); }); }
+    arm = null; lift = 0;
+    if (!keepTurn && view === 'body' && turnFrame()) { const a = mod(az + 180, 360) - 180; return play(clamp(300 * Math.abs(a) / 90, 80, 300), u => { az = a * (1 - ease(u)); }, () => { az = 0; draw(); then(); }); }
+    if (!keepTurn && view === 'face' && yawFrame() !== FRONT) { const a = yaw; return play(clamp(300 * Math.abs(a) / 40, 80, 300), u => { yaw = a * (1 - ease(u)); }, () => { yaw = 0; draw(); then(); }); }
+    then();
+  }
+  function act(name) {
+    const v = name === 'wave' ? 'body' : 'face'; if (view !== v) show(v);
+    hold = null;
+    home(() => need(name).then(() => {
+      if (hold || task || move || view !== v) return;
+      lit(name); const m = move = { seq: name, i: 0 }, end = () => { move = null; lit(''); draw(); };
+      if (calm.matches) { m.i = { wave: 45, yes: 18, no: 26 }[name] || 15; draw(); return play(1600, () => {}, end); }
+      if (name === 'wave') return play(3200, u => { m.i = Math.min(96, Math.floor(u * 96)); }, end);
+      if (HEAD[name]) {
+        const K = HEAD[name], T = K[K.length - 1][0];
+        return play(T, u => {
+          const t = u * T; let n = 1; while (n < K.length - 1 && t > K[n][0]) n++;
+          const [t0, a0] = K[n - 1], [t1, a1] = K[n]; m.a = a0 + (a1 - a0) * ease(clamp((t - t0) / (t1 - t0), 0, 1)); m.i = frameOf(name, m.a, n === 1 || n === K.length - 1);
+        }, end);
+      }
+      const [a, b, c] = PLAY[name];
+      play(a + b + c, u => { const t = u * (a + b + c); m.i = Math.round(15 * (t < a ? ease(t / a) : t < a + b ? 1 : 1 - ease((t - a - b) / c))); }, end);
+    }));
+  }
+
+  /* ---------------------------------------------------------------- the pointer */
+  function at(e) { const r = el.getBoundingClientRect(), q = cv.width / r.width; return [((e.clientX - r.left) * q - ox) / k, ((e.clientY - r.top) * q - oy) / k, q / k]; }   /* on the picture, in its pixels */
+  /* the forearm and the hand, where the bones are in the frame on show */
+  function reach(e, touch) {
+    if (view !== 'body' || turnFrame() || move) return null;
+    const [x, y, q] = at(e), near = [touch ? 20 : 12, touch ? 30 : 24]; let best = null, bd = 1;     /* the forearm, the hand: pixels of the screen about the bone */
+    for (const s of ['armR', 'armL']) {
+      const j = DATA[s].j[arm === s ? lift : 0], P = [j[1], j[2], j[3]];
+      for (let i = 0; i < 2; i++) {
+        const [ax, ay] = P[i], [bx, by] = P[i + 1], dx = bx - ax, dy = by - ay, t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0, 1.25), d = Math.hypot(x - ax - t * dx, y - ay - t * dy) / (near[i] * q);
+        if (d < bd) { bd = d; best = s; }
+      }
+    }
+    return best;
+  }
+  /* angle of a point about the shoulder: 0 down, 90 out */
+  function angle(s, x, y) { const [sx, sy] = DATA[s].j[0][0], o = s === 'armL' ? 1 : -1, a = Math.atan2((x - sx) * o, y - sy) * 180 / Math.PI; return a < -120 ? a + 360 : a; }
+  function put(h) {                          /* the pose for where the pointer is */
+    if (h.kind === 'arm') {
+      const a = angle(h.arm, h.p[0], h.p[1]) + h.off, A = DATA[h.arm].a; let i = 0; while (i < A.length - 1 && Math.abs(A[i + 1] - a) <= Math.abs(A[i] - a)) i++;
+      arm = h.arm; lift = Math.round(i * h.u);
+    } else if (view === 'body') {
+      az = h.az + h.d * DATA.turn.deg * h.u; const m = mod(az + 180, 360) - 180; if (Math.abs(m) < 8) az -= m;      /* a light catch at the front */
+    } else yaw = clamp(h.az + h.d * DATA.head.deg * h.u, -40, 40);
+    draw();
+  }
+  function grab(e) {
+    const touch = e.pointerType !== 'mouse', s = reach(e, touch), p = at(e);
+    const h = hold = { id: e.pointerId, kind: s ? 'arm' : 'turn', arm: s, p, x: p[0], d: 0, u: 0, off: 0, az: 0 };
+    const own = s && arm === s && !task;                                 /* the arm that is already up */
+    const go = () => {
+      if (hold !== h) return;
+      h.az = view === 'body' ? az : yaw;
+      if (h.far === undefined && s) h.off = DATA[s].a[lift] - angle(s, p[0], p[1]);
+      const late = !own && (s ? Math.abs(h.p[0] - p[0]) + Math.abs(h.p[1] - p[1]) > 12 : Math.abs(h.d) > 12);
+      if (late) play(120, u => { h.u = ease(u); put(h); }, () => { h.u = 1; }); else { h.u = 1; put(h); }
+    };
+    need(s || (view === 'body' ? 'turn' : 'head'));
+    if (own) go(); else if (move || (view === 'body' && arm && lift)) home(go, true); else { cancelAnimationFrame(run); task = null; if (view === 'body') { arm = null; lift = 0; } go(); }
+    el.classList.add('is-held');
+  }
+  el.addEventListener('pointerdown', e => {
+    if (hold || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    el.setPointerCapture(e.pointerId); grab(e); cursor(e);
+  });
+  /* a finger on a hand moves the arm; anywhere else a vertical stroke is the page's */
+  el.addEventListener('touchstart', e => { if (e.touches.length === 1 && hold && hold.kind === 'arm') e.preventDefault(); }, { passive: false });
+  el.addEventListener('pointermove', e => {
+    if (!hold) return e.pointerType === 'mouse' ? cursor(e) : undefined;
+    if (e.pointerId !== hold.id) return;
+    hold.p = at(e); hold.d = hold.p[0] - hold.x; if (hold.u === 1) put(hold);
+  });
+  function free(e) {
+    if (!hold || e.pointerId !== hold.id) return;
+    const h = hold; hold = null; el.classList.remove('is-held');
+    if (h.kind === 'turn' && view === 'body') az = turnFrame() * 360 / NT;
+    if (h.kind === 'arm' && !lift) arm = null;
+    if (e.pointerType === 'mouse') cursor(e);
+  }
+  el.addEventListener('pointerup', free); el.addEventListener('pointercancel', free);
+  function cursor(e) { el.classList.toggle('on-hand', !!(hold ? hold.kind === 'arm' : reach(e, false)) || view === 'face'); }
+  /* the ring comes with the keyboard and goes with the pointer; a focus given by a script or a click has none */
+  let keys = false;
+  addEventListener('keydown', e => { keys = true; if (document.activeElement === el && !e.altKey && !e.ctrlKey && !e.metaKey) el.classList.add('is-key'); }, true);
+  addEventListener('pointerdown', () => { keys = false; el.classList.remove('is-key'); }, true);
+  el.addEventListener('focus', () => el.classList.toggle('is-key', keys)); el.addEventListener('blur', () => el.classList.remove('is-key'));
+  el.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d && e.key !== 'Home') return;
+    e.preventDefault(); if (hold) return;
+    if (!d) return home(() => {});
+    const go = () => { if (view === 'body') { need('turn'); az = (turnFrame() + d) * 360 / NT; } else { need('head'); yaw = clamp((yawFrame() - FRONT + 2 * d) * STEP, -40, 40); } draw(); };
+    if (move || (arm && lift)) home(go, true); else { cancelAnimationFrame(run); task = null; go(); }
+  });
+
+  /* ---------------------------------------------------------------- the column */
+  const small = () => matchMedia('(max-width:600px)').matches;
+  function show(v) {
+    if (v === view) return;
+    cancelAnimationFrame(run); task = null; hold = null; move = arm = null; lift = 0; az = yaw = 0; lit('');
+    const old = view; view = v; if (small()) drop(old);
+    chips.body.setAttribute('aria-pressed', String(v === 'body')); chips.face.setAttribute('aria-pressed', String(v === 'face'));
+    el.classList.toggle('on-hand', v === 'face');
+    el.setAttribute('aria-label', v === 'body' ? 'Avatar, full figure. The arrow keys turn it' : 'Avatar, head. The arrow keys turn it');
+    getRest(v); fit(); idle();
+  }
+  chips.body.addEventListener('click', () => show('body')); chips.face.addEventListener('click', () => show('face'));
+  MOVES.forEach(n => chips[n].addEventListener('click', () => act(n)));
+
+  /* the sequences: at their first use, or one by one once the page has been quiet for a second */
+  let quiet = 0;
+  function idle() {
+    clearTimeout(quiet);
+    quiet = setTimeout(async () => {
+      if (navigator.connection && navigator.connection.saveData) return;
+      const o = view === 'body' ? 'face' : 'body', v = view, list = VIEWS[view].seqs.concat(small() ? [] : VIEWS[o].seqs);
+      if (!small()) getRest(o);
+      for (const n of list) { if (view !== v) return; await need(n); }
+    }, 1000);
+  }
+  new ResizeObserver(fit).observe(el);
+  getRest('body');
+  if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
+})();
+</script>
+</body>
+</html>
