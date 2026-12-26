@@ -63,179 +63,178 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/css/slant.css">
   <style>
-    /* The home only. Three levels and nothing else: where to go (the menu), who he is (the
-       identity), what he has made (one row of works). One grid: name, role, text, the two
-       pills, the label of the works and the first card stand on the left edge of the column;
-       menu, medallion and the two arrows on its right edge.
-       The tokens, the band, .row, .card, .ct, the window and the foot are /assets/css/slant.css */
+    /* The home only. Three levels: where to go (the menu), who he is (the identity), what he has
+       made (one row of works). One grid, one pill, four vertical jumps.
+       The tokens, the band, .card, .ct, the window and the foot are /assets/css/slant.css */
     :root{
-      --col:clamp(720px,62.5vw + 240px,1840px);       /* the column: 1040 at 1280, 1440 at 1920, 1840 at 2560 */
-      --step:clamp(24px,16.7vh - 88px,136px);         /* the one vertical step: menu, identity, works, foot. 32 on a screen 720 tall, 96 on 1080 */
-      --name:clamp(34px,16px + 2.5vw,80px);           /* the name: 48 at 1280, 64 at 1920, 80 at 2560 */
-      --text:clamp(16px,13px + .39vw,24px);           /* the two sentences: 18 at 1280 */
-      --text-w:34em;                                  /* their longest line */
-      --face:clamp(160px,130px + 7.8125vw,330px);     /* the medallion: 230 at 1280, 280 at 1920, 330 at 2560 */
-      --face-gap:var(--slot);                         /* the least air between text and medallion */
-      --menu-h:clamp(var(--ctl-h),21px + .78vw,38px); /* a menu pill: --ctl-h at 1280, then it grows as the rows do */
-      --menu-pad:clamp(16px,8px + .625vw,22px);
-      --n:5;                                          /* cards in view, always whole */
-      --card-gap:var(--sp-3);
-      --card-pad:var(--sp-3);                         /* the air left and right of the text of a card */
-      --card-air:6px;                                 /* room for the growth of a card under the pointer, inside the row */
-      --pic:clamp(112px,31vh - 74px - max(0px,3.5vw - 45px),280px);  /* the tallest a picture gets, so a low screen still shows whole cards */
-      --arrow:clamp(24px,16px + .625vw,29px);         /* the two arrows, square */
+      /* the grid: --cols tracks of --track, --gap apart. A pill is a track, a card is a track */
+      --cols:6;
+      --gap:var(--sp-3);
+      --track-raw:clamp(150px,70px + 6.25vw,190px);     /* 150 at 1280, 190 from 1920 on */
+      --track:var(--track-raw);
+      --col:calc(var(--cols) * var(--track) + (var(--cols) - 1) * var(--gap));  /* 960 at 1280, 1200 at 1920 */
+
+      /* the one pill, for the menu and the two actions; the two arrows are as tall */
+      --pill-h:clamp(24px,16px + .625vw,30px);          /* 24 at 1280, 28 at 1920 */
+      --pill-dot:var(--dot);
+      --pill-air:0px;                                   /* what a finger gets over and under it */
+
+      --name:clamp(30px,20px + 1.5625vw,52px);          /* the name: 40 at 1280, 50 at 1920 */
+
+      /* the four vertical jumps, from ink to ink: a text is trimmed to its capitals and its baseline */
+      --v-s:var(--sp-4);                                /* small, inside a block: name to role */
+      --v-m:calc(var(--sp-2) + var(--sp-4));            /* medium, 24: role, sentences, actions; label to cards */
+      --v-l:calc(2 * var(--sp-4));                      /* large, 32: band to menu, before what is left of a tall screen */
+      --v-xl:clamp(32px,20vh - 84px,96px);              /* section: menu to identity, identity to works. 40 on a screen 620 tall, 96 on 960 */
+
       /* the photo enlarged: the short side of the screen less the veil's padding, the stage's
          and the title bar, so its window fits either way round; 560 at most */
       --portrait:min(calc(100vmin - 2 * var(--sp-4) - 2 * var(--slot) - var(--win-h)),560px);
     }
-    /* the step on the 8 px grid, where round() is known */
+    /* four tracks on a tablet, two on a phone. A track is never wider than 190 on a tablet */
+    @media (max-width:1099px){:root{--cols:4;--track-raw:min((100vw - 2 * var(--gutter) - 3 * var(--gap)) / 4,190px)}}
+    @media (max-width:599px){:root{--cols:2;--track-raw:calc((100vw - 2 * var(--sp-4) - var(--sp-3)) / 2);--v-xl:40px}}
+    @media (max-width:599px),(pointer:coarse){:root{--pill-h:28px;--pill-air:6px;--btn-sm-h:28px}}
+    /* whole pixels, so every pill and every card is the same to the pixel */
     @supports (width:round(1px,1px)){
-      :root{--step:clamp(24px,round(nearest,16.7vh - 88px,8px),136px)}
-    }
-
-    .menu,
-    .wrap{
-      width:100%;
-      max-width:calc(var(--col) + 2 * var(--gutter));
-      margin:0 auto;
-      padding:0 var(--gutter);
-    }
-    /* the column gives up at most --n - 1 px, so a card is a whole number of pixels and the row,
-       which can only stop on whole pixels, stops exactly on the edges */
-    @supports (width:round(1px,1px)){
-      .menu,
-      .wrap{
-        --gaps:calc((var(--n) - 1) * var(--card-gap));
-        width:calc(round(down,min(100% - 2 * var(--gutter),var(--col)) - var(--gaps),var(--n) * 1px) + var(--gaps));
-        max-width:none;
-        padding-left:0;
-        padding-right:0;
+      :root{
+        --track:round(down,var(--track-raw),1px);
+        --pill-h:round(nearest,clamp(24px,16px + .625vw,30px),2px);
+        --v-xl:clamp(32px,round(nearest,20vh - 84px,8px),96px);
       }
+      /* on an odd width the pixel left over goes between the two tracks: the edges stay at 16 */
+      @media (max-width:599px){:root{--gap:calc(100vw - 2 * var(--sp-4) - 2 * var(--track));--v-xl:40px}}
+      @media (max-width:599px),(pointer:coarse){:root{--pill-h:28px}}
     }
-    /* what is left of a tall screen goes above and under the page in equal parts */
-    .wrap{
+    /* no trim: the lines bring their own air, the jumps give it back */
+    @supports not (text-box:trim-both cap alphabetic){:root{--v-s:var(--sp-2);--v-m:var(--sp-4)}}
+
+    /* what is left of a tall screen goes over and under the whole composition in equal parts */
+    .home{
+      flex:1 0 auto;
       display:flex;
       flex-direction:column;
       justify-content:center;
-      gap:var(--step);
-      padding-top:var(--step);
-      padding-bottom:var(--step);
-    }
-
-    /* ---- where to go: pills without a dot, the label in the middle. Six tracks under one
-       line, so five and six entries both fill the grid and none is ever alone in a row */
-    .menu{flex:none;padding-top:var(--sp-4)}
-    .menu ul{display:flex;justify-content:flex-end;gap:var(--sp-2)}
-    .menu a{
-      display:flex;
       align-items:center;
-      justify-content:center;
-      height:var(--menu-h);
-      padding:0 var(--menu-pad);
-      border-radius:var(--pill);
+      gap:var(--v-xl);
+      padding:var(--v-l) 0 var(--sp-4);
+    }
+    .menu,
+    .wrap{flex:none;width:var(--col);max-width:none;margin:0;padding:0}
+    .pills{display:grid;grid-template-columns:repeat(var(--cols),var(--track));gap:var(--sp-3) var(--gap)}
+    h1,.role,.bio p,.recent .sec-lbl{text-box:trim-both cap alphabetic}
+
+    /* ---- the pill: a chip of the site as wide as a track, its dot on the centre of the left cap */
+    .pill{
+      position:relative;
+      display:block;
+      height:var(--pill-h);
+      padding-left:var(--pill-h);
+      border-radius:calc(var(--pill-h) / 2);
       background:var(--control);
-      font-size:var(--fs-lg);
-      line-height:var(--lh);
       color:var(--text-1);
+      font-size:var(--fs-sm);
+      line-height:var(--pill-h);
       white-space:nowrap;
       transition:background-color var(--t),transform var(--t-grow) var(--ease-grow);
     }
-    .menu a:hover,
-    .menu a:focus-visible{background:var(--control-hover)}
-    .menu a:active{background:var(--control-active)}
-    @media (hover:hover) and (prefers-reduced-motion:no-preference){.menu a:hover{transform:scale(var(--grow))}}
-    @media (prefers-reduced-motion:no-preference){.menu a:focus-visible{transform:scale(var(--grow))}}
-    @media (prefers-reduced-motion:reduce){.menu a{transition:none}}
+    .pill::before{
+      content:"";
+      position:absolute;
+      top:calc((var(--pill-h) - var(--pill-dot)) / 2);
+      left:calc((var(--pill-h) - var(--pill-dot)) / 2);
+      width:var(--pill-dot);
+      height:var(--pill-dot);
+      border-radius:var(--round);
+      background:var(--accent);
+    }
+    .pill::after,
+    .arrows .ct::after{content:"";position:absolute;inset:calc(-1 * var(--pill-air)) 0}
+    .arrows .ct::after{inset:calc(-1 * var(--pill-air))}
+    .pill:hover,
+    .pill:focus-visible{background:var(--control-hover)}
+    .pill:active{background:var(--control-active)}
+    @media (hover:hover) and (prefers-reduced-motion:no-preference){.pill:hover{transform:scale(var(--grow))}}
+    @media (prefers-reduced-motion:no-preference){.pill:focus-visible{transform:scale(var(--grow))}}
+    @media (prefers-reduced-motion:reduce){.pill{transition:none}}
 
-    /* ---- who he is */
+    /* ---- who he is: the text on four tracks, the medallion on the right edge, as tall as the text */
     .id{
       display:grid;
-      grid-template-columns:minmax(0,1fr) var(--face);
-      grid-template-areas:"name face" "bio face" "acts face";
-      grid-template-rows:auto auto auto;
-      align-content:center;
-      column-gap:var(--face-gap);
+      grid-template-columns:calc(4 * var(--track) + 3 * var(--gap)) minmax(0,1fr);
+      grid-template-areas:"who face" "bio face" "acts face";
+      column-gap:var(--gap);
     }
-    .id-name{grid-area:name}
-    /* the F has more air on its left than the small text under it: the optical edge is one */
-    h1{margin-left:-.055em;font-size:var(--name);line-height:1.04;letter-spacing:-.015em}
-    .role{margin-top:var(--sp-2);font-size:var(--fs-lg);line-height:var(--lh);color:var(--text-3)}
-    /* cap height to baseline, so the step over the name is measured from its capitals */
-    @supports (text-box:trim-both cap alphabetic){
-      h1{text-box:trim-both cap alphabetic}
-      .role{margin-top:calc(var(--name) / 4)}
-    }
-    .bio{grid-area:bio;max-width:var(--text-w);margin-top:var(--sp-4);font-size:var(--text);line-height:1.5;color:var(--text-1);text-wrap:balance}
-.bio>span{display:block;text-wrap:balance}
-    .acts{grid-area:acts;display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:calc(var(--sp-4) + var(--sp-1))}
-    .acts .row{width:auto}
+    .id-name{grid-area:who}
+    /* the F has more air on its left than the small text under it: the ink is on one edge */
+    h1{max-width:none;text-indent:-.055em;font-size:var(--name);line-height:1.1;letter-spacing:-.015em}
+    .role{margin-top:var(--v-s);font-size:var(--fs);line-height:var(--lh);color:var(--text-3);text-wrap:balance}
+    .bio{grid-area:bio;margin-top:var(--v-m);display:grid;gap:var(--v-m)}
+    .bio p{font-size:var(--fs-lg);line-height:var(--lh-prose);color:var(--text-2);text-wrap:balance}
+    .acts{grid-area:acts;margin-top:var(--v-m)}
 
-    /* the medallion: a button that opens the real photo, as wide as --face. What fills it
-       fills it to the edge */
+    /* the medallion: a button that opens the real photo. What fills it fills it to the edge */
     .avatar-btn{
       grid-area:face;
-      align-self:center;
+      justify-self:end;
       position:relative;
       display:block;
-      width:var(--face);
-      height:var(--face);
+      height:100%;
+      aspect-ratio:1;
       border-radius:var(--round);
       cursor:zoom-in;
     }
-    /* the video has the black of the page baked in: screened over surface-2 its ground comes out as
-       the control fill, so the disc is seen whole and its edge stands on the edge of the column */
-    .avatar{display:block;width:100%;height:100%;border-radius:var(--round);overflow:hidden;background:var(--surface-2);isolation:isolate}
+    /* the video has the black of the page baked in: screened over surface-0 its ground comes out a
+       little lighter than the page, so the disc is seen whole and its edge stands on the column's */
+    .avatar{position:absolute;inset:0;border-radius:var(--round);overflow:hidden;background:var(--surface-0);isolation:isolate}
     .avatar-head{display:block;width:100%;height:100%;border-radius:var(--round);object-fit:cover;mix-blend-mode:screen}
     /* the picture covers the button, so the keyboard ring is drawn on a layer above it */
     .avatar-btn::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
     .avatar-btn:focus-visible::after{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
 
-    /* ---- what he has made: the cards of the site on one row that scrolls by itself. A card is
-       the column less the gaps, divided by --n, and the row stops only at the start of a card,
-       so at rest every card in view is whole */
-    .recent{min-width:0}
-    .works-head{display:flex;align-items:center;justify-content:space-between}
-    .arrows{display:flex;gap:var(--sp-2)}
-    /* the fill at rest is what puts the arrow on the right edge of the column */
-    .arrows .ct{position:relative;width:var(--arrow);height:var(--arrow);background:var(--control);color:var(--text-1)}
+    /* ---- what he has made. The arrows hang on the line of the label and take no height of it */
+    .recent{margin-top:var(--v-xl)}
+    .works-head{position:relative}
+    .arrows{position:absolute;right:0;top:calc(50% - var(--pill-h) / 2);display:flex;gap:var(--sp-3)}
+    .arrows .ct{position:relative;width:var(--pill-h);height:var(--pill-h);border-radius:var(--round);background:var(--control);color:var(--text-1)}
     .arrows .ct:hover,
     .arrows .ct:focus-visible{background:var(--control-hover)}
     .arrows .ct:active{background:var(--control-active)}
-    /* off at the two ends: the same box, a fainter fill and sign */
+    /* off at the two ends: the same disc, a fainter fill and sign */
     .arrows .ct[aria-disabled="true"]{background:var(--surface-2);color:var(--control-hover)}
     @media (scripting:none){.arrows{display:none}}
 
+    /* one row that scrolls by itself and stops only at the start of a card: at rest every card in
+       view is whole. The 4 px all round are the room for the growth of a card under the pointer */
     .strip{
       display:flex;
-      gap:var(--card-gap);
-      margin:calc(var(--sp-3) - var(--card-air)) calc(-1 * var(--card-air)) calc(-1 * var(--card-air));
-      padding:var(--card-air);
+      gap:var(--gap);
+      margin:calc(var(--v-m) - var(--sp-1)) calc(-1 * var(--sp-1)) calc(-1 * var(--sp-1));
+      padding:var(--sp-1);
       overflow-x:auto;
       overflow-y:hidden;
       overscroll-behavior-x:contain;
       scroll-snap-type:x mandatory;
-      scroll-padding-inline:var(--card-air);
+      scroll-padding-inline:var(--sp-1);
       scrollbar-width:none;
     }
     .strip::-webkit-scrollbar{display:none}
-    .strip li{flex:0 0 calc((100% - (var(--n) - 1) * var(--card-gap)) / var(--n));min-width:0;scroll-snap-align:start}
-    /* the fill is on the strip under the picture and not on the whole card: behind the picture it would
-       show as a hairline round it while the card grows */
-    a.work,
-    a.work:hover,
-    a.work:active,
-    .work:focus-visible{background:none}
-    .work-txt{flex:1;display:block;padding:var(--sp-2) var(--card-pad);background:var(--control);transition:background-color var(--t)}
-    .work:hover .work-txt,
-    .work:focus-visible .work-txt{background:var(--control-hover)}
-    .work:active .work-txt{background:var(--control-active)}
-    @media (prefers-reduced-motion:reduce){.work-txt{transition:none}}
-    .work img{aspect-ratio:4/3;max-height:var(--pic);object-fit:contain;padding-bottom:var(--sp-2)}
-    /* a long line wraps, it is never cut, and the row keeps every card as tall as the tallest */
-    .work-txt b,
-    .work-txt span{display:block;line-height:var(--lh);text-wrap:balance}
-    .work-txt b{font-size:var(--fs);font-weight:var(--w);color:var(--text-1)}
-    .work-txt span{font-size:var(--fs-sm);color:var(--text-3)}
+    .strip li{flex:0 0 var(--track);min-width:0;scroll-snap-align:start}
+    /* the card of 3D assets: the same names and the same lines as projects.html, a 4:3 picture.
+       The fill is on the strip and not behind the picture, where it would show as a hairline
+       round it while the card grows */
+    .strip .card,
+    .strip .card:hover,
+    .strip .card:active{background:none}
+    .card img{aspect-ratio:4/3}
+    .card-txt{flex:1;display:block;background:var(--control);transition:background-color var(--t)}
+    .card:hover .card-txt,
+    .card:focus-visible .card-txt{background:var(--control-hover)}
+    .card:active .card-txt{background:var(--control-active)}
+    @media (prefers-reduced-motion:reduce){.card-txt{transition:none}}
+    .card-name{height:auto;padding:var(--sp-1) var(--sp-2) 0;font-size:var(--fs-xs);line-height:var(--lh);white-space:normal;color:var(--text-1)}
+    .card-name + .card-kind{white-space:normal;padding:0 var(--sp-1) var(--sp-1) var(--sp-2);font-size:min(var(--fs-xs),10.5px);color:var(--text-3)}
+    @media (max-width:480px){.card-name{font-size:var(--fs-sm)}}
 
     /* ---- the photo's window: a title bar and a stage, no command. A click anywhere closes it */
     .portrait{cursor:zoom-out}
@@ -243,32 +242,23 @@
     .portrait .win-stage{padding:var(--slot)}
     .portrait-img{width:var(--portrait);height:var(--portrait);border-radius:var(--round);object-fit:cover;background:var(--control)}
 
-    @media (max-width:1099px){:root{--n:4}}
-    /* no line for six labels: three columns, or two over two halves when they are five.
-       The name beside a smaller medallion, the text under them on the full width */
-    @media (max-width:759px){
-      :root{--n:3;--step:48px;--face:128px;--menu-h:36px}
-      .menu ul{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
-      .menu li{grid-column:span 2}
-      .menu li:nth-child(4):nth-last-child(2),
-      .menu li:nth-child(5):last-child{grid-column:span 3}
-      .menu a{padding:0 var(--sp-2)}
-      .id{grid-template-areas:"name face" "bio bio" "acts acts"}
-      .id-name{align-self:center}
+    /* a tablet: the menu on three tracks and two lines, the text on three, the medallion on the fourth */
+    @media (max-width:1099px){
+      .menu .pills{grid-template-columns:repeat(3,var(--track))}
+      .id{grid-template-columns:calc(3 * var(--track) + 2 * var(--gap)) var(--track)}
+      .avatar-btn{align-self:center;width:min(100%,176px);height:auto}
     }
-    /* a phone: two columns, the fifth entry as wide as both when it is the last */
-    @media (max-width:480px){
-      :root{--n:2;--step:40px;--card-pad:var(--sp-2);--face:96px;--menu-h:40px;--face-gap:var(--sp-4)}
-      .menu ul{grid-template-columns:repeat(2,minmax(0,1fr))}
-      .menu li,
-      .menu li:nth-child(4):nth-last-child(2){grid-column:auto}
-      .menu li:nth-child(5):last-child{grid-column:1 / -1}
-      .acts li{flex:1 1 auto}
-    }
-    /* a finger: taller strips, and 40 px of target round each arrow without moving it */
-    @media (pointer:coarse),(max-width:480px){
-      :root{--row-h:40px;--row-pad-l:36px;--btn-sm-h:28px;--arrow:32px}
-      .arrows .ct::after{content:"";position:absolute;inset:-4px}
+    /* a phone: the name beside a small medallion, both on one base line, the text under them */
+    @media (max-width:599px){
+      .home{padding-bottom:var(--v-xl)}
+      .menu .pills{grid-template-columns:repeat(2,var(--track))}
+      .id{
+        grid-template-columns:minmax(0,1fr) 84px;
+        grid-template-areas:"who face" "bio bio" "acts acts";
+      }
+      .id-name,
+      .avatar-btn{align-self:end}
+      .avatar-btn{width:84px}
     }
   </style>
   <!-- preload:start (add_preload.py) -->
@@ -285,16 +275,17 @@
   </div>
 </header>
 
+<div class="home">
 <nav class="menu" aria-label="Sections">
-  <ul>
-    <li><a href="/biomedical.html">Research and tools</a></li>
-    <li><a href="/projects.html">3D assets</a></li>
-    <li><a href="/cv.html">Academic CV</a></li>
+  <ul class="pills">
+    <li><a class="pill" href="/biomedical.html">Research and tools</a></li>
+    <li><a class="pill" href="/projects.html">3D assets</a></li>
+    <li><a class="pill" href="/cv.html">Academic CV</a></li>
     <!-- opens with /avatar.html; the menu holds five entries and six
-    <li><a href="/avatar.html">Avatar</a></li>
+    <li><a class="pill" href="/avatar.html">Avatar</a></li>
     -->
-    <li><a href="/dogs.html">My pets</a></li>
-    <li><a href="/about.html">About me</a></li>
+    <li><a class="pill" href="/dogs.html">My pets</a></li>
+    <li><a class="pill" href="/about.html">About me</a></li>
   </ul>
 </nav>
 
@@ -314,21 +305,20 @@
       </span>
       <!-- face:end -->
     </button>
-    <p class="bio">
-      <span>I work on augmented and computer-assisted surgery: computer vision, artificial intelligence and
-      mixed reality, for surgical navigation, 3D&nbsp;reconstruction and medical imaging.</span>
-      <span>I received my
-      PhD, cum laude, from Politecnico di Torino in&nbsp;2025.</span>
-    </p>
-    <ul class="acts" aria-label="CV and contact">
-      <li><a class="row" href="/federico_salerno_cv.pdf" target="_blank" rel="noopener">CV, PDF</a></li>
-      <li><a class="row" href="mailto:federico.salerno@polito.it">federico.salerno@polito.it</a></li>
+    <div class="bio">
+      <p>I work on augmented and computer-assisted surgery: computer vision, artificial intelligence and
+        mixed reality, for surgical navigation, 3D&nbsp;reconstruction and medical imaging.</p>
+      <p>I received my PhD, cum laude, from Politecnico di Torino in&nbsp;2025.</p>
+    </div>
+    <ul class="acts pills" aria-label="CV and contact">
+      <li><a class="pill" href="/federico_salerno_cv.pdf" target="_blank" rel="noopener">CV, PDF</a></li>
+      <li><a class="pill" href="mailto:federico.salerno@polito.it">Email</a></li>
     </ul>
   </header>
 
   <!-- Every work of /biomedical.html in the order of that page, with its short name and one line:
        the journal and the year, or the state, or what the tool is. A new work goes here too;
-       its picture is made by thumbs.py (320 px, transparent) -->
+       its picture is made by cards43.py (480 x 360, one margin for all) -->
   <section class="recent" id="research" aria-labelledby="research-title">
     <div class="works-head">
       <h2 class="sec-lbl" id="research-title">Recent work</h2>
@@ -338,19 +328,20 @@
       </div>
     </div>
     <ul class="strip" id="strip">
-      <li><a class="card work" href="/biomedical-imtop.html"><img src="/assets/home/imtop.webp" alt="" width="320" height="320" decoding="async"><span class="work-txt"><b>Wound patch</b> <span>Computers, 2026</span></span></a></li>
-      <li><a class="card work" href="/biomedical-platform.html"><img src="/assets/home/platform.webp" alt="" width="320" height="320" decoding="async"><span class="work-txt"><b>Benchmarking platform</b> <span>SN Computer Science, 2026</span></span></a></li>
-      <li><a class="card work" href="/biomedical-guide.html"><img src="/assets/home/guide.webp" alt="" width="320" height="320" decoding="async"><span class="work-txt"><b>Cutting guide</b> <span>JCMS, 2026</span></span></a></li>
-      <li><a class="card work" href="/biomedical-artifact.html"><img src="/assets/home/artifact.webp" alt="" width="320" height="320" decoding="async"><span class="work-txt"><b>Measuring artifact</b> <span>Computers in Industry, 2026</span></span></a></li>
-      <li><a class="card work" href="/biomedical-gestures.html"><img src="/assets/home/gestures.webp" alt="" width="320" height="320" decoding="async"><span class="work-txt"><b>Gesture commands</b> <span>In progress</span></span></a></li>
-      <li><a class="card work" href="/biomedical-impactguide.html"><img src="/assets/home/impactguide.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><span class="work-txt"><b>ImpactGuide</b> <span>In progress</span></span></a></li>
-      <li><a class="card work" href="/biomedical-bench.html"><img src="/assets/home/bench.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><span class="work-txt"><b>Impact bench</b> <span>In progress</span></span></a></li>
-      <li><a class="card work" href="/biomedical-mould.html"><img src="/assets/home/mould.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><span class="work-txt"><b>Face mould</b> <span>In progress</span></span></a></li>
-      <li><a class="card work" href="/sheet-digitizer.html"><img src="/assets/home/digitizer.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><span class="work-txt"><b>Sheet digitizer</b> <span>Hand drawings to vectors</span></span></a></li>
-      <li><a class="card work" href="/slantui.html"><img src="/assets/home/slantui.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><span class="work-txt"><b>SlantUI</b> <span>Python UI library</span></span></a></li>
+      <li><a class="card" href="/biomedical-imtop.html"><img src="/assets/home/card-imtop.webp" alt="" width="480" height="360" decoding="async"><span class="card-txt"><span class="card-name">Wound patch</span> <span class="card-meta card-kind">Computers, 2026</span></span></a></li>
+      <li><a class="card" href="/biomedical-platform.html"><img src="/assets/home/card-platform.webp" alt="" width="480" height="360" decoding="async"><span class="card-txt"><span class="card-name">Benchmarking platform</span> <span class="card-meta card-kind">SN Computer Science, 2026</span></span></a></li>
+      <li><a class="card" href="/biomedical-guide.html"><img src="/assets/home/card-guide.webp" alt="" width="480" height="360" decoding="async"><span class="card-txt"><span class="card-name">Cutting guide</span> <span class="card-meta card-kind">JCMS, 2026</span></span></a></li>
+      <li><a class="card" href="/biomedical-artifact.html"><img src="/assets/home/card-artifact.webp" alt="" width="480" height="360" decoding="async"><span class="card-txt"><span class="card-name">Measuring artifact</span> <span class="card-meta card-kind">Computers in Industry, 2026</span></span></a></li>
+      <li><a class="card" href="/biomedical-gestures.html"><img src="/assets/home/card-gestures.webp" alt="" width="480" height="360" decoding="async"><span class="card-txt"><span class="card-name">Gesture commands</span> <span class="card-meta card-kind">In progress</span></span></a></li>
+      <li><a class="card" href="/biomedical-impactguide.html"><img src="/assets/home/card-impactguide.webp" alt="" width="480" height="360" loading="lazy" decoding="async"><span class="card-txt"><span class="card-name">ImpactGuide</span> <span class="card-meta card-kind">In progress</span></span></a></li>
+      <li><a class="card" href="/biomedical-bench.html"><img src="/assets/home/card-bench.webp" alt="" width="480" height="360" loading="lazy" decoding="async"><span class="card-txt"><span class="card-name">Impact bench</span> <span class="card-meta card-kind">In progress</span></span></a></li>
+      <li><a class="card" href="/biomedical-mould.html"><img src="/assets/home/card-mould.webp" alt="" width="480" height="360" loading="lazy" decoding="async"><span class="card-txt"><span class="card-name">Face mould</span> <span class="card-meta card-kind">In progress</span></span></a></li>
+      <li><a class="card" href="/sheet-digitizer.html"><img src="/assets/home/card-digitizer.webp" alt="" width="480" height="360" loading="lazy" decoding="async"><span class="card-txt"><span class="card-name">Sheet digitizer</span> <span class="card-meta card-kind">Hand drawings to vectors</span></span></a></li>
+      <li><a class="card" href="/slantui.html"><img src="/assets/home/card-slantui.webp" alt="" width="480" height="360" loading="lazy" decoding="async"><span class="card-txt"><span class="card-name">SlantUI</span> <span class="card-meta card-kind">Python UI library</span></span></a></li>
     </ul>
   </section>
 </main>
+</div>
 
 <footer class="foot" id="foot">
   <div class="foot-inner">
