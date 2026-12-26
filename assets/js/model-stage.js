@@ -6378,3 +6378,40 @@ function chipName(c) {
     try { if (V && 'minimumRenderScale' in V) V.minimumRenderScale = 1; } catch (e) {}
   });
 })();
+
+/* ---- 22. WHOLE ROWS (2026-12-26, Federico: «mai nulla deve essere tagliato»). In a very low window the column of the
+   parts scrolls inside itself (slant.css): a row that the edge of the column would cut is not shown until it is all
+   in, and a control and its name come and go together. Its place stays, and so does the keyboard: a row that takes
+   the focus is scrolled into view by the browser. Where the column does not scroll nothing is touched. */
+(function () {
+  'use strict';
+  var ROW = '.parts-t, .mv-part, .surf li, .try-n, .try-hint, .try-row, .try-fills, .try-out';
+  function watch(col) {
+    var queued = 0, any = false;
+    function run() {
+      queued = 0;
+      var over = col.scrollHeight > col.clientHeight + 1 && /auto|scroll/.test(window.getComputedStyle(col).overflowY);
+      if (!over && !any) return;
+      var b = col.getBoundingClientRect();
+      var rows = [].map.call(col.querySelectorAll(ROW), function (e) {
+        var r = e.getBoundingClientRect();
+        return { e: e, cut: over && r.height > 0 && (r.top < b.top - 0.5 || r.bottom > b.bottom + 0.5) };
+      });
+      rows.forEach(function (r, i) {
+        var n = rows[i + 1];
+        if (r.e.classList.contains('try-n') && n && n.e === r.e.nextElementSibling && (r.cut || n.cut)) r.cut = n.cut = true;
+      });
+      any = false;
+      rows.forEach(function (r) { any = any || r.cut; if (r.e.classList.contains('is-cut') !== r.cut) r.e.classList.toggle('is-cut', r.cut); });
+    }
+    function soon() { if (!queued) queued = window.requestAnimationFrame(run); }
+    col.addEventListener('scroll', soon, { passive: true });
+    window.addEventListener('resize', soon);
+    if (window.ResizeObserver) { var o = new ResizeObserver(soon); o.observe(col); [].forEach.call(col.children, function (c) { o.observe(c); }); }
+    if (window.MutationObserver) new MutationObserver(soon).observe(col, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    soon();
+  }
+  function start() { [].forEach.call(document.querySelectorAll('.stage > .mv-parts'), watch); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();

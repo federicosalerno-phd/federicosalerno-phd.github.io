@@ -1326,10 +1326,34 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 @media (min-width:601px) and (max-height:960px){
   .stage:has(> .mv-parts) > .mv-parts{gap:3px;padding-block:var(--sp-2);--rg-row:8px;--rg-lab:3px}
   .stage:has(> .mv-parts) > .mv-parts .try{--rg-row:8px;--rg-lab:3px}
-  .mv-parts > .surf{gap:3px}
+  .mv-parts .surf{gap:3px}
   .mv-parts > .parts-t{margin-bottom:0}
   .mv-parts > .parts-t ~ .parts-t{margin-top:var(--sp-2)}
 }
+@media (min-width:601px) and (max-height:680px){
+  .stage:has(> .mv-parts) > .mv-parts,
+  .mv-parts .surf{gap:2px}
+}
+/* the two longest columns (the platform, the bench: .is-tall) stand in two in a low window, the parts on the left and
+   the try beside them, every slot of the same size: whole, with nothing to scroll. The rows of the parts are fixed, so
+   the pointers of the platform stand on the same lines and the try under them never stretches a row */
+@media (min-width:900px) and (max-height:840px){
+  .stage:has(> .mv-parts.is-tall){grid-template-columns:minmax(0,1fr) calc(2 * var(--chip-w) + 3 * var(--sp-3))}
+  .stage:has(> .mv-parts) > .mv-parts.is-tall{
+    grid-template-columns:repeat(2,var(--chip-w));
+    grid-template-rows:auto repeat(9,var(--chip-h)) auto;
+    column-gap:var(--sp-3);
+  }
+  .mv-parts.is-tall > .mv-part,
+  .mv-parts.is-tall > .parts-t{grid-column:1}
+  .mv-parts.is-tall > .parts-t ~ .parts-t{grid-column:2;grid-row:1;margin-top:0}
+  .mv-parts.is-tall > .surf{grid-column:2;grid-row:2 / span 7}
+  .mv-parts.is-tall > .try{grid-column:2;grid-row:2 / span 10;align-self:start}
+  .mv-parts.is-tall > .surf + .try{grid-row:9 / span 3}
+}
+/* where the column does scroll (a window lower than 640 px), a row that would show in part does not show (block 22 of
+   model-stage.js): the column begins and ends on whole rows */
+.mv-parts .is-cut{opacity:0;pointer-events:none}
 .parts-t{
   grid-column:1 / -1;
   font-size:var(--fs-xs);
