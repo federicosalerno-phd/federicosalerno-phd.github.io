@@ -87,7 +87,7 @@
   <header class="id">
     <h1>Federico Salerno</h1>
     <p class="role">Postdoctoral researcher, Politecnico di&nbsp;Torino</p>
-    <button class="avatar-btn" type="button" aria-label="Federico Salerno, 3D avatar. Click for a wink">
+    <button class="avatar-btn" type="button" aria-label="Federico Salerno, 3D avatar. Click for an expression">
       <!-- face:start -->
       <span class="avatar">
         <script>(() => { const c = navigator.connection, m = q => matchMedia(q).matches; if ((c && c.saveData) || m('(prefers-reduced-motion: reduce)')) return;
@@ -160,7 +160,8 @@
    asks for the level row at once, and with that alone the head already follows; the others come in from the
    nearest, and until then the nearest row stands for them. One picture at a time, never two mixed, and no
    delay: the head is where the pointer says in the same frame. It eases only when it takes over from the
-   loop and when it goes back to the front, where the loop begins. A click is a wink. */
+   loop and when it goes back to the front, where the loop begins. A click is an expression, never the same
+   twice in a row: the head comes to the front, plays the frames of a sheet of its own and follows again. */
 (() => {
   const v = document.querySelector('.face-loop'), cv = document.querySelector('.face-live');
   if (!v || !cv || !window.ResizeObserver || !window.createImageBitmap) return;
@@ -168,6 +169,7 @@
   const DIR = '/assets/home/' + (fine ? 'head/' : 'head-s/'), ROWS = fine ? 99 : 7;      /* sheets held open: all, or those about the pose */
   const PATH = [0.0,0.0,-0.1,-0.0,-0.1,-0.1,-0.0,-0.2,0.0,-0.4,0.2,-0.5,0.3,-0.7,0.6,-0.9,0.8,-1.2,1.2,-1.4,1.5,-1.6,1.9,-1.9,2.4,-2.1,2.9,-2.3,3.5,-2.5,4.1,-2.7,4.8,-2.8,5.5,-2.9,6.3,-3.0,7.2,-3.1,8.0,-3.1,9.0,-3.0,10.0,-2.9,11.1,-2.7,12.2,-2.5,13.3,-2.3,14.5,-2.0,15.7,-1.7,16.9,-1.4,18.1,-1.0,19.4,-0.7,20.6,-0.3,21.9,0.1,23.1,0.4,24.3,0.8,25.5,1.1,26.7,1.4,27.8,1.7,28.9,2.0,30.0,2.2,31.0,2.4,31.9,2.5,32.8,2.6,33.6,2.6,34.3,2.6,35.0,2.5,35.5,2.3,36.0,2.0,36.4,1.6,36.6,1.2,36.8,0.7,36.9,0.2,36.9,-0.4,36.7,-1.0,36.5,-1.6,36.2,-2.3,35.8,-2.9,35.3,-3.5,34.7,-4.1,34.0,-4.6,33.2,-5.1,32.3,-5.5,31.3,-5.8,30.2,-6.1,29.1,-6.2,27.8,-6.3,26.4,-6.2,25.0,-6.0,23.5,-5.6,21.8,-5.2,20.2,-4.6,18.4,-3.9,16.7,-3.1,14.9,-2.3,13.1,-1.5,11.3,-0.6,9.5,0.3,7.8,1.2,6.1,2.1,4.5,2.9,2.9,3.7,1.5,4.3,0.1,4.9,-1.1,5.4,-2.2,5.8,-3.2,6.0,-4.0,6.0,-4.6,5.9,-5.1,5.6,-5.5,5.1,-5.7,4.6,-5.8,3.9,-5.9,3.0,-5.9,2.0,-5.9,0.9,-5.8,-0.2,-5.8,-1.3,-5.7,-2.4,-5.7,-3.3,-5.8,-4.2,-5.9,-5.0,-6.2,-5.8,-6.5,-6.4,-7.0,-7.0,-7.6,-7.4,-8.4,-7.8,-9.3,-8.0,-10.3,-8.1,-11.5,-8.1,-12.7,-8.0,-14.0,-7.8,-15.4,-7.5,-16.8,-7.1,-18.2,-6.6,-19.7,-6.0,-21.2,-5.3,-22.7,-4.6,-24.2,-3.9,-25.6,-3.1,-27.0,-2.4,-28.4,-1.7,-29.7,-1.0,-30.9,-0.3,-32.1,0.4,-33.1,1.1,-34.0,1.7,-34.8,2.4,-35.5,3.0,-36.0,3.6,-36.4,4.1,-36.6,4.7,-36.7,5.1,-36.6,5.6,-36.4,6.0,-36.2,6.4,-35.7,6.7,-35.2,7.0,-34.6,7.3,-33.9,7.5,-33.1,7.7,-32.2,7.9,-31.2,8.0,-30.2,8.1,-29.1,8.2,-27.9,8.2,-26.6,8.2,-25.3,8.1,-24.0,8.0,-22.6,7.9,-21.2,7.7,-19.8,7.5,-18.3,7.2,-16.8,7.0,-15.3,6.7,-13.8,6.4,-12.4,6.0,-10.9,5.7,-9.5,5.3,-8.0,5.0,-6.7,4.6,-5.3,4.2,-4.0,3.8,-2.8,3.4,-1.6,2.9,-0.5,2.5,0.5,2.1,1.4,1.8,2.3,1.4,3.0,1.0,3.6,0.6,4.2,0.3,4.6,-0.0,5.0,-0.3,5.3,-0.6,5.5,-0.9,5.6,-1.1,5.6,-1.3,5.6,-1.5,5.6,-1.7,5.4,-1.8,5.3,-1.9,5.1,-2.0,4.9,-2.1,4.6,-2.1,4.3,-2.1,4.0,-2.0,3.7,-1.9,3.4,-1.8,3.0,-1.7,2.7,-1.5,2.4,-1.3,2.0,-1.1,1.7,-0.9,1.4,-0.8,1.1,-0.6,0.9,-0.4,0.6,-0.3,0.4,-0.2,0.2,-0.1,0.1,-0.0];      /* yaw and pitch of the loop, ten a second */
   const SPAN = 20;                                     /* degrees of tilt for the whole range */
+  const FACES = DIR.replace('head', 'faces');           /* the expressions, a sheet each */
   const ctx = cv.getContext('2d'), files = [], sheets = [], btn = cv.closest('button');
   let G = null, YS, PS, NY, NP, KEEP = 0, J = 0, I = 0;            /* the map of the pictures; the one shown */
   let loaded = document.readyState === 'complete', seen = false, base = null, shut = null, asked = false, ready = false, filled = false;
@@ -228,7 +230,7 @@
     };
     await Promise.all([one(), one(), one()]);
     while (busy) await new Promise(f => setTimeout(f, 30));
-    performance.mark('face-all'); full();
+    performance.mark('face-all'); full(); cast();
   }
 
   /* over the poster, then over the loop, some pictures at one part in a hundred, which nobody sees: the first real
@@ -278,6 +280,8 @@
   }
   /* how far a lid is down, t ms after it began: ms to close, to stay, to open */
   const lid = (t, a, b, c) => t < 0 || t > a + b + c ? 0 : t < a ? t / a : t < a + b ? 1 : 1 - (t - a - b) / c;
+  /* a pixel less on every side, or the picture beside it in the sheet shows through as a line */
+  const put = (img, x, yy, sx, sy, W, H) => { const k = cv.width / G.cell; ctx.drawImage(img, sx + 1, sy + 1, W - 2, H - 2, (x + 1) * k, (yy + 1) * k, (W - 2) * k, (H - 2) * k); };
   function draw(now) {
     J = snap(y, YS, J); I = snap(p, PS, I); hold();
     /* a sheet that is not open yet: the nearest one that is */
@@ -285,10 +289,8 @@
     const w = wink ? lid(now - wink, 60, 200, 110) : 0, b = wink || !shut ? 0 : lid(now - blink, 70, 40, 120), c = Math.max(w, b), key = i * NY + J, what = key + ' ' + c;
     if (what !== shown && sheets[i]) {
       shown = what;
-      const s = cv.width, k = s / G.cell;
+      const s = cv.width;
       ctx.drawImage(base, 0, 0, s, s);
-      /* a pixel less on every side, or the picture beside it in the sheet shows through as a line */
-      const put = (img, x, yy, sx, sy, W, H) => ctx.drawImage(img, sx + 1, sy + 1, W - 2, H - 2, (x + 1) * k, (yy + 1) * k, (W - 2) * k, (H - 2) * k);
       const [x, yy, W, H, sx, sy] = G.box.slice(key * 6, key * 6 + 6); put(sheets[i], x, yy, sx, sy, W, H);
       if (c > 0) {
         /* the closed lids come down from above: their upper part first. For the wink the half of one eye */
@@ -302,7 +304,7 @@
 
   /* ---- where to look */
   function aim() {
-    if (home || !lead) return [0, 0];
+    if (home || act || !lead) return [0, 0];
     let ty, tp;
     if (lead === 'tilt') {
       const u = x => { x = clamp(x / SPAN, -1, 1); return x * (1.5 - .5 * x * x); };
@@ -325,8 +327,10 @@
   function ease(ms) { const [ty, tp] = aim(); oy = y - ty; op = p - tp; t0 = performance.now(); span = ms; }
   /* something leads the head: go, and go back to the loop ms after the last sign of it */
   function led(ms, first) {
-    at = performance.now(); home = false;
+    at = performance.now();
     clearTimeout(rest); if (ms) rest = setTimeout(back, ms);
+    if (act) return;                                     /* it follows again when the expression is over */
+    home = false;
     if (!live) enter(); else { if (first) ease(180); wake(); }
   }
 
@@ -355,10 +359,12 @@
   function step(now) {
     raf = 0;
     if (now < hush) { follow(); draw(now); ease(span); return wake(); }     /* while it fades in, the canvas moves as the loop under it */
-    const [ty, tp] = aim(), u = clamp((now - t0) / span, 0, 1), r = home ? 1 - u * u * (3 - 2 * u) : (1 - u) ** 3;
+    if (act && act.t) { if (perform(now)) over(); return wake(); }
+    const [ty, tp] = aim(), u = clamp((now - t0) / span, 0, 1), r = home || act ? 1 - u * u * (3 - 2 * u) : (1 - u) ** 3;
     y = ty + oy * r; p = tp + op * r;
     const busy = draw(now);
-    if (u === 1 && home && !busy) return leave();
+    if (u === 1 && act && !busy) { act.t = now; return wake(); }
+    if (u === 1 && home && !busy && !again) return leave();
     if (u < 1 || busy) wake();
   }
   function wake() { if (!raf && live) raf = requestAnimationFrame(step); }
@@ -385,15 +391,89 @@
     v.addEventListener('seeked', go, { once: true });
     v.pause(); v.currentTime = 0;
   }
-  function off() { live = false; lead = null; cancelAnimationFrame(raf); raf = 0; clearTimeout(nap); clearTimeout(rest); cv.style.transitionDuration = '.18s'; cv.style.opacity = 0; }
-  function nod() { clearTimeout(nap); nap = setTimeout(() => { if (!live) return; if (!wink) blink = performance.now(); wake(); nod(); }, 1800 + Math.random() * 2600); }
-  function back() { clearTimeout(rest); if (live && !home) { home = true; ease(320 + 9 * Math.hypot(y, p)); wake(); } }
-  /* a click: the eye on the near side closes for a quarter of a second. From the loop it first comes to the front */
+  function off() { if (act) { act.img.close(); act = null; again = false; delete cv.dataset.face; cast(); } live = false; lead = null; cancelAnimationFrame(raf); raf = 0; clearTimeout(nap); clearTimeout(rest); cv.style.transitionDuration = '.18s'; cv.style.opacity = 0; }
+  function nod() { clearTimeout(nap); nap = setTimeout(() => { if (!live) return; if (!wink && !act) blink = performance.now(); wake(); nod(); }, 1800 + Math.random() * 2600); }
+  function back() { clearTimeout(rest); if (act) { at = -1e4; return; } if (live && !home) { home = true; ease(320 + 9 * Math.hypot(y, p)); wake(); } }
+  /* ---- the expressions. The first three clicks are always these; then a shuffled bag, the others and after them all:
+     every one before one comes back, and never the same twice in a row.
+     The next is known, so that only its sheet is fetched and opened; it is closed after use */
+  const FIRST = ['wink_left', 'smile', 'yes'];
+  let cards = null, bag = [], opened = false, was = '', ahead = null, act = null, again = false, casting = false;
+  const blobs = {}, idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 200));
+  const blob = n => (blobs[n] = blobs[n] || fetch(FACES + n + '.avif', { priority: 'low' }).then(r => { if (!r.ok) throw 0; return r.blob(); }).catch(e => { delete blobs[n]; throw e; }));
+  function refill() {
+    const n = Object.keys(cards).filter(q => opened || !FIRST.includes(q));
+    for (let i = n.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [n[i], n[j]] = [n[j], n[i]]; }
+    const end = bag.length ? bag[bag.length - 1] : was;
+    if (n[0] === end && n.length > 1) [n[0], n[1]] = [n[1], n[0]];
+    if (!opened) { bag = FIRST.filter(q => cards[q]); opened = true; }
+    bag.push(...n);
+  }
+  function cast() {
+    if (casting || ahead) return;
+    casting = true;
+    (again || act ? f => f() : idle)(async () => {
+      try {
+        if (!cards) { const r = await fetch(FACES + 'faces.json'); if (!r.ok) throw 0; cards = await r.json(); if (btn) btn.setAttribute('aria-label', 'Federico Salerno, 3D avatar. Click for an expression'); }
+        if (bag.length < 2) refill();
+        if (/^wink/.test(was) && bag[0] === FIRST[0] && bag[1] === FIRST[1]) bag.shift();       /* the wink of the page was the first */
+        if (bag[0] === was) bag.splice(2, 0, bag.shift());
+        const n = bag[0], img = await createImageBitmap(await blob(n));
+        await warm(img);
+        if (n === was) { img.close(); casting = false; return cast(); }      /* a wink of the page came first */
+        bag.shift(); ahead = { n, img, ...cards[n], t: 0, s: 0, at: cards[n].o ? cards[n].o.indexOf(0) : 0 };
+        blob(bag[0]).catch(() => {});
+      } catch (e) { again = false; wake(); /* the wink stands for them; the next click tries again */ }
+      casting = false;
+      if (again && ahead) express();
+    });
+  }
+  /* a click. While one plays, its hold ends and the next one follows; if the next is not open yet, a wink */
+  function express() {
+    if (!ready || !on()) return;
+    if (act) { again = true; cast(); return; }
+    if (!ahead) { if (!again) winks(); cast(); return; }
+    again = false; act = ahead; ahead = null; was = cv.dataset.face = act.n;
+    setTimeout(cast, 350);                               /* the next one is opened while this one holds still */
+    if (!live) { home = true; enter(); home = false; } else home = false;
+    ease(Math.hypot(y, p) < 1 ? 1 : 140 + 6 * Math.hypot(y, p)); wake();
+  }
+  /* one frame every sixtieth of a second, on the clock: [from, to, hold in ms], one stretch after the other */
+  const TICK = 1000 / 60;
+  function perform(now) {
+    let k;
+    if (act.play) {
+      const q = Math.round((now - act.t) / TICK), z = act.o.indexOf(0);
+      if (again) { const d = z - act.at; if (!d) return true; act.at += Math.sign(d) * Math.min(2, Math.abs(d)); }
+      else { if (q >= act.play.length) return true; act.at = act.play[q]; }
+      k = act.o[act.at];
+    } else for (;;) {
+      if (act.s >= act.seq.length) return true;
+      const [a, b, stay] = act.seq[act.s], n = Math.abs(b - a), q = Math.round((now - act.t) / TICK), end = n * TICK + (again ? 0 : stay);
+      if (q <= n || now - act.t < end) { k = a + Math.sign(b - a) * Math.min(q, n); break; }
+      /* the next stretch starts on the frame after the last one shown */
+      act.t += q > n + 1 && again ? now - act.t - TICK : end; act.s++;
+    }
+    const what = act.n + k;
+    if (what !== shown) {
+      shown = what; ctx.drawImage(base, 0, 0, cv.width, cv.width);
+      if (k) { const [x, yy, W, H, sx, sy] = act.box.slice(k * 6 - 6, k * 6); put(act.img, x, yy, sx, sy, W, H); }
+    }
+    return false;
+  }
+  function over() {
+    act.img.close(); act = null; delete cv.dataset.face; y = p = 0; shown = '';
+    if (lead && !again && (finger || performance.now() - at < 4000)) { home = false; ease(260); } else home = true;
+    if (home) ease(1);
+    if (again && ahead) express(); else cast();
+  }
+  /* the pictures of the page are enough for this one: the eye on the near side closes for a quarter of a second, the
+     other one if it has just winked. From the loop the head first comes to the front */
   function winks() {
     if (!ready || !shut || !on() || wink) return;
     const now = performance.now();
     if (!live) { home = true; enter(); }
-    wink = Math.max(now, hush ? hush + 160 : 0); side = aim()[0] > 6 ? -1 : 1; blink = 0; wake();
+    wink = Math.max(now, hush ? hush + 160 : 0); side = was === 'wink_left' ? -1 : was === 'wink_right' || aim()[0] <= 6 ? 1 : -1; was = side > 0 ? 'wink_left' : 'wink_right'; blink = 0; wake();
   }
 
   addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; if (!ready || !on()) last = [e.clientX, e.clientY, performance.now()]; else lookAt(e.clientX, e.clientY, 4000); }, { passive: true });
@@ -403,7 +483,7 @@
   const lift = e => { if (e.touches.length) return; finger = false; if (live && lead === 'point') { clearTimeout(rest); rest = setTimeout(back, 3000); } };
   addEventListener('touchstart', touch, { passive: true }); addEventListener('touchmove', touch, { passive: true });
   addEventListener('touchend', lift, { passive: true }); addEventListener('touchcancel', lift, { passive: true });
-  if (btn) btn.addEventListener('click', winks);
+  if (btn) btn.addEventListener('click', express);
   addEventListener('blur', back);
   new ResizeObserver(fit).observe(cv);
   new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; sync(); }).observe(v);
