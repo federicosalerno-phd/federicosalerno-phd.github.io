@@ -63,77 +63,71 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/css/slant.css">
   <style>
-    /* The home only: the sections on the band, then who he is, then all the works on one row
-       that scrolls, all on the two edges of the reading column.
-       The tokens, the band, .row, .card, the window and the foot are /assets/css/slant.css */
+    /* The home is a frontispiece: on the left who he is, on the right the index of the sections,
+       all on one screen. The portrait stands at the top of its column, level with the first
+       sections: from there it looks across at the first and down to the last.
+       The tokens, the band, .row, the window and the foot are /assets/css/slant.css */
     :root{
-      --step:var(--slot-2);  /* the one vertical step: band, identity, works, foot */
-      --lead:clamp(160px,80px + 6.25vw,200px);  /* the portrait: 160 at 1280, 200 at 1920 */
-      --lead-gap:24px;                          /* the portrait to its text */
+      /* one pixel of the page as drawn at 1280 x 720. It grows with the screen, in both its
+         directions at once, so the page fills a large one: 1.38 at 1920 x 1080, 1.75 at
+         2560 x 1440. --q measures what is tall and shrinks on a low window, the type does not */
+      --q:clamp(.8px,min(.25px + .0586vw,.25px + .1042vh),2.2px);
+      --p:max(1px,var(--q));
+      --lead:calc(232 * var(--q));              /* the portrait */
+      --ink:.12;                                /* the empty part of its frame on the left: the shoulders
+                                                   stand on the edge of the text, not the frame */
+      --line:calc(80 * var(--q));               /* a section */
+      --mini:calc(54 * var(--q));               /* a small picture */
+      --mini-gap:calc(12 * var(--p));
+      --inset:var(--sp-4);                      /* the fill of a section past its column, each side */
+      --go:calc(20 * var(--p));
+      --go-stroke:1.4;
       /* the portrait enlarged: the short side of the screen less the veil's padding, the
          stage's and the title bar, so its window fits either way round; 560 at most */
       --portrait:min(calc(100vmin - 2 * var(--sp-4) - 2 * var(--slot) - var(--win-h)),560px);
     }
-    .wrap{padding-top:var(--step);padding-bottom:var(--step)}
-    .part{margin-top:var(--step)}
-
-    /* the sections, plain text on the thin end of the band. Same inset and same padding as the
-       links of the foot, so the last one ends on the same edge as the last one down there */
-    .sections{
-      position:relative;  /* above the band, which is a positioned ::before */
-      flex:none;
-      height:var(--tbar-thin);
-      margin-left:auto;
-      padding-right:var(--edge);
-      display:flex;
-      align-items:center;
-    }
-    .sections ul{display:flex;gap:var(--sp-1)}
-    .sections a{
-      display:flex;
-      align-items:center;
-      height:calc(var(--tbar-thin) - var(--sp-1));
-      padding:0 var(--sp-3);
-      border-radius:var(--r);
-      font-size:var(--fs);
-      line-height:var(--lh);
-      color:var(--text-1);
-      white-space:nowrap;
-      transition:background-color var(--t),color var(--t),transform var(--t-grow) var(--ease-grow);
-    }
-    .sections a:hover,
-    .sections a:focus-visible{background:var(--control-hover);color:var(--text-1)}
-    .sections a:active{background:var(--control-active)}
-    @media (hover:hover) and (prefers-reduced-motion:no-preference){.sections a:hover{transform:scale(var(--grow))}}
-    @media (prefers-reduced-motion:no-preference){.sections a:focus-visible{transform:scale(var(--grow))}}
-    @media (prefers-reduced-motion:reduce){.sections a{transition:none}}
-
-    /* who he is */
-    .id{
+    .wrap{
+      --air:max(32px,var(--gutter));
+      --step:calc(24 * var(--q));
+      --fs:calc(13.5 * var(--p));
+      --fs-lg:calc(14.5 * var(--p));
+      --fs-name:calc(30 * var(--p));
+      --fs-entry:calc(24 * var(--p));
+      --row-h:calc(33 * var(--p));
+      --row-pad-l:calc(32 * var(--p));
+      --row-pad-r:calc(16 * var(--p));
+      --dot:calc(8 * var(--p));
+      max-width:calc(1088 * var(--p) + 2 * var(--air));
+      padding:var(--step) var(--air);
       display:grid;
-      grid-template-columns:var(--lead) minmax(0,1fr);
-      grid-template-areas:"photo name" "photo bio" "photo acts";
-      grid-template-rows:auto auto 1fr;
-      column-gap:var(--lead-gap);
+      grid-template-columns:calc(340 * var(--p)) minmax(0,1fr);
+      column-gap:clamp(64px,7.5vw,96 * var(--p));
+      align-content:safe center;
+      align-items:center;
+      font-size:var(--fs);
     }
-    .id-name{grid-area:name}
+    h1{font-size:var(--fs-name)}
+    .id-name,
+    .bio,
+    .strips{margin-top:calc(16 * var(--q))}
+    /* who he is */
     .role{margin-top:var(--sp-1);line-height:var(--lh);color:var(--text-2)}
-    .bio{grid-area:bio;margin-top:var(--sp-4);font-size:var(--fs-lg);line-height:1.6;color:var(--text-1)}
-    .bio + .strips{grid-area:acts;margin-top:var(--lead-gap)}
+    .bio{max-width:42em;font-size:var(--fs-lg);line-height:1.6;color:var(--text-1);text-wrap:pretty}
+    .strips{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-3)}
+    .strips .row{width:100%}
 
-    /* the round frame is a button that opens the real photo, large */
+    /* the round frame is a button that opens the real photo, large. In it the head of the 3D avatar:
+       a muted video that loops, its first frame until the page has loaded */
     .avatar-btn{
-      grid-area:photo;
       position:relative;
       display:block;
-      align-self:start;
+      flex:none;
       width:var(--lead);
       height:var(--lead);
+      margin-left:calc(var(--lead) * -1 * var(--ink));
       border-radius:var(--round);
       cursor:zoom-in;
     }
-    /* the round frame and what fills it, the head of the 3D avatar: a muted video that loops, its
-       first frame until the page has loaded. The button opens the real photo */
     .avatar{
       display:block;
       width:100%;
@@ -153,45 +147,6 @@
     }
     .avatar-btn:focus-visible::after{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
 
-    .strips{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-3)}
-    .strips .row{width:100%}
-
-    /* the works: small cards of the site on one row that scrolls by itself, no script needed.
-       The row is as wide as the block above; a card is a fraction of it that never divides it
-       evenly, so the last one in view is cut by the edge and says that the row goes on. The
-       4 px above, below and on the left are the room for the growth of a card under the
-       pointer: the first one still starts on the edge of the column */
-    .works-head{display:flex;align-items:center;gap:var(--sp-4)}
-    h2{font-size:calc((var(--fs-h2) + var(--fs-h1)) / 2);font-weight:var(--w-strong);line-height:var(--lh);color:var(--text-1)}
-    .strip{
-      --n:4;       /* gaps in view */
-      --show:4.7;  /* cards in view */
-      display:flex;
-      gap:var(--sp-3);
-      margin:calc(var(--sp-4) - var(--sp-1)) 0 calc(-1 * var(--sp-1)) calc(-1 * var(--sp-1));
-      padding:var(--sp-1) 0 var(--sp-1) var(--sp-1);
-      overflow-x:auto;
-      overflow-y:hidden;
-      overscroll-behavior-x:contain;
-      scroll-snap-type:x proximity;
-      scroll-padding-inline:var(--sp-1);
-      scrollbar-width:none;
-    }
-    .strip::-webkit-scrollbar{display:none}
-    /* the card chosen from the keyboard is brought in view (script below): no snap may take it back */
-    .strip:has(:focus-visible){scroll-snap-type:none}
-    .strip li{flex:0 0 calc((100% - var(--n) * var(--sp-3)) / var(--show));min-width:0;scroll-snap-align:start}
-    .strip li:last-child{scroll-snap-align:end}
-    .strip li:last-child .card{transform-origin:right}
-    .work{padding:var(--sp-3) var(--sp-2) var(--sp-2)}
-    .work img{width:calc(100% - var(--sp-4));margin:0 auto var(--sp-2);background:none}
-    .work b,
-    .work span{overflow:hidden;line-height:var(--lh);white-space:nowrap;text-overflow:ellipsis}
-    .work b{font-size:var(--fs-sm);font-weight:var(--w-strong);color:var(--text-1)}
-    .work span{font-size:var(--fs-xs);color:var(--text-2)}
-    /* the two arrows are for a mouse: a finger moves the row itself */
-    @media not all and (hover:hover) and (pointer:fine){.works-head .ct-set{display:none}}
-
     /* the portrait's window: a title bar and a stage, no command. A click anywhere closes it */
     .portrait{cursor:zoom-out}
     .portrait .win{width:auto}
@@ -204,66 +159,106 @@
       background:var(--control);
     }
 
-    /* no room on the band: the sections go right under it, their labels on the left edge of
-       the column. The strip they stand in has its own air, so the step under it is shorter */
-    @media (max-width:899px){
-      .titlebar{height:auto;flex-wrap:wrap}
-      .sections{
-        flex:0 1 100%;
-        height:auto;
-        max-width:calc(var(--measure) + 2 * var(--gutter));
-        margin:0 auto;
-        padding:0 var(--gutter);
-      }
-      .sections ul{margin-left:calc(-1 * var(--sp-2))}
-      .sections a{height:var(--rail);padding:0 var(--sp-2);font-size:var(--fs-lg)}
-      .wrap{padding-top:calc(var(--step) - var(--sp-4))}
+    /* the index: at rest text alone, the fill comes under the pointer */
+    .index{margin:0 calc(-1 * var(--inset))}
+    .entry{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto var(--go);
+      gap:var(--sp-1) var(--sp-4);
+      align-content:center;
+      min-height:var(--line);
+      padding:var(--sp-2) var(--inset);
+      border-radius:var(--r-lg);
+      transition:background-color var(--t),color var(--t),transform var(--t-grow) var(--ease-grow);
     }
-    /* a phone: the name beside a smaller portrait, everything else the full width */
+    .entry:hover,
+    .entry:focus-visible{background:var(--control)}
+    .entry:active{background:var(--control-active)}
+    @media (hover:hover) and (prefers-reduced-motion:no-preference){.entry:hover{transform:scale(var(--grow))}}
+    @media (prefers-reduced-motion:no-preference){.entry:focus-visible{transform:scale(var(--grow))}}
+    @media (prefers-reduced-motion:reduce){.entry{transition:none}}
+    .entry b{grid-area:1/1;font-size:var(--fs-entry)}
+    .entry b{font-weight:var(--w);line-height:var(--lh-tight);color:var(--text-1)}
+    .what{line-height:var(--lh);color:var(--text-3);text-wrap:balance}
+    .entry:hover .what,
+    .entry:focus-visible .what{color:var(--text-2)}
+    .minis{display:flex;justify-content:flex-end;gap:var(--mini-gap)}
+    .minis img{width:var(--mini);height:var(--mini);object-fit:contain}
+    /* a photo is shown whole, 3:4, in the same square; the corners are the photo's own */
+    .minis .ph{width:calc(var(--mini) * .75);margin:0 calc(var(--mini) * .125);border-radius:var(--r-xs)}
+    .minis .face{border-radius:var(--round)}
+    .go{width:var(--go);height:var(--go);fill:none;stroke:var(--accent);stroke-width:var(--go-stroke);stroke-linecap:round;stroke-linejoin:round}
+    .what{grid-area:2/1}
+    .minis{grid-area:1/2/3/3;align-self:center}
+    .go{grid-area:1/3/3/4;align-self:center}
+
+    /* one column, before the two get tight: who he is, then the index. The sizes are the site's */
+    @media (max-width:1099px){
+      :root{--lead:160px;--line:72px;--mini:48px;--mini-gap:var(--sp-3);--go:20px}
+      .wrap{
+        --step:40px;
+        --fs:13.5px;
+        --fs-lg:15px;
+        --fs-name:28px;
+        --fs-entry:22px;
+        --row-h:36px;
+        --row-pad-l:34px;
+        --row-pad-r:var(--sp-4);
+        --dot:var(--sp-2);
+        grid-template-columns:minmax(0,1fr);
+        row-gap:var(--slot);
+        max-width:calc(720px + 2 * var(--air));
+      }
+      .id{display:grid;grid-template-columns:calc(var(--lead) * (1 - var(--ink))) minmax(0,1fr);column-gap:var(--slot);grid-template-rows:auto auto 1fr}
+      .avatar-btn{grid-row:1/4}
+      .id-name{margin-top:0}
+      .bio,
+      .strips{margin-top:var(--sp-4)}
+      .bio{text-wrap:balance}
+    }
+    /* a phone: the portrait beside the name, the pictures of a section on the line of its name */
     @media (max-width:700px){
-      :root{--step:48px;--lead:96px;--lead-gap:var(--sp-4)}
-      .id{
-        grid-template-areas:"photo name" "bio bio" "acts acts";
-        grid-template-rows:auto;
-        align-items:center;
-      }
-      .strips{gap:var(--sp-2)}
+      :root{--lead:112px;--mini:32px;--mini-gap:var(--sp-2);--inset:var(--sp-2);--go-stroke:1.5}
+      .wrap{--air:20px;--step:32px;--fs:13px;--fs-lg:14px;--fs-name:21px;--fs-entry:18px;row-gap:calc(var(--sp-4) + var(--sp-1))}
+      .id{column-gap:var(--sp-4);grid-template-rows:none;align-items:center}
+      .avatar-btn{grid-row:auto}
+      .bio,
+      .strips{grid-column:1/-1}
+      .bio{text-wrap:pretty}
       .strips li{flex:1 1 auto}
-      .strip{--n:3;--show:3.2}
+      .minis{grid-area:1/2}
+      .go{grid-area:1/3}
+      .what{grid-column:1/-1;font-size:var(--fs-lg)}
+      .entry{min-height:64px;padding-block:var(--sp-3)}
+      .entry b{align-self:center}
     }
-    /* five links do not fit on one line: three and two, in columns */
-    @media (max-width:519px){
-      .sections ul{display:grid;grid-template-columns:repeat(3,auto);column-gap:0}
-      .strip{--n:2;--show:2.15}
-    }
+    /* four pictures and the longest name do not share the line of a phone */
+    @media (max-width:479px){.minis img:nth-child(n+4){display:none}}
+    @media (max-width:359px){li:first-child .minis img:nth-child(n+3){display:none}}
+    @media (max-width:359px){:root{--lead:96px}}
     /* a finger: taller strips, the label as far from its dot as before */
-    @media (pointer:coarse){:root{--row-h:44px;--row-pad-l:38px}}
+    @media (pointer:coarse){
+      :root{--btn-sm-h:28px}
+      .wrap{--row-h:max(44px,33 * var(--p));--row-pad-l:max(38px,32 * var(--p))}
+    }
   </style>
   <!-- preload:start (add_preload.py) -->
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*.html"},{"href_matches":"/"}]},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>
   <!-- preload:end -->
 </head>
 <body>
-<a class="skip" href="#research">Skip to the works</a>
+<a class="skip" href="#sections">Skip to the sections</a>
 
 <header class="titlebar">
   <div class="tbar-brand">
     <a class="tbar-logo-btn" href="/" aria-label="Home"><img class="tbar-logo" src="/assets/icon.svg" alt="" width="22" height="22"></a>
     <span class="tbar-name"><b>Federico Salerno</b></span>
   </div>
-  <nav class="sections" aria-label="Sections">
-    <ul>
-      <li><a href="/biomedical.html">Research and tools</a></li>
-      <li><a href="/projects.html">3D assets</a></li>
-      <li><a href="/cv.html">Academic CV</a></li>
-      <li><a href="/dogs.html">My pets</a></li>
-      <li><a href="/about.html">About me</a></li>
-    </ul>
-  </nav>
 </header>
 
 <main class="wrap">
   <header class="id">
+    <!-- face:start, the round frame: --lead wide and tall, a button that opens the real photo -->
     <button class="avatar-btn" type="button" aria-label="Federico Salerno, 3D avatar. Open the photo" aria-haspopup="dialog" aria-controls="portrait">
       <span class="avatar">
         <video class="avatar-head" width="320" height="320" muted loop playsinline disablepictureinpicture preload="none" poster="/assets/home/avatar-head.webp" role="img" aria-label="Federico Salerno, 3D avatar">
@@ -272,6 +267,7 @@
         </video>
       </span>
     </button>
+    <!-- face:end -->
     <div class="id-name">
       <h1>Federico Salerno</h1>
       <p class="role">Postdoctoral researcher, DIGEP, Politecnico di Torino</p>
@@ -287,30 +283,20 @@
     </ul>
   </header>
 
-  <!-- Every work of /biomedical.html in the order of that page, with its short name and one line:
-       the journal and the year, or the state, or what the tool is. A new work goes here too;
-       its picture is made by thumbs.py (320 px, transparent) -->
-  <section class="part" id="research" aria-labelledby="research-title">
-    <div class="works-head">
-      <h2 id="research-title">Research and tools</h2>
-      <div class="ct-set ct-end" hidden>
-        <button class="ct" type="button" data-dir="-1" aria-controls="strip" aria-label="Previous works" title="Previous works" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <button class="ct" type="button" data-dir="1" aria-controls="strip" aria-label="Next works" title="Next works"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>
-      </div>
-    </div>
-    <ul class="strip" id="strip">
-      <li><a class="card work" href="/biomedical-imtop.html"><img src="/assets/home/imtop.webp" alt="" width="320" height="320" decoding="async"><b>Wound patch</b> <span>Computers, 2026</span></a></li>
-      <li><a class="card work" href="/biomedical-platform.html"><img src="/assets/home/platform.webp" alt="" width="320" height="320" decoding="async"><b>Benchmarking platform</b> <span>SN Computer Science, 2026</span></a></li>
-      <li><a class="card work" href="/biomedical-guide.html"><img src="/assets/home/guide.webp" alt="" width="320" height="320" decoding="async"><b>Cutting guide</b> <span>JCMS, 2026</span></a></li>
-      <li><a class="card work" href="/biomedical-artifact.html"><img src="/assets/home/artifact.webp" alt="" width="320" height="320" decoding="async"><b>Measuring artifact</b> <span>Computers in Industry, 2026</span></a></li>
-      <li><a class="card work" href="/biomedical-gestures.html"><img src="/assets/home/gestures.webp" alt="" width="320" height="320" decoding="async"><b>Gesture commands</b> <span>In progress</span></a></li>
-      <li><a class="card work" href="/biomedical-impactguide.html"><img src="/assets/home/impactguide.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>ImpactGuide</b> <span>In progress</span></a></li>
-      <li><a class="card work" href="/biomedical-bench.html"><img src="/assets/home/bench.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Impact bench</b> <span>In progress</span></a></li>
-      <li><a class="card work" href="/biomedical-mould.html"><img src="/assets/home/mould.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Face mould</b> <span>In progress</span></a></li>
-      <li><a class="card work" href="/sheet-digitizer.html"><img src="/assets/home/digitizer.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Sheet digitizer</b> <span>Hand drawings to vectors</span></a></li>
-      <li><a class="card work" href="/slantui.html"><img src="/assets/home/slantui.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>SlantUI</b> <span>Python UI library</span></a></li>
+  <!-- One line per section, in the words of its own page. The pictures are 160 px, assets/home/mini-*.webp,
+       made by drafts/home/tools/minis.py; at most four in a line -->
+  <nav class="index" id="sections" aria-label="Sections">
+    <ul>
+      <li><a class="entry" href="/biomedical.html"><b>Research and tools</b> <span class="what">Published work, work in progress and tools</span><span class="minis"><img src="/assets/home/mini-imtop.webp" alt="" width="160" height="160" decoding="async"><img src="/assets/home/mini-artifact.webp" alt="" width="160" height="160" decoding="async"><img src="/assets/home/mini-gestures.webp" alt="" width="160" height="160" decoding="async"><img src="/assets/home/mini-impactguide.webp" alt="" width="160" height="160" decoding="async"></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 12h16M17.5 6.5L23 12l-5.5 5.5"/></svg></a></li>
+      <li><a class="entry" href="/projects.html"><b>3D assets</b> <span class="what">Personal projects, modelled in CAD and printed in 3D</span><span class="minis"><img src="/assets/home/mini-bearing.webp" alt="" width="160" height="160" decoding="async"><img src="/assets/home/mini-bike.webp" alt="" width="160" height="160" decoding="async"><img src="/assets/home/mini-gripper.webp" alt="" width="160" height="160" decoding="async"><img src="/assets/home/mini-mole.webp" alt="" width="160" height="160" decoding="async"></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 12h16M17.5 6.5L23 12l-5.5 5.5"/></svg></a></li>
+      <li><a class="entry" href="/cv.html"><b>Academic CV</b> <span class="what">Research positions, education and published work</span><svg class="go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 12h16M17.5 6.5L23 12l-5.5 5.5"/></svg></a></li>
+      <!-- The avatar has no page yet. When avatar.html is online, take this line out of the comment:
+      <li><a class="entry" href="/avatar.html"><b>Avatar</b> <span class="what">My game character, built from a 3D scan of my head</span><span class="minis"><img class="face" src="/assets/home/mini-face-1.webp" alt="" width="160" height="160" decoding="async"><img class="face" src="/assets/home/mini-face-2.webp" alt="" width="160" height="160" decoding="async"><img class="face" src="/assets/home/mini-face-3.webp" alt="" width="160" height="160" decoding="async"></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 12h16M17.5 6.5L23 12l-5.5 5.5"/></svg></a></li>
+      -->
+      <li><a class="entry" href="/dogs.html"><b>My pets</b> <span class="what">Ludovico, Abricot and Niki</span><span class="minis"><img class="ph" src="/assets/home/mini-ludovico.webp" alt="" width="150" height="200" decoding="async"><img class="ph" src="/assets/home/mini-abricot.webp" alt="" width="150" height="200" decoding="async"><img class="ph" src="/assets/home/mini-niki.webp" alt="" width="150" height="200" decoding="async"></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 12h16M17.5 6.5L23 12l-5.5 5.5"/></svg></a></li>
+      <li><a class="entry" href="/about.html"><b>About me</b> <span class="what">Research focus and interests</span><span class="minis"><img class="face" src="/assets/home/mini-photo.webp" alt="" width="160" height="160" decoding="async"></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 12h16M17.5 6.5L23 12l-5.5 5.5"/></svg></a></li>
     </ul>
-  </section>
+  </nav>
 </main>
 
 <footer class="foot" id="foot">
@@ -366,6 +352,7 @@
   });
 })();
 </script>
+<!-- face-js:start, the video of the frame -->
 <script>
 /* Starts after the page has loaded, stops out of view and in a hidden tab; with reduced motion the poster stays. */
 (() => {
@@ -381,34 +368,7 @@
   still.addEventListener('change', sync);
 })();
 </script>
-<script>
-/* the two arrows of the row of works: each press moves it by the cards in view, the browser does
-   the scrolling. They are off at the two ends, which an observer reports: nothing runs while
-   the row moves. */
-(() => {
-  const strip = document.getElementById('strip');
-  const btns = [...document.querySelectorAll('.works-head .ct')];
-  if (!strip || btns.length !== 2 || !('IntersectionObserver' in window)) return;
-  const ends = [strip.firstElementChild, strip.lastElementChild];
-  const seen = new IntersectionObserver(es => es.forEach(e =>
-    btns[ends.indexOf(e.target)].setAttribute('aria-disabled', String(e.intersectionRatio > .97))
-  ), { root: strip, threshold: [0, .97, 1] });
-  ends.forEach(e => seen.observe(e));
-  btns.forEach(b => b.addEventListener('click', () => {
-    if (b.getAttribute('aria-disabled') === 'true') return;
-    const step = strip.children[1].offsetLeft - strip.children[0].offsetLeft;
-    strip.scrollBy({
-      left: b.dataset.dir * step * Math.max(1, Math.floor(strip.clientWidth / step)),
-      behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'
-    });
-  }));
-  btns[0].parentNode.hidden = false;
-  /* the browser leaves a card that is half in view where it is: from the keyboard it comes in whole */
-  strip.addEventListener('focusin', e => {
-    if (e.target.matches(':focus-visible')) e.target.parentNode.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  });
-})();
-</script>
+<!-- face-js:end -->
 <script src="/assets/js/mesh-field.js" defer></script>
 </body>
 </html>
