@@ -101,7 +101,9 @@
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
   <link rel="modulepreload" href="https://unpkg.com/@google/model-viewer@4.0.0/dist/model-viewer.min.js" crossorigin />
-  <link rel="preload" as="fetch" crossorigin href="/assets/biomedical/cutting-guide/model/positioning.glb" />
+  <link rel="preload" as="fetch" crossorigin href="/assets/biomedical/cutting-guide/model/positioning.glb" media="not all and (pointer:coarse) and (max-width:950px)" />
+  <link rel="preload" as="fetch" crossorigin href="/assets/biomedical/cutting-guide/model/positioning.m.glb" media="(pointer:coarse) and (max-width:950px)" />
+  <script>(function(){if(!(window.__phone=matchMedia("(pointer:coarse) and (max-width:950px)").matches))return;var L=["/assets/biomedical/cutting-guide/model/positioning.glb","/assets/biomedical/cutting-guide/model/versions.glb"];function f(v){var s=v.getAttribute("src"),t;if(v._ph||!s)return;v._ph=1;t=L.indexOf(s)<0?s:s.replace(/\.glb$/,".m.glb");if(document.prerendering){v.removeAttribute("src");document.addEventListener("prerenderingchange",function(){v.setAttribute("src",t);},{once:true});}else if(document.querySelector("model-viewer")!==v&&window.IntersectionObserver){v.removeAttribute("src");v.setAttribute("data-later","");new IntersectionObserver(function(e,o){if(e.some(function(x){return x.isIntersecting;})){o.disconnect();v.setAttribute("src",t);}},{rootMargin:"300px"}).observe(v);}else if(t!==s)v.setAttribute("src",t);}function a(){document.querySelectorAll("model-viewer").forEach(f);}var o=new MutationObserver(a);o.observe(document.documentElement,{childList:true,subtree:true});document.addEventListener("DOMContentLoaded",function(){a();o.disconnect();});})();</script>
   <link rel="preload" as="fetch" crossorigin href="/assets/env/studio.hdr" />
   <link rel="preload" as="script" href="/assets/js/try-controls.js" />
   <!-- preload:end -->
