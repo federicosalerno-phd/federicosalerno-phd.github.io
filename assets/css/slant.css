@@ -1413,19 +1413,19 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 .mv-part:hover,
 .mv-part:focus-visible,
 .surf button:hover,
-.surf button:focus-visible{background:var(--control-hover)}
+.surf button:focus-visible{background-color:var(--control-hover)}
 .mv-part[aria-pressed="false"]:hover,
 .surf button:hover,
 .surf button:focus-visible{color:var(--text-1)}
 .mv-part:active,
-.surf button:active{background:var(--control-active)}
+.surf button:active{background-color:var(--control-active)}
 .surf{display:grid;grid-template-columns:var(--chip-w);gap:var(--sp-1);margin-top:var(--sp-4)}
 .mv-part:disabled,
 .surf button:disabled{color:var(--text-4);cursor:default}
 .mv-part:disabled:hover,
 .mv-part:disabled:active,
 .surf button:disabled:hover,
-.surf button:disabled:active{background:var(--control);transform:none}
+.surf button:disabled:active{background-color:var(--control);transform:none}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
   .mv-part:hover,
   .surf button:hover{transform:scale(var(--grow))}
@@ -2325,11 +2325,11 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
    button; its dot (the left cap) shows or hides the part and answers the pointer on its own
    (.is-dot). The name of the selected part stands in the top left corner of the model, in
    the pane of the names, on the fill of what is current and in the accent ink. */
-.mv-part[aria-current="true"]{background:var(--accent);color:var(--on-accent)}
+.mv-part[aria-current="true"]{background-color:var(--accent);color:var(--on-accent)}
 .mv-part[aria-current="true"]::before{background:var(--on-accent)}
 .mv-part[aria-current="true"]:hover,
-.mv-part[aria-current="true"]:focus-visible{background:var(--accent-hover);color:var(--on-accent)}
-.mv-part[aria-current="true"]:active{background:var(--accent-active)}
+.mv-part[aria-current="true"]:focus-visible{background-color:var(--accent-hover);color:var(--on-accent)}
+.mv-part[aria-current="true"]:active{background-color:var(--accent-active)}
 .mv-part.is-dot::before{background:var(--accent-hover)}
 .mv-part[aria-pressed="false"].is-dot::before{background:var(--text-4)}
 .mv-part[aria-current="true"].is-dot::before{background:var(--surface-2)}
@@ -2370,7 +2370,7 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
   transition:background-color var(--t),color var(--t);
 }
 .mv-part[aria-pressed="false"] > b{color:var(--text-4)}
-.mv-part.is-lit:not([aria-current="true"]){background:var(--control-hover);color:var(--text-1)}
+.mv-part.is-lit:not([aria-current="true"]){background-color:var(--control-hover);color:var(--text-1)}
 .mv-part[aria-pressed="true"].is-lit:not([aria-current="true"]){color:var(--accent-text)}
 .mv-part[aria-current="true"] > b{background:var(--on-accent);color:var(--accent-text)}
 .mv-part.is-dot > b{background:var(--surface-2);color:var(--accent-hover)}
