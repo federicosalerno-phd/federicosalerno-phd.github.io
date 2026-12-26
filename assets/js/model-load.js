@@ -703,7 +703,7 @@
   if (!window.__phone || !window.customElements) return;
   var CAP = 2;
   /* the models of projects.html that have a light variant */
-  var LIGHT = [];
+  var LIGHT = ['fixed-gear-bike', 'lathe-chuck', 'rzeppa-joint', 'wheel-rim', 'pug-statue', 'periflex-coupling', 'bearing'];
   [].forEach.call(document.querySelectorAll('template'), function (t) {
     [].forEach.call(t.content ? t.content.querySelectorAll('model-viewer[src]') : [], function (v) {
       var s = v.getAttribute('src'), n = s.split('/').pop().replace(/\.glb$/, '');
