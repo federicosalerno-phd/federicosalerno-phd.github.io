@@ -6,9 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta property="og:site_name" content="Federico Salerno" />
   <link rel="canonical" href="https://federicosalerno.phd/" />
-  <meta name="description" content="Federico Salerno, postdoctoral researcher at Politecnico di Torino: computer vision, artificial intelligence and mixed reality for augmented surgery." />
+  <meta name="description" content="Federico Salerno, postdoc at Politecnico di Torino: computer vision, artificial intelligence and mixed reality for surgery. Publications, CV, contacts." />
   <meta property="og:title" content="Federico Salerno" />
-  <meta property="og:description" content="Federico Salerno, postdoctoral researcher at Politecnico di Torino: computer vision, artificial intelligence and mixed reality for augmented surgery." />
+  <meta property="og:description" content="Federico Salerno, postdoc at Politecnico di Torino: computer vision, artificial intelligence and mixed reality for surgery. Publications, CV, contacts." />
   <meta property="og:url" content="https://federicosalerno.phd/" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://federicosalerno.phd/assets/avatar-960.jpg" />
@@ -63,27 +63,46 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/css/slant.css">
   <style>
-    /* the home only: the avatar and the portrait it opens, the role line, the bio.
-       Everything else is /assets/css/slant.css */
+    /* The home only, one composition on two edges: a lead column (the portrait, then the cover
+       of each paper) and a text column beside it. Every block ends on the same right edge.
+       The tokens, the band, .row, .card, the window and the foot are /assets/css/slant.css */
     :root{
-      --avatar:clamp(48px,24px + 2.5vw,72px);
-      /* the avatar enlarged: the short side of the screen less the veil's padding, the
+      --lead:clamp(160px,80px + 6.25vw,200px);  /* the portrait and the covers: 160 at 1280, 200 at 1920 */
+      --lead-gap:24px;
+      /* the portrait enlarged: the short side of the screen less the veil's padding, the
          stage's and the title bar, so its window fits either way round; 560 at most */
       --portrait:min(calc(100vmin - 2 * var(--sp-4) - 2 * var(--slot) - var(--win-h)),560px);
     }
-    .id{display:flex;align-items:center;gap:var(--sp-4)}
-    /* the avatar is a button that opens the portrait; round like the photo it holds */
+    .wrap{padding-top:var(--slot-2)}
+    .part{margin-top:var(--slot-2)}
+
+    /* who he is */
+    .id{
+      display:grid;
+      grid-template-columns:var(--lead) minmax(0,1fr);
+      grid-template-areas:"photo name" "photo bio" "photo acts";
+      grid-template-rows:auto auto 1fr;
+      column-gap:var(--lead-gap);
+    }
+    .id-name{grid-area:name}
+    .role{margin-top:var(--sp-1);line-height:var(--lh);color:var(--text-3)}
+    .bio{grid-area:bio;margin-top:var(--sp-4);font-size:var(--fs-lg);line-height:1.6}
+    .bio + .strips{grid-area:acts;margin-top:var(--lead-gap)}
+
+    /* the portrait is a button that opens it large; round like the photo it holds */
     .avatar-btn{
+      grid-area:photo;
       position:relative;
-      flex:none;
       display:block;
+      align-self:start;
+      width:var(--lead);
+      height:var(--lead);
       border-radius:var(--round);
       cursor:zoom-in;
     }
     .avatar{
-      flex:none;
-      width:var(--avatar);
-      height:var(--avatar);
+      width:100%;
+      height:100%;
       border-radius:var(--round);
       object-fit:cover;
       background:var(--control);
@@ -97,13 +116,51 @@
       pointer-events:none;
     }
     .avatar-btn:focus-visible::after{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
-    .role{
-      margin-top:var(--sp-1);
+
+    /* strips on one line, each as wide as its label plus an equal share of what is left, so
+       the line ends on the right edge of the page */
+    .strips{display:flex;gap:var(--sp-3)}
+    .strips li{flex:1 1 auto;min-width:0}
+    .strips .row{width:100%}
+
+    /* the papers: laid out as the identity above, the cover in the lead column and the text
+       beside it, straight on the page. The whole entry is one link: its text takes the fill
+       of a control only under the pointer or the keyboard */
+    h2{font-size:var(--fs-h2);font-weight:var(--w-strong);line-height:var(--lh);color:var(--text-1)}
+    .papers{margin-top:var(--sp-4);display:grid;gap:var(--lead-gap)}
+    .paper{
+      display:grid;
+      grid-template-columns:var(--lead) minmax(0,1fr);
+      min-height:var(--lead);
+      background:none;
+    }
+    a.paper:hover,
+    a.paper:focus-visible,
+    a.paper:active{background:none}
+    .paper:hover .paper-text,
+    .paper:focus-visible .paper-text{background:var(--control)}
+    .paper:active .paper-text{background:var(--control-active)}
+    /* the thumbnails in /assets/home/ are the covers of the index already cropped, so the
+       object starts on the edge of the column like the portrait above */
+    .paper img{width:100%;height:100%;aspect-ratio:auto;object-fit:contain}
+    .paper-text{
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:var(--sp-1);
+      padding:var(--sp-3) var(--lead-gap);
+      border-radius:var(--r-lg);
+      transition:background-color var(--t);
       font-size:var(--fs-sm);
       line-height:var(--lh);
       color:var(--text-3);
     }
-    .bio{margin-top:var(--slot);max-width:var(--prose)}
+    .paper-title{font-size:var(--fs);font-weight:var(--w-strong);color:var(--text-1);text-wrap:pretty}
+    .paper-text b{font-weight:var(--w-strong);color:var(--text-2)}
+    .paper-where{display:flex;flex-wrap:wrap;gap:0 var(--sp-4);color:var(--text-2);text-wrap:balance}
+    .keep{white-space:nowrap}
+    .paper-go{color:var(--accent-text)}
+
     /* the portrait's window: a title bar and a stage, no command. A click anywhere closes it */
     .portrait{cursor:zoom-out}
     .portrait .win{width:auto}
@@ -115,13 +172,33 @@
       object-fit:cover;
       background:var(--control);
     }
+
+    /* a phone: the name beside a smaller portrait, everything else the full width */
+    @media (max-width:700px){
+      :root{--lead:96px;--lead-gap:var(--sp-4)}
+      .wrap{padding-top:var(--slot)}
+      .part{margin-top:48px}
+      .id{
+        grid-template-areas:"photo name" "bio bio" "acts acts";
+        grid-template-rows:auto;
+        align-items:center;
+      }
+      .strips{display:grid;gap:var(--sp-2)}
+      /* the two forms of the CV side by side, the address under them */
+      .bio + .strips{grid-template-columns:1fr 1fr}
+      .bio + .strips li:last-child{grid-column:1 / -1}
+      .papers{gap:var(--slot)}
+      .paper-text{padding:0 0 0 var(--sp-4)}
+    }
+    /* a finger: taller strips, the label as far from its dot as before */
+    @media (pointer:coarse){:root{--row-h:44px;--row-pad-l:38px}}
   </style>
   <!-- preload:start (add_preload.py) -->
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*.html"},{"href_matches":"/"}]},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>
   <!-- preload:end -->
 </head>
 <body>
-<a class="skip" href="#sections">Skip to the list of sections</a>
+<a class="skip" href="#publications">Skip to the publications</a>
 
 <header class="titlebar">
   <div class="tbar-brand">
@@ -131,25 +208,69 @@
 </header>
 
 <main class="wrap">
-  <header>
-    <div class="id">
-      <button class="avatar-btn" type="button" aria-label="Enlarge the portrait" aria-haspopup="dialog" aria-controls="portrait">
-        <img class="avatar" src="/assets/avatar.jpg" alt="Federico Salerno" width="48" height="48">
-      </button>
-      <div>
-        <h1>Federico Salerno</h1>
-        <p class="role">Postdoctoral researcher, Politecnico di Torino</p>
-      </div>
+  <header class="id">
+    <button class="avatar-btn" type="button" aria-label="Enlarge the portrait" aria-haspopup="dialog" aria-controls="portrait">
+      <img class="avatar" src="/assets/avatar.jpg" alt="Federico Salerno" width="480" height="480">
+    </button>
+    <div class="id-name">
+      <h1>Federico Salerno</h1>
+      <p class="role">Postdoctoral researcher, DIGEP, Politecnico di Torino</p>
     </div>
     <p class="bio">
-      I am a postdoctoral researcher at Politecnico di Torino. I work on augmented and computer
-      assisted surgery: computer vision, artificial intelligence, mixed reality, surgical navigation,
-      3D reconstruction and medical imaging.
+      I work on augmented and computer-assisted surgery: computer vision, artificial intelligence and
+      mixed reality, for surgical navigation, 3D reconstruction and medical imaging. I received my
+      PhD, cum laude, from Politecnico di Torino in 2025.
     </p>
+    <ul class="strips" aria-label="CV and contact">
+      <li><a class="row" href="/cv.html">Academic CV</a></li>
+      <li><a class="row" href="/federico_salerno_cv.pdf" target="_blank" rel="noopener">CV, PDF</a></li>
+      <li><a class="row" href="mailto:federico.salerno@polito.it">federico.salerno@polito.it</a></li>
+    </ul>
   </header>
 
-  <nav aria-label="Sections">
-    <ul class="list" id="sections">
+  <!-- The three newest entries of the CV, each with its page. A new paper goes on top and the
+       last one leaves -->
+  <section class="part" id="publications" aria-labelledby="publications-title">
+    <h2 id="publications-title">Recent publications</h2>
+    <ul class="papers">
+      <li>
+        <a class="card paper" href="/biomedical-imtop.html">
+          <img src="/assets/home/imtop.webp" alt="" width="480" height="480" decoding="async">
+          <span class="paper-text">
+            <span>AI segmentation, 3D printing</span>
+            <span class="paper-title">IMTOP, IMage-TO-Print Wound Dressings: From a Single Calibrated RGB Photograph to a Patient-Specific Patch</span>
+            <span><b>F.&nbsp;Salerno</b>, L.&nbsp;Ulrich, J.&nbsp;Secco, G.&nbsp;Azzena, R.&nbsp;Laurano, S.&nbsp;Moos, E.&nbsp;Vezzetti</span>
+            <span class="paper-where"><span>Computers, 2026</span><span class="paper-go">Project page</span></span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a class="card paper" href="/biomedical-platform.html">
+          <img src="/assets/home/platform.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
+          <span class="paper-text">
+            <span>Optical tracking</span>
+            <span class="paper-title">A low-cost benchmarking platform for tracking systems to enable augmented surgery tools in clinical practice</span>
+            <span><b>F.&nbsp;Salerno</b>, A.&nbsp;Contenti, L.&nbsp;Ulrich, S.&nbsp;Moos, A.&nbsp;Fiandrotti, E.&nbsp;Vezzetti</span>
+            <span class="paper-where"><span>SN Computer Science, 2026</span><span class="paper-go">Project page</span></span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a class="card paper" href="/biomedical-guide.html">
+          <img src="/assets/home/guide.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
+          <span class="paper-text">
+            <span>Augmented reality</span>
+            <span class="paper-title">Advancing surgical cutting guide flexibility: A hybrid physical and Augmented Reality solution for cranio-maxillofacial surgery</span>
+            <span><b>F.&nbsp;Salerno</b>, L.&nbsp;Ulrich, G.&nbsp;Marullo, S.&nbsp;Moos, E.&nbsp;Vezzetti</span>
+            <span class="paper-where"><span>Journal of <span class="keep">Cranio-Maxillofacial</span> Surgery, 2026</span><span class="paper-go">Project page</span></span>
+          </span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <nav class="part" aria-label="Sections">
+    <ul class="strips" id="sections">
       <li><a class="row" href="/biomedical.html">Research and tools</a></li>
       <li><a class="row" href="/projects.html">3D assets</a></li>
       <li><a class="row" href="/cv.html">Academic CV</a></li>
