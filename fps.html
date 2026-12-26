@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Frame rate test, Federico Salerno</title>
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+<style>
+/* A test page, linked from nowhere: it opens the research pages one at a time and counts the frames. Nothing is sent. */
+:root{color-scheme:dark;--surface-0:#0D0D0F;--fig-fill:#101013;--control:#1E1E24;--control-active:#26262B;--text-1:#E6E6EC;--text-2:#C8C8D0;--text-3:#A0A0AA;--accent:#3FBFB0;--accent-active:#14A697;--on-accent:#0D0D0F;
+  --font:'Segoe UI',system-ui,-apple-system,sans-serif;--fs-sm:14px;--fs:16px;--fs-lg:20px;--fs-h1:24px;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-6:24px;--tap:48px;--bar:56px;--measure:560px}
+*{box-sizing:border-box;margin:0}
+html{background:var(--surface-0);color:var(--text-2);font:400 var(--fs)/1.5 var(--font);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+.wrap{max-width:var(--measure);margin:0 auto;padding:var(--sp-6) var(--sp-4)}
+h1{font-size:var(--fs-h1);font-weight:600;line-height:1.2;color:var(--text-1);margin-bottom:var(--sp-4)}
+p{margin-bottom:var(--sp-4)}
+button{font:inherit;color:var(--text-1);background:var(--control);border:0;border-radius:999px;min-height:var(--tap);padding:0 var(--sp-6);user-select:none;-webkit-user-select:none;cursor:pointer}
+button:active{background:var(--control-active)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.go{background:var(--accent);color:var(--on-accent);font-weight:600}
+button.go:active{background:var(--accent-active)}
+.acts{display:flex;flex-wrap:wrap;gap:var(--sp-3);margin-bottom:var(--sp-6)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-bottom:var(--sp-6)}
+th{font-weight:400;font-size:var(--fs-sm);line-height:1.3;color:var(--text-3);text-align:right;vertical-align:bottom;padding:0 0 var(--sp-2) var(--sp-3)}
+td{font-size:var(--fs-lg);color:var(--text-1);text-align:right;padding:var(--sp-2) 0 var(--sp-2) var(--sp-3)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td:first-child{font-size:var(--fs);color:var(--text-2)}
+td.no{font-size:var(--fs-sm);color:var(--text-3)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--sp-1) var(--sp-3);font-size:var(--fs-sm)}
+dt{color:var(--text-3)}
+dd{overflow-wrap:anywhere}
+#stage{position:fixed;inset:0;background:var(--surface-0);z-index:1}
+#stage iframe{position:absolute;inset:0 0 var(--bar) 0;width:100%;height:calc(100% - var(--bar));border:0}
+#bar{position:absolute;left:0;right:0;bottom:0;height:var(--bar);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);padding:0 var(--sp-4);background:var(--fig-fill)}
+#now{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-sm)}
+#bar button{min-height:44px;padding:0 var(--sp-4);flex:none}
+[hidden]{display:none !important}
+#copybox{position:absolute;left:-9999px;top:0}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Frame rate test</h1>
+  <div id="intro">
+    <p>The research pages open one at a time, each plays its clip and turns its model while the frames are counted. It takes up to three minutes and downloads about 30 MB.</p>
+    <p>Keep this page in front and do not touch the screen. The results stay on this device: nothing is sent.</p>
+    <div class="acts"><button type="button" class="go" id="start">Start</button></div>
+  </div>
+  <div id="result" hidden>
+    <table>
+      <thead><tr><th scope="col">Page</th><th scope="col">Clip, fps</th><th scope="col">Clip, p95 ms</th><th scope="col">Turning, fps</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="acts"><button type="button" class="go" id="copy">Copy</button><button type="button" id="again">Run again</button></div>
+  </div>
+  <dl id="device"></dl>
+</main>
+<div id="stage" hidden><div id="bar"><span id="now" role="status"></span><button type="button" id="stop">Stop</button></div></div>
+<textarea id="copybox" readonly aria-hidden="true" tabindex="-1"></textarea>
+<script>
+(function () {
+  'use strict';
+  var PAGES = [['platform', 'Tracking platform'], ['guide', 'Cutting guide'], ['gestures', 'Hand gestures'], ['bench', 'Marker impact bench'],
+    ['impactguide', 'ImpactGuide'], ['artifact', 'Measuring artifact'], ['imtop', 'Wound patch'], ['mould', 'Silicone mould']];
+  var CLIP = 8000, TURN = 3000, SETTLE = 2000, OPEN = 30000, ALL = 178000;
+  var only = /[?&]only=([\w,]+)/.exec(location.search);   /* ?only=platform,guide: a shorter run */
+  if (only) PAGES = PAGES.filter(function (p) { return only[1].split(',').indexOf(p[0]) >= 0; });
+  var $ = function (id) { return document.getElementById(id); };
+  var rows = [], dev = {}, stopped = false, hiddenAt = false, t0 = 0, lock = null;
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function until(f, ms) {
+    var a = performance.now();
+    return new Promise(function (r) { (function q() { var v = null; try { v = f(); } catch (e) { v = null; } if (v || stopped || performance.now() - a > ms) r(v); else setTimeout(q, 100); })(); });
+  }
+  /* the gaps between animation frames for ms milliseconds; each(t) runs in every frame */
+  function frames(ms, each) {
+    return new Promise(function (r) {
+      var g = [], a = 0, last = 0;
+      requestAnimationFrame(function f(t) {
+        var now = performance.now();
+        if (!a) a = now; else g.push(now - last);
+        last = now;
+        if (each) each((now - a) / 1000);
+        if (now - a < ms && !stopped) requestAnimationFrame(f); else r(sum(g));
+      });
+    });
+  }
+  function sum(g) {
+    if (!g.length) return null;
+    var s = g.slice().sort(function (x, y) { return x - y; }), n = s.length, tot = s.reduce(function (x, y) { return x + y; }, 0);
+    return { fps: Math.round(1000 * n / tot), p50: s[n >> 1], p95: s[Math.min(n - 1, Math.floor(n * 0.95))] };
+  }
+  /* one thread, the same sums every time: how fast this device is beside another (ms, lower is faster) */
+  function cpu() {
+    var best = Infinity;
+    for (var k = 0; k < 7; k++) {
+      var a = performance.now(), m = new Float64Array(16), n = new Float64Array(16), o = new Float64Array(16), i, j, c;
+      for (i = 0; i < 16; i++) { m[i] = i % 5 ? 0.1 : 1; n[i] = m[i]; }
+      for (c = 0; c < 60000; c++) {
+        for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) o[i * 4 + j] = m[i * 4] * n[j] + m[i * 4 + 1] * n[4 + j] + m[i * 4 + 2] * n[8 + j] + m[i * 4 + 3] * n[12 + j];
+        for (i = 0; i < 16; i++) m[i] = o[i] / 1.31;
+      }
+      best = Math.min(best, performance.now() - a);
+    }
+    return best;
+  }
+  function gpu() {
+    try {
+      var gl = document.createElement('canvas').getContext('webgl'), x = gl.getExtension('WEBGL_debug_renderer_info');
+      var s = gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER), l = gl.getExtension('WEBGL_lose_context');
+      if (l) l.loseContext();
+      return s;
+    } catch (e) { return 'unknown'; }
+  }
+  function device() {
+    dev['Browser'] = navigator.userAgent;
+    dev['Screen'] = innerWidth + ' x ' + innerHeight + ', DPR ' + (Math.round(devicePixelRatio * 100) / 100);
+    dev['Cores'] = String(navigator.hardwareConcurrency || 'unknown');
+    dev['Graphics'] = gpu();
+    paint();
+  }
+  function paint() {
+    var d = $('device'); d.textContent = '';
+    Object.keys(dev).forEach(function (k) {
+      var a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = dev[k]; d.appendChild(a); d.appendChild(b);
+    });
+  }
+  function say(s) { $('now').textContent = s; }
+  function row(r) {
+    var tr = document.createElement('tr');
+    [r.name].concat(r.why ? [r.why] : [r.clip ? r.clip.fps : '-', r.clip ? r.clip.p95.toFixed(0) : '-', r.turn ? r.turn.fps : '-']).forEach(function (x, i) {
+      var td = document.createElement('td'); td.textContent = x;
+      if (r.why && i) { td.colSpan = 3; td.className = 'no'; }
+      tr.appendChild(td);
+    });
+    $('rows').appendChild(tr);
+  }
+  function text() {
+    var out = ['Frame rate test, ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC'];
+    Object.keys(dev).forEach(function (k) { out.push(k + ': ' + dev[k]); });
+    out.push('Page | clip fps | clip p50 ms | clip p95 ms | turning fps | turning p95 ms');
+    rows.forEach(function (r) {
+      out.push(r.name + ' | ' + (r.why || [r.clip ? r.clip.fps : '-', r.clip ? r.clip.p50.toFixed(1) : '-', r.clip ? r.clip.p95.toFixed(1) : '-', r.turn ? r.turn.fps : '-', r.turn ? r.turn.p95.toFixed(1) : '-'].join(' | ')));
+    });
+    return out.join('\n');
+  }
+  /* one page: open, wait for the model, play the clip as its play button does, then turn the model */
+  function one(p, i) {
+    var r = { name: p[1], clip: null, turn: null, why: '' }, f = document.createElement('iframe'), head = (i + 1) + ' of ' + PAGES.length + ', ' + p[1], v, d, w;
+    f.title = p[1];
+    f.src = '/biomedical-' + p[0] + '.html';
+    $('stage').insertBefore(f, $('bar'));
+    say(head + ', loading');
+    return until(function () { w = f.contentWindow; d = f.contentDocument; v = d && d.querySelector('model-viewer'); return v && v.loaded && d.querySelector('.clip-play'); }, OPEN).then(function (ok) {
+      if (!ok) { r.why = stopped ? 'Stopped' : 'Model not loaded in ' + OPEN / 1000 + ' s'; return; }
+      w.scrollTo({ top: w.scrollY + v.getBoundingClientRect().top - Math.max(0, (w.innerHeight - v.clientHeight) / 2), behavior: 'instant' });
+      return wait(SETTLE).then(function () {
+        say(head + ', clip');
+        d.querySelector('.clip-play').click();
+        return wait(500);
+      }).then(function () { return frames(CLIP); }).then(function (g) {
+        r.clip = g;
+        if (v.__clip && v.__clip.playing ? v.__clip.playing() : !v.paused) d.querySelector('.clip-play').click();
+        say(head + ', turning');
+        return wait(700);
+      }).then(function () {
+        var o = v.getCameraOrbit(), th = o.theta, ph = o.phi, was = v.getAttribute('camera-orbit');
+        return frames(TURN, function (t) {
+          v.cameraOrbit = (th + 0.9 * Math.sin(t * 1.6)) + 'rad ' + ph + 'rad ' + o.radius + 'm';
+          v.jumpCameraToGoal();
+        }).then(function (g) { r.turn = g; if (was) v.setAttribute('camera-orbit', was); });
+      });
+    }).catch(function (e) { r.why = 'Error: ' + String(e && e.message || e).slice(0, 80); }).then(function () {
+      if (stopped && !r.why && !r.turn) r.why = 'Stopped';
+      if (hiddenAt && !r.why) r.why = 'Page was hidden during the test';
+      hiddenAt = false;
+      try { f.contentWindow.location.replace('about:blank'); } catch (e) { }
+      return wait(300).then(function () { f.remove(); rows.push(r); row(r); return wait(300); });
+    });
+  }
+  function run() {
+    rows = []; $('rows').textContent = ''; stopped = false; hiddenAt = false; t0 = performance.now();
+    $('intro').hidden = true; $('result').hidden = true; $('stage').hidden = false; say('Measuring the empty page');
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { lock = l; }).catch(function () { });
+    wait(600).then(function () { return frames(1500); }).then(function (g) {
+      dev['Refresh rate'] = g ? Math.round(1000 / g.p50) + ' Hz, on the empty page' : 'unknown';
+      dev['Processor test'] = cpu().toFixed(1) + ' ms, lower is faster';
+      return PAGES.reduce(function (q, p, i) {
+        return q.then(function () {
+          if (stopped) return;
+          if (performance.now() - t0 > ALL - CLIP - TURN - SETTLE - 6000) { var r = { name: p[1], why: 'Not run, out of time' }; rows.push(r); row(r); return; }
+          return one(p, i);
+        });
+      }, Promise.resolve());
+    }).then(function () {
+      dev['Test length'] = Math.round((performance.now() - t0) / 1000) + ' s';
+      if (lock) { lock.release(); lock = null; }
+      paint(); $('stage').hidden = true; $('result').hidden = false; scrollTo(0, 0); window.__fps = { rows: rows, dev: dev, text: text() };
+    });
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) hiddenAt = true; });
+  $('start').addEventListener('click', run);
+  $('again').addEventListener('click', run);
+  $('stop').addEventListener('click', function () { stopped = true; say('Stopping'); });
+  $('copy').addEventListener('click', function () {
+    var b = $('copy'), s = text(), done = function (ok) { b.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(function () { b.textContent = 'Copy'; }, 2000); };
+    var old = function () { var x = $('copybox'), ok = false; x.value = s; x.focus(); x.select(); try { ok = document.execCommand('copy'); } catch (e) { } b.focus(); done(ok); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(function () { done(true); }, old); else old();
+  });
+  device();
+})();
+</script>
+</body>
+</html>
