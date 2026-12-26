@@ -22,14 +22,15 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/css/slant.css">
   <style>
-    /* 3D assets only: four cards to a row, two under 600 px, so the group under the name
-       reads whole; the group line sits under the name strip, in text-3.
+    /* 3D assets only: small cards, so the page is a sheet of works and not a wall of them. As
+       many to a row as fit at 150 px or more: six at 1280, eight or nine on a wide screen;
+       three on a phone. The name at the size of the group under it, both on one line.
        .card-meta and .card-kind are /assets/css/slant.css */
-    /* four to a row at every width over 600 px: the page of works is wide, so the cards grow with it */
-    .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-4)}
-    .card-name + .card-kind{padding:0 var(--sp-2) var(--sp-2);color:var(--text-3)}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--sp-3)}
+    .card-name{height:auto;padding:var(--sp-1) var(--sp-2) 0;font-size:var(--fs-xs);line-height:var(--lh);color:var(--text-1)}
+    .card-name + .card-kind{padding:0 var(--sp-1) var(--sp-1) var(--sp-2);font-size:min(var(--fs-xs),10.5px);color:var(--text-3)}
     @media (max-width:600px){
-      .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}
     }
   </style>
   <!-- preload:start (add_preload.py) -->
