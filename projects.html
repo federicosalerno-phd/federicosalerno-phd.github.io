@@ -35,6 +35,30 @@
   <script type="module" src="https://unpkg.com/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
   <script src="/assets/js/model-tone.js" defer></script>
   <script src="/assets/js/model-load.js" defer></script>
+<!-- list-layout:start (drafts/layout/apply_lists.py) -->
+<style>
+/* the title starts where the blocks start, as the name does on the home */
+@media (min-width:1280px){
+  .wrap > .ph{grid-template-columns:minmax(0,1fr)}
+  .wrap > .ph > *{grid-column:1}
+  .groups{align-items:start}
+  .groups > .group{display:block;margin:0;min-width:0}
+  .g-head{display:block;height:auto;margin-bottom:var(--s3);text-align:left}
+  /* nineteen models in three rows: blocks of three, three and two columns, 48 between the blocks, 16 inside: eight tiles of 108 */
+  .groups{--w:calc(108 * var(--u));display:grid;grid-template-columns:repeat(2,calc(3 * var(--w) + 2 * var(--gap))) calc(2 * var(--w) + var(--gap));column-gap:var(--s5);margin-top:var(--s6)}
+  .assets .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .assets .group:last-child .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* a phone: three tiles a row, the name under each */
+@media (max-width:767px){
+  .assets .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3) var(--gap)}
+  .assets .card{flex-direction:column;align-items:stretch;gap:0;text-align:center;--grow:1.025}
+  .assets .card img,.assets .card::before{width:100%}
+  .assets .card .card-cap{margin:var(--s2) calc(-8 * var(--u)) 0;font:var(--f-small)}
+}
+</style>
+<!-- list-layout:end -->
 </head>
 <body>
 <a class="skip" href="#works">Skip to the projects</a>
