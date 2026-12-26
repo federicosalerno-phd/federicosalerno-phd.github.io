@@ -30,6 +30,8 @@
     @media (max-width:600px){
       .grid.pets{grid-template-columns:repeat(2,minmax(0,1fr))}
     }
+    /* a finger: 32 px of target at least, foot included */
+    @media (pointer:coarse){:root{--btn-sm-h:28px}}
   </style>
   <!-- preload:start (add_preload.py) -->
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*.html"},{"href_matches":"/"}]},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>

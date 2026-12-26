@@ -995,6 +995,8 @@
     }
 
     /* ---------------------------------------------------------------- narrow screens */
+    /* shorter steps: the cursor of the tour keeps a length to hold */
+    @media (max-width:900px){:root{--tab-w:104px}}
     @media (max-width:760px){
       .rail-steps li{flex:none;width:auto;min-width:0}
       .ui-tab{width:var(--slot);padding:0;justify-content:center}
@@ -1024,6 +1026,39 @@
       .ui-run > .spc{margin:var(--sp-3) 0}
       .ui-choices{--choice-w:calc(var(--stcell-w) - var(--slot))}
       .rail .clip-range{flex-basis:var(--slot-2)}
+      /* the line of the toolbar goes under its buttons, whole */
+      .ui-tools{flex-wrap:wrap;height:auto}
+      .ui-tools > .ct{margin-block:calc((var(--toolbar) - var(--ct)) / 2)}
+      .ui-zoom{margin-left:auto}
+      .ui-hint{order:1;flex:1 0 100%;padding-bottom:var(--sp-1)}
+    }
+    /* a finger: 32 px of target at least, foot included */
+    @media (pointer:coarse){
+      :root{--ct:28px;--btn-sm-h:28px;--ctl-h:32px;--role-h:32px;--combo-h:32px}
+      .ui-btn-sm{height:var(--ctl-h)}
+      .rail .clip-range{height:var(--tab-h)}
+      .anat .try-wheel::before{content:"";position:absolute;inset:-2px 0}
+      /* the chip keeps its slot in a row of 32, as .mv-part does in slant.css */
+      .pals{row-gap:0}
+      .pal{
+        --chip-hit:calc((var(--ctl-h) - var(--chip-h)) / 2);
+        height:var(--ctl-h);
+        border-block:var(--chip-hit) solid transparent;
+        background-clip:padding-box;
+        border-radius:calc(var(--chip-h) / 2) / calc(var(--ctl-h) / 2);
+      }
+      /* a state sets its fill with the shorthand, which would paint the whole row of 32 */
+      .pals .pal[aria-pressed],
+      .anat-ctl > .mv-part:disabled{background-clip:padding-box}
+      .pals .pal[aria-pressed="true"]:hover,
+      .pals .pal[aria-pressed="true"]:focus-visible{background-clip:padding-box}
+      /* as many cells to a line as fit at that width, all of one size */
+      .role-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(var(--role-h),1fr));height:auto}
+      .ui-cell{height:var(--role-h)}
+      /* the two steps of a number side by side, each as tall as the field */
+      .ui-num .ui-input{padding-right:calc(2 * var(--input-h))}
+      .ui-spinb{flex-direction:row-reverse;right:0}
+      .ui-spinb button{width:var(--input-h);height:var(--input-h)}
     }
   </style>
   <!-- preload:start (add_preload.py) -->

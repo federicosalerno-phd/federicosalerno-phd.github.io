@@ -24,14 +24,22 @@
   <style>
     /* 3D assets only: small cards, so the page is a sheet of works and not a wall of them. As
        many to a row as fit at 150 px or more: six at 1280, eight or nine on a wide screen;
-       three on a phone. The name at the size of the group under it, both on one line.
+       two on a phone. A long name or group goes on a second line, it is never cut, and the
+       cards of a row are as tall as the tallest.
        .card-meta and .card-kind are /assets/css/slant.css */
     .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--sp-3)}
-    .card-name{height:auto;padding:var(--sp-1) var(--sp-2) 0;font-size:var(--fs-xs);line-height:var(--lh);color:var(--text-1)}
-    .card-name + .card-kind{padding:0 var(--sp-1) var(--sp-1) var(--sp-2);font-size:min(var(--fs-xs),10.5px);color:var(--text-3)}
+    .card-name{height:auto;padding:var(--sp-1) var(--sp-2) 0;font-size:var(--fs-xs);line-height:var(--lh);white-space:normal;color:var(--text-1)}
+    .card-name + .card-kind{white-space:normal;padding:0 var(--sp-1) var(--sp-1) var(--sp-2);font-size:min(var(--fs-xs),10.5px);color:var(--text-3)}
     @media (max-width:600px){
       .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}
+      .win-tools{gap:var(--sp-2)}  /* the eight buttons of a window on one row from 320 px */
     }
+    @media (max-width:480px){
+      .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .card-name{font-size:var(--fs-sm)}
+    }
+    /* a finger: 32 px of target at least, foot included */
+    @media (pointer:coarse){:root{--ct:28px;--btn-sm-h:28px}}
   </style>
   <!-- preload:start (add_preload.py) -->
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*.html"},{"href_matches":"/"}]},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>

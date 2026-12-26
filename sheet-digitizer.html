@@ -87,6 +87,8 @@
     @media (max-width:600px){.sd{height:auto;aspect-ratio:4000 / 3397}}
     .fig > .fig-hd{padding-left:0}
     .rights + .rights{margin-top:var(--sp-2)}
+    /* a finger: 32 px of target at least, foot included */
+    @media (pointer:coarse){:root{--ct:28px;--btn-sm-h:28px}}
   </style>
   <!-- preload:start (add_preload.py) -->
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*.html"},{"href_matches":"/"}]},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>

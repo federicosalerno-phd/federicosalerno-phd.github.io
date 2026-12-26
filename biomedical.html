@@ -127,13 +127,16 @@
       padding:var(--sp-2) var(--sp-3) 0;
       font-size:var(--fs);
       line-height:var(--lh);
+      white-space:normal;
       color:var(--text-1);
     }
+    /* a long field wraps instead of being cut (REVIEW_6 U1), at every width */
+    .work-card .card-meta{white-space:normal}
     @media (max-width:600px){
       .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-      /* two to a row on a phone: a long field wraps instead of being cut (REVIEW_6 U1) */
-      .work-card .card-meta{white-space:normal;overflow-wrap:anywhere}
     }
+    /* a finger: 32 px of target at least, foot included */
+    @media (pointer:coarse){:root{--btn-sm-h:28px}}
   </style>
   <!-- preload:start (add_preload.py) -->
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*.html"},{"href_matches":"/"}]},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>
