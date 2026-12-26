@@ -668,9 +668,14 @@ function chipName(c) {
        which touch-action pan-y allows, must not take a vertical move away from them: it is
        refused on the touchmove, before the scroll starts. A finger still deciding is left
        alone, so a swipe up or down keeps scrolling the page */
-    viewer.addEventListener('touchmove', function (event) {
-      if (event.cancelable && (drag || event.targetTouches.length >= 2)) event.preventDefault();
-    }, { passive: false });
+    /* only once the model is there (2026-12-26): a listener that can refuse a scroll makes the browser wait for the
+       main thread before it scrolls, and while a model loads that thread is busy; until then nothing can be turned */
+    function refuse() {
+      viewer.addEventListener('touchmove', function (event) {
+        if (event.cancelable && (drag || event.targetTouches.length >= 2)) event.preventDefault();
+      }, { passive: false });
+    }
+    if (viewer.loaded) refuse(); else viewer.addEventListener('load', refuse, { once: true });
     /* the autoscroll of the browser hangs on the compatibility mouse events of the middle
        button, not on the pointer ones, so those are refused as well */
     viewer.addEventListener('mousedown', function (event) {
@@ -2196,6 +2201,7 @@ function chipName(c) {
     /* the grids, in the idle time after the load: what is drawn first, a slice of 6 ms at most at a time */
     var runs = 0;
     function prepare() {
+      if (window.__phone) return;   /* no pointer hovers on a phone, and its light model is quick to try whole */
       var sc = sceneOf(viewer), me = ++runs;
       if (!sc || !sc._model || !ACCEL) return;
       var todo = [], seen = typeof Set === 'function' ? new Set() : null;
@@ -2386,7 +2392,7 @@ function chipName(c) {
     }
     function readParts(has) {
       var url = viewer.getAttribute('data-parts');
-      if (!url && has) url = (viewer.getAttribute('src') || '').replace(/\.glb(\?.*)?$/i, '.parts.json');
+      if (!url && has) url = (viewer.getAttribute('src') || '').replace(/(\.m)?\.glb(\?.*)?$/i, '.parts.json');
       if (!url || url === partsUrl || !/\.json$/i.test(url) || !window.fetch) return;
       partsUrl = url;
       window.fetch(url).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
@@ -5568,6 +5574,7 @@ function chipName(c) {
 (function () {
   'use strict';
   if (/[?&]warm=off\b/.test(window.location.search)) return;
+  window.__mvStage = true;   /* the shaders of a model are compiled here: model-load.js waits for them on a phone */
   var BUDGET = 6;
   function sym(el, name) {
     for (var o = el; o; o = Object.getPrototypeOf(o)) {

@@ -648,8 +648,8 @@
       (function next() {
         window.requestAnimationFrame(function () {
           var n = performance.now();
-          good = n - last < 40 ? good + 1 : 0; last = n;
-          if (good >= STEADY || n - a > WAIT_STEADY) end(true); else next();
+          good = n - last < 40 && !viewer.__fill ? good + 1 : 0; last = n;
+          if (good >= STEADY || (n - a > WAIT_STEADY && !viewer.__fill)) end(true); else next();
         });
       })();
     });
@@ -689,4 +689,123 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
+})();
+
+/* ---- PHONES (2026-12-26, Federico: «si blocca tutto, non riesco più a navigare, si impalla il telefono»). A phone
+   draws the whole screen, the browser's own bars too, with one small GPU and little memory. So there: the light variant
+   of a model (X.m.glb beside X.glb: written in the head of the work pages by add_preload.py, here for the templates of
+   projects.html), at most two pixels per CSS pixel whatever the screen has (a fixed number: the resolution still never
+   changes while something moves, block 21 of model-stage.js), and the memory of the GPU given back when the page is
+   left: a page kept for the back button would hold it, one page after the other. Nothing of this runs on a desktop. */
+(function () {
+  'use strict';
+  if (window.__phone === undefined) window.__phone = !!window.matchMedia && window.matchMedia('(pointer:coarse) and (max-width:950px)').matches;
+  if (!window.__phone || !window.customElements) return;
+  var CAP = 2;
+  /* the models of projects.html that have a light variant */
+  var LIGHT = [];
+  [].forEach.call(document.querySelectorAll('template'), function (t) {
+    [].forEach.call(t.content ? t.content.querySelectorAll('model-viewer[src]') : [], function (v) {
+      var s = v.getAttribute('src'), n = s.split('/').pop().replace(/\.glb$/, '');
+      if (LIGHT.indexOf(n) >= 0) v.setAttribute('src', s.replace(/\.glb$/, '.m.glb'));
+    });
+  });
+  function rendererOf(v) {
+    for (var o = v; o; o = Object.getPrototypeOf(o)) {
+      var s = Object.getOwnPropertySymbols(o);
+      for (var i = 0; i < s.length; i++) if (s[i].description === 'renderer') return v[s[i]];
+    }
+    return null;
+  }
+  var R = null;
+  function cap(v) {
+    var r = R || rendererOf(v);
+    if (!r || r.__cap || typeof r.updateRendererSize !== 'function') return;
+    R = r; r.__cap = true;
+    var size = r.updateRendererSize;
+    r.updateRendererSize = function () {
+      var d = window.devicePixelRatio;
+      if (!(d > CAP)) return size.call(r);
+      /* model-viewer reads window.devicePixelRatio here and nowhere else: it is shown the capped one for this call */
+      var own = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio');
+      Object.defineProperty(window, 'devicePixelRatio', { value: CAP, configurable: true });
+      try { return size.call(r); } finally {
+        if (own) Object.defineProperty(window, 'devicePixelRatio', own); else delete window.devicePixelRatio;
+      }
+    };
+  }
+  /* the soft shadow under a clip draws the whole scene once more in every frame: here at most every SHADOW ms, and once
+     more when the clip stops, so the shadow at rest is the exact one */
+  var SHADOW = 60;
+  function shadow(v) {
+    var sc = null;
+    for (var o = v; o && !sc; o = Object.getPrototypeOf(o)) {
+      Object.getOwnPropertySymbols(o).forEach(function (k) { if (k.description === 'scene') sc = v[k]; });
+    }
+    if (!sc || sc.__sparse || typeof sc.renderShadow !== 'function') return;
+    sc.__sparse = true;
+    var draw = sc.renderShadow, last = 0, late = 0;
+    sc.renderShadow = function (r) {
+      var n = performance.now();
+      if (sc.shadow && sc.shadow.needsUpdate && n - last < SHADOW) {
+        if (!late) late = window.setTimeout(function () { late = 0; if (sc.shadow && sc.shadow.needsUpdate) sc.queueRender(); }, SHADOW);
+        return;
+      }
+      if (sc.shadow && sc.shadow.needsUpdate) last = n;
+      return draw.call(sc, r);
+    };
+  }
+  /* the first drawing of a model compiles its shaders and hands its geometry to the GPU in one go, and while that lasts
+     nothing answers, not even the scroll. Here the parts come in over STEPS frames, under the poster or the ring, once
+     the shaders are ready (block 16 of model-stage.js compiles them in the driver's own threads). A part waits outside
+     every layer of the camera: its visibility, which the clips, the chips and block 12 of model-stage.js use, is never
+     touched */
+  var STEPS = 7, READY = 1200;
+  function fill(v) {
+    var sc = null;
+    for (var o = v; o && !sc; o = Object.getPrototypeOf(o)) {
+      Object.getOwnPropertySymbols(o).forEach(function (k) { if (k.description === 'scene') sc = v[k]; });
+    }
+    var root = sc && sc._model, all = [], t0 = performance.now(), n = 1, i = 0, me = {};
+    if (!root || typeof sc.queueRender !== 'function') return;
+    root.traverse(function (o) { if ((o.isMesh || o.isLine || o.isPoints) && o.layers) { all.push([o, o.layers.mask]); o.layers.mask = 0; } });
+    v.__fill = me; n = Math.max(8, Math.ceil(all.length / STEPS));
+    function done() {
+      /* a copy made meanwhile by the page has copied the empty mask as well */
+      sc.traverse(function (o) { if (o.layers && o.layers.mask === 0) o.layers.mask = 1; });
+      if (sc.shadow) sc.shadow.needsUpdate = true;
+      sc.queueRender();
+      window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { if (v.__fill === me) v.__fill = null; }); });
+    }
+    function step() {
+      if (v.__fill !== me) return;
+      for (var k = 0; k < n && i < all.length; k++, i++) all[i][0].layers.mask = all[i][1];
+      if (i >= all.length) { done(); return; }
+      sc.queueRender();
+      window.requestAnimationFrame(step);
+    }
+    (function wait() {
+      if (v.__fill !== me) return;
+      if (!window.__mvStage || (v.__warm && v.__warm.ready) || performance.now() - t0 > READY) step(); else window.setTimeout(wait, 30);
+    })();
+  }
+  document.addEventListener('load', function (e) {
+    if (e.target && e.target.localName === 'model-viewer') { shadow(e.target); if (!e.target.__fill) fill(e.target); }
+  }, true);
+  /* model-viewer fires this one just before it draws a new model for the first time */
+  document.addEventListener('before-render', function (e) { if (e.target && e.target.localName === 'model-viewer') fill(e.target); }, true);
+  window.customElements.whenDefined('model-viewer').then(function () {
+    [].forEach.call(document.querySelectorAll('model-viewer'), cap);
+    if (!R && window.MutationObserver) {
+      var o = new MutationObserver(function () { var v = document.querySelector('model-viewer'); if (v) { cap(v); if (R) o.disconnect(); } });
+      o.observe(document.body, { childList: true, subtree: true });
+    }
+  });
+  var gone = false;
+  window.addEventListener('pagehide', function () {
+    if (!R || !R.threeRenderer) return;
+    gone = true;
+    try { R.threeRenderer.forceContextLoss(); } catch (e) { /* it was lost already */ }
+  });
+  window.addEventListener('pageshow', function (e) { if (e.persisted && gone) window.location.reload(); });
 })();
