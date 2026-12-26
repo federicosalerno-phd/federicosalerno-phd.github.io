@@ -84,8 +84,10 @@
       /* the four vertical jumps, from ink to ink: a text is trimmed to its capitals and its baseline */
       --v-s:var(--sp-4);                                /* small, inside a block: name to role */
       --v-m:calc(var(--sp-2) + var(--sp-4));            /* medium, 24: role, sentences, actions; label to cards */
-      --v-l:calc(2 * var(--sp-4));                      /* large, 32: band to menu, before what is left of a tall screen */
-      --v-xl:clamp(32px,20vh - 84px,96px);              /* section: menu to identity, identity to works. 40 on a screen 620 tall, 96 on 960 */
+      --v-l:calc(2 * var(--sp-4));                      /* large, 32: band to menu, at every height */
+      --v-xl-raw:min(20vh - 84px,50vh - 3.75vw - 198px - var(--pill-h));  /* section, and it gives way first: the second term is half of what a low window has left */
+      --v-xl:clamp(14px,var(--v-xl-raw),96px);          /* identity to works, and the least from menu to identity. 40 on 1280 x 620, 96 on 960 */
+      --v-end:var(--sp-4);                              /* the least under the works */
 
       /* the photo enlarged: the short side of the screen less the veil's padding, the stage's
          and the title bar, so its window fits either way round; 560 at most */
@@ -93,14 +95,14 @@
     }
     /* four tracks on a tablet, two on a phone. A track is never wider than 190 on a tablet */
     @media (max-width:1099px){:root{--cols:4;--track-raw:min((100vw - 2 * var(--gutter) - 3 * var(--gap)) / 4,190px)}}
-    @media (max-width:599px){:root{--cols:2;--track-raw:calc((100vw - 2 * var(--sp-4) - var(--sp-3)) / 2);--v-xl:40px}}
+    @media (max-width:599px){:root{--cols:2;--track-raw:calc((100vw - 2 * var(--sp-4) - var(--sp-3)) / 2);--v-xl:40px;--v-end:var(--v-xl)}}
     @media (max-width:599px),(pointer:coarse){:root{--pill-h:28px;--pill-air:6px;--btn-sm-h:28px}}
     /* whole pixels, so every pill and every card is the same to the pixel */
     @supports (width:round(1px,1px)){
       :root{
         --track:round(down,var(--track-raw),1px);
         --pill-h:round(nearest,clamp(24px,16px + .625vw,30px),2px);
-        --v-xl:clamp(32px,round(nearest,20vh - 84px,8px),96px);
+        --v-xl:clamp(14px,round(down,var(--v-xl-raw),2px),96px);
       }
       /* on an odd width the pixel left over goes between the two tracks: the edges stay at 16 */
       @media (max-width:599px){:root{--gap:calc(100vw - 2 * var(--sp-4) - 2 * var(--track));--v-xl:40px}}
@@ -109,16 +111,20 @@
     /* no trim: the lines bring their own air, the jumps give it back */
     @supports not (text-box:trim-both cap alphabetic){:root{--v-s:var(--sp-2);--v-m:var(--sp-4)}}
 
-    /* what is left of a tall screen goes over and under the whole composition in equal parts */
+    /* the menu hangs from the band; what is left of a tall screen goes over and under identity and
+       works in equal parts */
     .home{
       flex:1 0 auto;
       display:flex;
       flex-direction:column;
-      justify-content:center;
       align-items:center;
-      gap:var(--v-xl);
-      padding:var(--v-l) 0 var(--sp-4);
+      padding-top:var(--v-l);
     }
+    .home::before,
+    .home::after{content:"";flex:1 0 0px;min-height:var(--v-end)}
+    .home::before{order:1;min-height:var(--v-xl)}
+    .home .wrap{order:2}
+    .home::after{order:3}
     .menu,
     .wrap{flex:none;width:var(--col);max-width:none;margin:0;padding:0}
     .pills{display:grid;grid-template-columns:repeat(var(--cols),var(--track));gap:var(--sp-3) var(--gap)}
@@ -250,7 +256,6 @@
     }
     /* a phone: the name beside a small medallion, both on one base line, the text under them */
     @media (max-width:599px){
-      .home{padding-bottom:var(--v-xl)}
       .menu .pills{grid-template-columns:repeat(2,var(--track))}
       .id{
         grid-template-columns:minmax(0,1fr) 84px;
