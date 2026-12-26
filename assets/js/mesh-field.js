@@ -271,7 +271,7 @@
      (slant.css makes it fluid, and wide on a page of works), read at every build so a
      resize follows it; the token only if the page has no .wrap */
   function measure() {
-    var col = document.querySelector('main.wrap');
+    var col = document.querySelector('main.wrap, main.home');
     if (col && col.clientWidth) {
       var cs = getComputedStyle(col);
       return col.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
@@ -866,7 +866,7 @@
       'color:var(--text-1,#E6E6EC);';
     qCap = document.createElement('figcaption');
     qCap.style.cssText =
-      'margin-top:var(--sp-2,8px);font-size:var(--fs-sm,11.5px);line-height:var(--lh,1.45);' +
+      'margin-top:var(--sp-2,8px);font-size:var(--fs-sm,13px);line-height:var(--lh-s,1.23);' +
       'color:var(--text-3,#A0A0AA);';
     qEl.appendChild(qBar);
     qEl.appendChild(qText);
@@ -929,7 +929,7 @@
         var ti = node.getAttribute('tabindex');
         if (ti !== null && ti !== '-1') return true;
         var cl = node.classList;
-        if (cl && (cl.contains('win') || cl.contains('veil') || cl.contains('titlebar'))) return true;
+        if (cl && (cl.contains('win') || cl.contains('veil') || cl.contains('titlebar') || cl.contains('bar') || cl.contains('rail'))) return true;
       }
       node = node.parentNode;
     }
@@ -998,8 +998,8 @@
       'position:fixed;right:var(--sp-4,16px);bottom:var(--sp-4,16px);z-index:29;pointer-events:none;' +
       'padding:var(--sp-1,4px) var(--sp-3,12px);border-radius:var(--r,5px);' +
       'background:var(--accent-surface,#1D2428);color:var(--accent-text,#3FBFB0);' +
-      'font-family:var(--font,inherit);font-size:var(--fs-sm,11.5px);' +
-      'font-weight:var(--w,400);line-height:var(--lh,1.45);';
+      'font-family:var(--font,inherit);font-size:var(--fs-sm,13px);' +
+      'font-weight:var(--w,400);line-height:var(--lh-s,1.23);';
     hintEl.textContent = 'Click a triangle';
     document.body.appendChild(hintEl);
     setTimeout(fadeHint, HINT_HOLD);

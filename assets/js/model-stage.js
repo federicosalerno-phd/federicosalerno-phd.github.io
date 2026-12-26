@@ -3215,12 +3215,11 @@ function chipName(c) {
     '.trk-layer path.trk-u{stroke:var(--surface-0,#0D0D0F);stroke-width:3;stroke-opacity:.5}' +
     '.trk-layer circle{fill:var(--accent,#3FBFB0);stroke:var(--surface-0,#0D0D0F);stroke-width:1;stroke-opacity:.6}' +
     '.trk-call{position:absolute;left:0;top:0;color:var(--text-2,#C8C8D0);' +
-    'font:500 10px/12px var(--font-mono,ui-monospace,Consolas,monospace);font-variant-numeric:tabular-nums;' +
+    'font:400 var(--fs-xs,13px)/var(--lh-s,1.23) var(--font,inherit);font-variant-numeric:tabular-nums;' +
     'white-space:pre;--trk-h:var(--surface-0,#0D0D0F);text-shadow:-1px 0 var(--trk-h),1px 0 var(--trk-h),0 -1px var(--trk-h),' +
     '0 1px var(--trk-h),-1px -1px 1px var(--trk-h),1px 1px 1px var(--trk-h),0 0 3px var(--trk-h)}' +
-    '.trk-call b{font-weight:600;color:var(--accent-text,#3FBFB0)}' +
-    '.trk-cap{position:absolute;left:8px;bottom:6px;font:500 10px/1.2 var(--font,inherit);color:var(--text-3,#A0A0AA)}' +
-    '@media (max-width:599px){.trk-call{font-size:9px;line-height:11px}.trk-cap{font-size:9px}}';
+    '.trk-call b{font-weight:400;color:var(--accent-text,#3FBFB0)}' +
+    '.trk-cap{position:absolute;left:8px;bottom:6px;font:400 var(--fs-xs,13px)/var(--lh-s,1.23) var(--font,inherit);color:var(--text-3,#A0A0AA)}';
   var styled = false;
   function style() {
     if (styled) return;
@@ -6242,10 +6241,10 @@ function chipName(c) {
 (function () {
   'use strict';
   if (!window.matchMedia || !window.matchMedia('(pointer:coarse)').matches) return;
-  var GROW = '.ct, .fig-play, .contacts a, .ghost, .orcid a, .tbar-logo-btn';
-  var KEEP = '.mv-part, .surf button, .try-step, .try-wheel, .try-syringe, .try-stick, .clip-range, .try-v, .ptr';
+  var GROW = '.ct, .fig-play, .ghost, .orcid a';
+  var KEEP = '.brand, .nav a, .contacts a, .mv-part, .surf button, .try-step, .try-wheel, .try-syringe, .try-stick, .clip-range, .try-v, .ptr';
   var PIN = '.hs-pin';
-  function want(e) { return e.matches('.ct, .fig-play') ? 40 : 36; }
+  function want() { return 44; }
   function seen(e) {
     var r = e.getBoundingClientRect();
     if (!(r.width > 0 && r.height > 0) || e.closest('[hidden]')) return false;
@@ -6350,7 +6349,7 @@ function chipName(c) {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon);
     if (window.ResizeObserver) {
       var ro = new ResizeObserver(soon);
-      [].forEach.call(document.querySelectorAll('.win, .figs, .foot, .titlebar, .mv-parts'), function (e) { ro.observe(e); });
+      [].forEach.call(document.querySelectorAll('.win, .figs, .foot, .bar, .mv-parts'), function (e) { ro.observe(e); });
     }
     if (window.MutationObserver) {
       /* a chip shown or hidden, a try that adds its rows: the targets move */

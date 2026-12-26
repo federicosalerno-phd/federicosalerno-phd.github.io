@@ -6,9 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta property="og:site_name" content="Federico Salerno" />
   <link rel="canonical" href="https://federicosalerno.phd/cv.html" />
-  <meta name="description" content="Academic CV of Federico Salerno, postdoctoral researcher at DIGEP, Politecnico di Torino: research positions, education and published work." />
-  <meta property="og:title" content="Academic CV, Federico Salerno" />
-  <meta property="og:description" content="Academic CV of Federico Salerno, postdoctoral researcher at DIGEP, Politecnico di Torino: research positions, education and published work." />
+  <meta name="description" content="CV of Federico Salerno, postdoctoral researcher at DIGEP, Politecnico di Torino: research positions, education and published work." />
+  <meta property="og:title" content="CV, Federico Salerno" />
+  <meta property="og:description" content="CV of Federico Salerno, postdoctoral researcher at DIGEP, Politecnico di Torino: research positions, education and published work." />
   <meta property="og:url" content="https://federicosalerno.phd/cv.html" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://federicosalerno.phd/assets/avatar-3d-960.jpg" />
@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="960" />
   <meta property="og:image:alt" content="3D avatar of Federico Salerno" />
   <meta name="twitter:card" content="summary" />
-  <title>Academic CV, Federico Salerno</title>
+  <title>CV, Federico Salerno</title>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -25,7 +25,7 @@
         "@type": "WebPage",
         "@id": "https://federicosalerno.phd/cv.html",
         "url": "https://federicosalerno.phd/cv.html",
-        "name": "Academic CV",
+        "name": "CV",
         "description": "Research positions, education and published work.",
         "inLanguage": "en",
         "isPartOf": {
@@ -210,99 +210,6 @@
   <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/css/slant.css">
-  <style>
-    /* Academic CV only. Each entry is a date column beside its text, no fill: the
-       sections are told apart by their labels and by air. Beside each paper its first
-       page is a photo button, the pane of a card: 4 px of control fill around the page,
-       PDF under it, one fill step under the pointer. The DOI is a ghost button whose
-       label lines up with the text above it. Under 600 px everything is one column. */
-    :root{
-      --when:160px;                     /* the date column */
-      --thumb-w:120px;                  /* the first page of a paper */
-    }
-    .entries{margin-top:var(--sp-4);display:grid;gap:var(--slot)}
-    .entries li{
-      display:grid;
-      grid-template-columns:var(--when) minmax(0,1fr);
-      align-items:baseline;
-      gap:var(--sp-1) var(--sp-4);
-    }
-    .pubs li{grid-template-columns:var(--when) minmax(0,1fr) var(--thumb-w)}
-    .when{
-      font-size:var(--fs-sm);
-      line-height:var(--lh);
-      color:var(--text-3);
-      font-variant-numeric:tabular-nums;
-    }
-    .what{min-width:0}
-    .role,
-    .pub-title{font-weight:var(--w-strong);line-height:var(--lh);color:var(--text-1)}
-    .place,
-    .pub-authors,
-    .pub-where{font-size:var(--fs-sm);line-height:var(--lh);color:var(--text-3)}
-    .pub-authors{margin-top:var(--sp-1)}
-    .pub-authors strong{font-weight:var(--w-strong);color:var(--text-1)}
-    .desc{margin-top:var(--sp-2);max-width:var(--prose)}
-
-    .doi{margin:var(--sp-1) 0 0 calc(-1 * var(--sp-3))}
-    .doi + .doi{margin-left:0}   /* the page of the work, then its DOI, on one row */
-    .doi-num{
-      font-size:var(--fs-sm);
-      line-height:var(--lh);
-      color:var(--text-3);
-      font-variant-numeric:tabular-nums;
-      overflow-wrap:anywhere;
-      -webkit-user-select:all;
-      user-select:all;
-    }
-
-    .paper{
-      align-self:start;
-      display:block;
-      width:var(--thumb-w);
-      padding:var(--sp-1);
-      border-radius:var(--r-lg);
-      background:var(--control);
-      color:var(--text-2);
-      font-size:var(--fs-sm);
-      font-weight:var(--w);
-      line-height:var(--lh);
-      transition:background-color var(--t),color var(--t),transform var(--t-grow) var(--ease-grow);
-    }
-    .paper img{
-      width:100%;
-      height:auto;
-      border-radius:var(--r-xs);
-      background:var(--surface-0);
-    }
-    .paper-dl{display:block;padding:var(--sp-1) var(--sp-2) 0}
-    .paper:hover,
-    .paper:focus-visible{background:var(--control-hover);color:var(--text-1)}
-    .paper:active{background:var(--control-active)}
-    /* the one motion of slant.css, on this page's own pressable rectangle */
-    @media (hover:hover) and (prefers-reduced-motion:no-preference){
-      .paper:hover{transform:scale(var(--grow))}
-    }
-    @media (prefers-reduced-motion:no-preference){
-      .paper:focus-visible{transform:scale(var(--grow))}
-    }
-
-    /* the page's one primary action, then the way out under it */
-    .pdf{margin-top:var(--block)}
-    .pdf + .back{margin-top:var(--sp-3)}
-
-    @media (max-width:600px){
-      .entries li,
-      .pubs li{grid-template-columns:minmax(0,1fr);gap:0}
-      .paper{margin-top:var(--sp-3)}
-      .pdf{margin-top:var(--slot-2)}
-    }
-    @media (prefers-reduced-motion:reduce){
-      .paper{transition:none}
-    }
-    /* a finger: 32 px of target at least, foot included */
-    @media (pointer:coarse){:root{--btn-sm-h:28px}}
-  </style>
   <!-- preload:start (add_preload.py) -->
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*.html"},{"href_matches":"/"}]},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>
   <!-- preload:end -->
@@ -310,22 +217,28 @@
 <body>
 <a class="skip" href="#cv">Skip to the content</a>
 
-<header class="titlebar">
-  <div class="tbar-brand">
-    <a class="tbar-logo-btn" href="/" aria-label="Home"><img class="tbar-logo" src="/assets/icon.svg" alt="" width="22" height="22"></a>
-    <span class="tbar-name"><b>Federico Salerno</b><span class="tbar-page">Academic CV</span></span>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="32" height="32"><span>Federico Salerno</span></a>
+    <nav class="nav" aria-label="Sections"><ul>
+      <li><a href="/biomedical.html"><span>Research</span></a></li>
+      <li><a href="/projects.html"><span>3D assets</span></a></li>
+      <li><a href="/cv.html" aria-current="page"><span>CV</span></a></li>
+      <li><a href="/avatar.html"><span>Avatar</span></a></li>
+      <li><a href="/dogs.html"><span>Pets</span></a></li>
+      <li><a href="/about.html"><span>About</span></a></li>
+    </ul></nav>
   </div>
 </header>
 
 <main class="wrap" id="cv">
-  <header class="head">
-    <h1>Academic CV</h1>
-    <p class="lede">Research positions, education and published work. The full CV is available as a PDF
-      at the bottom of the page.</p>
+  <header class="ph">
+    <h1>CV</h1>
+    <p><a class="act" href="/federico_salerno_cv.pdf" target="_blank" rel="noopener">PDF</a></p>
   </header>
 
   <section class="block" id="positions" aria-labelledby="positions-title">
-    <h2 class="sec-lbl" id="positions-title">Positions</h2>
+    <h2 class="sec" id="positions-title">Positions</h2>
     <ol class="entries">
 
       <li>
@@ -416,7 +329,7 @@
   </section>
 
   <section class="block" id="education" aria-labelledby="education-title">
-    <h2 class="sec-lbl" id="education-title">Education</h2>
+    <h2 class="sec" id="education-title">Education</h2>
     <ol class="entries">
 
       <li>
@@ -458,17 +371,18 @@
   </section>
 
   <section class="block" id="publications" aria-labelledby="publications-title">
-    <h2 class="sec-lbl" id="publications-title">Publications</h2>
+    <h2 class="sec" id="publications-title">Publications</h2>
     <ol class="entries pubs">
 
       <li id="pub-imtop">
         <p class="when">2026</p>
         <div class="what">
           <p class="pub-title">IMTOP, IMage-TO-Print Wound Dressings: From a Single Calibrated RGB Photograph to a Patient-Specific Patch</p>
-          <p class="pub-authors"><strong>F. Salerno</strong>, L. Ulrich, J. Secco, G. Azzena, R. Laurano, S. Moos, E. Vezzetti</p>
+          <p class="pub-authors"><strong>F.&nbsp;Salerno</strong>, L.&nbsp;Ulrich, J.&nbsp;Secco, G.&nbsp;Azzena, R.&nbsp;Laurano, S.&nbsp;Moos, E.&nbsp;Vezzetti</p>
           <p class="pub-where">Computers</p>
-          <a class="ghost doi" href="/biomedical-imtop.html">Project page</a>
-          <a class="ghost doi" href="https://doi.org/10.3390/computers15100710" target="_blank" rel="noopener">DOI</a><span class="doi-num">10.3390/computers15100710</span>
+          <div class="refs">
+          <a class="act" href="/biomedical-imtop.html">Project page</a>
+          <span class="ref"><a class="act" href="https://doi.org/10.3390/computers15100710" target="_blank" rel="noopener">DOI</a> <span class="doi-num">10.3390/computers15100710</span></span></div>
         </div>
         <a class="paper" href="/assets/papers/computers2026-imtop.pdf" target="_blank" rel="noopener">
           <img src="/assets/papers/computers2026-imtop.png" width="480" height="679" alt="First page of the paper" loading="lazy" />
@@ -480,10 +394,11 @@
         <p class="when">2026</p>
         <div class="what">
           <p class="pub-title">A low-cost benchmarking platform for tracking systems to enable augmented surgery tools in clinical practice</p>
-          <p class="pub-authors"><strong>F. Salerno</strong>, A. Contenti, L. Ulrich, S. Moos, A. Fiandrotti, E. Vezzetti</p>
+          <p class="pub-authors"><strong>F.&nbsp;Salerno</strong>, A.&nbsp;Contenti, L.&nbsp;Ulrich, S.&nbsp;Moos, A.&nbsp;Fiandrotti, E.&nbsp;Vezzetti</p>
           <p class="pub-where">SN Computer Science</p>
-          <a class="ghost doi" href="/biomedical-platform.html">Project page</a>
-          <a class="ghost doi" href="https://doi.org/10.1007/s42979-026-05071-9" target="_blank" rel="noopener">DOI</a><span class="doi-num">10.1007/s42979-026-05071-9</span>
+          <div class="refs">
+          <a class="act" href="/biomedical-platform.html">Project page</a>
+          <span class="ref"><a class="act" href="https://doi.org/10.1007/s42979-026-05071-9" target="_blank" rel="noopener">DOI</a> <span class="doi-num">10.1007/s42979-026-05071-9</span></span></div>
         </div>
         <a class="paper" href="/assets/papers/sncs2026-benchmarking-platform.pdf" target="_blank" rel="noopener">
           <img src="/assets/papers/sncs2026-benchmarking-platform.png" width="480" height="638" alt="First page of the paper" loading="lazy" />
@@ -495,10 +410,11 @@
         <p class="when">2026</p>
         <div class="what">
           <p class="pub-title">Advancing surgical cutting guide flexibility: A hybrid physical and Augmented Reality solution for cranio-maxillofacial surgery</p>
-          <p class="pub-authors"><strong>F. Salerno</strong>, L. Ulrich, G. Marullo, S. Moos, E. Vezzetti</p>
+          <p class="pub-authors"><strong>F.&nbsp;Salerno</strong>, L.&nbsp;Ulrich, G.&nbsp;Marullo, S.&nbsp;Moos, E.&nbsp;Vezzetti</p>
           <p class="pub-where">Journal of Cranio-Maxillofacial Surgery</p>
-          <a class="ghost doi" href="/biomedical-guide.html">Project page</a>
-          <a class="ghost doi" href="https://doi.org/10.1016/j.jcms.2026.104480" target="_blank" rel="noopener">DOI</a><span class="doi-num">10.1016/j.jcms.2026.104480</span>
+          <div class="refs">
+          <a class="act" href="/biomedical-guide.html">Project page</a>
+          <span class="ref"><a class="act" href="https://doi.org/10.1016/j.jcms.2026.104480" target="_blank" rel="noopener">DOI</a> <span class="doi-num">10.1016/j.jcms.2026.104480</span></span></div>
         </div>
         <a class="paper" href="/assets/papers/jcms2026-hybrid-guide.pdf" target="_blank" rel="noopener">
           <img src="/assets/papers/jcms2026-hybrid-guide.png" width="480" height="640" alt="First page of the paper" loading="lazy" />
@@ -510,10 +426,11 @@
         <p class="when">2026</p>
         <div class="what">
           <p class="pub-title">A metrological approach for Augmented Reality tooltip tracking assessment</p>
-          <p class="pub-authors"><strong>F. Salerno</strong>, L. Ulrich, G. Maculotti, S. Moos, G. Genta, E. Vezzetti, M. Galetto</p>
+          <p class="pub-authors"><strong>F.&nbsp;Salerno</strong>, L.&nbsp;Ulrich, G.&nbsp;Maculotti, S.&nbsp;Moos, G.&nbsp;Genta, E.&nbsp;Vezzetti, M.&nbsp;Galetto</p>
           <p class="pub-where">Computers in Industry</p>
-          <a class="ghost doi" href="/biomedical-artifact.html">Project page</a>
-          <a class="ghost doi" href="https://doi.org/10.1016/j.compind.2025.104430" target="_blank" rel="noopener">DOI</a><span class="doi-num">10.1016/j.compind.2025.104430</span>
+          <div class="refs">
+          <a class="act" href="/biomedical-artifact.html">Project page</a>
+          <span class="ref"><a class="act" href="https://doi.org/10.1016/j.compind.2025.104430" target="_blank" rel="noopener">DOI</a> <span class="doi-num">10.1016/j.compind.2025.104430</span></span></div>
         </div>
         <a class="paper" href="/assets/papers/compind2026-tooltip-tracking.pdf" target="_blank" rel="noopener">
           <img src="/assets/papers/compind2026-tooltip-tracking.png" width="480" height="640" alt="First page of the paper" loading="lazy" />
@@ -525,9 +442,10 @@
         <p class="when">2026</p>
         <div class="what">
           <p class="pub-title">A 3D Camera-Based Approach for Real-Time Hand Configuration Recognition in Italian Sign Language</p>
-          <p class="pub-authors">L. Ulrich, A. De Luca, R. Miraglia, E. Mulassano, S. Quattrocchio, G. Marullo, C. Innocente, <strong>F. Salerno</strong>, E. Vezzetti</p>
+          <p class="pub-authors">L.&nbsp;Ulrich, A.&nbsp;De Luca, R.&nbsp;Miraglia, E.&nbsp;Mulassano, S.&nbsp;Quattrocchio, G.&nbsp;Marullo, C.&nbsp;Innocente, <strong>F.&nbsp;Salerno</strong>, E.&nbsp;Vezzetti</p>
           <p class="pub-where">Sensors</p>
-          <a class="ghost doi" href="https://doi.org/10.3390/s26031059" target="_blank" rel="noopener">DOI</a><span class="doi-num">10.3390/s26031059</span>
+          <div class="refs">
+          <span class="ref"><a class="act" href="https://doi.org/10.3390/s26031059" target="_blank" rel="noopener">DOI</a> <span class="doi-num">10.3390/s26031059</span></span></div>
         </div>
         <a class="paper" href="/assets/papers/sensors2026-hand-config.pdf" target="_blank" rel="noopener">
           <img src="/assets/papers/sensors2026-hand-config.png" width="480" height="679" alt="First page of the paper" loading="lazy" />
@@ -539,7 +457,7 @@
         <p class="when">2026</p>
         <div class="what">
           <p class="pub-title">Experimental design and performance optimization of an AR-guided hybrid cutting guide for mandibular resection</p>
-          <p class="pub-authors"><strong>F. Salerno</strong>, L. Ulrich, G. Marullo, E. Zavattero, G. Ramieri, S. Moos, E. Vezzetti</p>
+          <p class="pub-authors"><strong>F.&nbsp;Salerno</strong>, L.&nbsp;Ulrich, G.&nbsp;Marullo, E.&nbsp;Zavattero, G.&nbsp;Ramieri, S.&nbsp;Moos, E.&nbsp;Vezzetti</p>
           <p class="pub-where">ADM 2026, in press</p>
         </div>
         <a class="paper" href="/assets/papers/adm2026-cutting-guide.pdf" target="_blank" rel="noopener">
@@ -552,9 +470,10 @@
         <p class="when">2025</p>
         <div class="what">
           <p class="pub-title">MOTT: Modular Optical Tool Tracking Framework enabling Efficient Benchmarking</p>
-          <p class="pub-authors"><strong>F. Salerno</strong>, A. Contenti, L. Ulrich, G. Marullo, S. Moos, E. Vezzetti</p>
+          <p class="pub-authors"><strong>F.&nbsp;Salerno</strong>, A.&nbsp;Contenti, L.&nbsp;Ulrich, G.&nbsp;Marullo, S.&nbsp;Moos, E.&nbsp;Vezzetti</p>
           <p class="pub-where">Scientific Reports</p>
-          <a class="ghost doi" href="https://doi.org/10.1038/s41598-025-21044-z" target="_blank" rel="noopener">DOI</a><span class="doi-num">10.1038/s41598-025-21044-z</span>
+          <div class="refs">
+          <span class="ref"><a class="act" href="https://doi.org/10.1038/s41598-025-21044-z" target="_blank" rel="noopener">DOI</a> <span class="doi-num">10.1038/s41598-025-21044-z</span></span></div>
         </div>
         <a class="paper" href="/assets/papers/scirep2025-mott.pdf" target="_blank" rel="noopener">
           <img src="/assets/papers/scirep2025-mott.png" width="480" height="631" alt="First page of the paper" loading="lazy" />
@@ -566,9 +485,10 @@
         <p class="when">2024</p>
         <div class="what">
           <p class="pub-title">A Methodology for the Dimensional and Mechanical Analysis of Surgical Guides</p>
-          <p class="pub-authors"><strong>F. Salerno</strong>, S. Moos, L. Ulrich, A. Novaresio, E. Vezzetti</p>
+          <p class="pub-authors"><strong>F.&nbsp;Salerno</strong>, S.&nbsp;Moos, L.&nbsp;Ulrich, A.&nbsp;Novaresio, E.&nbsp;Vezzetti</p>
           <p class="pub-where">Lecture Notes in Mechanical Engineering</p>
-          <a class="ghost doi" href="https://doi.org/10.1007/978-3-031-52075-4_22" target="_blank" rel="noopener">DOI</a><span class="doi-num">10.1007/978-3-031-52075-4_22</span>
+          <div class="refs">
+          <span class="ref"><a class="act" href="https://doi.org/10.1007/978-3-031-52075-4_22" target="_blank" rel="noopener">DOI</a> <span class="doi-num">10.1007/978-3-031-52075-4_22</span></span></div>
         </div>
         <a class="paper" href="/assets/papers/lnme2024-methodology.pdf" target="_blank" rel="noopener">
           <img src="/assets/papers/lnme2024-methodology.png" width="480" height="622" alt="First page of the paper" loading="lazy" />
@@ -580,9 +500,10 @@
         <p class="when">2024</p>
         <div class="what">
           <p class="pub-title">How to exploit Augmented Reality (AR) technology in patient customized surgical tools: a focus on osteotomies</p>
-          <p class="pub-authors">L. Ulrich, <strong>F. Salerno</strong>, S. Moos, E. Vezzetti</p>
+          <p class="pub-authors">L.&nbsp;Ulrich, <strong>F.&nbsp;Salerno</strong>, S.&nbsp;Moos, E.&nbsp;Vezzetti</p>
           <p class="pub-where">Multimedia Tools and Applications</p>
-          <a class="ghost doi" href="https://doi.org/10.1007/s11042-023-18058-y" target="_blank" rel="noopener">DOI</a><span class="doi-num">10.1007/s11042-023-18058-y</span>
+          <div class="refs">
+          <span class="ref"><a class="act" href="https://doi.org/10.1007/s11042-023-18058-y" target="_blank" rel="noopener">DOI</a> <span class="doi-num">10.1007/s11042-023-18058-y</span></span></div>
         </div>
         <a class="paper" href="/assets/papers/mtap2024-ar-osteotomies.pdf" target="_blank" rel="noopener">
           <img src="/assets/papers/mtap2024-ar-osteotomies.png" width="480" height="728" alt="First page of the paper" loading="lazy" />
@@ -594,9 +515,10 @@
         <p class="when">2023</p>
         <div class="what">
           <p class="pub-title">Development of Bleeding Artificial Intelligence Detector (BLAIR) System for Robotic Radical Prostatectomy</p>
-          <p class="pub-authors">E. Checcucci, P. Piazzolla, G. Marullo, C. Innocente, <strong>F. Salerno</strong>, L. Ulrich, S. Moos, et al.</p>
+          <p class="pub-authors">E.&nbsp;Checcucci, P.&nbsp;Piazzolla, G.&nbsp;Marullo, C.&nbsp;Innocente, <strong>F.&nbsp;Salerno</strong>, L.&nbsp;Ulrich, S.&nbsp;Moos, et al.</p>
           <p class="pub-where">Journal of Clinical Medicine</p>
-          <a class="ghost doi" href="https://doi.org/10.3390/jcm12237355" target="_blank" rel="noopener">DOI</a><span class="doi-num">10.3390/jcm12237355</span>
+          <div class="refs">
+          <span class="ref"><a class="act" href="https://doi.org/10.3390/jcm12237355" target="_blank" rel="noopener">DOI</a> <span class="doi-num">10.3390/jcm12237355</span></span></div>
         </div>
         <a class="paper" href="/assets/papers/jcm2023-blair.pdf" target="_blank" rel="noopener">
           <img src="/assets/papers/jcm2023-blair.png" width="480" height="679" alt="First page of the paper" loading="lazy" />
@@ -606,9 +528,6 @@
 
     </ol>
   </section>
-
-  <a class="pdf" href="/federico_salerno_cv.pdf" target="_blank" rel="noopener">Full CV, PDF</a>
-  <a class="back" href="/">Back to home</a>
 </main>
 
 <footer class="foot" id="foot">

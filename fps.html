@@ -9,7 +9,7 @@
 <style>
 /* A test page, linked from nowhere: it opens the research pages one at a time and counts the frames. Nothing is sent. */
 :root{color-scheme:dark;--surface-0:#0D0D0F;--fig-fill:#101013;--control:#1E1E24;--control-active:#26262B;--text-1:#E6E6EC;--text-2:#C8C8D0;--text-3:#A0A0AA;--accent:#3FBFB0;--accent-active:#14A697;--on-accent:#0D0D0F;
-  --font:'Segoe UI',system-ui,-apple-system,sans-serif;--fs-sm:14px;--fs:16px;--fs-lg:20px;--fs-h1:24px;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-6:24px;--tap:48px;--bar:56px;--measure:560px}
+  --font:'Segoe UI',system-ui,-apple-system,sans-serif;--fs-sm:calc(13 * var(--v));--fs:calc(16 * var(--v));--fs-lg:calc(16 * var(--v));--fs-h1:var(--title);--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-6:24px;--tap:48px;--bar:56px;--measure:560px}
 *{box-sizing:border-box;margin:0}
 html{background:var(--surface-0);color:var(--text-2);font:400 var(--fs)/1.5 var(--font);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 .wrap{max-width:var(--measure);margin:0 auto;padding:var(--sp-6) var(--sp-4)}
@@ -22,7 +22,7 @@ button.go{background:var(--accent);color:var(--on-accent);font-weight:600}
 button.go:active{background:var(--accent-active)}
 .acts{display:flex;flex-wrap:wrap;gap:var(--sp-3);margin-bottom:var(--sp-6)}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-bottom:var(--sp-6)}
-th{font-weight:400;font-size:var(--fs-sm);line-height:1.3;color:var(--text-3);text-align:right;vertical-align:bottom;padding:0 0 var(--sp-2) var(--sp-3)}
+th{font-weight:400;font-size:var(--fs-sm);line-height:var(--lh-s);color:var(--text-3);text-align:right;vertical-align:bottom;padding:0 0 var(--sp-2) var(--sp-3)}
 td{font-size:var(--fs-lg);color:var(--text-1);text-align:right;padding:var(--sp-2) 0 var(--sp-2) var(--sp-3)}
 th:first-child,td:first-child{text-align:left;padding-left:0}
 td:first-child{font-size:var(--fs);color:var(--text-2)}

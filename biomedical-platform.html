@@ -68,7 +68,7 @@
           {
             "@type": "ListItem",
             "position": 2,
-            "name": "Research and tools",
+            "name": "Research",
             "item": "https://federicosalerno.phd/biomedical.html"
           },
           { "@type": "ListItem", "position": 3, "name": "Benchmarking platform" }
@@ -122,20 +122,25 @@
 <body>
 <a class="skip" href="#works">Skip to the work</a>
 
-<header class="titlebar">
-  <div class="tbar-brand">
-    <a class="tbar-logo-btn" href="/" aria-label="Home"><img class="tbar-logo" src="/assets/icon.svg" alt="" width="22" height="22"></a>
-    <span class="tbar-name"><b>Federico Salerno</b><span class="tbar-page">Benchmarking platform</span></span>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="32" height="32"><span>Federico Salerno</span></a>
+    <nav class="nav" aria-label="Sections"><ul>
+      <li><a href="/biomedical.html" aria-current="true"><span>Research</span></a></li>
+      <li><a href="/projects.html"><span>3D assets</span></a></li>
+      <li><a href="/cv.html"><span>CV</span></a></li>
+      <li><a href="/avatar.html"><span>Avatar</span></a></li>
+      <li><a href="/dogs.html"><span>Pets</span></a></li>
+      <li><a href="/about.html"><span>About</span></a></li>
+    </ul></nav>
   </div>
 </header>
 
 <main class="wrap rp">
-  <header>
-    <a class="back" href="/biomedical.html">Back to Research and tools</a>
-    <p class="kind">Benchmarking platform &#183; Optical tracking</p>
+  <a class="act back-to" href="/biomedical.html" aria-label="Back to Research"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg><span>Research</span></a>
+  <header class="ph ph-work">
     <h1>Benchmarking platform</h1>
-    <p class="lede">A robotic arm repeats the poses and the path of a surgical tool to compare optical tracking methods.</p>
-    <p class="meta">SN Computer Science, 2026, with Alessandro Contenti<sup class="orcid"><a
+    <p class="where">SN Computer Science, 2026, with Alessandro Contenti<sup class="orcid"><a
             href="https://orcid.org/0009-0004-3436-0829" target="_blank" rel="noopener"
             aria-label="ORCID record of Alessandro Contenti"><svg viewBox="0 0 16 16"
             aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="8"
@@ -143,6 +148,7 @@
             1 1 0 1.9.95.95 0 0 1 0-1.9zM7.4 5.1h2.9c2.76 0 3.97 1.97 3.97 3.2 0
             1.64-1.3 3.2-3.96 3.2H7.4zm1.5 1.35v3.7h1.36c2.43 0 2.99-1.85 2.99-1.85
             0-1-.64-1.85-3.04-1.85z"/></svg></a></sup></p>
+    <p class="lede">A robotic arm repeats the poses and the path of a surgical tool to compare optical tracking methods.</p>
   </header>
 
   <ol class="works" id="works">
@@ -214,7 +220,7 @@
           <button type="button" class="mv-part" data-group="spheres" data-spot="7" data-note="Calibration spheres, grade 5 ceramic, 30 mm." aria-pressed="true"><b>7</b>Spheres</button>
           <button type="button" class="mv-part" data-group="scanner" data-spot="8" data-note="Structured light scanner {S}; its scans place world, camera, tool." aria-pressed="true"><b>8</b>Scanner</button>
           <button type="button" class="mv-part" data-group="envelope" data-spot="9" data-note="Surface of what the tip reaches; the tip traces its two rims." aria-pressed="false"><b>9</b>Envelope</button>
-          <ul class="surf ptr" aria-label="Pointer on the arm"><li><button type="button" data-tool="image-target" aria-pressed="true">Image target</button></li><li><button type="button" data-tool="spherical-marker" aria-pressed="false">Spherical markers</button></li><li><button type="button" data-tool="ir-marker" aria-pressed="false">IR marker</button></li><li><button type="button" data-tool="cubic-aruco" aria-pressed="false">Cubic ArUco</button></li><li><button type="button" data-tool="planar-aruco" aria-pressed="false">Planar ArUco</button></li><li><button type="button" data-tool="multi-target" aria-pressed="false">Multi target</button></li><li><button type="button" data-tool="cylinder-target" aria-pressed="false">Cylinder target</button></li></ul>
+          <ul class="surf ptr" aria-label="Pointer on the arm"><li><button type="button" data-tool="image-target" aria-pressed="true">Image target</button></li><li><button type="button" data-tool="spherical-marker" aria-pressed="false">Markers</button></li><li><button type="button" data-tool="ir-marker" aria-pressed="false">IR marker</button></li><li><button type="button" data-tool="cubic-aruco" aria-pressed="false">Cubic ArUco</button></li><li><button type="button" data-tool="planar-aruco" aria-pressed="false">Planar ArUco</button></li><li><button type="button" data-tool="multi-target" aria-pressed="false">Multi target</button></li><li><button type="button" data-tool="cylinder-target" aria-pressed="false">Cylinder target</button></li></ul>
         </div>
         <script src="/assets/js/try-controls.js"></script>
         <noscript><div class="mv-poster">The 3D preview requires JavaScript</div></noscript>

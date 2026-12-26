@@ -63,7 +63,7 @@
         "@id": "https://federicosalerno.phd/slantui.html#breadcrumb",
         "itemListElement": [
           { "@type": "ListItem", "position": 1, "name": "Federico Salerno", "item": "https://federicosalerno.phd/" },
-          { "@type": "ListItem", "position": 2, "name": "Research and tools", "item": "https://federicosalerno.phd/biomedical.html" },
+          { "@type": "ListItem", "position": 2, "name": "Research", "item": "https://federicosalerno.phd/biomedical.html" },
           { "@type": "ListItem", "position": 3, "name": "SlantUI" }
         ]
       }
@@ -99,7 +99,7 @@
       --overlay:#101013F2;
 
       /* metrics of the library this page needs and slant.css does not name */
-      --mono:Consolas,'Courier New',monospace;
+      --mono:var(--font);
       --r-md:6px;                     /* a card, a popup, a cell (metrics.css:20) */
       --tab-h:42px;                   /* the rail (metrics.css:103) */
       --tab-w:132px;
@@ -119,10 +119,9 @@
       --pop-y:10px;                   /* the popup's shadow, one of the three (components.css:405) */
       --pop-blur:26px;
       --prog-w:300px;
-      --fs-figure:52px;               /* the progress figure */
-      --fs-sym:20px;
-      --w-thin:300;                   /* its weight, the one light weight (components.css:922) */
-      --ls-figure:-1.5px;
+      --fs-figure:var(--title);               /* the progress figure */
+      --fs-sym:calc(16 * var(--v));
+      --w-thin:400;                   /* its weight, the one light weight (components.css:922) */
       --spin:16px;
       --spin-t:2px;
       --choice-w:200px;
@@ -137,8 +136,8 @@
       --t-out:180ms;                  /* a toast letting go */
       --toast-y:6px;
 
-      /* this page: the band drawn large, its dimension lines, the strips of the roles */
-      --k:2;
+      /* this page: the band drawn at its size, its dimension lines, the strips of the roles */
+      --k:1;
       --gut:44px;
       --tick:7px;
       --dims-h:24px;
@@ -148,9 +147,6 @@
       --hatch:var(--control);
       --near:1.12;                    /* contrast with the page under which a cell is hatched */
     }
-
-    /* the strip under the thin end of the band has no colour of its own: it is the rail's */
-    .titlebar{background:var(--surface-1)}
 
     /* ---------------------------------------------------------------- the rail */
     .rail{
@@ -194,7 +190,7 @@
       background:var(--control);
       color:var(--text-4);
       font-size:var(--fs-xs);
-      font-weight:var(--w-strong);
+      font-weight:var(--w);
       line-height:1;
       transition:background-color var(--t),color var(--t);
     }
@@ -207,25 +203,7 @@
     .rail .tour{flex:1 1 0;min-width:0}
 
     /* ---------------------------------------------------------------- the column */
-    .wrap{padding-top:var(--slot-2)}
-    .intro .dek{margin-top:var(--sp-3)}
-    .part{margin-top:var(--block);scroll-margin-top:calc(var(--tab-h) + var(--slot))}
-    .part-n{
-      font-size:var(--fs-xs);
-      font-weight:var(--w-strong);
-      letter-spacing:var(--ls-label);
-      line-height:var(--lh);
-      text-transform:uppercase;
-      color:var(--accent-text);
-    }
-    .part h2{
-      margin-top:var(--sp-1);
-      font-size:var(--fs);
-      font-weight:var(--w-strong);
-      line-height:var(--lh);
-      color:var(--text-1);
-    }
-    .part-lead{margin-top:var(--sp-2);max-width:var(--prose);color:var(--text-2)}
+    .part{scroll-margin-top:calc(var(--tab-h) + var(--slot))}
     .part .sec-lbl{margin-bottom:var(--sp-2)}
     .spc{min-width:0}
     .gap,
@@ -234,10 +212,10 @@
       margin-top:var(--sp-3);
       max-width:var(--prose);
       font-size:var(--fs-sm);
-      line-height:var(--lh-prose);
+      line-height:var(--lh-s);
       color:var(--text-3);
     }
-    .cap b{font-weight:var(--w-strong);color:var(--text-1);font-variant-numeric:tabular-nums}
+    .cap b{font-weight:var(--w);color:var(--text-1);font-variant-numeric:tabular-nums}
     .go{scroll-margin-top:calc(var(--tab-h) + var(--slot))}
 
     /* ---------------------------------------------------------------- 01 the band, drawn large
@@ -275,13 +253,12 @@
     .anat-name{
       position:relative;
       text-box:trim-both cap alphabetic;
-      font-family:var(--font-brand);
+      font-family:var(--font);
       font-size:calc(var(--fs-brand) * var(--k));
-      letter-spacing:calc(var(--ls-brand) * var(--k));
       line-height:var(--lh);
       color:var(--text-2);
     }
-    .anat-name b{font-weight:var(--w-strong);letter-spacing:calc(var(--ls-strong) * var(--k));color:var(--text-1)}
+    .anat-name b{font-weight:var(--w-strong);color:var(--text-1)}
     .anat-name i{font-style:normal;margin-left:calc(var(--sp-3) * var(--k))}
     .anat-name i:empty{display:none}
     .anat-caret{
@@ -306,7 +283,7 @@
     .d-lbl,
     .v-lbl{
       font-size:var(--fs-xs);
-      line-height:var(--lh);
+      line-height:var(--lh-s);
       color:var(--text-3);
       font-variant-numeric:tabular-nums;
       white-space:nowrap;
@@ -382,10 +359,10 @@
       min-height:calc(2 * var(--fs-sm) * var(--lh));
       max-width:var(--prose);
       font-size:var(--fs-sm);
-      line-height:var(--lh);
+      line-height:var(--lh-s);
       color:var(--text-3);
     }
-    .pal-note b{font-weight:var(--w-strong);color:var(--text-1)}
+    .pal-note b{font-weight:var(--w);color:var(--text-1)}
 
     /* the roles: one strip per family, the steps between fills are the only edges */
     .roles{
@@ -394,7 +371,7 @@
       gap:var(--sp-2) var(--sp-3);
       align-items:center;
     }
-    .role-t{font-size:var(--fs-sm);line-height:var(--lh);color:var(--text-3)}
+    .role-t{font-size:var(--fs-sm);line-height:var(--lh-s);color:var(--text-3)}
     .role-strip{display:flex;gap:var(--cell-gap);height:var(--role-h)}
     .ui-cell{
       position:relative;
@@ -425,11 +402,11 @@
       min-height:calc(2 * var(--fs-sm) * var(--lh));
       max-width:var(--prose);
       font-size:var(--fs-sm);
-      line-height:var(--lh);
+      line-height:var(--lh-s);
       color:var(--text-3);
     }
     .role-read b,
-    .role-read code{font-family:var(--mono);font-weight:var(--w)}
+    .role-read code{font-family:var(--font);font-weight:var(--w)}
     .role-read b{color:var(--text-1)}
     .role-read code{margin:0 var(--sp-2);font-size:var(--fs-sm)}
 
@@ -501,7 +478,7 @@
     .ui-rp{display:flex;flex-direction:column;border-radius:var(--r-lg);overflow:hidden;background:var(--surface-1)}
     .ui-rp-hd{height:var(--block);padding:var(--sp-3);background:var(--surface-3)}
     .ui-rp-title{font-size:var(--fs-lg);font-weight:var(--w-strong);line-height:var(--lh);color:var(--text-1)}
-    .ui-rp-sub{margin-top:var(--sp-1);font-size:var(--fs-sm);line-height:var(--lh);color:var(--text-3)}
+    .ui-rp-sub{margin-top:var(--sp-1);font-size:var(--fs-sm);line-height:var(--lh-s);color:var(--text-3)}
     .ui-rp-body{display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3)}
     .ui-rp-body .sec-lbl{margin:var(--sp-1) 0 0}
     .ui-rp-body .sec-lbl:first-child{margin-top:0}
@@ -512,7 +489,7 @@
     .ui-rp-steps > .ui-rp-body{grid-area:1 / 1}
     .ui-rp-steps > .ui-rp-body.is-off{visibility:hidden}
     .ui-kv-rp{width:100%;padding:0}
-    .ui-rp-note{font-size:var(--fs-sm);line-height:var(--lh);color:var(--text-3)}
+    .ui-rp-note{font-size:var(--fs-sm);line-height:var(--lh-s);color:var(--text-3)}
 
     /* the dropdown: a list in the page, on surface-3 with the popup's shadow */
     .ui-combo{
@@ -568,7 +545,7 @@
       cursor:pointer;
     }
     .ui-opt.is-hi{background:var(--control);color:var(--text-1)}
-    .ui-opt[aria-selected="true"]{background:var(--accent-surface);color:var(--accent-text);font-weight:var(--w-strong)}
+    .ui-opt[aria-selected="true"]{background:var(--accent-surface);color:var(--accent-text);font-weight:var(--w)}
     .ui-opt[aria-selected="true"].is-hi{background:var(--accent-surface-hover)}
 
     /* a switch: a filled chip with its box; on is the accent fill and its tick */
@@ -582,12 +559,12 @@
       background:var(--surface-3);
       color:var(--text-1);
       font-size:var(--fs-sm);
-      line-height:var(--lh);
+      line-height:var(--lh-s);
       cursor:pointer;
       transition:background-color var(--t),transform var(--t-grow) var(--ease-grow);
     }
     .ui-toggle input{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
-    .ui-toggle b{font-weight:var(--w-strong)}
+    .ui-toggle b{font-weight:var(--w)}
     .ui-box{
       flex:none;
       display:grid;
@@ -641,7 +618,7 @@
       background:var(--surface-2);
       color:var(--text-3);
       font-size:var(--fs-sm);
-      line-height:var(--lh);
+      line-height:var(--lh-s);
     }
     .ui-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .ui-sd{
@@ -671,9 +648,9 @@
     }
     .ui-prog-t{margin-bottom:var(--sp-4);font-size:var(--fs);line-height:var(--lh);color:var(--text-3)}
     .ui-prog-pct{display:flex;align-items:flex-start;margin-bottom:calc(var(--sp-4) + var(--sp-1));line-height:1;color:var(--text-1)}
-    .ui-prog-num{font-size:var(--fs-figure);font-weight:var(--w-thin);letter-spacing:var(--ls-figure);font-variant-numeric:tabular-nums}
+    .ui-prog-num{font-size:var(--fs-figure);font-weight:var(--w-thin);font-variant-numeric:tabular-nums}
     .ui-prog-sym{margin:var(--sp-1) 0 0 var(--sp-1);font-size:var(--fs-sym);font-weight:var(--w-thin);color:var(--text-3)}
-    .ui-prog-s{margin-top:var(--sp-3);min-height:calc(var(--fs-sm) * var(--lh));font-size:var(--fs-sm);line-height:var(--lh);color:var(--text-4)}
+    .ui-prog-s{margin-top:var(--sp-3);min-height:calc(var(--fs-sm) * var(--lh));font-size:var(--fs-sm);line-height:var(--lh-s);color:var(--text-4)}
     .ui-track{width:100%;height:var(--track);border-radius:var(--pill);background:var(--control);overflow:hidden}
     .ui-fill{
       width:100%;
@@ -698,7 +675,7 @@
     }
     .ui-kv span:first-child{color:var(--text-3)}
     .ui-kv span:last-child{color:var(--text-2);font-variant-numeric:tabular-nums}
-    .ui-busy{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-sm);line-height:var(--lh);color:var(--text-3)}
+    .ui-busy{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-sm);line-height:var(--lh-s);color:var(--text-3)}
     /* the one ring that is geometry, drawn as a fill: a quarter of accent on the track */
     .ui-spin{
       flex:none;
@@ -740,10 +717,10 @@
       text-overflow:ellipsis;
       white-space:nowrap;
       font-size:var(--fs-sm);
-      line-height:var(--lh);
+      line-height:var(--lh-s);
       color:var(--text-3);
     }
-    .ui-zoom{flex:none;padding:0 var(--sp-2);font-size:var(--fs-sm);line-height:var(--lh);color:var(--text-3);font-variant-numeric:tabular-nums}
+    .ui-zoom{flex:none;padding:0 var(--sp-2);font-size:var(--fs-sm);line-height:var(--lh-s);color:var(--text-3);font-variant-numeric:tabular-nums}
     @media (hover:hover) and (prefers-reduced-motion:no-preference){
       .ui-tools .ct.is-hover{transform:scale(var(--grow-ct))}
     }
@@ -789,7 +766,7 @@
       border-radius:var(--r-md);
       background:var(--surface-3);
     }
-    .ui-card p{font-size:var(--fs-sm);line-height:var(--lh-prose);color:var(--text-3)}
+    .ui-card p{font-size:var(--fs-sm);line-height:var(--lh-s);color:var(--text-3)}
     .ui-card .ui-row p{flex:1 1 auto;min-width:0}
 
     /* ---------------------------------------------------------------- 04 screens */
@@ -890,7 +867,7 @@
     .sp-half i{position:absolute;inset:0;border-radius:var(--round);background:linear-gradient(90deg,var(--accent) 50%,transparent 50%)}
     .sp-mark{position:absolute;inset:0;width:var(--splash-mark);height:var(--splash-mark);margin:auto;fill:currentColor;color:var(--accent)}
     .sp-fig{margin-top:var(--splash-gap);font-size:var(--fs-lg);font-weight:var(--w-strong);line-height:var(--lh);color:var(--accent-text);font-variant-numeric:tabular-nums}
-    .sp-line{font-size:var(--fs-sm);line-height:var(--lh);color:var(--text-3)}
+    .sp-line{font-size:var(--fs-sm);line-height:var(--lh-s);color:var(--text-3)}
     .sp-bar{width:var(--splash-bar);height:var(--track);margin-top:var(--sp-3);border-radius:var(--pill);background:var(--control);overflow:hidden}
     .sp-bar i{display:block;width:35%;height:100%;border-radius:var(--pill);background:var(--accent);transform:translateX(-100%);animation:ui-sweep 1.6s ease-in-out infinite}
     .ui-splash .cap{text-align:center}
@@ -904,9 +881,9 @@
       overflow-x:auto;
       border-radius:var(--r);
       background:var(--control);
-      font-family:var(--mono);
+      font-family:var(--font);
       font-size:var(--fs-sm);
-      line-height:var(--lh);
+      line-height:var(--lh-s);
       color:var(--text-1);
       white-space:nowrap;
       scrollbar-width:none;
@@ -1007,8 +984,7 @@
       .ui-rp{max-width:var(--prose)}
     }
     @media (max-width:600px){
-      :root{--k:1;--gut:32px;--role-lbl:64px}
-      .part{margin-top:var(--slot-2)}
+      :root{--gut:40px;--role-lbl:64px}      /* the heights beside the band, at 13, keep the margin of a phone */
       .vdim-l .v-line{right:var(--sp-1)}
       .vdim-r .v-line{left:var(--sp-1)}
       .vdim-l .v-tick{right:calc(var(--sp-1) - var(--tick) / 2)}
@@ -1068,10 +1044,17 @@
 <body>
 <a class="skip" href="#band">Skip to the library</a>
 
-<header class="titlebar">
-  <div class="tbar-brand">
-    <a class="tbar-logo-btn" href="/" aria-label="Home"><img class="tbar-logo" src="/assets/icon.svg" alt="" width="22" height="22"></a>
-    <span class="tbar-name"><b>Federico Salerno</b><span class="tbar-page">SlantUI</span></span>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="32" height="32"><span>Federico Salerno</span></a>
+    <nav class="nav" aria-label="Sections"><ul>
+      <li><a href="/biomedical.html" aria-current="true"><span>Research</span></a></li>
+      <li><a href="/projects.html"><span>3D assets</span></a></li>
+      <li><a href="/cv.html"><span>CV</span></a></li>
+      <li><a href="/avatar.html"><span>Avatar</span></a></li>
+      <li><a href="/dogs.html"><span>Pets</span></a></li>
+      <li><a href="/about.html"><span>About</span></a></li>
+    </ul></nav>
   </div>
 </header>
 
@@ -1093,17 +1076,11 @@
 </nav>
 
 <main class="wrap rp">
-  <header class="intro">
-    <a class="back" href="/biomedical.html">Back to research and tools</a>
-    <p class="kind">Software &#183; Python UI library</p>
+  <a class="act back-to" href="/biomedical.html" aria-label="Back to Research"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg><span>Research</span></a>
+  <header class="ph ph-work">
     <h1>SlantUI</h1>
+    <p class="where">Python package on PyPI, MIT licence</p>
     <p class="lede">The interface library this site is drawn from.</p>
-    <p class="dek">A Python library that gives a desktop app its whole window: an oblique title band,
-      a frameless Qt shell with an HTML page inside, and a set of widgets drawn from one set of
-      colour tokens.</p>
-    <p class="meta">Python package on PyPI, MIT licence</p>
-    <p class="note">This page is laid out the same way: the band on top, the rail of steps under it.
-      Play the tour from the rail, or try every part by hand.</p>
   </header>
 
   <!-- ============================================================ 01 the band -->
@@ -1164,7 +1141,7 @@
     <p class="part-n">02</p>
     <h2 id="colour-t">Colour</h2>
     <p class="part-lead">Every fill and every ink is a colour role, and a palette gives each role its
-      value. Pick a palette and this page follows, band included, until you leave it.</p>
+      value. Pick a palette and this page follows until you leave it.</p>
 
     <div class="gap go stack" id="colour-live">
       <div class="spc" id="palettes">

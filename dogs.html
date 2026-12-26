@@ -7,7 +7,7 @@
   <meta property="og:site_name" content="Federico Salerno" />
   <link rel="canonical" href="https://federicosalerno.phd/dogs.html" />
   <meta name="description" content="A page for the pets of Federico Salerno: photos of Ludovico the dog, of Abricot, a black pug, and of Niki, a rabbit, at home and outdoors." />
-  <meta property="og:title" content="My pets, Federico Salerno" />
+  <meta property="og:title" content="Pets, Federico Salerno" />
   <meta property="og:description" content="A page for the pets of Federico Salerno: photos of Ludovico the dog, of Abricot, a black pug, and of Niki, a rabbit, at home and outdoors." />
   <meta property="og:url" content="https://federicosalerno.phd/dogs.html" />
   <meta property="og:type" content="website" />
@@ -16,23 +16,11 @@
   <meta property="og:image:height" content="800" />
   <meta property="og:image:alt" content="Close up of Ludovico resting his head on a blue floral pillow" />
   <meta name="twitter:card" content="summary" />
-  <title>My pets, Federico Salerno</title>
+  <title>Pets, Federico Salerno</title>
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/css/slant.css">
-  <style>
-    /* My pets only: one block per pet. A card here is the photo alone, whole at 3:4, a pane
-       at r-lg with nothing to press, so it has no hover. Four to a row, the size of a card
-       of Research and tools; two under 600 px */
-    :root{--card-min:160px}
-    .pets .card img{aspect-ratio:3 / 4}
-    @media (max-width:600px){
-      .grid.pets{grid-template-columns:repeat(2,minmax(0,1fr))}
-    }
-    /* a finger: 32 px of target at least, foot included */
-    @media (pointer:coarse){:root{--btn-sm-h:28px}}
-  </style>
   <!-- preload:start (add_preload.py) -->
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*.html"},{"href_matches":"/"}]},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>
   <!-- preload:end -->
@@ -40,46 +28,53 @@
 <body>
 <a class="skip" href="#ludovico">Skip to the photos</a>
 
-<header class="titlebar">
-  <div class="tbar-brand">
-    <a class="tbar-logo-btn" href="/" aria-label="Home"><img class="tbar-logo" src="/assets/icon.svg" alt="" width="22" height="22"></a>
-    <span class="tbar-name"><b>Federico Salerno</b><span class="tbar-page">My pets</span></span>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="32" height="32"><span>Federico Salerno</span></a>
+    <nav class="nav" aria-label="Sections"><ul>
+      <li><a href="/biomedical.html"><span>Research</span></a></li>
+      <li><a href="/projects.html"><span>3D assets</span></a></li>
+      <li><a href="/cv.html"><span>CV</span></a></li>
+      <li><a href="/avatar.html"><span>Avatar</span></a></li>
+      <li><a href="/dogs.html" aria-current="page"><span>Pets</span></a></li>
+      <li><a href="/about.html"><span>About</span></a></li>
+    </ul></nav>
   </div>
 </header>
 
 <main class="wrap">
-  <header class="head">
-    <h1>My pets</h1>
+  <header class="ph">
+    <h1>Pets</h1>
   </header>
 
   <!-- Every photo is the same format: 3:4 portrait, 600×800, under 200 KB, in assets/pets/.
        To add one, crop it to 3:4, save it at 600×800, then add a cell
-       <li class="card"><img src="/assets/pets/<name>.jpg" alt="..." width="600" height="800" loading="lazy" decoding="async"></li> -->
-  <section class="block" id="ludovico" aria-labelledby="ludovico-title">
-    <h2 class="sec-lbl" id="ludovico-title">Ludovico</h2>
-    <ul class="grid pets">
-      <li class="card"><img src="/assets/pets/ludovico-01.jpg" alt="Ludovico asleep on the stairs" width="600" height="800" loading="lazy" decoding="async"></li>
-      <li class="card"><img src="/assets/pets/ludovico-02.jpg" alt="Close up of Ludovico resting his head on a blue floral pillow" width="600" height="800" loading="lazy" decoding="async"></li>
-    </ul>
-  </section>
+       <li><img src="/assets/pets/<name>.jpg" alt="..." width="600" height="800" loading="lazy" decoding="async"></li> -->
+  <div class="groups pets" id="works">
+    <section class="group" id="ludovico" aria-labelledby="ludovico-title">
+      <div class="g-head"><h2 id="ludovico-title">Ludovico</h2></div>
+      <ul class="grid" role="list">
+        <li><img src="/assets/pets/ludovico-01.jpg" alt="Ludovico asleep on the stairs" width="600" height="800" loading="lazy" decoding="async"></li>
+        <li><img src="/assets/pets/ludovico-02.jpg" alt="Close up of Ludovico resting his head on a blue floral pillow" width="600" height="800" loading="lazy" decoding="async"></li>
+      </ul>
+    </section>
 
-  <section class="block" id="abricot" aria-labelledby="abricot-title">
-    <h2 class="sec-lbl" id="abricot-title">Abricot</h2>
-    <ul class="grid pets">
-      <li class="card"><img src="/assets/pets/abricot-01.jpg" alt="Abricot, a black pug, sitting by a potted plant and looking to the side" width="600" height="800" loading="lazy" decoding="async"></li>
-      <li class="card"><img src="/assets/pets/abricot-02.jpg" alt="Abricot sitting on the pavement in a leopard print harness and a pearl collar, looking up" width="600" height="800" loading="lazy" decoding="async"></li>
-    </ul>
-  </section>
+    <section class="group" id="abricot" aria-labelledby="abricot-title">
+      <div class="g-head"><h2 id="abricot-title">Abricot</h2></div>
+      <ul class="grid" role="list">
+        <li><img src="/assets/pets/abricot-01.jpg" alt="Abricot, a black pug, sitting by a potted plant and looking to the side" width="600" height="800" loading="lazy" decoding="async"></li>
+        <li><img src="/assets/pets/abricot-02.jpg" alt="Abricot sitting on the pavement in a leopard print harness and a pearl collar, looking up" width="600" height="800" loading="lazy" decoding="async"></li>
+      </ul>
+    </section>
 
-  <section class="block" id="niki" aria-labelledby="niki-title">
-    <h2 class="sec-lbl" id="niki-title">Niki</h2>
-    <ul class="grid pets">
-      <li class="card"><img src="/assets/pets/niki-01.jpg" alt="Niki, a rabbit, sitting by a white skirting board on a parquet floor" width="600" height="800" loading="lazy" decoding="async"></li>
-      <li class="card"><img src="/assets/pets/niki-02.jpg" alt="Niki sitting up against a white wall, ears raised" width="600" height="800" loading="lazy" decoding="async"></li>
-    </ul>
-  </section>
-
-  <a class="back" href="/">Back to home</a>
+    <section class="group" id="niki" aria-labelledby="niki-title">
+      <div class="g-head"><h2 id="niki-title">Niki</h2></div>
+      <ul class="grid" role="list">
+        <li><img src="/assets/pets/niki-01.jpg" alt="Niki, a rabbit, sitting by a white skirting board on a parquet floor" width="600" height="800" loading="lazy" decoding="async"></li>
+        <li><img src="/assets/pets/niki-02.jpg" alt="Niki sitting up against a white wall, ears raised" width="600" height="800" loading="lazy" decoding="async"></li>
+      </ul>
+    </section>
+  </div>
 </main>
 
 <footer class="foot" id="foot">

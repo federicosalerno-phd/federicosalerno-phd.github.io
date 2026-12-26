@@ -56,7 +56,7 @@
           {
             "@type": "ListItem",
             "position": 2,
-            "name": "Research and tools",
+            "name": "Research",
             "item": "https://federicosalerno.phd/biomedical.html"
           },
           { "@type": "ListItem", "position": 3, "name": "ImpactGuide" }
@@ -91,20 +91,26 @@
 <body>
 <a class="skip" href="#works">Skip to the work</a>
 
-<header class="titlebar">
-  <div class="tbar-brand">
-    <a class="tbar-logo-btn" href="/" aria-label="Home"><img class="tbar-logo" src="/assets/icon.svg" alt="" width="22" height="22"></a>
-    <span class="tbar-name"><b>Federico Salerno</b><span class="tbar-page">ImpactGuide</span></span>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="32" height="32"><span>Federico Salerno</span></a>
+    <nav class="nav" aria-label="Sections"><ul>
+      <li><a href="/biomedical.html" aria-current="true"><span>Research</span></a></li>
+      <li><a href="/projects.html"><span>3D assets</span></a></li>
+      <li><a href="/cv.html"><span>CV</span></a></li>
+      <li><a href="/avatar.html"><span>Avatar</span></a></li>
+      <li><a href="/dogs.html"><span>Pets</span></a></li>
+      <li><a href="/about.html"><span>About</span></a></li>
+    </ul></nav>
   </div>
 </header>
 
 <main class="wrap rp">
-  <header>
-    <a class="back" href="/biomedical.html">Back to Research and tools</a>
-    <p class="kind">Computer vision &#183; Augmented reality</p>
+  <a class="act back-to" href="/biomedical.html" aria-label="Back to Research"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg><span>Research</span></a>
+  <header class="ph ph-work">
     <h1>ImpactGuide</h1>
+    <p class="where">Unpublished work in progress.</p>
     <p class="lede">Live augmented reality from a phone, checked and corrected by two neural networks.</p>
-    <p class="meta">Unpublished work in progress.</p>
   </header>
 
   <ol class="works" id="works">
@@ -189,7 +195,7 @@
             <span class="try-n">Marker tilt</span>
             <div class="try-stick" aria-label="Marker tilt" title="Double-click: back to the registration"></div>
             <div class="try-out" role="status">Tilt  0&#176;
-Drill hole  0 mm off</div>
+Hole  0 mm off</div>
             <button type="button" class="mv-part" id="ig-reset">Reset</button>
           </div>
         </div>
@@ -274,7 +280,7 @@ Drill hole  0 mm off</div>
   var win = v.closest('.win'), stick = box.querySelector('.try-stick');
   var out = box.querySelector('.try-out');
   /* the reader: one text, a line per figure, label and value two spaces apart (the engine lays it out, block 13) */
-  function say(tt, hh) { var x = 'Tilt  ' + tt + '\nDrill hole  ' + hh; if (out && out.__said !== x) { out.__said = x; out.textContent = x; } }
+  function say(tt, hh) { var x = 'Tilt  ' + tt + '\nHole  ' + hh; if (out && out.__said !== x) { out.__said = x; out.textContent = x; } }
   var knob = [0, 0], on = false, ready = false, sc = null, N = null, DUR = 350;
   /* the state the scene is drawn in (2026-12-15, coordinator): tm the turn of the marker from the upright it was built
      in, tg the turn of the virtual model from where it lies on the face, sl how far the knock drove the stem in. The

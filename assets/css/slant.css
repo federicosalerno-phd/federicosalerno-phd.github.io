@@ -1,4 +1,4 @@
-/* SlantUI, sober: ink and teal. The one sheet of the site, identical on all eight pages.
+/* SlantUI, sober: ink and teal. The one sheet of the site, the same on every page.
    Linked BEFORE the <style> of a page, so a page's own rules (the ones no other page needs)
    win at equal specificity without heavier selectors.
    Two vocabularies, as in SlantUI: roles (the only place a colour is written) and metrics
@@ -35,31 +35,25 @@
   --shadow:#00000099;               /* the one shadow: the home disc, raised (SPEC 4.4) */
 
   /* ---- metrics: type. SlantUI 0.3.0 (metrics.css:37-64): the platform's face, five sizes
-         for the interface, two weights and no third. Since 2026-12-09 the sizes are fluid
-         (Federico: «why is the site so small, with all this space unused around it»): the
-         value at 1280 px wide grows linearly to 1.15 times it at 1920 px and stops a little
-         past that; under 1280 px it shrinks to the SlantUI size and no further. Two display
-         sizes stand above the five, for the title of a page and the title of a block. ---- */
+         for the interface, two weights. Since 2026-12-26 four styles and no other (Federico: «tutti i font uguali»), in
+         the windows and in the figures too: title 49/52, text 16/24, label 16/24 at 600, small
+         13/16. The names below are the ones the rules use; --v is their unit, and the site level
+         at the end of the sheet has the same four on its own unit, --u. ---- */
+  --v:clamp(1px,.7px + .0234375vw,1.2px);      /* the unit of a window and of a figure: 1 at 1280, 1.15 at 1920 */
+  --title:calc(49 * var(--v));
+  --lh-s:calc(16 / 13);
   --font:'Segoe UI',system-ui,-apple-system,sans-serif;
-  /* the name on the band, nothing else */
-  --font-brand:'Abadi','Abadi MT Std','Segoe UI Variable Display','Selawik','Segoe UI',system-ui,sans-serif;
-  /* figures that must line up: the readouts of the try-it controls */
-  --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --fs-xs:clamp(10px,7.3px + .25vw,12.5px);        /* section label: 10.5 at 1280, 12 at 1920 */
-  --fs-sm:clamp(11.5px,8.4px + .28125vw,14.5px);   /* notes, status bars, ghost buttons, a window's counter */
-  --fs:clamp(13px,9.5px + .3125vw,16.5px);         /* body, rows, Back, card names: 13.5 to 15.5 */
-  --fs-lg:clamp(14px,10.5px + .3516vw,18px);       /* the lede, a figure of a spec */
-  --fs-brand:clamp(14.5px,11.5px + .2344vw,16.5px);/* the name on the band */
-  --fs-h2:clamp(15px,10px + .46875vw,21px);        /* the title of a block or a stage: 16 to 19 */
-  --fs-h1:clamp(21px,4px + 1.5625vw,38px);         /* the title of a page: 24 to 34 */
-  --lh-tight:1.18;                  /* the two display sizes */
+  --fs-xs:calc(13 * var(--v));  /* small */
+  --fs-sm:calc(13 * var(--v));  /* small */
+  --fs:calc(16 * var(--v));  /* text; label at --w-strong */
+  --fs-lg:calc(16 * var(--v));  /* the same */
+  --fs-brand:calc(16 * var(--v));  /* the title of a window */
+  --fs-h2:calc(16 * var(--v));  /* the same */
+  --lh-tight:1.5;                  
   --w:400;                          /* text that is not strong, every pressable label */
   --w-strong:600;                   /* a label that heads something, a title */
-  --lh:1.45;                        /* labels, controls, titles */
-  --lh-prose:1.7;                   /* running text: SlantUI's .sheet-body (components.css:824) */
-  --ls-brand:.15px;
-  --ls-strong:.4px;
-  --ls-label:.8px;                  /* the section label (base.css:79) */
+  --lh:1.5;                        /* labels, controls, titles */
+  --lh-prose:1.5;                   /* running text: SlantUI's .sheet-body (components.css:824) */
 
   /* ---- metrics: space. 4 / 8 / 12 / 16 inside a component, slot and block between them;
          the three between them grow with the screen like the type ---- */
@@ -95,13 +89,8 @@
   --tbar-slant:38px;                /* horizontal run of the oblique */
   --tbar-join:8px;                  /* rounding of its two vertices */
   --tbar-mark:22px;                 /* the site's disc (/assets/icon.svg), centred on the thick end */
-  --tbar-ring:4px;                  /* the raised disc of the home button around it: 30 px */
-  --tbar-lift:1px;                  /* its shadow, offset and blur (SlantUI layout.css) */
-  --tbar-lift-blur:3px;
   --tbar-mark-gap:14px;             /* disc to name */
   --tbar-name-end:16px;             /* end of the name to the head of the oblique */
-  /* the taper piece, 38 + 2 x 8 = 54 px wide; rewrite it if one of the four numbers above changes */
-  --tbar-taper:path("M0 0 H54 V28 Q46 28 38.63 31.1 L15.37 40.9 Q8 44 0 44 Z");
 
   /* ---- metrics: a window. Its title bar is the band at k = .75 (SPEC 2.5): 33 / 21 / 28.5 / 6,
          the same angle and the same proportions; the shell below it is SlantUI's (SPEC 4.3) ---- */
@@ -132,10 +121,8 @@
   --dot:8px;                        /* the flat mark on the left cap */
   --ctl-h:31px;                     /* a strip of --fs text: SlantUI .btn (SPEC 4.3), a card's name */
   --chip-w:clamp(112px,64px + 3.75vw,140px); /* a part chip, a choice chip: one width for all,
-                                       the column of chips beside a model. The longest name,
-                                       "Spherical markers", 78 px at 10 px in Segoe UI, fits
-                                       between --chip-pad-l and the 8 px on the right at every
-                                       size: 112 at 1280, 136 at 1920 */
+                                       the column of chips beside a model: 112 at 1280, 136 at
+                                       1920. A name that does not fit at 13 is made shorter */
   --chip-h:clamp(20px,12px + .625vw,24px);   /* its height, ends rounded by half of it: 24 at
                                        1920 and no taller, so the column of chips fits the scene */
   --chip-dot:clamp(8px,4px + .3125vw,10px);  /* the dot of a chip, concentric with its left cap:
@@ -144,8 +131,6 @@
                                        centre the dot sits on */
   --btn-sm-h:clamp(27px,19px + .625vw,32px); /* a strip of --fs-sm text: SlantUI .btn-sm, a
                                        ghost button, a row of a legend */
-  --card-min:124px;                 /* the narrowest a card gets before the grid drops a column:
-                                       five columns in the reading column, small tiles */
   --ring:2px;                       /* focus ring, inset, keyboard only */
   --wheel-w:56px;                    /* a wheel (try it): a thin rod, 56 x 8, its hand as tall as a chip (REVIEW_6 S1) */
   --wheel-h:8px;
@@ -181,6 +166,12 @@
 
 *,*::before,*::after{box-sizing:border-box}
 
+/* one typeface, four styles: nothing the browser adds (bold, italic, a face for code or for an equation) */
+b,strong,th{font-weight:inherit}
+i,em,cite,var,dfn,address{font-style:normal}
+code,kbd,samp,pre,math{font-family:var(--font)}
+math *{text-transform:none}
+
 html{
   background:var(--surface-0);
   scrollbar-color:var(--control) transparent;
@@ -189,7 +180,8 @@ html{
 }
 
 /* a pressed thing never takes the tap flash, the selection tint or the long-press menu; text to read stays selectable */
-button,summary,canvas,video,img,svg,model-viewer,[role="button"],[role="slider"]{
+button,summary,canvas,video,img,svg,model-viewer,[role="button"],[role="slider"],
+.brand,.nav a,.card,.act{
   -webkit-user-select:none;
   user-select:none;
   -webkit-touch-callout:none;
@@ -197,15 +189,10 @@ button,summary,canvas,video,img,svg,model-viewer,[role="button"],[role="slider"]
 
 body{
   margin:0;
-  min-height:100vh;
   display:flex;
   flex-direction:column;
   background:var(--surface-0);
   color:var(--text-2);
-  font-family:var(--font);
-  font-size:var(--fs);
-  font-weight:var(--w);
-  line-height:var(--lh-prose);
   -webkit-font-smoothing:antialiased;
 }
 
@@ -234,303 +221,24 @@ button{margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;cu
   color:var(--accent-text);
   font-size:var(--fs-sm);
   font-weight:var(--w);
-  line-height:var(--lh);
+  line-height:var(--lh-s);
 }
 .skip:not(:focus){left:-100vw}
 
-/* ---------------------------------------------------------------- the title band
-   One shape from three fills of the same role, no script:
-   ::before is the thin band across the whole width, .tbar-brand is the thick end
-   (as wide as the name, measured by layout), ::after is the taper hung on its right edge.
-   The pieces overlap where they meet, so no seam can open between them. Under the thin
-   end the band leaves 16 px of page: that strip has no colour of its own.
-   Markup, the same on every page (the page word is left out on the home):
-     <header class="titlebar"><div class="tbar-brand">
-       <a class="tbar-logo-btn" href="/" aria-label="Home"><img class="tbar-logo" src="/assets/icon.svg" alt="" width="22" height="22"></a>
-       <span class="tbar-name"><b>Federico Salerno</b><span class="tbar-page">Page</span></span>
-     </div></header> */
+/* ---------------------------------------------------------------- two labels, inside the library of slantui.html */
 
-.titlebar{
-  position:relative;
-  flex:none;
-  height:var(--tbar-h);
-  display:flex;
-  align-items:flex-start;
-  overflow:hidden;
-}
-.titlebar::before{
-  content:"";
-  position:absolute;
-  inset:0 0 auto 0;
-  height:var(--tbar-thin);
-  background:var(--control);
-}
-.tbar-brand{
-  position:relative;
-  flex:none;
-  height:var(--tbar-h);
-  display:flex;
-  align-items:center;
-  padding:0 var(--tbar-name-end) 0 var(--edge);
-  background:var(--control);
-}
-.tbar-brand::after{
-  content:"";
-  position:absolute;
-  top:0;
-  left:calc(100% - var(--tbar-join));
-  width:calc(var(--tbar-slant) + 2 * var(--tbar-join));
-  height:var(--tbar-h);
-  background:var(--control);
-  clip-path:var(--tbar-taper);
-}
-/* the home button, SlantUI's .tbar-logo-btn (SPEC 2.3, layout.css): the site's own disc,
-   /assets/icon.svg in its colours (the icon Google shows beside the name), 22 px where
-   SlantUI puts the brand mark, 11 px from the left, the top and the bottom of the thick end,
-   14 px before the name; around it a round disc of 30 px in relief, the one thing on the
-   site that casts a shadow (SPEC 4.4). Its negative margins give back exactly the room it
-   takes: the mark does not move and the brand block keeps its width. Three states (SPEC 2.3):
-   control-hover and the 1 px shadow at rest, accent-surface-hover under the pointer and on
-   keyboard focus, accent-surface and no shadow while pressed. It does not grow. On every
-   page, the home included: Federico's exception, the disc is always a button. */
-.tbar-logo{
-  flex:none;
-  display:block;
-  width:var(--tbar-mark);
-  height:var(--tbar-mark);
-  margin-right:var(--tbar-mark-gap);
-  border-radius:var(--round);
-}
-.tbar-logo-btn{
-  flex:none;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  width:calc(var(--tbar-mark) + 2 * var(--tbar-ring));
-  height:calc(var(--tbar-mark) + 2 * var(--tbar-ring));
-  margin:calc(0px - var(--tbar-ring)) calc(var(--tbar-mark-gap) - var(--tbar-ring))
-         calc(0px - var(--tbar-ring)) calc(0px - var(--tbar-ring));
-  border-radius:var(--round);
-  background:var(--control-hover);
-  box-shadow:0 var(--tbar-lift) var(--tbar-lift-blur) var(--shadow);
-  transition:background-color var(--t),color var(--t),box-shadow var(--t);
-}
-.tbar-logo-btn > .tbar-logo{margin-right:0}
-.tbar-logo-btn:hover,
-.tbar-logo-btn:focus-visible{background:var(--accent-surface-hover);color:var(--accent-text)}
-/* the keyboard ring, inset in the 4 px of disc around the mark, over the same shadow */
-.tbar-logo-btn:focus-visible{
-  box-shadow:inset 0 0 0 var(--ring) var(--accent-text),
-             0 var(--tbar-lift) var(--tbar-lift-blur) var(--shadow);
-}
-.tbar-logo-btn:active{background:var(--accent-surface);box-shadow:none}
-/* cap height to baseline: the name centres on its capitals and not on a line box, so it
-   sits on the axis of the disc (where text-box is supported) */
-.tbar-name{
-  text-box:trim-both cap alphabetic;
-  font-family:var(--font-brand);
-  font-size:var(--fs-brand);
-  font-weight:var(--w);
-  letter-spacing:var(--ls-brand);
-  line-height:var(--lh);
-  color:var(--text-2);
-  white-space:nowrap;
-}
-.tbar-name b{
-  font-weight:var(--w-strong);
-  letter-spacing:var(--ls-strong);
-  color:var(--text-1);
-}
-.tbar-page{margin-left:var(--sp-3)}
-
-/* ---------------------------------------------------------------- the column and the page head
-   Under the band one block of air, then the page head (SPEC 6.10): h1, the lede, an
-   optional note; then one .block per section, each opened by a .sec-lbl. */
-
-.wrap{
-  flex:1 0 auto;
-  width:100%;
-  max-width:calc(var(--measure) + 2 * var(--gutter));
-  margin:0 auto;
-  padding:var(--block) var(--gutter) var(--slot-2);
-}
-/* a page of works is wide: the windows, the grids of cards and the stages use the room,
-   the sentences keep the reading measure inside it */
-.wrap:has(#works){max-width:calc(var(--page) + 2 * var(--gutter))}
-
-h1{
-  max-width:32em;
-  font-size:var(--fs-h1);
-  font-weight:var(--w-strong);
-  line-height:var(--lh-tight);
-  letter-spacing:-.01em;
-  color:var(--text-1);
-  text-wrap:balance;
-}
-
-.lede{
-  margin-top:var(--sp-4);
-  max-width:var(--prose);
-  font-size:var(--fs-lg);
-  line-height:var(--lh-prose);
-}
 .note{
   margin-top:var(--sp-3);
   font-size:var(--fs-sm);
-  line-height:var(--lh);
+  line-height:var(--lh-s);
   color:var(--text-3);
 }
-.block{margin-top:var(--block)}
-.group + .group{margin-top:var(--slot)}
-
 .sec-lbl{
   font-size:var(--fs-xs);
-  font-weight:var(--w-strong);
-  letter-spacing:var(--ls-label);
-  line-height:var(--lh);
-  text-transform:uppercase;
-  color:var(--text-4);
-}
-
-/* ---------------------------------------------------------------- rows, Back, PDF
-   The live pill, unchanged in shape (SPEC 6.7); only the fills are SlantUI roles.
-   Always one line and one row tall: a label too long for its pill ends in an ellipsis, as
-   a SlantUI button's does (SPEC 6.4), it never makes the pill fatter.
-   Hover and focus: one fill step, the label one step brighter, and the one motion.
-   .list holds the rows of an index (the home, Biomedical research). .back is the way out
-   of a page, as wide as its label, at the right of the column. .pdf is the one primary
-   action of a page (the CV): the accent fill, the dot in on-accent. */
-
-.list{margin-top:var(--block);display:grid;gap:var(--sp-3)}
-
-.row,
-.back,
-.pdf{
-  position:relative;
-  display:block;
-  width:min(100%,var(--row-w));
-  height:var(--row-h);
-  padding:0 var(--row-pad-r) 0 var(--row-pad-l);
-  overflow:hidden;
-  border-radius:var(--pill);
-  background:var(--control);
-  color:var(--text-2);
-  font-size:var(--fs);
   font-weight:var(--w);
-  line-height:var(--row-h);
-  text-align:left;
-  white-space:nowrap;
-  text-overflow:ellipsis;
-  transition:background-color var(--t),color var(--t),transform var(--t-grow) var(--ease-grow);
+  line-height:var(--lh-s);
+  color:var(--text-3);
 }
-.row::before,
-.back::before,
-.pdf::before{
-  content:"";
-  position:absolute;
-  top:50%;
-  left:calc((var(--row-h) - var(--dot)) / 2);
-  width:var(--dot);
-  height:var(--dot);
-  border-radius:50%;
-  background:var(--accent);
-  transform:translateY(-50%);
-}
-.row:hover,
-.row:focus-visible,
-.back:hover,
-.back:focus-visible{
-  background:var(--control-hover);
-  color:var(--text-1);
-}
-.row:active,
-.back:active{background:var(--control-active)}
-.row[aria-current="page"]{
-  background:var(--accent-surface);
-  color:var(--accent-text);
-  font-weight:var(--w-strong);
-}
-
-.back,
-.pdf{width:fit-content;max-width:100%}
-.back{
-  margin-top:var(--block);
-  margin-left:auto;
-}
-
-.pdf{
-  background:var(--accent);
-  color:var(--on-accent);
-  font-weight:var(--w-strong);
-}
-.pdf::before{background:var(--on-accent)}
-.pdf:hover,
-.pdf:focus-visible{background:var(--accent-hover)}
-.pdf:active{background:var(--accent-active)}
-/* accent-text is the fill itself: the ring is drawn in on-accent */
-.pdf:focus-visible{box-shadow:inset 0 0 0 var(--ring) var(--on-accent)}
-
-/* ---------------------------------------------------------------- cards
-   A card is a pane like a window, at r-lg, without a title bar: a photo on top on the
-   page's fill, the name under it on the control fill. No border at rest or under the
-   pointer: hover, focus and press step the fill and brighten the name, as on a row.
-   Never oblique. .grid lays cards out in columns of at least --card-min. */
-
-.grid{
-  margin-top:var(--sp-3);
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(var(--card-min),1fr));
-  gap:var(--sp-3);
-}
-.card{
-  position:relative;
-  display:flex;
-  flex-direction:column;
-  width:100%;
-  height:100%;
-  border-radius:var(--r-lg);
-  overflow:hidden;
-  background:var(--control);
-  color:var(--text-2);
-  font-weight:var(--w);
-  text-align:left;
-  transition:background-color var(--t),color var(--t),transform var(--t-grow) var(--ease-grow);
-}
-.card img{
-  width:100%;
-  height:auto;
-  aspect-ratio:1;
-  object-fit:cover;
-  background:var(--surface-0);
-}
-/* the name: a strip as tall as a small SlantUI button, --btn-sm-h at --fs-sm, one
-   line whatever the name, so every card in a row is the same height; a long name ends in
-   an ellipsis and is read whole in the title of the window it opens */
-.card-name{
-  display:block;
-  height:var(--btn-sm-h);
-  padding:0 var(--sp-2);
-  overflow:hidden;
-  font-size:var(--fs-sm);
-  line-height:var(--btn-sm-h);
-  white-space:nowrap;
-  text-overflow:ellipsis;
-}
-a.card:hover,
-button.card:hover,
-.card:focus-visible{background:var(--control-hover);color:var(--text-1)}
-a.card:active,
-button.card:active{background:var(--control-active)}
-/* a photo covers its own fill, so the keyboard ring is drawn on a layer above the photo
-   instead of under it. Mouse focus shows nothing. */
-.card::after{
-  content:"";
-  position:absolute;
-  inset:0;
-  border-radius:inherit;
-  pointer-events:none;
-}
-.card:focus-visible::after{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
 
 /* ---------------------------------------------------------------- windows
    Every box that opens over the page is one SlantUI window, built from the same pieces in
@@ -776,15 +484,14 @@ model-viewer{
 .shots li.is-current button:hover{background:var(--accent-surface-hover)}
 
 /* ---------------------------------------------------------------- status bars
-   SlantUI has no footer: the page's is its rail mirrored at the bottom, full bleed on
-   surface-1, and a window ends on the same bar. The step from the fill above to surface-1 is
+   A window ends on a bar on surface-1. The step from the fill above to surface-1 is
    the only edge. On the left a line of text (text-3), on the right ghost buttons (SPEC 6.4):
    no fill at rest, the control fill under the pointer. A window's sentence never gets
    narrower than a row, so on a narrow screen its button drops under it instead of squeezing it. */
 
-.foot{flex:none;background:var(--surface-1)}
-.foot-inner,
 .win-status{
+  flex:none;
+  background:var(--surface-1);
   display:flex;
   flex-wrap:wrap;
   align-items:center;
@@ -793,17 +500,13 @@ model-viewer{
   min-height:var(--rail);
   padding:var(--sp-1) var(--edge);
 }
-.win-status{flex:none;background:var(--surface-1)}
-.copy,
 .status-text{
   order:-1;
   font-size:var(--fs-sm);
-  line-height:var(--lh);
+  line-height:var(--lh-s);
   color:var(--text-3);
 }
 .status-text{flex:1 1 0;min-width:min(100%,var(--row-w))}
-.contacts{display:flex;flex-wrap:wrap;gap:var(--sp-1)}
-.contacts a,
 .ghost{
   display:inline-flex;
   align-items:center;
@@ -812,16 +515,13 @@ model-viewer{
   border-radius:var(--r);
   font-size:var(--fs-sm);
   font-weight:var(--w);
-  line-height:var(--lh);
+  line-height:var(--lh-s);
   color:var(--text-3);
   white-space:nowrap;
   transition:background-color var(--t),color var(--t),transform var(--t-grow) var(--ease-grow);
 }
-.contacts a:hover,
-.contacts a:focus-visible,
 .ghost:hover,
 .ghost:focus-visible{background:var(--control);color:var(--text-1)}
-.contacts a:active,
 .ghost:active{background:var(--control-active)}
 
 /* ---------------------------------------------------------------- the one motion
@@ -830,16 +530,13 @@ model-viewer{
    the keyboard has chosen it, and goes back the same way, over --t-grow on --ease-grow.
    transform alone, so it runs on the compositor and nothing around it moves; the fill
    steps as before. Under the pointer only where there is a real hover; nothing at all
-   under prefers-reduced-motion. The home disc keeps its three states and does not grow.
+   under prefers-reduced-motion.
    A page's own pressable rectangles (the CV's papers, the switches of the biomedical
    pages) take the same two tokens in that page. */
 
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
   a.card:hover,
   button.card:hover,
-  .row:hover,
-  .back:hover,
-  .pdf:hover,
   .links a:hover,
   .legend button:hover,
   .shots button:hover,
@@ -849,9 +546,6 @@ model-viewer{
 }
 @media (prefers-reduced-motion:no-preference){
   .card:focus-visible,
-  .row:focus-visible,
-  .back:focus-visible,
-  .pdf:focus-visible,
   .links a:focus-visible,
   .legend button:focus-visible,
   .shots button:focus-visible,
@@ -864,30 +558,15 @@ model-viewer{
 
 @media (max-width:600px){
   :root{--stage-h:min(54vh,420px)}
-  .wrap{padding:var(--slot-2) var(--sp-4)}
-  .list,
-  .block,
-  .back{margin-top:var(--slot-2)}
-  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   /* the photos leave the column for a row of small squares above the model */
   .mv-split{flex-direction:column}
   .shots{order:-1;flex-direction:row;width:auto}
   .shots li{flex:none;width:var(--shot-sm);height:var(--shot-sm)}
   /* once the buttons sit under the text, their labels line up with it */
-  .contacts,
   .win-status .ghost{margin-left:calc(-1 * var(--sp-3))}
 }
 
-/* under 420 px the band keeps the strong name only, so the taper stays on screen */
-@media (max-width:420px){
-  .tbar-page{display:none}
-}
-
 @media (prefers-reduced-motion:reduce){
-  .tbar-logo-btn,
-  .row,
-  .back,
-  .pdf,
   .card,
   .ct,
   .shots button,
@@ -906,12 +585,11 @@ model-viewer{
 
 :root{
   --surface-3:#16161B;              /* a plate in the flow: under a screenshot (bench) */
-  --fs-fig:clamp(17px,8px + .9375vw,28px);   /* a figure of a spec sheet, read before its
+  --fs-fig:calc(16 * var(--v));   /* a figure of a spec sheet, read before its
                                        caption: 20 at 1280, 26 at 1920 */
-  --lh-fig:1.25;
-  --pin:clamp(15px,7px + .625vw,20px);       /* a numbered marker on a model, in a drawn figure
-                                       and in the legend that names them: 15 to 19 */
-  --pin-fs:clamp(9px,4.6px + .34vw,11.5px);  /* its digit: a glyph inside the marker */
+  --lh-fig:1.5;
+  --pin:calc(20 * var(--v));       /* a numbered marker on a model and in a drawn figure */
+  --pin-fs:calc(13 * var(--v));
   --rail-x:var(--sp-4);             /* the rail of the stages hangs this far left of the column */
   --rail-w:3px;
   --rail-dot:11px;
@@ -920,23 +598,10 @@ model-viewer{
 /* ---------------------------------------------------------------- the head of a work */
 
 .works{margin-top:var(--slot-2)}
-.kind{
-  font-size:var(--fs-xs);
-  font-weight:var(--w-strong);
-  letter-spacing:var(--ls-label);
-  line-height:var(--lh);
-  text-transform:uppercase;
-  color:var(--text-4);
-}
-/* the head of a page that is one work: its field over the title, then the lede, then one
-   line with the journal and the year and the links to the paper */
-header > .kind{margin-bottom:var(--sp-3);color:var(--accent-text)}
-header > .meta{margin-top:var(--sp-4)}
 /* the ORCID mark after the name of a co-author, as tall as a letter of its line */
 .orcid{line-height:0;margin-left:2px}
 .orcid a{display:inline-block}
 .orcid svg{display:inline-block;width:1em;height:1em;vertical-align:-.125em}
-header > .links{margin-top:var(--sp-4)}
 .feature h2{
   margin-top:var(--sp-2);
   font-size:var(--fs-lg);
@@ -965,12 +630,6 @@ header > .links{margin-top:var(--sp-4)}
   width:var(--rail-w);
   border-radius:var(--pill);
   background:var(--accent);
-}
-.meta{
-  margin-top:var(--sp-2);
-  font-size:var(--fs-sm);
-  line-height:var(--lh);
-  color:var(--text-3);
 }
 .feature-grid{
   margin-top:var(--slot);
@@ -1022,7 +681,7 @@ header > .links{margin-top:var(--sp-4)}
   white-space:nowrap;
   border-radius:var(--r-xs);
   font-size:var(--fs-sm);
-  line-height:var(--lh);
+  line-height:var(--lh-s);
   color:var(--text-2);
   text-align:left;
   transition:color var(--t),transform var(--t-grow) var(--ease-grow);
@@ -1041,11 +700,11 @@ header > .links{margin-top:var(--sp-4)}
 .phases{
   margin-top:var(--slot);
   font-size:var(--fs-sm);
-  line-height:var(--lh-prose);
+  line-height:var(--lh-s);
   color:var(--text-3);
 }
 .phases span{white-space:nowrap;transition:color var(--t)}
-.phases b{margin-right:var(--sp-1);font-weight:var(--w-strong);font-variant-numeric:tabular-nums}
+.phases b{margin-right:var(--sp-1);font-weight:var(--w);font-variant-numeric:tabular-nums}
 .phases i{margin:0 var(--sp-2);font-style:normal;color:var(--text-4)}
 .phases span.on{color:var(--text-1)}
 
@@ -1083,7 +742,7 @@ header > .links{margin-top:var(--sp-4)}
 .step.is-active::before{background:var(--accent)}
 .step-n{
   font-size:var(--fs-sm);
-  line-height:var(--lh);
+  line-height:var(--lh-s);
   color:var(--text-4);
   font-variant-numeric:tabular-nums;
   transition:color var(--t);
@@ -1112,8 +771,8 @@ header > .links{margin-top:var(--sp-4)}
 .obj-t{
   margin-bottom:var(--sp-3);
   font-size:var(--fs-sm);
-  font-weight:var(--w-strong);
-  line-height:var(--lh);
+  font-weight:var(--w);
+  line-height:var(--lh-s);
   color:var(--text-1);
 }
 /* figures as a spec sheet: the figure large in text-1, its caption under it in text-3, two
@@ -1136,7 +795,7 @@ header > .links{margin-top:var(--sp-4)}
   display:block;
   margin-top:var(--sp-1);
   font-size:var(--fs-sm);
-  line-height:var(--lh);
+  line-height:var(--lh-s);
   color:var(--text-3);
 }
 .pair,
@@ -1144,15 +803,15 @@ header > .links{margin-top:var(--sp-4)}
 .pair dt{
   margin-top:var(--sp-4);
   font-size:var(--fs-sm);
-  font-weight:var(--w-strong);
-  line-height:var(--lh);
+  font-weight:var(--w);
+  line-height:var(--lh-s);
   color:var(--text-1);
 }
 .pair dt:first-of-type{margin-top:0}
 .pair dd{
   margin-top:var(--sp-1);
   font-size:var(--fs-sm);
-  line-height:var(--lh-prose);
+  line-height:var(--lh-s);
   color:var(--text-3);
 }
 
@@ -1204,12 +863,12 @@ header > .links{margin-top:var(--sp-4)}
 .key{
   margin-top:var(--sp-4);
   font-size:var(--fs-sm);
-  line-height:var(--lh-prose);
+  line-height:var(--lh-s);
   color:var(--text-3);
 }
-.key b{font-weight:var(--w-strong);font-style:italic;color:var(--text-1)}
+.key b{font-weight:var(--w);font-style:normal;color:var(--text-1)}
 
-/* the paper and its data: the site's own pill, as Back, the dot on the left cap, one line */
+/* the paper and its data: a pill, the dot on the left cap, one line */
 .links{display:flex;flex-wrap:wrap;gap:var(--sp-3);margin-top:var(--slot)}
 .links li{min-width:0;max-width:100%}
 .links a{
@@ -1221,6 +880,7 @@ header > .links{margin-top:var(--sp-4)}
   border-radius:var(--pill);
   background:var(--control);
   color:var(--text-2);
+  font-size:var(--fs-xs);
   font-weight:var(--w);
   line-height:var(--row-h);
   white-space:nowrap;
@@ -1247,7 +907,7 @@ header > .links{margin-top:var(--sp-4)}
 }
 
 @media (max-width:600px){
-  :root{--rail-x:var(--sp-3);--fs-fig:17px}
+  :root{--rail-x:var(--sp-3)}
   .works{margin-top:var(--slot-2)}
   .feature-grid{gap:var(--slot)}
   .step{padding-bottom:var(--slot)}
@@ -1365,11 +1025,9 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 .parts-t{
   grid-column:1 / -1;
   font-size:var(--fs-xs);
-  font-weight:var(--w-strong);
-  letter-spacing:var(--ls-label);
-  line-height:var(--lh);
-  text-transform:uppercase;
-  color:var(--text-4);
+  font-weight:var(--w);
+  line-height:var(--lh-s);
+  color:var(--text-3);
 }
 /* the chips are slots, all the same: one width (--chip-w), ends rounded by half the height.
    A dot sits on the centre of the left cap, kin to the numbered pins on the model but with no
@@ -1382,7 +1040,7 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   display:block;
   width:100%;
   height:var(--chip-h);
-  padding:0 var(--sp-2) 0 var(--chip-pad-l);
+  padding:0 var(--sp-1) 0 var(--chip-pad-l);
   border-radius:calc(var(--chip-h) / 2);
   overflow:hidden;
   text-overflow:ellipsis;
@@ -1477,7 +1135,7 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 .try-row.is-map{--ink-t:4.5px;--ink-b:5px}
 .try > .try-stick{--ink-t:.5px;--ink-b:1px}
 .try[hidden]{display:none}
-.try-hint{font-size:var(--fs-xs);line-height:1.3;color:var(--text-4);margin-bottom:2px}
+.try-hint{font-size:var(--fs-xs);line-height:var(--lh-s);color:var(--text-4);margin-bottom:2px}
 .try-n{font-size:var(--fs-xs);line-height:var(--try-lh,1.3);color:var(--text-3)}
 .try-row{display:grid;grid-template-columns:var(--chip-h) minmax(0,1fr) var(--chip-h);gap:var(--sp-1);align-items:center;width:var(--chip-w);max-width:100%}
 .try-step{
@@ -1488,7 +1146,7 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   border-radius:calc(var(--chip-h) / 2);
   background:var(--control);
   color:var(--text-2);
-  font:600 13px/var(--chip-h) var(--font);
+  font:400 var(--fs-xs)/var(--chip-h) var(--font);
   text-align:center;
   -webkit-user-select:none;
   user-select:none;
@@ -1537,7 +1195,7 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 /* where the system takes the fills away, the two signs are typed again */
 @media (forced-colors:active){
   .try-step.is-minus,
-  .try-step.is-plus{font-size:13px}
+  .try-step.is-plus{font-size:var(--fs-xs)}
   .try-step.is-minus::before,
   .try-step.is-plus::before,
   .try-step.is-plus::after{content:none}
@@ -1556,7 +1214,7 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   background:var(--surface-0);
   color:var(--text-1);
   text-align:center;
-  font:500 11px/1 var(--font-mono);
+  font:400 var(--fs-xs)/1 var(--font);
   font-variant-numeric:tabular-nums;
   -moz-appearance:textfield;
   appearance:textfield;
@@ -1635,7 +1293,7 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   display:grid;
   width:var(--chip-w);
   max-width:100%;
-  font:400 var(--fs-xs)/1.45 var(--font);
+  font:400 var(--fs-xs)/var(--lh-s) var(--font);
   font-variant-numeric:tabular-nums;
   color:var(--text-2);
 }
@@ -1764,7 +1422,7 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   background:var(--control);
   color:var(--text-2);
   font-size:var(--pin-fs);
-  font-weight:var(--w-strong);
+  font-weight:var(--w);
   line-height:1;
   font-variant-numeric:tabular-nums;
   transition:background-color var(--t),color var(--t);
@@ -1804,7 +1462,7 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
   background:var(--control);
   color:var(--text-2);
   font-size:var(--pin-fs);
-  font-weight:var(--w-strong);
+  font-weight:var(--w);
   line-height:1;
   font-variant-numeric:tabular-nums;
   pointer-events:auto;
@@ -1854,8 +1512,8 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 }
 .hs-box:active{cursor:grabbing}
 .hs-t,
-.hs-s{display:block;font-size:var(--fs-xs);line-height:var(--lh)}
-.hs-t{font-weight:var(--w-strong);color:var(--text-1)}
+.hs-s{display:block;font-size:var(--fs-xs);line-height:var(--lh-s)}
+.hs-t{font-weight:var(--w);color:var(--text-1)}
 .hs-s{color:var(--text-3)}
 .hs-r .hs-box{left:calc(var(--hs-lw) - 2px)}
 .hs-l .hs-box{right:calc(var(--hs-lw) - 2px)}
@@ -2006,7 +1664,6 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
 }
 
 @media (max-width:600px){
-  :root{--pin:13px}
   .hs{--hs-lw:22px;--hs-lh:15px;--hs-arm:12px}
   .sub{margin-top:var(--slot-2)}
   /* the column of chips goes under the model, still stacked: two narrow columns, on the
@@ -2052,9 +1709,7 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
 .steps-open .step.is-active::before{background:var(--accent)}
 .steps-open .step-n{
   font-size:var(--fs-xs);
-  font-weight:var(--w-strong);
-  letter-spacing:var(--ls-label);
-  text-transform:uppercase;
+  font-weight:var(--w);
   color:var(--accent-text);
 }
 .steps-open .step-n span{margin-left:var(--sp-1);color:var(--text-3)}
@@ -2065,7 +1720,7 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
   position:relative;
   padding-left:var(--sp-3);
   font-size:var(--fs-sm);
-  line-height:var(--lh);
+  line-height:var(--lh-s);
   color:var(--text-3);
 }
 .step-facts li + li{margin-top:var(--sp-1)}
@@ -2113,7 +1768,7 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
 .step-prose b,
 .step-fig-t b,
 .step-seq b,
-.step-pair b{font-weight:var(--w-strong);color:var(--text-1);white-space:nowrap}
+.step-pair b{font-weight:var(--w);color:var(--text-1);white-space:nowrap}
 .step-prose a,
 .step-fig-t a,
 .step-seq a,
@@ -2138,7 +1793,7 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
   display:block;
   margin-top:var(--sp-1);
   font-size:var(--fs-sm);
-  line-height:var(--lh);
+  line-height:var(--lh-s);
   color:var(--text-3);
 }
 .step-fig-t{grid-column:2 / -1}
@@ -2159,7 +1814,7 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
   display:block;
   margin-bottom:var(--sp-1);
   font-size:var(--fs-xs);
-  font-weight:var(--w-strong);
+  font-weight:var(--w);
   color:var(--accent-text);
   font-variant-numeric:tabular-nums;
 }
@@ -2171,8 +1826,8 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
 }
 .step-pair dt{
   font-size:var(--fs-sm);
-  font-weight:var(--w-strong);
-  line-height:var(--lh);
+  font-weight:var(--w);
+  line-height:var(--lh-s);
   color:var(--text-1);
 }
 .step-pair dd{
@@ -2185,7 +1840,7 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
   margin-top:var(--sp-3);
   max-width:var(--prose);
   font-size:var(--fs-sm);
-  line-height:var(--lh);
+  line-height:var(--lh-s);
   color:var(--text-3);
 }
 
@@ -2303,30 +1958,14 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
   background:var(--control);
   color:var(--text-1);
   font-size:var(--fs-xs);
-  font-weight:var(--w-strong);
-  line-height:var(--lh);
+  font-weight:var(--w);
+  line-height:var(--lh-s);
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
   pointer-events:none;
 }
 .mv-name[hidden]{display:none}
-
-/* ---- a card's second and third line (Research and tools, 3D assets): the field or the
-   group of the work, then the line that tells two works apart. One line each, ellipsis. */
-.card-meta{
-  display:block;
-  padding:var(--sp-1) var(--sp-3) var(--sp-2);
-  overflow:hidden;
-  font-size:var(--fs-xs);
-  line-height:var(--lh);
-  color:var(--text-3);
-  white-space:nowrap;
-  text-overflow:ellipsis;
-}
-.card-kind{padding-bottom:0;color:var(--text-2)}
-.card-kind + .card-meta{padding-top:0}
-.card-kind:last-child{padding-bottom:var(--sp-2)}
 
 /* ---- the selection on a model (model-stage.js block 9, projects.html, 2026-12-10). The chip
    of the selected part is drawn in the accent, the role of the selection, as a primary
@@ -2351,10 +1990,8 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
    and the numbered key under the model were two lists of the same things). A part chip that
    carries data-spot is the whole entry of its part: the number of its pin in the left cap,
    where the dot was, then the name; the cap still shows or hides the part and the rest still
-   selects it. The number is the pin seen in its socket: the page's fill, concentric with the
-   cap two pixels inside it, the digit in the accent while the part is drawn and in text-4
-   when it is not. On the chip of the part selected the socket is the ink of the accent and the
-   digit the accent. A chip whose pin is under the pointer takes its own hover fill (.is-lit),
+   selects it. The digit is in the accent while the part is drawn and in text-4 when it is
+   not. A chip whose pin is under the pointer takes its own hover fill (.is-lit),
    and a pin whose chip is pointed at or selected is the accent (.hs.is-open, as ever). The
    sentence of the part stands in the status bar over the sentence of the window, which keeps
    its room, so the bar does not change height. No key under the model, no card on it. */
@@ -2362,32 +1999,30 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
 .mv-part[data-spot]::before{content:none}
 .mv-part > b{
   position:absolute;
-  top:2px;
-  left:2px;
+  top:0;
+  left:0;
   display:grid;
   place-items:center;
-  width:calc(var(--chip-h) - 4px);
-  height:calc(var(--chip-h) - 4px);
-  border-radius:var(--round);
-  background:var(--surface-0);
+  width:var(--chip-h);
+  height:var(--chip-h);
   color:var(--accent-text);
   font-size:var(--pin-fs);
-  font-weight:var(--w-strong);
+  font-weight:var(--w);
   line-height:1;
   font-variant-numeric:tabular-nums;
-  transition:background-color var(--t),color var(--t);
+  transition:color var(--t);
 }
 .mv-part[aria-pressed="false"] > b{color:var(--text-4)}
 .mv-part.is-lit:not([aria-current="true"]){background-color:var(--control-hover);color:var(--text-1)}
 .mv-part[aria-pressed="true"].is-lit:not([aria-current="true"]){color:var(--accent-text)}
-.mv-part[aria-current="true"] > b{background:var(--on-accent);color:var(--accent-text)}
-.mv-part.is-dot > b{background:var(--surface-2);color:var(--accent-hover)}
+.mv-part[aria-current="true"] > b{color:var(--on-accent)}
+.mv-part.is-dot:not([aria-current="true"]) > b{color:var(--accent-hover)}
 .mv-part[aria-pressed="false"].is-dot > b{color:var(--text-2)}
 .status-text.has-part{display:grid}
 .status-text.has-part > span{grid-area:1 / 1;min-width:0}
 .status-rest.is-away{visibility:hidden}
 .status-part[hidden]{display:none}
-.status-part > b{font-weight:var(--w-strong);color:var(--text-1)}
+.status-part > b{font-weight:var(--w);color:var(--text-1)}
 @media (prefers-reduced-motion:reduce){
   .mv-part > b{transition:none}
 }
@@ -2452,8 +2087,7 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
 
 /* ---- the research pages: one skeleton (2026-12-10, Federico: «ordinatissima, che metta a
    proprio agio il visitatore»). <main class="wrap rp"> holds, always in this order: the
-   header (Back, the field, the title, one sentence, the citation or the note of unpublished
-   work), the window of the scene, «How it works» (the problem in a sentence or two, then the
+   way back, the header (title, the citation or the note of unpublished work, one sentence), the window of the scene, «How it works» (the problem in a sentence or two, then the
    cards), «In depth» (the deep dives), «Links». Under the window one grid for everything:
    three columns from 1000 px, two from 600, one on a phone; a card, or a figure of a deep
    dive, is one cell, so every block starts on the left edge of a column. A card is four rows
@@ -2467,15 +2101,12 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
    between the cards or figures of a section, --slot-2 between sections. Written by
    drafts/research/tools/research_layout.py (skeleton). ---- */
 .rp{--rp-cols:3}
-.rp > header > .back{margin:0 0 var(--slot)}
 .rp .rp-lbl{
   margin:0 0 var(--sp-4);
-  font-size:var(--fs-xs);
+  font-size:var(--fs);
   font-weight:var(--w-strong);
-  letter-spacing:var(--ls-label);
   line-height:var(--lh);
-  text-transform:uppercase;
-  color:var(--text-4);
+  color:var(--text-1);
 }
 .rp .rp-deep{margin-top:var(--slot-2)}
 .rp .dek-q{
@@ -2514,8 +2145,6 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
   min-height:var(--ct);
   font-size:var(--fs-sm);
   font-weight:var(--w);
-  letter-spacing:0;
-  text-transform:none;
   color:var(--text-3);
 }
 .rp .steps-open .step.is-active .step-n{color:var(--text-1)}
@@ -2541,7 +2170,7 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
   margin-top:var(--sp-3);
   max-width:var(--prose);
   font-size:var(--fs-sm);
-  line-height:var(--lh);
+  line-height:var(--lh-s);
   color:var(--text-3);
 }
 /* the deep dives: the same columns as the cards */
@@ -2565,11 +2194,7 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
 .rp .sub-figs > .obj > :nth-child(3){grid-row:3}
 .rp .sub .win + .sub-figs{margin-top:0}
 .rp .obj-shot{display:block;width:100%;height:auto;border-radius:var(--r-lg)}
-.rp .rp-links{margin-top:56px}  /* REVIEW_5 K2: 56 from the last row to the next label */
 .rp .rp-links .links{margin-top:0}
-/* the dated rights line (REVIEW_6 Q): the last line of the content of every page of research, after Links, and under
-   the grid of the index; secondary text, the same margin everywhere */
-.rights{margin:40px 0 0;max-width:none;font-size:var(--fs-xs);line-height:var(--lh);color:var(--text-3)}  /* one line on a desktop: as wide as the window */
 @media (max-width:1000px){.rp{--rp-cols:2}}
 @media (max-width:600px){.rp{--rp-cols:1}}
 
@@ -2617,7 +2242,7 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
   padding:0;
   list-style:none;
   font-size:var(--fs-sm);
-  line-height:var(--lh);
+  line-height:var(--lh-s);
   color:var(--text-2);
 }
 .rp .fig-flow{margin-top:0}
@@ -2639,7 +2264,7 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
   padding:0 var(--sp-2);
   font-size:var(--fs-sm);
   font-weight:var(--w);
-  line-height:var(--lh);
+  line-height:var(--lh-s);
   color:var(--text-3);
   white-space:nowrap;
   background:none;
@@ -2771,7 +2396,7 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
   flex:none;
   margin:0;
   font-size:var(--fs-sm);
-  line-height:var(--lh);
+  line-height:var(--lh-s);
   color:var(--text-3);
 }
 .fig-ph .step-play{margin:0}
@@ -2780,10 +2405,10 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
   max-width:none;
   min-height:40px;
   font-size:var(--fs-sm);
-  line-height:20px;
+  line-height:var(--lh-s);
   color:var(--text-3);
 }
-.fig-c b{font-weight:var(--w-strong);color:var(--text-1)}
+.fig-c b{font-weight:var(--w);color:var(--text-1)}
 /* where the figure comes from, after its sentence: the CAD, a figure of the article, the code */
 .fig-src{color:var(--text-4);display:inline-block;max-width:100%} /* never split with an orphan word: a short source moves to the next line whole (R6) */
 /* a drawing at its own size; a wide one never under four fifths of it: it scrolls in its box */
@@ -2811,12 +2436,12 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
 .fig-b > .eq math,
 .fig-b > .eqs math{font-size:var(--fs-sm);font-weight:var(--w)}
 /* a table of a figure: columns of figures, no rule; the head a step fainter */
-.fig-tab{border-collapse:collapse;font-size:var(--fs-sm);line-height:var(--lh);color:var(--text-2)}
+.fig-tab{border-collapse:collapse;font-size:var(--fs-sm);line-height:var(--lh-s);color:var(--text-2)}
 .fig-tab th,
 .fig-tab td{padding:var(--sp-1) var(--sp-4) var(--sp-1) 0;text-align:left;font-weight:var(--w);vertical-align:baseline}
 .fig-tab thead th{font-size:var(--fs-xs);color:var(--text-4)}
 .fig-tab .n{text-align:right;font-variant-numeric:tabular-nums}
-.fig-tab b{font-weight:var(--w-strong);color:var(--text-1)}
+.fig-tab b{font-weight:var(--w);color:var(--text-1)}
 /* the marks of a drawing */
 .fg text{font-family:var(--font)}
 .fg-o,
@@ -2887,7 +2512,7 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
 }
 .mv-load-t{
   display:grid;
-  font:400 var(--fs-xs)/1.3 var(--font);
+  font:400 var(--fs-xs)/var(--lh-s) var(--font);
   font-variant-numeric:tabular-nums;
   color:var(--text-3);
   white-space:nowrap;
@@ -2908,17 +2533,13 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
    the caps still round) make the rest of the row its own, and the gap of the column is taken back by the margins */
 @media (pointer:coarse){
   .ct,
-  .contacts a,
   .ghost,
-  .orcid a,
-  .tbar-logo-btn{position:relative}
+  .orcid a{position:relative}
   .ct::after,
   .fig-play::after,
   .hs-pin::after,
-  .contacts a::after,
   .ghost::after,
-  .orcid a::after,
-  .tbar-logo-btn::after{
+  .orcid a::after{
     content:"";
     position:absolute;
     top:calc(0px - var(--hit-t,var(--hit-y,0px)));
@@ -2937,11 +2558,8 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
   /* a pin is not inside the input layer of its viewer, so its manipulation would let the browser zoom the page when
      a pinch starts on its (now larger) area: the pan-y of the scene, and the pinch stays the scene's */
   .hs-pin{touch-action:pan-y}
-  .contacts a{--hit-y:max(var(--sp-1) / 2,(32px - var(--btn-sm-h)) / 2);--hit-x:calc(var(--sp-1) / 2)}
   .ghost{--hit-y:max(0px,(36px - var(--btn-sm-h)) / 2)}
   .orcid a{--hit-y:4px;--hit-x:4px}
-  .tbar-logo-btn{--hit-y:3px;--hit-x:3px}
-  .tbar-logo-btn::after{border-radius:50%}
   /* (motore 8, 2026-12-16) a toolbar button and a pin: the box of the area is the largest block 20 can give (--hit-cx,
      --hit-cy, the values above), from the first frame; block 20's cuts only clip it, so they move no box and are no
      layout shift (the pins changed theirs at every load: CLS) */
@@ -3006,3 +2624,313 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
   pointer-events:none;
 }
 .win-stage:has(.turn:focus-visible)::after{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
+
+@media (max-width:767px){:root{--title:calc(39 * var(--v))}}
+
+/* ================================================================ the site level (2026-12-26)
+   Bar, titles, tiles, texts and foot of every page. Over this line the 3D windows, their chips, the controls and the Method grid.
+   One unit, one gutter, one ladder of gaps, four styles of type; the shell of the pages is written by
+   drafts/research/tools/site_shell.py, the numbers and the rules are in drafts/restyle/SYSTEM_C.md (local, not published). */
+
+:root{
+  /* the unit: 1 px at 1280, and it grows with the column of the 3D windows (1040 of them at every width) */
+  --u:1px;
+  --pad:var(--gutter);                    /* least margin of the page on a middle screen */
+
+  /* across: labels 200, gutter 16, content 824 = 4 x 194 + 3 x 16 = 7 x 104 + 6 x 16. The gutter between labels and content is
+     the axis of the site: labels end on it, everything else starts from it */
+  --side:calc(200 * var(--u));
+  --gap:calc(16 * var(--u));
+
+  /* down: ink to ink, and each step has its use */
+  --s1:calc(8 * var(--u));                /* between the lines of a caption */
+  --s2:calc(16 * var(--u));               /* picture to caption, caption to the text under it */
+  --s3:calc(24 * var(--u));               /* a title to its text, a paragraph to the next, a text to its actions; the edge of the page to bar and foot */
+  --s4:calc(32 * var(--u));               /* a row to the next one */
+  --s5:calc(48 * var(--u));               /* the way back, between bar and title */
+  --s6:calc(64 * var(--u));               /* a section to the next one */
+  --s7:calc(96 * var(--u));               /* bar to title */
+
+  /* type: one typeface, four styles and no other (Federico: «tutti i font uguali»). Title: the name on the home and the title of
+     every page. Text: menu, sentences, links and actions. Label: the name of a thing. Small: second line of a card, dates,
+     captions, foot. The windows and the figures use the same four (faces.py, on slant.css) */
+  --f-title:400 calc(49 * var(--u))/calc(52 * var(--u)) var(--font);
+  --f-text:400 calc(16 * var(--u))/calc(24 * var(--u)) var(--font);
+  --f-label:600 calc(16 * var(--u))/calc(24 * var(--u)) var(--font);
+  --f-small:400 calc(13 * var(--u))/calc(16 * var(--u)) var(--font);
+}
+@media (min-width:1280px){:root{--u:calc(var(--page) / 1040)}}
+@media (max-width:767px){:root{--pad:var(--gap);--s7:var(--s6);--f-title:400 calc(39 * var(--u))/calc(44 * var(--u)) var(--font)}}      /* on a phone the menu is a row of its own under the disc */
+@media (max-width:374px){:root{--u:calc(100vw / 375)}}
+
+body{min-height:100svh;font:var(--f-text)}
+/* what belongs to the 3D windows keeps the size it was measured with */
+.veil,.rp .works,.rp .rp-sec,.rp .rp-links,.rail,.part{font:var(--w) var(--fs)/var(--lh) var(--font)}
+
+/* one column, one pair of margins: the width of the 3D windows */
+.bar-in,.wrap,.wrap:has(#works),.home,.foot-inner{width:100%;max-width:calc(var(--page) + 2 * var(--pad));margin:0 auto;padding-inline:var(--pad)}
+.bar-in,.foot-inner{padding-block:0}
+@media (min-width:1280px){.bar-in,.wrap,.wrap:has(#works),.home,.foot-inner{max-width:var(--page);padding-inline:0}}
+
+/* every text is cut to its ink, capital to baseline, so a gap written here is the gap on the screen */
+h1,.g-head h2,.sec,.id p,.lede,.where,.copy,.rights,.brand span,.nav span,.act span,.act:not(:has(span)),.contacts a,.when,.place,.desc,.pub-title,.pub-authors,.pub-where,.doi-num,.paper-dl,.interests li,.part-n,.part h2,.part-lead,.part > .note,
+.card .card-name,.card .card-kind,.card .card-cap{display:block;margin:0;text-box:trim-both cap alphabetic}
+
+/* ---- bar and foot: who on the left, the words as one group on the right edge, one step between them */
+.bar{flex:none;padding-top:var(--s3)}
+.bar-in,.foot-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3) var(--s4)}
+.brand{display:flex;align-items:center;gap:var(--s2);font:var(--f-label);color:var(--text-1);white-space:nowrap;border-radius:var(--s1)}
+.brand img{flex:none;width:calc(32 * var(--u));height:calc(32 * var(--u))}
+.nav ul,.contacts{display:flex;gap:var(--s4)}
+.contacts{flex-wrap:wrap}
+.nav a,.contacts a,.act{position:relative;border-radius:2px;white-space:nowrap;transition:color var(--t),transform var(--t-grow) var(--ease-grow)}
+.nav a{display:block;font:var(--f-text);color:var(--text-3)}
+.nav a:hover,.nav a:focus-visible{color:var(--text-1)}
+.nav a[aria-current]{color:var(--accent-text)}
+/* a word is pressed over more than its ink. For a finger 44 x 44 at least (Federico, 2026-12-26: «ogni cosa che si preme deve essere
+   comoda da premere»), and no area over the next one: 3 px past a word on each side, a short word up to 44 */
+.nav a::after,.contacts a::after,.act::after{content:"";position:absolute;inset:-15px -10px}
+@media (pointer:coarse){
+  .nav a::after,.contacts a::after,.act::after,.brand::after{inset:calc(50% - 22px + var(--tap-y,0px)) auto auto 50%;width:max(100% + 6px,44px);height:44px;transform:translateX(-50%)}
+  .brand{position:relative}
+  .brand::after{content:"";position:absolute}
+  /* the pill of a link under the work: transparent borders, the fill stays where it was */
+  .links a{--tap:max(0px,(44px - var(--row-h)) / 2);height:calc(var(--row-h) + 2 * var(--tap));margin-block:calc(-1 * var(--tap));border-block:var(--tap) solid transparent;background-clip:padding-box;border-radius:calc(var(--row-h) / 2) / calc(var(--row-h) / 2 + var(--tap))}
+}
+.foot{flex:none;padding-bottom:var(--s3)}
+.copy{order:-1;font:var(--f-small);color:var(--text-3)}
+.contacts a{font:var(--f-small);color:var(--text-3)}
+.contacts a:hover,.contacts a:focus-visible,.contacts a:active{color:var(--text-1)}
+
+/* ---- the axis */
+.group,.recent,.id,.me,.entries li,.ph{display:grid;grid-template-columns:var(--side) minmax(0,1fr);column-gap:var(--gap)}
+.ph > *{grid-column:2}
+.back-to,.rights,.rp .rp-links,.rp .feature-text,.sec{margin-left:calc(var(--side) + var(--gap))}
+
+/* ---- a page: 96, its title, 24, one line, 64, its sections 64 apart, 64, the foot */
+.wrap{flex:1 0 auto;padding-block:var(--s7) var(--s6)}
+h1{font:var(--f-title);color:var(--text-1);text-wrap:balance}
+.lede{max-width:calc(614 * var(--u));font:var(--f-text);color:var(--text-2);text-wrap:pretty}
+.ph{row-gap:var(--s3)}
+/* a work: the way back halves the 96 */
+.rp.wrap:has(> .back-to){padding-top:var(--s5)}
+.back-to{display:flex;align-items:center;gap:var(--s1);width:max-content}
+.chev{flex:none;width:calc(16 * var(--u));height:calc(16 * var(--u));margin:0 calc(-5 * var(--u));fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.ph-work{margin-top:var(--s5)}
+.where{font:var(--f-small);color:var(--text-3)}
+.wrap > .ph + .works{margin-top:var(--s6)}
+.rp .rp-links{margin-top:var(--s6)}
+.rights{margin-top:var(--s6);font:var(--f-small);color:var(--text-3);text-wrap:pretty}
+.rp > .rights + .rights{margin-top:var(--s2)}
+
+/* ---- action: a word in the accent, the same everywhere */
+.act{display:block;width:max-content;font:var(--f-text);color:var(--accent-text)}
+.act:hover,.act:focus-visible{color:var(--accent-hover)}
+.acts{display:flex;gap:var(--s4)}
+.act.back-to{display:flex}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.act:hover{transform:scale(var(--grow))}}
+
+/* ---- a row of tiles: its label ends on the axis, centred on the height of the tiles */
+.groups > .group,.block{margin-top:var(--s6)}
+.g-head h2,.sec{font:var(--f-label);color:var(--text-1)}
+.g-head{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:var(--s3);height:var(--tile);text-align:right}
+.research,.recent{--tile:calc(145.5 * var(--u))}
+.assets{--tile:calc(104 * var(--u))}
+.pets{--tile:calc(194 * 4 / 3 * var(--u))}
+.grid{display:grid;gap:var(--s4) var(--gap)}
+.research .grid,.pets .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.assets .grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+
+/* ---- card: a plate a shade over the ground, its words centred under it */
+.card{position:relative;display:flex;flex-direction:column;width:100%;height:auto;border-radius:var(--s1);color:var(--text-2);text-align:center;transition:transform var(--t-grow) var(--ease-grow)}
+.card img{width:100%;height:auto;aspect-ratio:1;border-radius:var(--s1);object-fit:contain}
+.home .card img,.research .card img{aspect-ratio:4/3}
+/* the renders stand on the colour of the page: adding the same three levels to picture and ground makes the plate
+   without touching the picture */
+.card::before{content:"";position:absolute;z-index:1;inset:0 0 auto;aspect-ratio:1;border-radius:var(--s1);background:var(--plate);mix-blend-mode:plus-lighter;pointer-events:none;transition:background-color var(--t)}
+.home .card::before,.research .card::before{aspect-ratio:4/3}
+:root{--plate:#070709;--plate-hover:#0E0E12}
+.card:hover::before,.card:focus-visible::before{background:var(--plate-hover)}
+/* one line each. A name wider than its tile goes over it by the same amount on both sides */
+.card .card-name,.card .card-kind,.card .card-cap{margin-inline:calc(-8 * var(--u));white-space:nowrap}
+.card .card-name{margin-top:var(--s2);font:var(--f-label);color:var(--text-2);transition:color var(--t)}
+.card .card-kind{margin-top:var(--s1);font:var(--f-small);color:var(--text-3)}
+.card .card-cap{margin-top:var(--s2);font:var(--f-small);color:var(--text-2);transition:color var(--t)}
+.assets .card .card-name{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+.card:hover .card-name,.card:focus-visible .card-name,.card:hover .card-cap,.card:focus-visible .card-cap{color:var(--text-1)}
+/* from the keyboard the ring stands round the card, off its words */
+.card:focus-visible{box-shadow:0 0 0 6px var(--surface-0),0 0 0 calc(6px + var(--ring)) var(--accent-text)}
+.brand:focus-visible,.nav a:focus-visible,.contacts a:focus-visible,.act:focus-visible,.paper:focus-visible{box-shadow:0 0 0 6px var(--surface-0),0 0 0 calc(6px + var(--ring)) var(--accent-text)}
+
+/* a photo is the tile, whole, with nothing to press */
+.pets img{display:block;width:100%;height:auto;aspect-ratio:3/4;border-radius:var(--s1)}
+
+/* ---- home: one screen. What the height leaves over bar, identity, works and foot is cut in three equal parts */
+.home{flex:1 0 auto;display:grid;grid-template-rows:minmax(var(--s4),1fr) auto minmax(var(--s4),1fr) auto minmax(var(--s4),1fr)}
+.id{grid-row:2;grid-template-rows:1fr repeat(5,auto) 1fr}
+.recent{grid-row:4}
+/* the medallion fills the column of the labels; the five lines, 24 apart, are centred on it */
+.id > *{grid-column:2}
+.id h1{grid-row:2;font:var(--f-title)}
+.id p,.id .acts{margin-top:var(--s3)}
+.role{grid-row:3;font:var(--f-text);color:var(--text-1)}
+.bio{grid-row:4;font:var(--f-text);color:var(--text-1);text-wrap:balance}
+.deg{grid-row:5;font:var(--f-text);color:var(--text-3)}
+.acts{grid-row:6}
+.avatar-btn{position:relative;grid-area:1/1/-1/2;align-self:center;display:block;width:var(--side);height:var(--side);border-radius:50%}
+.avatar{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:var(--surface-0);isolation:isolate}
+.face-fill{mix-blend-mode:screen}
+.avatar-btn::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none}
+.avatar-btn:focus-visible::after{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
+/* the ink of the last chevron, not its box, is on the axis */
+.arrows{display:flex;gap:var(--s2);margin-right:calc(-5 * var(--u))}
+.arrows .ct{position:relative;width:calc(16 * var(--u));height:calc(16 * var(--u));border-radius:2px;color:var(--text-2);background:none}
+/* two chevrons, 44 px each for a finger: the space between them goes to the second, which has the edge beside it */
+@media (pointer:coarse){
+  .arrows .ct{z-index:1}
+  .arrows .ct::after{inset:-14px 0 -14px -28px;clip-path:none}
+  .arrows .ct + .ct::after{inset:-14px -12px -14px -16px}
+}
+.arrows .ct svg{width:calc(16 * var(--u));height:calc(16 * var(--u));overflow:visible}
+.arrows .ct:hover,.arrows .ct:focus-visible{background:none;color:var(--accent-text)}
+.arrows .ct:focus-visible{box-shadow:0 0 0 4px var(--surface-0),0 0 0 calc(4px + var(--ring)) var(--accent-text)}
+.arrows .ct[aria-disabled="true"]{color:var(--control-hover)}
+@media (scripting:none){.arrows{display:none}}
+/* a page of the row is whole cards. 10 px of room round it for the card that grows and for its ring */
+.strip{--per:4;display:flex;gap:var(--gap);min-width:0;margin:-10px;padding:10px;overflow:auto hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:10px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip li{flex:0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per));min-width:0;scroll-snap-align:start}
+
+/* ---- a page of text: the dates end on the axis, on the baseline of the first line they date */
+.entries{display:grid;gap:var(--s4);margin-top:var(--s3)}
+.entries .when,.entries .what{align-self:baseline}
+.pubs li{grid-template-columns:var(--side) minmax(0,1fr) calc(104 * var(--u))}      /* the first page on the last of seven */
+.when{font:var(--f-small);text-align:right;color:var(--text-3);font-variant-numeric:tabular-nums}
+.what{min-width:0;max-width:calc(614 * var(--u))}
+.what .role,.pub-title{display:block;margin:0;font:var(--f-label);color:var(--text-1);text-box:trim-both cap alphabetic;text-wrap:pretty}
+.place,.pub-authors,.pub-where{margin-top:var(--s1);font:var(--f-small);color:var(--text-3)}
+.pub-authors strong{font-weight:400;color:var(--text-1)}
+.desc{margin-top:var(--s2);font:var(--f-text);color:var(--text-2);text-wrap:pretty}
+.refs{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);margin-top:var(--s2)}
+.ref{display:flex;align-items:last baseline;gap:var(--s2);white-space:nowrap}
+.doi-num{font:var(--f-small);color:var(--text-3);font-variant-numeric:tabular-nums;-webkit-user-select:all;user-select:all}
+.paper{display:block;color:var(--text-3);font:var(--f-small);text-align:center;border-radius:var(--s1);transition:color var(--t),transform var(--t-grow) var(--ease-grow)}
+.paper img{width:100%;height:auto;border-radius:4px;opacity:.86;transition:opacity var(--t)}
+.paper-dl{margin-top:var(--s2)}
+.paper:hover,.paper:focus-visible{color:var(--text-1)}
+.paper:hover img,.paper:focus-visible img{opacity:1}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.paper:hover{transform:scale(var(--grow))}}
+
+/* About: the photo in the column of the labels, the round of the home: same size, same place beside the title */
+.me{grid-template-rows:auto auto 1fr}
+.me .ph{display:contents}
+.me .ph > .lede{margin-top:var(--s3)}
+.me .block{grid-area:3/2}
+.me .sec{margin:0}
+.me-photo{grid-area:1/1/4/2;display:block;width:var(--side);height:var(--side);margin-top:calc(-12.44 * var(--u));border-radius:50%}
+/* the first five on the first column, the other five on the second */
+.interests{display:grid;grid-template:repeat(5,auto) / calc(194 * var(--u)) minmax(0,1fr);grid-auto-flow:column;gap:var(--s2) var(--gap);margin:var(--s3) 0 0;font:var(--f-text);color:var(--text-2)}
+
+/* ---- Avatar: the whole window, hair to shoes and the line under them, is in the first screen. A low screen takes a lower
+   step of the ladder over the title, 48; the window is 64 under the head, as on a sheet, and the stage takes what is left. Bar, title and window are on whole pixels: the pictures are
+   drawn 1 to 1 */
+:root:has(.av){--av-top:var(--s7);--av-gap:var(--s6);--av-bar:calc(56 * var(--u));--av-ph:round(calc(69.5 * var(--u)),1px);
+  --stage-h:clamp(240px,calc(100svh - var(--av-bar) - var(--av-top) - var(--av-ph) - var(--av-gap) - var(--win-h) - var(--rail) - var(--s3)),960px)}
+@media (min-width:768px) and (max-height:760px),(min-width:1500px) and (max-height:1040px){:root:has(.av){--av-top:var(--s5)}}
+.wrap:has(.av){padding-top:calc(round(calc(var(--av-bar) + var(--av-top)),1px) - var(--av-bar))}
+.wrap:has(.av) > .ph{height:var(--av-ph);align-content:start}
+.wrap:has(.av) > .ph + .works{margin-top:round(var(--av-gap),1px)}
+.av.av{height:round(down,var(--stage-h),1px)}
+
+/* ---- SlantUI: the head of a sheet, and the parts of the library on the axis: the number in the column of the labels, on the
+   line of its title; everything else starts from the axis. The widgets keep the look of the library */
+body > .rail{margin-top:var(--s3);padding-inline:max(var(--pad),calc((100% - var(--page)) / 2))}
+.rp > .part{display:grid;grid-template-columns:var(--side) minmax(0,1fr);column-gap:var(--gap);margin-top:var(--s6)}
+.rp > .part > *{grid-column:2;min-width:0}
+.rp > .part > .part-n{grid-area:1/1;align-self:baseline;font:var(--f-small);text-align:right;color:var(--text-3);font-variant-numeric:tabular-nums}
+.rp > .part > h2{grid-area:1/2;align-self:baseline;margin:0;font:var(--f-label);color:var(--text-1)}
+.part > .part-lead{margin-top:var(--s3);max-width:calc(614 * var(--u));font:var(--f-text);color:var(--text-2);text-wrap:pretty}
+.part > .note{margin-top:var(--s2);max-width:calc(614 * var(--u));font:var(--f-small);color:var(--text-3);text-wrap:pretty}
+.rp > .part > :is(.gap,.anat,.pair){margin-top:var(--s4)}
+.part > .install{margin-top:var(--s3)}
+.part > .install + .cap{margin-top:var(--s2)}
+
+/* ==== under 1280 the unit stays 1 px: a page of tiles gives them the whole width, and the label goes over its row */
+/* a tablet held upright: seven columns are narrower than a name */
+@media (min-width:768px) and (max-width:899px){
+  .assets .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .rail .ui-tab{padding-inline:var(--sp-2)}
+}
+@media (max-width:1279px){
+  .group,.recent,.wrap:has(> .groups,> .part) .ph{grid-template-columns:minmax(0,1fr);row-gap:var(--s3)}
+  .wrap:has(> .groups,> .part) .ph > *{grid-column:1}
+  /* SlantUI too: its widgets need the width, the number goes over its title */
+  .wrap:has(> .part) > :is(.back-to,.rights,.rp-links){margin-left:0}
+  .rp > .part{grid-template-columns:minmax(0,1fr)}
+  .rp > .part > *{grid-column:1}
+  .rp > .part > .part-n{text-align:left}
+  .rp > .part > h2{grid-area:2/1;margin-top:var(--s2)}
+  .g-head{flex-direction:row;align-items:center;justify-content:space-between;height:auto;text-align:left}
+}
+/* a phone: margin 16, gutter 16, two equal columns; the axis is the gutter between them */
+@media (max-width:767px){
+  .bar-in,.foot-inner{flex-direction:column;align-items:stretch}
+  .brand{align-self:flex-start}
+  .nav ul{justify-content:space-between;gap:0}
+  .contacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4) var(--gap)}
+  .copy{order:0}
+  .ph,.entries li{grid-template-columns:minmax(0,1fr)}
+  .ph > *{grid-area:auto}
+  .back-to,.rights,.rp .rp-links,.rp .feature-text,.sec{margin-left:0}
+  .research .grid,.pets .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pets .grid{row-gap:var(--gap)}
+  /* Avatar: bar and menu 91, title and line 62.5; the first row of the buttons (60) is in the first screen too, and the stage is
+     no taller than the picture of the figure on that width */
+  :root:has(.av){--av-bar:calc(91 * var(--u));--av-ph:round(calc(62.5 * var(--u)),1px);
+    --stage-h:clamp(240px,min(calc(100svh - var(--av-bar) - var(--av-top) - var(--av-ph) - var(--av-gap) - var(--win-h) - 60px),calc((100vw - 2 * var(--gap)) * 1041 / 900)),960px)}
+  .strip{--per:2}
+  .home{grid-template-rows:var(--s6) auto var(--s6) auto minmax(var(--s6),1fr)}
+  /* medallion and name on the two sides of the axis, the rest under them */
+  .id{grid-template:1fr auto auto 1fr auto auto auto / minmax(0,1fr) minmax(0,1fr)}
+  .avatar-btn{grid-area:1/1/5/2;width:100%;height:auto;aspect-ratio:1}
+  .role{text-wrap:balance}
+  .id .role{margin-top:var(--s2)}
+  .bio,.deg,.acts{grid-column:1 / -1}
+  .bio{grid-row:5}.deg{grid-row:6}.acts{grid-row:7}
+  .arrows{gap:var(--s3)}
+  /* the assets are a list: the tile on one of four, the name from the next */
+  .assets .grid{grid-template-columns:minmax(0,1fr);row-gap:var(--s2)}
+  .assets .card{flex-direction:row;align-items:center;gap:var(--gap);text-align:left;--grow:1.01}
+  .assets .card img,.assets .card::before{width:calc((100% - 3 * var(--gap)) / 4)}
+  .assets .card .card-cap{margin:0;font:var(--f-label)}
+  .entries li{row-gap:var(--s2)}
+  .when{text-align:left}
+  .pubs li{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .pubs .when{grid-column:1 / -1}
+  .pubs .what{grid-column:1 / 4}
+  .doi-num{display:none}      /* the link says it: two actions on one line */
+  /* the photo and the title on the two sides of the axis, as on the home, the rest under them */
+  .me{grid-template:auto auto auto / minmax(0,1fr) minmax(0,1fr)}
+  .me-photo{grid-area:1/1;width:100%;height:auto;margin:0}
+  .me .ph > h1{grid-area:1/2;align-self:center}
+  .me .ph > .lede{grid-area:2/1/auto/-1}
+  .me .block{grid-area:3/1/auto/-1;margin-top:var(--s6)}
+  .interests{grid-template:none / minmax(0,1fr);grid-auto-flow:row}
+}
+/* a phone and a finger: 41 px from a line of the foot to the next, so the first line takes its 44 a little higher and the last a little
+   lower; the chevrons are 24 apart */
+@media (max-width:767px) and (pointer:coarse){
+  .contacts li:nth-child(-n+2) a{--tap-y:-3px}
+  .contacts li:nth-last-child(-n+2) a{--tap-y:3px}
+  .arrows .ct::after{inset:-14px -7px -14px -21px}
+  .arrows .ct + .ct::after{inset:-14px -11px -14px -17px}
+}
+@media (prefers-reduced-motion:reduce){.act,.card .card-name,.card .card-cap,.nav a,.paper{transition:none}}
+
+/* ---- equations in the typeface of the site: without a face for mathematics the scripts sit further out, so nothing cuts them */
+.fg foreignObject,svg foreignObject{overflow:visible}
+svg math{line-height:1}
+svg math :is(msub,msup,msubsup) > :not(:first-child){transform:translateX(.08em)}      /* a letter with a wide arm, T, keeps clear of its scripts */
+svg math msup > :last-child{transform:translate(.08em,.3em)}
+svg math munderover > :last-child{transform:translateY(-.25em)}
+svg math msubsup > msubsup:nth-child(2){transform:translate(.08em,-.12em)}

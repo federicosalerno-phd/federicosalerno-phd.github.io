@@ -7,7 +7,7 @@
   <meta property="og:site_name" content="Federico Salerno" />
   <link rel="canonical" href="https://federicosalerno.phd/about.html" />
   <meta name="description" content="About Federico Salerno, postdoctoral researcher at Politecnico di Torino. Research interests: computer vision, artificial intelligence, augmented surgery." />
-  <meta property="og:title" content="About me, Federico Salerno" />
+  <meta property="og:title" content="About, Federico Salerno" />
   <meta property="og:description" content="About Federico Salerno, postdoctoral researcher at Politecnico di Torino. Research interests: computer vision, artificial intelligence, augmented surgery." />
   <meta property="og:url" content="https://federicosalerno.phd/about.html" />
   <meta property="og:type" content="website" />
@@ -16,14 +16,14 @@
   <meta property="og:image:height" content="960" />
   <meta property="og:image:alt" content="Portrait of Federico Salerno" />
   <meta name="twitter:card" content="summary" />
-  <title>About me, Federico Salerno</title>
+  <title>About, Federico Salerno</title>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
     "@id": "https://federicosalerno.phd/about.html",
     "url": "https://federicosalerno.phd/about.html",
-    "name": "About me",
+    "name": "About",
     "inLanguage": "en",
     "dateCreated": "2026-08-23T22:06:54+02:00",
     "dateModified": "2026-12-26T12:00:00+01:00",
@@ -66,33 +66,6 @@
   <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/css/slant.css">
-  <style>
-    /* About only: the research interests in two columns, one under 600 px */
-    .interests{
-      margin-top:var(--sp-3);
-      display:grid;
-      grid-template-columns:repeat(2,minmax(0,1fr));
-      gap:var(--sp-2) var(--slot);
-      line-height:var(--lh);
-    }
-    @media (max-width:600px){
-      .interests{grid-template-columns:1fr}
-    }
-    /* the avatar beside the text: a plate as light as those of the figures, fill only; under 760 px it comes after the text */
-    .me{display:grid;grid-template-columns:minmax(0,1fr) 248px;column-gap:var(--slot-2);align-items:start}
-    .me > *{grid-column:1}
-    .me > .me-fig{grid-column:2;grid-row:1 / span 3;margin:0;padding:var(--sp-3);border-radius:var(--r-lg);background:var(--surface-0)}
-    .me-fig .turn{height:440px;border-radius:var(--r-md)}
-    .me-fig .turn:focus-visible{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
-    .me-fig figcaption{margin-top:var(--sp-2);font-size:var(--fs-sm);line-height:var(--lh);color:var(--text-3);text-align:center}
-    @media (max-width:760px){
-      .me{grid-template-columns:minmax(0,1fr)}
-      .me > .me-fig{grid-column:1;grid-row:auto;margin-top:var(--slot)}
-      .me-fig .turn{height:400px}
-    }
-    /* a finger: 32 px of target at least, foot included */
-    @media (pointer:coarse){:root{--btn-sm-h:28px}}
-  </style>
   <!-- preload:start (add_preload.py) -->
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*.html"},{"href_matches":"/"}]},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>
   <!-- preload:end -->
@@ -100,32 +73,31 @@
 <body>
 <a class="skip" href="#about">Skip to the content</a>
 
-<header class="titlebar">
-  <div class="tbar-brand">
-    <a class="tbar-logo-btn" href="/" aria-label="Home"><img class="tbar-logo" src="/assets/icon.svg" alt="" width="22" height="22"></a>
-    <span class="tbar-name"><b>Federico Salerno</b><span class="tbar-page">About me</span></span>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="32" height="32"><span>Federico Salerno</span></a>
+    <nav class="nav" aria-label="Sections"><ul>
+      <li><a href="/biomedical.html"><span>Research</span></a></li>
+      <li><a href="/projects.html"><span>3D assets</span></a></li>
+      <li><a href="/cv.html"><span>CV</span></a></li>
+      <li><a href="/avatar.html"><span>Avatar</span></a></li>
+      <li><a href="/dogs.html"><span>Pets</span></a></li>
+      <li><a href="/about.html" aria-current="page"><span>About</span></a></li>
+    </ul></nav>
   </div>
 </header>
 
 <main class="wrap" id="about">
   <div class="me">
-  <header class="head">
-    <h1>About me</h1>
+  <header class="ph">
+    <h1>About</h1>
     <p class="lede">Postdoctoral researcher at Politecnico di Torino, working on computer vision, artificial intelligence and mixed reality for surgery.</p>
   </header>
 
-  <!-- pictures of one turn, no model: see turntable() at the end of the page. The sheets load at the first touch -->
-  <figure class="me-fig" id="avatar">
-    <div class="turn" data-src="/assets/creations/avatar/turn" data-size="s" tabindex="0" role="slider"
-      aria-label="Avatar of Federico Salerno, full figure. Drag or use the arrow keys to turn it"
-      aria-valuemin="0" aria-valuemax="355" aria-valuenow="0" aria-valuetext="0 degrees">
-      <img src="/assets/creations/avatar/turn/s-still.webp" alt="" width="249" height="720" draggable="false">
-    </div>
-    <figcaption>My avatar, from a 3D scan. Drag to turn.</figcaption>
-  </figure>
+  <img class="me-photo" src="/assets/avatar.jpg" alt="Federico Salerno" width="480" height="480">
 
   <section class="block" id="interests" aria-labelledby="interests-title">
-    <h2 class="sec-lbl" id="interests-title">Research interests</h2>
+    <h2 class="sec" id="interests-title">Interests</h2>
     <ul class="interests">
       <li>Augmented surgery</li>
       <li>Computer-assisted surgery</li>
@@ -141,7 +113,6 @@
   </section>
   </div>
 
-  <a class="back" href="/">Back to home</a>
 </main>
 
 <footer class="foot" id="foot">
@@ -158,102 +129,6 @@
   </div>
 </footer>
 
-<script>
-  (function () {
-    if (!window.ResizeObserver || !window.PointerEvent) return;
-    /* THE TURNTABLE OF PICTURES (2026-12-26), the same code on projects.html and about.html:
-       72 pictures of one turn, in sheets, no model on the page. The angle is where the hand
-       is, picture by picture, in the event itself: no easing, no inertia, nothing turns by
-       itself. The hand holds the surface: the figure is 0.139 of the stage in radius, so a
-       pixel is worth 412 / height degrees. Two sizes of the pictures, chosen once by the
-       pixels of the stage. load() asks for the sheets, the one on show first. */
-    function turntable(el) {
-      var N = 72, SIZES = { l: [380, 1100, 6], s: [249, 720, 12] };
-      var set = null, sheets = [], az = 0, shown = -1, wanted = false, hold = null, seen = null;
-      var cv = document.createElement('canvas'), ctx = cv.getContext('2d');
-      cv.setAttribute('aria-hidden', 'true');
-
-      function frame() { return ((Math.round(az * N / 360) % N) + N) % N; }
-      function draw(again) {
-        var i = frame(), deg = i * 360 / N;
-        if (el.getAttribute('aria-valuenow') !== String(deg)) {
-          el.setAttribute('aria-valuenow', deg);
-          el.setAttribute('aria-valuetext', deg + ' degrees');
-          if (seen) seen(deg);
-        }
-        if (!set) return;
-        var s = SIZES[set], sheet = sheets[Math.floor(i / s[2])];
-        if (!sheet || (i === shown && !again)) return;
-        var W = cv.width, H = cv.height, k = Math.min(W / s[0], H / s[1]), w = s[0] * k, h = s[1] * k;
-        ctx.clearRect(0, 0, W, H);
-        ctx.drawImage(sheet, (i % s[2]) * s[0], 0, s[0], s[1], (W - w) / 2, (H - h) / 2, w, h);
-        shown = i;
-        if (!cv.parentNode) {
-          el.appendChild(cv);
-          el.querySelector('img').style.visibility = 'hidden';
-        }
-      }
-      function fit() {
-        var r = window.devicePixelRatio || 1, W = Math.round(el.clientWidth * r), H = Math.round(el.clientHeight * r);
-        if (!W || !H) return;
-        if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; draw(true); }
-        if (wanted && !set) start(H);
-      }
-      function start(H) {
-        set = el.getAttribute('data-size') || (H > 800 && window.innerWidth > 600 ? 'l' : 's');
-        var per = SIZES[set][2], n = N / per, first = Math.floor(frame() / per), order = [], k;
-        for (k = 0; k < n; k++) order.push((first + (k % 2 ? (k + 1) / 2 : n - k / 2)) % n);
-        /* the sheet on show alone, then the others two by two, outwards from it */
-        function next() {
-          if (!order.length) return;
-          var j = order.shift(), im = new Image();
-          im.onload = function () {
-            (window.createImageBitmap ? createImageBitmap(im) : Promise.resolve(im)).then(function (b) {
-              sheets[j] = b;
-              draw();
-              next();
-              if (sheets.filter(Boolean).length === 1) next();
-            });
-          };
-          im.src = el.getAttribute('data-src') + '/' + set + '-' + (j < 10 ? '0' : '') + j + '.webp';
-        }
-        next();
-      }
-      function load() { wanted = true; fit(); }
-      function to(deg) { az = deg; load(); draw(); }
-
-      new ResizeObserver(fit).observe(el);
-      el.addEventListener('pointerdown', function (e) {
-        load();
-        if (hold || (e.pointerType === 'mouse' && e.button !== 0)) return;
-        hold = { id: e.pointerId, x: e.clientX, az: az };
-        el.setPointerCapture(e.pointerId);
-      });
-      el.addEventListener('pointermove', function (e) {
-        if (!hold || e.pointerId !== hold.id) return;
-        az = hold.az - (e.clientX - hold.x) * 412 / el.clientHeight;
-        draw();
-      });
-      function drop(e) { if (hold && e.pointerId === hold.id) hold = null; }
-      el.addEventListener('pointerup', drop);
-      el.addEventListener('pointercancel', drop);
-      el.addEventListener('keydown', function (e) {
-        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-        var d = { ArrowRight: -5, ArrowUp: -5, ArrowLeft: 5, ArrowDown: 5 }[e.key];
-        if (e.key === 'Home') to(0);
-        else if (d) to(frame() * 360 / N + d);
-        else return;
-        e.preventDefault();
-      });
-      return { load: load, to: to, onturn: function (f) { seen = f; } };
-    }
-
-    var el = document.querySelector('#avatar .turn'), turn = turntable(el);
-    /* a mouse over it or the keyboard on it: the sheets come before the first drag */
-    el.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') turn.load(); });
-    el.addEventListener('focus', turn.load);
-  })();
-</script>
 <script src="/assets/js/mesh-field.js" defer></script>
 </body>
 </html>

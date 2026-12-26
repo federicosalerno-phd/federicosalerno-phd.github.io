@@ -56,7 +56,7 @@
           {
             "@type": "ListItem",
             "position": 2,
-            "name": "Research and tools",
+            "name": "Research",
             "item": "https://federicosalerno.phd/biomedical.html"
           },
           { "@type": "ListItem", "position": 3, "name": "Gesture commands" }
@@ -91,20 +91,26 @@
 <body>
 <a class="skip" href="#works">Skip to the work</a>
 
-<header class="titlebar">
-  <div class="tbar-brand">
-    <a class="tbar-logo-btn" href="/" aria-label="Home"><img class="tbar-logo" src="/assets/icon.svg" alt="" width="22" height="22"></a>
-    <span class="tbar-name"><b>Federico Salerno</b><span class="tbar-page">Gesture commands</span></span>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="32" height="32"><span>Federico Salerno</span></a>
+    <nav class="nav" aria-label="Sections"><ul>
+      <li><a href="/biomedical.html" aria-current="true"><span>Research</span></a></li>
+      <li><a href="/projects.html"><span>3D assets</span></a></li>
+      <li><a href="/cv.html"><span>CV</span></a></li>
+      <li><a href="/avatar.html"><span>Avatar</span></a></li>
+      <li><a href="/dogs.html"><span>Pets</span></a></li>
+      <li><a href="/about.html"><span>About</span></a></li>
+    </ul></nav>
   </div>
 </header>
 
 <main class="wrap rp">
-  <header>
-    <a class="back" href="/biomedical.html">Back to Research and tools</a>
-    <p class="kind">Hand tracking and AI &#183; Augmented reality</p>
+  <a class="act back-to" href="/biomedical.html" aria-label="Back to Research"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg><span>Research</span></a>
+  <header class="ph ph-work">
     <h1>Gesture commands</h1>
-    <p class="lede">A neural network on the HoloLens 2 reads the pose of the free hand as a command.</p>
-    <p class="meta">Unpublished work in progress.</p>
+    <p class="where">Unpublished work in progress.</p>
+    <p class="lede">A neural network on the HoloLens&nbsp;2 reads the pose of the free hand as a command.</p>
   </header>
 
   <ol class="works" id="works">
@@ -142,7 +148,7 @@
           <canvas class="mv-poster-img" slot="progress-bar" data-src="/assets/biomedical/hololens-gestures/photos/poster.webp" data-fit="contain" data-src-m="/assets/biomedical/hololens-gestures/photos/poster.m.webp" aria-hidden="true" style="position:absolute;left:0;top:0;display:block;max-width:none;pointer-events:none;opacity:0"></canvas>
           <div class="mv-poster" slot="poster">3D preview, loading</div>
           <div class="hs" slot="hotspot-1" data-group="joints" data-position="-0.1933m 0.7967m -0.053m" data-normal="-0.6244m 0.4384m 0.6465m"><button type="button" class="hs-pin" aria-label="1, Hand joints">1</button></div>
-          <div class="hs" slot="hotspot-2" data-group="ai" data-position="-0.7913m 1.5741m -0.4504m" data-normal="0.326m -0.071m 0.9427m"><button type="button" class="hs-pin" aria-label="2, Neural network">2</button></div>
+          <div class="hs" slot="hotspot-2" data-group="ai" data-position="-0.7913m 1.5741m -0.4504m" data-normal="0.326m -0.071m 0.9427m"><button type="button" class="hs-pin" aria-label="2, Network">2</button></div>
           <div class="hs" slot="hotspot-3" data-group="headset" data-position="-0.2671m 1.2456m 0.6378m" data-normal="-0.6244m 0.4384m 0.6465m"><button type="button" class="hs-pin" aria-label="3, HoloLens 2">3</button></div>
           <div class="hs" slot="hotspot-4" data-group="guide" data-position="-0.0162m 0.8829m 0.0545m" data-normal="-0.6244m 0.4384m 0.6465m"><button type="button" class="hs-pin" aria-label="4, Guide">4</button></div>
           <div class="hs" slot="hotspot-5" data-group="operator" data-position="-0.3121m 1.0276m 0.6804m" data-normal="-0.6244m 0.4384m 0.6465m"><button type="button" class="hs-pin" aria-label="5, Operator">5</button></div>
@@ -157,7 +163,7 @@
         <div class="mv-parts">
           <span class="parts-t">Parts</span>
           <button type="button" class="mv-part" data-group="joints" data-spot="1" data-note="The 21 joints the headset tracks in the free hand." aria-pressed="true"><b>1</b>Hand joints</button>
-          <button type="button" class="mv-part" data-group="ai" data-spot="2" data-note="On the headset, drawn as a board: perceptron and command chain." aria-pressed="true"><b>2</b>Neural network</button>
+          <button type="button" class="mv-part" data-group="ai" data-spot="2" data-note="On the headset, drawn as a board: perceptron and command chain." aria-pressed="true"><b>2</b>Network</button>
           <button type="button" class="mv-part" data-group="headset" data-spot="3" data-note="Tracks the free hand and the marker of the guide." aria-pressed="true"><b>3</b>HoloLens 2</button>
           <button type="button" class="mv-part" data-group="guide" data-spot="4" data-note="Cutting guide, held on the jaw by the right hand." aria-pressed="true"><b>4</b>Guide</button>
           <button type="button" class="mv-part" data-group="operator" data-spot="5" data-note="Seated, the guide in the right hand, the left hand free." aria-pressed="true"><b>5</b>Operator</button>

@@ -85,16 +85,6 @@
   <link rel="stylesheet" href="/assets/css/slant.css">
   <style>
     /* This page only: the stage of the pictures. One canvas over the picture at rest, the same size and place */
-    /* the whole window, from the hair to the shoes and the line under them, in the first screen: the head of the page
-       gives way with the height of the screen and the stage takes what is left. --av-rest: band, title, line, bars */
-    :root{--av-top:clamp(16px,4svh,var(--block));--av-gap:clamp(12px,2.6svh,var(--slot));--av-rest:208px;--stage-h:clamp(240px,calc(100svh - var(--av-rest) - var(--av-top) - var(--av-gap)),960px)}
-    @supports (height:round(down,1.5px,1px)){.av.av{height:round(down,var(--stage-h),1px)}.wrap.wrap{padding-top:round(var(--av-top),1px)}.wrap > header + .works.works{margin-top:round(var(--av-gap),1px)}}      /* whole pixels */
-    .wrap{padding-top:var(--av-top)}
-    .wrap > header > .lede{margin-top:var(--sp-2)}
-    .wrap > header + .works{margin-top:var(--av-gap)}
-    @media (min-width:1500px){:root{--av-rest:228px}}
-    /* on a phone the first row of buttons too; no taller than the picture of the figure is on that width */
-    @media (max-width:600px){:root{--av-rest:218px;--stage-h:clamp(240px,min(calc(100svh - var(--av-rest) - var(--av-top) - var(--av-gap)),calc((100vw - 32px) * 1041 / 900)),960px)}}
     .av{position:relative;flex:1 1 auto;min-width:0;height:var(--stage-h);overflow:hidden;outline:none;cursor:ew-resize;touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
     @media (pointer:coarse){:root{--ct:28px;--btn-sm-h:28px}}
     .av.on-hand{cursor:grab}
@@ -114,15 +104,22 @@
 <body>
 <a class="skip" href="#works">Skip to the content</a>
 
-<header class="titlebar">
-  <div class="tbar-brand">
-    <a class="tbar-logo-btn" href="/" aria-label="Home"><img class="tbar-logo" src="/assets/icon.svg" alt="" width="22" height="22"></a>
-    <span class="tbar-name"><b>Federico Salerno</b><span class="tbar-page">Avatar</span></span>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="32" height="32"><span>Federico Salerno</span></a>
+    <nav class="nav" aria-label="Sections"><ul>
+      <li><a href="/biomedical.html"><span>Research</span></a></li>
+      <li><a href="/projects.html"><span>3D assets</span></a></li>
+      <li><a href="/cv.html"><span>CV</span></a></li>
+      <li><a href="/avatar.html" aria-current="page"><span>Avatar</span></a></li>
+      <li><a href="/dogs.html"><span>Pets</span></a></li>
+      <li><a href="/about.html"><span>About</span></a></li>
+    </ul></nav>
   </div>
 </header>
 
 <main class="wrap rp">
-  <header>
+  <header class="ph">
     <h1>Avatar</h1>
     <p class="lede">My 3D avatar, made from a scan of my head.</p>
   </header>
@@ -163,7 +160,6 @@
   </ol>
   <p class="rights">© 2026 Federico Salerno, all rights reserved. A portrait: pictures only, no model download.</p>
 
-  <a class="back" href="/">Back to home</a>
 </main>
 
 <footer class="foot" id="foot">

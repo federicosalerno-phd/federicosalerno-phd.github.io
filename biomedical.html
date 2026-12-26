@@ -6,9 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta property="og:site_name" content="Federico Salerno" />
   <link rel="canonical" href="https://federicosalerno.phd/biomedical.html" />
-  <meta name="description" content="Research and tools of Federico Salerno: computer vision, artificial intelligence and augmented reality for surgery, and the SlantUI interface library." />
-  <meta property="og:title" content="Research and tools, Federico Salerno" />
-  <meta property="og:description" content="Research and tools of Federico Salerno: computer vision, artificial intelligence and augmented reality for surgery, and the SlantUI interface library." />
+  <meta name="description" content="Research of Federico Salerno: computer vision, artificial intelligence and augmented reality for surgery, and the SlantUI interface library." />
+  <meta property="og:title" content="Research, Federico Salerno" />
+  <meta property="og:description" content="Research of Federico Salerno: computer vision, artificial intelligence and augmented reality for surgery, and the SlantUI interface library." />
   <meta property="og:url" content="https://federicosalerno.phd/biomedical.html" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://federicosalerno.phd/assets/biomedical/wound-patch/photos/shot-grid.png" />
@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="820" />
   <meta property="og:image:alt" content="The two wound patches built by IMTOP from one photograph" />
   <meta name="twitter:card" content="summary" />
-  <title>Research and tools, Federico Salerno</title>
+  <title>Research, Federico Salerno</title>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -25,7 +25,7 @@
         "@type": "CollectionPage",
         "@id": "https://federicosalerno.phd/biomedical.html",
         "url": "https://federicosalerno.phd/biomedical.html",
-        "name": "Research and tools",
+        "name": "Research",
         "description": "Computer vision, artificial intelligence and augmented reality for surgery, and SlantUI, the interface library this site is drawn from, one page each.",
         "inLanguage": "en",
         "isPartOf": {
@@ -103,7 +103,7 @@
         "@id": "https://federicosalerno.phd/biomedical.html#breadcrumb",
         "itemListElement": [
           { "@type": "ListItem", "position": 1, "name": "Federico Salerno", "item": "https://federicosalerno.phd/" },
-          { "@type": "ListItem", "position": 2, "name": "Research and tools" }
+          { "@type": "ListItem", "position": 2, "name": "Research" }
         ]
       }
     ]
@@ -113,31 +113,6 @@
   <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/css/slant.css">
-  <style>
-    /* Research and tools, the index of the section (the address is still biomedical.html,
-       so old links keep working). One card per work, in groups by state: the render of the
-       model on top, a short name under it and, under the name, two lines: the field of the work
-       and the line that tells two works apart, the journal or the state. Newest first in each group. Four to a row, two under 600 px.
-       .card-meta and .card-kind are shared with 3D assets, in /assets/css/slant.css with
-       everything else */
-    /* four to a row at every width over 600 px: the page of works is wide, so the cards grow with it */
-    .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-4)}
-    .work-card .card-name{
-      height:auto;
-      padding:var(--sp-2) var(--sp-3) 0;
-      font-size:var(--fs);
-      line-height:var(--lh);
-      white-space:normal;
-      color:var(--text-1);
-    }
-    /* a long field wraps instead of being cut (REVIEW_6 U1), at every width */
-    .work-card .card-meta{white-space:normal}
-    @media (max-width:600px){
-      .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-    }
-    /* a finger: 32 px of target at least, foot included */
-    @media (pointer:coarse){:root{--btn-sm-h:28px}}
-  </style>
   <!-- preload:start (add_preload.py) -->
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*.html"},{"href_matches":"/"}]},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>
   <!-- preload:end -->
@@ -145,123 +120,57 @@
 <body>
 <a class="skip" href="#works">Skip to the works</a>
 
-<header class="titlebar">
-  <div class="tbar-brand">
-    <a class="tbar-logo-btn" href="/" aria-label="Home"><img class="tbar-logo" src="/assets/icon.svg" alt="" width="22" height="22"></a>
-    <span class="tbar-name"><b>Federico Salerno</b><span class="tbar-page">Research and tools</span></span>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="32" height="32"><span>Federico Salerno</span></a>
+    <nav class="nav" aria-label="Sections"><ul>
+      <li><a href="/biomedical.html" aria-current="page"><span>Research</span></a></li>
+      <li><a href="/projects.html"><span>3D assets</span></a></li>
+      <li><a href="/cv.html"><span>CV</span></a></li>
+      <li><a href="/avatar.html"><span>Avatar</span></a></li>
+      <li><a href="/dogs.html"><span>Pets</span></a></li>
+      <li><a href="/about.html"><span>About</span></a></li>
+    </ul></nav>
   </div>
 </header>
 
 <main class="wrap">
-  <header>
-    <h1>Research and tools</h1>
+  <header class="ph">
+    <h1>Research</h1>
     <p class="lede">Computer vision, artificial intelligence and augmented reality for surgery.</p>
   </header>
 
   <!-- One card per work, in its group. A new work needs a card here and a page of its own;
-       its picture is the shot-grid.png of its model, 820 px square on the stage colour. -->
-  <div class="block" id="works">
+       its picture is the 4:3 one of its card on the home. -->
+  <div class="groups research" id="works">
     <section class="group" aria-labelledby="grp-published">
-      <h2 class="sec-lbl" id="grp-published">Published</h2>
-      <ul class="grid">
-        <li>
-          <a class="card work-card" href="/biomedical-imtop.html">
-            <img src="/assets/biomedical/wound-patch/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
-            <span class="card-name">Wound patch</span>
-            <span class="card-meta card-kind">AI segmentation, 3D printing</span>
-            <span class="card-meta">Computers, 2026</span>
-          </a>
-        </li>
-        <li>
-          <a class="card work-card" href="/biomedical-platform.html">
-            <img src="/assets/biomedical/benchmarking-platform/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
-            <span class="card-name">Benchmarking platform</span>
-            <span class="card-meta card-kind">Optical tracking</span>
-            <span class="card-meta">SN Computer Science, 2026</span>
-          </a>
-        </li>
-        <li>
-          <a class="card work-card" href="/biomedical-guide.html">
-            <img src="/assets/biomedical/cutting-guide/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
-            <span class="card-name">Cutting guide</span>
-            <span class="card-meta card-kind">Augmented reality</span>
-            <span class="card-meta">JCMS, 2026</span>
-          </a>
-        </li>
-        <li>
-          <a class="card work-card" href="/biomedical-artifact.html">
-            <img src="/assets/biomedical/tooltip-artifact/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
-            <span class="card-name">Measuring artifact</span>
-            <span class="card-meta card-kind">AR tracking metrology</span>
-            <span class="card-meta">Computers in Industry, 2026</span>
-          </a>
-        </li>
+      <div class="g-head"><h2 id="grp-published">Published</h2></div>
+      <ul class="grid" role="list">
+        <li><a class="card" href="/biomedical-imtop.html"><img src="/assets/home/card-imtop.webp" alt="" width="480" height="360" decoding="async"><span class="card-name">Wound patch</span> <span class="card-kind">AI segmentation</span></a></li>
+        <li><a class="card" href="/biomedical-platform.html"><img src="/assets/home/card-platform.webp" alt="" width="480" height="360" decoding="async"><span class="card-name">Benchmarking platform</span> <span class="card-kind">Optical tracking</span></a></li>
+        <li><a class="card" href="/biomedical-guide.html"><img src="/assets/home/card-guide.webp" alt="" width="480" height="360" decoding="async"><span class="card-name">Cutting guide</span> <span class="card-kind">Augmented reality</span></a></li>
+        <li><a class="card" href="/biomedical-artifact.html"><img src="/assets/home/card-artifact.webp" alt="" width="480" height="360" decoding="async"><span class="card-name">Measuring artifact</span> <span class="card-kind">AR metrology</span></a></li>
       </ul>
     </section>
 
     <section class="group" aria-labelledby="grp-progress">
-      <h2 class="sec-lbl" id="grp-progress">In progress</h2>
-      <ul class="grid">
-        <li>
-          <a class="card work-card" href="/biomedical-gestures.html">
-            <img src="/assets/biomedical/hololens-gestures/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
-            <span class="card-name">Gesture commands</span>
-            <span class="card-meta card-kind">AI gesture recognition, HoloLens 2</span>
-            <span class="card-meta">Neural network on the headset</span>
-          </a>
-        </li>
-        <li>
-          <a class="card work-card" href="/biomedical-impactguide.html">
-            <img src="/assets/biomedical/impactguide/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
-            <span class="card-name">ImpactGuide</span>
-            <span class="card-meta card-kind">AI registration check, augmented reality</span>
-            <span class="card-meta">SAM 2.1 and a ResNet-18 network</span>
-          </a>
-        </li>
-        <li>
-          <a class="card work-card" href="/biomedical-bench.html">
-            <img src="/assets/biomedical/impact-bench/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
-            <span class="card-name">Impact bench</span>
-            <span class="card-meta card-kind">Test platform, 3D scanning</span>
-            <span class="card-meta">Pendulum, scanner and phone</span>
-          </a>
-        </li>
-        <li>
-          <a class="card work-card" href="/biomedical-mould.html">
-            <img src="/assets/biomedical/face-mould/photos/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
-            <span class="card-name">Face mould</span>
-            <span class="card-meta card-kind">Phantom making</span>
-            <span class="card-meta">Silicone casting</span>
-          </a>
-        </li>
+      <div class="g-head"><h2 id="grp-progress">In progress</h2></div>
+      <ul class="grid" role="list">
+        <li><a class="card" href="/biomedical-gestures.html"><img src="/assets/home/card-gestures.webp" alt="" width="480" height="360" decoding="async"><span class="card-name">Gesture commands</span> <span class="card-kind">Neural network</span></a></li>
+        <li><a class="card" href="/biomedical-impactguide.html"><img src="/assets/home/card-impactguide.webp" alt="" width="480" height="360" decoding="async"><span class="card-name">ImpactGuide</span> <span class="card-kind">AI registration</span></a></li>
+        <li><a class="card" href="/biomedical-bench.html"><img src="/assets/home/card-bench.webp" alt="" width="480" height="360" decoding="async"><span class="card-name">Impact bench</span> <span class="card-kind">Test platform</span></a></li>
+        <li><a class="card" href="/biomedical-mould.html"><img src="/assets/home/card-mould.webp" alt="" width="480" height="360" decoding="async"><span class="card-name">Face mould</span> <span class="card-kind">Phantom making</span></a></li>
       </ul>
     </section>
 
     <section class="group" aria-labelledby="grp-tools">
-      <h2 class="sec-lbl" id="grp-tools">Tools</h2>
-      <ul class="grid">
-        <li>
-          <a class="card work-card" href="/sheet-digitizer.html">
-            <img src="/assets/tools/sheet-digitizer/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
-            <span class="card-name">Sheet digitizer</span>
-            <span class="card-meta card-kind">Computer vision</span>
-            <span class="card-meta">Hand drawings to vectors</span>
-          </a>
-        </li>
-        <li>
-          <a class="card work-card" href="/slantui.html">
-            <img src="/assets/tools/slantui/shot-grid.png" alt="" width="820" height="820" loading="lazy" decoding="async">
-            <span class="card-name">SlantUI</span>
-            <span class="card-meta card-kind">Software</span>
-            <span class="card-meta">Python UI library</span>
-          </a>
-        </li>
+      <div class="g-head"><h2 id="grp-tools">Tools</h2></div>
+      <ul class="grid" role="list">
+        <li><a class="card" href="/sheet-digitizer.html"><img src="/assets/home/card-digitizer.webp" alt="" width="480" height="360" decoding="async"><span class="card-name">Sheet digitizer</span> <span class="card-kind">Computer vision</span></a></li>
+        <li><a class="card" href="/slantui.html"><img src="/assets/home/card-slantui.webp" alt="" width="480" height="360" decoding="async"><span class="card-name">SlantUI</span> <span class="card-kind">UI library</span></a></li>
       </ul>
     </section>
   </div>
-  <p class="rights">© 2026 Federico Salerno, all rights reserved.</p>
-
-  <a class="back" href="/">Back to home</a>
 </main>
 
 <footer class="foot" id="foot">
@@ -274,7 +183,7 @@
       <li><a href="https://github.com/federicosalerno-phd" target="_blank" rel="noopener">GitHub</a></li>
       <li><a href="/federico_salerno_cv.pdf" target="_blank" rel="noopener">CV</a></li>
     </ul>
-    <p class="copy">© 2026 Federico Salerno</p>
+    <p class="copy">© 2026 Federico Salerno, all rights reserved.</p>
   </div>
 </footer>
 
