@@ -33,6 +33,10 @@
   --accent-surface-hover:#202C2F;
   --veil:#0D0D0FE6;                 /* surface-0 at 90%: the screen behind a window */
   --shadow:#00000099;               /* the one shadow: the home disc, raised (SPEC 4.4) */
+  --mark-lift:calc(4 * var(--u));   /* the thickness of the header mark, and how far it goes down when it is pressed */
+  --mark-edge:var(--accent);        /* its edge at rest */
+  --mark-edge-hover:var(--accent-hover);
+  --mark-turn:rgb(13 13 15 / .5);   /* the shade where the edge turns away, left and right */
 
   /* ---- metrics: type. SlantUI 0.3.0 (metrics.css:37-64): the platform's face, five sizes
          for the interface, two weights. Since 2026-12-26 four styles and no other (Federico: «tutti i font uguali»), in
@@ -142,6 +146,7 @@
 
   /* ---- metrics: time. A hover is a colour change, plus the one motion ---- */
   --t:120ms;
+  --t-press:100ms;                  /* the travel of the header mark */
   --grow:1.025;                     /* the one motion: a card, a row, Back, a legend row */
   --grow-ct:1.1;                    /* the same on a 24 px toolbar button, where 1.025 is half a pixel */
   --t-grow:240ms;                   /* in and out alike */
@@ -2686,6 +2691,18 @@ h1,.g-head h2,.sec,.id p,.lede,.where,.copy,.rights,.brand span,.nav span,.act s
 .bar-in,.foot-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3) var(--s4)}
 .brand{display:flex;align-items:center;gap:var(--s2);font:var(--f-label);color:var(--text-1);white-space:nowrap;border-radius:var(--s1)}
 .brand img{flex:none;width:calc(32 * var(--u));height:calc(32 * var(--u))}
+/* mark button: start. The header mark is a disc with a thickness: the picture is its face, a teal disc of the same size under it is
+   its edge. The two stand half the thickness above and below the line of the bar, so the bar keeps its height. Under the pointer the
+   edge changes tone and nothing moves; pressed, the face goes down onto the edge and covers it. The edge draws in a little on the way,
+   so that no teal shows through the smooth outline of the face */
+.brand{position:relative;isolation:isolate}
+.brand::before{content:"";position:absolute;z-index:-1;left:0;top:calc(50% - 16 * var(--u));width:calc(32 * var(--u));height:calc(32 * var(--u));border-radius:50%;background:linear-gradient(90deg,var(--mark-turn),transparent 24% 72%,var(--mark-turn)) var(--mark-edge);transform:translateY(calc(var(--mark-lift) / 2));transition:background-color var(--t),transform var(--t-press)}
+.brand img{transform:translateY(calc(var(--mark-lift) / -2));transition:transform var(--t-press)}
+@media (hover:hover){.brand:hover::before{background-color:var(--mark-edge-hover)}}
+.brand:active img{transform:translateY(calc(var(--mark-lift) / 2))}
+.brand:active::before{transform:translateY(calc(var(--mark-lift) / 2)) scale(.95)}
+@media (prefers-reduced-motion:reduce){.brand::before,.brand img{transition:none}}
+/* mark button: end */
 .nav ul,.contacts{display:flex;gap:var(--s4)}
 .contacts{flex-wrap:wrap}
 .nav a,.contacts a,.act{position:relative;border-radius:2px;white-space:nowrap;transition:color var(--t),transform var(--t-grow) var(--ease-grow)}
