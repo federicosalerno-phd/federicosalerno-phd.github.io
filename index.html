@@ -71,16 +71,21 @@
    same on both sides: the round is as tall as the first row of cards, the words fill the second, capital of the name on the top
    of the tile and «CV, Email» on the last line of the captions. Down: the content is in the middle of the screen until the gap
    over it is 96, the jump from bar to title of the other pages; on a taller screen it stays there and the rest goes under it.
-   --tall is what is not gap: bar 56, label and arrows 40, two rows 412, foot 33 */
-.home{--works:614;--least:var(--s4);--tall:541;grid-template:clamp(var(--least),calc((100svh - var(--tall) * var(--u)) / 2),var(--s7)) auto auto minmax(var(--least),1fr) / minmax(0,1fr) calc(var(--works) * var(--u));column-gap:var(--gap)}
+   --tall is what is not gap: bar 56, label 35, two rows 412, foot 33 */
+.home{--works:614;--least:var(--s4);--tall:536;grid-template:clamp(var(--least),calc((100svh - var(--tall) * var(--u)) / 2),var(--s7)) auto auto minmax(var(--least),1fr) / minmax(0,1fr) calc(var(--works) * var(--u));column-gap:var(--gap)}
 .recent{display:contents}
 .home .g-head{grid-area:2/2;flex-direction:row;align-items:center;justify-content:space-between;height:auto;margin-bottom:var(--s3);text-align:left}
+/* the arrows are taller than the label beside them and take none of its room */
+.home .arrows{margin-block:calc(-4 * var(--u))}
 .home .strip{--per:3;grid-area:3/2;display:grid;grid-auto-columns:calc((100% - (var(--per) - 1) * var(--gap)) / var(--per));gap:var(--s4) var(--gap)}
 .home .strip li{flex:none}
 .id{grid-area:3/1;grid-template:minmax(0,1fr) minmax(0,1fr) / minmax(0,1fr);row-gap:var(--s4)}
 .id > .avatar-btn{grid-area:1/1;align-self:stretch;justify-self:start;width:auto;height:100%;aspect-ratio:1}
-.who{grid-area:2/1;display:flex;flex-direction:column;justify-content:space-between}
+/* 24 from the name to the line under it, as from every title; the other three gaps share what is left of the row */
+.who{grid-area:2/1;display:flex;flex-direction:column}
 .id .who > *{margin:0}
+.id .who > .role{margin-top:var(--s3)}
+.id .who > :is(.bio,.deg,.acts){margin-top:auto}
 .who .bio{max-width:calc(394 * var(--u))}
 @media (min-width:1280px){
   .home .strip li:nth-child(1){grid-area:1/1}.home .strip li:nth-child(2){grid-area:1/2}.home .strip li:nth-child(3){grid-area:1/3}.home .strip li:nth-child(4){grid-area:2/1}.home .strip li:nth-child(5){grid-area:2/2}
@@ -96,7 +101,7 @@
 @media (min-width:768px) and (max-height:700px){.home{--least:var(--s3)}}
 /* a tablet: the name, as on a phone, keeps to one line */
 @media (min-width:768px) and (max-width:1023px){
-  .home{--works:376;--tall:520}
+  .home{--works:376;--tall:515}
   .home h1{font:400 calc(39 * var(--u))/calc(44 * var(--u)) var(--font)}
 }
 /* a phone: the round and the name on the two sides of the axis, the rest under them; then the works, two by two */
@@ -108,7 +113,7 @@
   .id > .avatar-btn{grid-area:1/1/5/2;width:100%;height:auto}
   .who{display:contents}
   .id .who > h1{grid-area:2/2}
-  .id .who > .role{grid-area:3/2;margin-top:var(--s2)}
+  .id .who > .role{grid-area:3/2}
   .id .who > .bio{grid-area:5/1/auto/-1;margin-top:var(--s3)}
   .id .who > .deg{grid-area:6/1/auto/-1;margin-top:var(--s3)}
   .id .who > .acts{grid-area:7/1/auto/-1;margin-top:var(--s3)}
