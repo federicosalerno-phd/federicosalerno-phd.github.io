@@ -23,10 +23,22 @@
   function tk(n) { if (!TK[n]) { CS = CS || getComputedStyle(document.documentElement); TK[n] = rgb(CS.getPropertyValue(n)); } return TK[n]; }
   function mix(a, b, t) { a = typeof a === 'string' ? tk(a) : a; b = typeof b === 'string' ? tk(b) : b; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
   function col(c, al) { c = typeof c === 'string' ? tk(c) : c; return 'rgba(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ',' + (al === undefined ? 1 : al) + ')'; }
-  function px(n) { CS = CS || getComputedStyle(document.documentElement); var p = document.createElement('div'); p.style.width = 'var(' + n + ')'; p.style.position = 'absolute'; p.style.visibility = 'hidden'; document.body.appendChild(p); var w = p.getBoundingClientRect().width; p.remove(); return w; }
+  /* measured once and all together: a <div> put in the page and read makes it all laid out again; a token changes with
+     the window */
+  var PX = {}, KNOWN = ['--ct', '--ct-glyph', '--chip-w', '--chip-h', '--clip-w'];
+  function px(n) {
+    if (n in PX) return PX[n];
+    var box = document.createElement('div'), names = KNOWN.indexOf(n) < 0 ? [n] : KNOWN;
+    box.style.position = 'absolute'; box.style.visibility = 'hidden';
+    names.forEach(function (k) { var p = document.createElement('div'); p.style.width = 'var(' + k + ')'; p.style.position = 'absolute'; box.appendChild(p); });
+    document.body.appendChild(box);
+    names.forEach(function (k, i) { PX[k] = box.children[i].getBoundingClientRect().width; });
+    box.remove();
+    return PX[n];
+  }
   R.tk = tk; R.mix = mix; R.col = col; R.px = px;
   R.chip = function () { return { w: px('--chip-w'), h: px('--chip-h') }; };
-  window.addEventListener('resize', function () { CS = null; TK = {}; });
+  window.addEventListener('resize', function () { CS = null; TK = {}; PX = {}; });
 
   /* ---- snapping: an edge on a device pixel, a line of lwd device px centred on pixels -------------------------- */
   function E(x, k) { return Math.round(x * k) / k; }
@@ -38,7 +50,7 @@
   /* every canvas re-snapped whenever the page may have moved it: scroll, resize, any change of the height of the page
      (content above it laid out again), batched in one frame */
   var SNAPS = [], snapPend = 0;
-  function resnap() { if (snapPend) return; snapPend = requestAnimationFrame(function () { snapPend = 0; for (var i = 0; i < SNAPS.length; i++) SNAPS[i](); }); }
+  function resnap() { if (snapPend) return; snapPend = requestAnimationFrame(function () { snapPend = 0; var w = [], i; for (i = 0; i < SNAPS.length; i++) w.push(SNAPS[i]()); for (i = 0; i < w.length; i++) if (w[i]) w[i](); }); }
   window.addEventListener('scroll', resnap, { passive: true });
   window.addEventListener('resize', resnap);
   if (document.body) new ResizeObserver(resnap).observe(document.body);
@@ -78,13 +90,17 @@
     });
     /* board 2: the canvas moved by less than half a device px so that its first pixel is a whole device pixel of the
        screen (a box at 1.25 or 1.5 often starts between two): the drawing is never resampled */
-    function snap() {
+    /* read, and the write given back: the snaps of a frame are read together and written together */
+    function read() {
       var dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect(), x = r.left - (cv.__dx || 0), y = r.top - (cv.__dy || 0);
-      var fx = x * dpr - Math.round(x * dpr), fy = y * dpr - Math.round(y * dpr);
-      cv.__dx = -fx / dpr; cv.__dy = -fy / dpr;
-      cv.style.transform = Math.abs(fx) > 0.01 || Math.abs(fy) > 0.01 ? 'translate(' + cv.__dx.toFixed(4) + 'px,' + cv.__dy.toFixed(4) + 'px)' : '';
+      return function () {
+        var fx = x * dpr - Math.round(x * dpr), fy = y * dpr - Math.round(y * dpr);
+        cv.__dx = -fx / dpr; cv.__dy = -fy / dpr;
+        cv.style.transform = Math.abs(fx) > 0.01 || Math.abs(fy) > 0.01 ? 'translate(' + cv.__dx.toFixed(4) + 'px,' + cv.__dy.toFixed(4) + 'px)' : '';
+      };
     }
-    SNAPS.push(function () { if (cv.isConnected) snap(); });
+    function snap() { read()(); }
+    SNAPS.push(function () { return cv.isConnected ? read() : null; });
     try { ro.observe(cv, { box: 'device-pixel-content-box' }); } catch (e) { ro.observe(cv); }
     window.addEventListener('resize', function () { var o = z.join(); fit(); if (o !== z.join()) draw(); });
     return { cv: cv, draw: draw, after: after, refit: function () { fit(); draw(); }, size: function () { return z; } };
@@ -1158,8 +1174,9 @@
     boxPend = 0;
     var d = window.devicePixelRatio || 1;
     BOXES = BOXES.filter(function (o) { return o.b.isConnected; });
-    BOXES.forEach(function (o) {
-      var r = o.b.getBoundingClientRect();
+    var RECT = BOXES.map(function (o) { return o.b.getBoundingClientRect(); });
+    BOXES.forEach(function (o, i) {
+      var r = RECT[i];
       if (!r.width) return;
       var c = R.px('--ct'), odd = R.iconStroke(d, R.px('--ct-glyph')) % 2 === 1, Wp = Math.round(c * d);
       var X = ((r.left + r.right) / 2 - o.tx) * d, Y = ((r.top + r.bottom) / 2 - o.ty) * d;

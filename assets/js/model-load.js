@@ -722,6 +722,25 @@
     var r = R || rendererOf(v);
     if (!r || r.__cap || typeof r.updateRendererSize !== 'function') return;
     R = r; r.__cap = true;
+    /* reading a model is four heavy steps in a row, the file, the copy, the scene, the first drawing: on the work pages a frame and a
+       finger at rest between one and the next */
+    var L = r.loader, take = L && L.load;
+    if (window.__calm && typeof take === 'function' && typeof L.preload === 'function') {
+      var rest = function (v) { return new Promise(function (k) { window.__calm(k, v && v.localName ? v : null); }); };
+      L.load = function (u, v, f) {
+        var sc = null, put;
+        for (var o = v; o && !sc; o = Object.getPrototypeOf(o)) {
+          Object.getOwnPropertySymbols(o).forEach(function (k) { if (k.description === 'scene') sc = v[k]; });
+        }
+        put = sc && sc.setupScene;
+        if (typeof put === 'function' && !sc.__rest) {
+          sc.__rest = true;
+          sc.setupScene = function () { return Promise.resolve(put.apply(sc, arguments)).then(function () { return rest(v); }); };
+        }
+        return Promise.resolve(L.preload(u, v, f)).then(function () { return rest(v); }).then(function () { return take.call(L, u, v, f); })
+          .then(function (g) { return rest(v).then(function () { return g; }); });
+      };
+    }
     var size = r.updateRendererSize;
     r.updateRendererSize = function () {
       var d = window.devicePixelRatio;
@@ -746,6 +765,7 @@
     sc.__sparse = true;
     var draw = sc.renderShadow, last = 0, late = 0;
     sc.renderShadow = function (r) {
+      if (sc.__empty) return;
       var n = performance.now();
       if (sc.shadow && sc.shadow.needsUpdate && n - last < SHADOW) {
         if (!late) late = window.setTimeout(function () { late = 0; if (sc.shadow && sc.shadow.needsUpdate) sc.queueRender(); }, SHADOW);
@@ -756,44 +776,65 @@
     };
   }
   /* the first drawing of a model compiles its shaders and hands its geometry to the GPU in one go, and while that lasts
-     nothing answers, not even the scroll. Here the parts come in over STEPS frames, under the poster or the ring, once
-     the shaders are ready (block 16 of model-stage.js compiles them in the driver's own threads). A part waits outside
-     every layer of the camera: its visibility, which the clips, the chips and block 12 of model-stage.js use, is never
-     touched */
-  var STEPS = 7, READY = 1200;
+     nothing answers, not even the scroll. Here the model waits out of the drawing, under the poster or the ring, until
+     the shaders are ready (block 16 of model-stage.js compiles them in the driver's own threads; READY ms at most), then
+     its parts are handed to the GPU a few at a time, MANY meshes or HEAVY vertices a frame at most, and at
+     the end all are drawn at once with their shadow. A part waits outside every layer
+     of the camera: its visibility, which the clips, the chips and block 12 of model-stage.js use, is never touched */
+  var MANY = 24, HEAVY = 40000, READY = 8000;
   function fill(v) {
     var sc = null;
     for (var o = v; o && !sc; o = Object.getPrototypeOf(o)) {
       Object.getOwnPropertySymbols(o).forEach(function (k) { if (k.description === 'scene') sc = v[k]; });
     }
-    var root = sc && sc._model, all = [], t0 = performance.now(), n = 1, i = 0, me = {};
+    var root = sc && sc._model, all = [], t0 = performance.now(), i = 0, from = 0, me = {};
     if (!root || typeof sc.queueRender !== 'function') return;
-    root.traverse(function (o) { if ((o.isMesh || o.isLine || o.isPoints) && o.layers) { all.push([o, o.layers.mask]); o.layers.mask = 0; } });
-    v.__fill = me; n = Math.max(8, Math.ceil(all.length / STEPS));
+    v.__fill = me; sc.__empty = true;   /* nothing is there to cast a shadow */
+    /* on the work pages each step waits for a finger at rest (window.__calm, written in their head by add_preload.py) */
+    function later(f) { window.requestAnimationFrame(function () { if (window.__calm) window.__calm(f, v); else f(); }); }
+    function out() {
+      root.traverse(function (o) { if ((o.isMesh || o.isLine || o.isPoints) && o.layers && o.layers.mask) { all.push([o, o.layers.mask]); o.layers.mask = 0; } });
+      root.traverse(function (o) {
+        /* three.js sorts a skinned mesh by the sphere of its pose, and to find it bends every vertex; an opaque one needs no order */
+        if (o.isSkinnedMesh && o.boundingSphere === null && o.geometry.boundingSphere && o.material && !o.material.transparent) {
+          o.boundingSphere = o.geometry.boundingSphere.clone(); o.boundingSphere.radius = Infinity;
+        }
+      });
+    }
+    out();
+    function open() { out(); step(); }   /* again: a script of the page may have added a piece meanwhile */
     function done() {
       /* a copy made meanwhile by the page has copied the empty mask as well */
+      all.forEach(function (a) { a[0].layers.mask = a[1]; });
       sc.traverse(function (o) { if (o.layers && o.layers.mask === 0) o.layers.mask = 1; });
+      sc.__empty = false;
       if (sc.shadow) sc.shadow.needsUpdate = true;
       sc.queueRender();
       window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { if (v.__fill === me) v.__fill = null; }); });
     }
     function step() {
       if (v.__fill !== me) return;
-      for (var k = 0; k < n && i < all.length; k++, i++) all[i][0].layers.mask = all[i][1];
+      for (var j = from; j < i; j++) all[j][0].layers.mask = 0;   /* handed over: the next frame draws only the next ones */
+      from = i;
+      for (var k = 0, w = 0, p; k < MANY && w < HEAVY && i < all.length; k++, i++) {
+        all[i][0].layers.mask = all[i][1];
+        p = all[i][0].geometry && all[i][0].geometry.attributes.position;
+        w += p ? p.count : 0;
+      }
       if (i >= all.length) { done(); return; }
       sc.queueRender();
-      window.requestAnimationFrame(step);
+      later(step);
     }
     (function wait() {
       if (v.__fill !== me) return;
-      if (!window.__mvStage || (v.__warm && v.__warm.ready) || performance.now() - t0 > READY) step(); else window.setTimeout(wait, 30);
+      if (!window.__mvStage || (v.__warm && v.__warm.ready) || performance.now() - t0 > READY) later(open); else window.setTimeout(wait, 30);
     })();
   }
   document.addEventListener('load', function (e) {
     if (e.target && e.target.localName === 'model-viewer') { shadow(e.target); if (!e.target.__fill) fill(e.target); }
   }, true);
   /* model-viewer fires this one just before it draws a new model for the first time */
-  document.addEventListener('before-render', function (e) { if (e.target && e.target.localName === 'model-viewer') fill(e.target); }, true);
+  document.addEventListener('before-render', function (e) { if (e.target && e.target.localName === 'model-viewer') { shadow(e.target); fill(e.target); } }, true);
   window.customElements.whenDefined('model-viewer').then(function () {
     [].forEach.call(document.querySelectorAll('model-viewer'), cap);
     if (!R && window.MutationObserver) {

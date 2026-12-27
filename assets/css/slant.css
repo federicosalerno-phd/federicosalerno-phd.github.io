@@ -2949,3 +2949,8 @@ svg math :is(msub,msup,msubsup) > :not(:first-child){transform:translateX(.08em)
 svg math msup > :last-child{transform:translate(.08em,.3em)}
 svg math munderover > :last-child{transform:translateY(-.25em)}
 svg math msubsup > msubsup:nth-child(2){transform:translate(.08em,-.12em)}
+
+/* a phone lays out the drawing of a figure only when it comes near the screen: with six of them the first layout of a
+   page took a third of a second. The box is 2 : 1 whatever is in it, so nothing moves; what a drawing
+   puts a little outside its box is still drawn (the margin), as without this rule */
+@media (pointer:coarse) and (max-width:950px){.rp .figs > .fig > .fig-b{content-visibility:auto;overflow-clip-margin:24px}}

@@ -48,13 +48,29 @@ function chipName(c) {
   });
   return t.replace(/\s+/g, ' ').trim();
 }
+/* the numbered blocks below, in their order: at once on a computer; on a phone (window.__calm, in the head of the work
+   pages, add_preload.py) a few at a time, with a frame drawn every PART ms, or the reading of this file alone holds
+   the page for a third of a second. The brackets around each function are for the browser: it compiles it at once,
+   as it did when it was called on the spot, and does not read it twice */
+var part = (function () {
+  var left = [], PART = 40;
+  function run() {
+    var t = performance.now();
+    try { while (left.length && performance.now() - t < PART) left.shift()(); } finally { if (left.length) window.__calm(run, null, 1); }
+  }
+  return function (f) {
+    if (!window.__calm) { f(); return; }
+    left.push(f);
+    if (left.length === 1) window.__calm(run, null, 1);
+  };
+})();
 
 /* ---- 1. THE STAGE. Each render beside the model is a button that sends the model to the
    angle it was rendered at, in the near parallel projection of a drawing (model-viewer has
    no orthographic camera, so a 1deg field of view stands in for one). After 8 s, or on a
    second click, the model goes back to the view it loads with. Without JavaScript the
    renders simply stay in place and are not clickable. */
-(function () {
+part((function () {
   var ANGLES = ['0deg 90deg', '90deg 90deg', '45deg 54.7356deg'];
   var LABELS = ['front view', 'side view', 'isometric view'];
   var FOV_DEF = '30deg', FOV_FLAT = '1deg', RESUME = 8000;
@@ -426,6 +442,10 @@ function chipName(c) {
        there is none: camera at T + radius v, v = (sin phi sin theta, cos phi, sin phi cos theta)
        in the frame of the target, the frame the element answers a hit in */
     function depthAt(x, y, cam, T) {
+      if (window.__phone && viewer.__ray) {   /* the parts of a phone's model are skinned together: block 8 reads them once for each pose */
+        var z = viewer.__ray.depth(x, y);
+        return z > cam.radius * 0.02 ? z : 0;
+      }
       if (typeof viewer.positionAndNormalFromPoint !== 'function') return 0;
       try {
         var hit = viewer.positionAndNormalFromPoint(x, y);
@@ -442,6 +462,7 @@ function chipName(c) {
        load, not on the press of a pan or a pinch */
     viewer.addEventListener('load', function () {
       var idle = window.requestIdleCallback || function (f) { return window.setTimeout(f, 200); };
+      if (window.__phone && viewer.__ray) return;   /* block 8 gets ready by itself */
       idle(function () {
         if (typeof viewer.positionAndNormalFromPoint !== 'function') return;
         var r = viewer.getBoundingClientRect();
@@ -1088,7 +1109,7 @@ function chipName(c) {
       shots.forEach(function (s) { s.classList.remove('is-current'); });
     });
   });
-})();
+}));
 
 /* ---- 2. THE PARTS of an assembly, each switched on and off on its own, through the public
    scene graph API of model-viewer. A part is hidden by putting its materials in BLEND and
@@ -1098,7 +1119,7 @@ function chipName(c) {
    group and nothing else. A pin goes with its part; its legend row stays, dimmed.
    model-tone.js has already toned the colours (capture phase), so what is remembered here
    is the toned colour. */
-(function () {
+part((function () {
   Array.prototype.forEach.call(document.querySelectorAll('.win'), function (win) {
     var viewer = win.querySelector('model-viewer');
     /* a part chip is a .mv-part with its group: the other capsules of the column (the actions of
@@ -1215,7 +1236,7 @@ function chipName(c) {
     viewer.addEventListener('load', sync);
     if (viewer.loaded) sync();
   });
-})();
+}));
 
 /* ---- 3. THE CALLOUTS. The dot is the callout, always drawn and always on its point; its
    card opens on demand, one at a time, from the pin or from its row in the legend, so the
@@ -1227,7 +1248,7 @@ function chipName(c) {
    JavaScript the legend still names every part.
    A model that plays a clip has its pins only while it is whole (the viewer carries
    .is-apart otherwise): a row of the legend clicked then puts the model together first. */
-(function () {
+part((function () {
   /* ONE LIST (2026-12-11 evening, Federico: the chips of the parts and the numbered key under
      the model were two lists of the same things, «voglio una unica cosa tra le due che includa
      tutto»). When the chips of a window carry the number of their pin, .mv-part[data-spot],
@@ -1503,7 +1524,7 @@ function chipName(c) {
     measure();
     ask();
   });
-})();
+}));
 
 /* ---- 4. THE CLIP. A model exported with one animation (its assembly, a trial) carries
    data-clip, the name of the clip, and the page holds, in the same window, a
@@ -1534,7 +1555,7 @@ function chipName(c) {
    site (sessionStorage), so it holds from one page to the next.
    THE WHOLE SCENE COMES FIRST (Federico, 2026-12-10): a clip opens still and centred, and
    the camera follows the steps only once the switch has been pressed. */
-(function () {
+part((function () {
   var ICON_GUIDE =
     '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
     '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path d="M12 9.2v5.6M9.2 12h5.6"/></svg>';
@@ -1925,7 +1946,7 @@ function chipName(c) {
     viewer.addEventListener('load', function () { ready = false; arm(120); });
     if (viewer.loaded) arm(120);
   });
-})();
+}));
 
 /* ---- 6. THE NAMES (2026-12-10, Federico: «whatever I point at must have a name»). Under
    the pointer the part of the model it is on is named in a small pane beside it, there and
@@ -1938,7 +1959,7 @@ function chipName(c) {
    (grp--GROUP-- or tool--TAGS--GROUP--), else the finish written readably: nothing that can
    be pointed at goes unnamed. A part drawn with no alpha (a chip off, a version not chosen)
    is not named. The raycast runs at most every 90 ms, and never while a button is down. */
-(function () {
+part((function () {
   /* THE RAY (2026-12-15: a pointer passing over the cutting guide cost 50 to 120 ms a time, a click up to 280). The
      part under a point is found here, for the names and for the selection (block 9), and not by the raycaster of
      the element, which tries every triangle of every mesh the ray crosses, those drawn with no alpha included (six
@@ -2214,6 +2235,14 @@ function chipName(c) {
       }
       return who ? { object: who, distance: best } : null;
     }
+    /* the first hit along the view, in front of the camera; 0 if there is none */
+    function depth(x, y) {
+      var h = null;
+      try { h = hit(x, y, 0.02); } catch (e) { /* the scene is not there yet */ }
+      if (!h) return 0;
+      var sc = sceneOf(viewer), cam = (typeof sc.getCamera === 'function' && sc.getCamera()) || sc.camera, m = cam.matrixWorld.elements;
+      return -h.distance * (D.x * m[8] + D.y * m[9] + D.z * m[10]) / Math.sqrt(m[8] * m[8] + m[9] * m[9] + m[10] * m[10]);
+    }
     /* the grids, in the idle time after the load: what is drawn first, a slice of 6 ms at most at a time */
     var runs = 0;
     function prepare() {
@@ -2248,6 +2277,13 @@ function chipName(c) {
     }
     /* the first hit computes the box of every mesh and reads the meshes that bend: after the load, in idle time */
     function first() {
+      var sc = window.__phone && sceneOf(viewer), late = false, t0 = window.performance.now();
+      if (sc && sc._model) sc._model.traverse(function (o) {   /* on a phone the boxes come first, a few at a time */
+        if (!o.isMesh || !o.geometry || o.geometry.boundingBox || late) return;
+        o.geometry.computeBoundingBox();
+        late = window.performance.now() - t0 > 6;
+      });
+      if (late) { rayIdle(first); return; }
       var r = viewer.getBoundingClientRect();
       if (r.width && r.height) { try { hit(r.left + r.width / 2, r.top + r.height / 2, 0.02); } catch (e) { /* later */ } }
     }
@@ -2257,7 +2293,7 @@ function chipName(c) {
       window.setTimeout(function () { rayIdle(prepare); }, 1500);
     });
     if (viewer.loaded) window.setTimeout(function () { rayIdle(prepare); }, 1500);
-    return { hit: hit };
+    return { hit: hit, depth: depth };
   }
   function matcher(key) {
     if (key.indexOf('*') < 0) return { test: function (n) { return n.indexOf(key) === 0; } };
@@ -2353,7 +2389,7 @@ function chipName(c) {
        the capture phase): the hand says when it takes the piece */
     viewer.addEventListener('hand-start', hide);
   });
-})();
+}));
 
 /* ---- 7. EXPLODE (2026-12-10, Federico: «everything must be explodable, a button to explode
    everything»). Where the model carries an animation named Explode (data-explode names
@@ -2380,7 +2416,7 @@ function chipName(c) {
    view (a close-up of under 1/0.7), the view stays on the whole model and only opens by
    the factor above, so nothing that stands still is cut. A hand that turns, carries or zooms the view stops
    the glide where it is; Reset ends it. With reduced motion the camera jumps. */
-(function () {
+part((function () {
   var ICON_EXPLODE =
     '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
     '<path d="M12 9V3M9.6 5.4 12 3l2.4 2.4M12 15v6M9.6 18.6 12 21l2.4-2.4M9 12H3M5.4 9.6 3 12l2.4 2.4M15 12h6M18.6 9.6 21 12l-2.4 2.4"/></svg>';
@@ -2634,13 +2670,13 @@ function chipName(c) {
     viewer.addEventListener('load', function () { on = false; want = false; arm(120); });
     if (viewer.loaded) arm(120);
   });
-})();
+}));
 
 /* ---- 5. THE READING. The rail of the stages fills as the block is scrolled, and the stage
    nearest the middle of the screen is the one lit, in the list and in the line of names
    above it. That line is a display, not a control: the same names are the headings a few
    pixels below. Without JavaScript the rail is a plain line and every stage reads the same. */
-(function () {
+part((function () {
   /* one closure per featured block, so two on one page never share a state */
   Array.prototype.forEach.call(document.querySelectorAll('.feature'), function (feature) {
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2685,7 +2721,7 @@ function chipName(c) {
     window.addEventListener('load', ask);
     update();
   });
-})();
+}));
 
 /* ---- 8. FACING THE VIEW (Federico, 2026-12-10: the numbers on the face, on the tracked markers
    and on the artifact "must turn with me"). A node of the model whose name starts with "bb--"
@@ -2701,7 +2737,7 @@ function chipName(c) {
    others find it turned. The rotations of the parent and of the camera are read from their
    world matrices, which the render has just brought up to date (or a hook that moved the
    parent since, as the turning lines of the artifact do). */
-(function () {
+part((function () {
   function sceneOf(viewer) {
     var syms = Object.getOwnPropertySymbols(viewer);
     for (var i = 0; i < syms.length; i++) {
@@ -2742,7 +2778,7 @@ function chipName(c) {
     viewer.addEventListener('load', function () { arm(viewer); });
     if (viewer.loaded) arm(viewer);
   });
-})();
+}));
 
 /* ---- 9. THE SELECTION (2026-12-10, Federico: «everywhere, in every 3D, the main elements
    must be selectable with a very pleasant effect, and if I select an element it stays
@@ -2773,7 +2809,7 @@ function chipName(c) {
    comes and goes in FADE ms, a colour change of the site.
    THE NAME of the element stands in the top left corner of the model, in the pane of the
    names under the pointer (block 6), on the fill of what is current, and is read out. */
-(function () {
+part((function () {
   var FADE = 120;      /* ms: the glow comes and goes as every colour change of the site */
   var FOCUS = 250;     /* ms: two clicks bring the element to the middle */
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3178,7 +3214,7 @@ function chipName(c) {
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('.stage model-viewer'), selectable);
-})();
+}));
 
 /* ---- 10. THE LIVE COORDINATES (2026-12-10, Federico: wherever something is tracked, its
    coordinates as they change, in the frame of the system that tracks it). A window whose
@@ -3223,7 +3259,7 @@ function chipName(c) {
    are read once, when a callout first shows and after a resize, never in a frame. Nothing is
    drawn while the clip is idle (put together, not played) or another animation (Explode) is
    in, or away from the spans, nor without the scene symbol. */
-(function () {
+part((function () {
   var CSS =
     '.trk-layer{position:absolute;pointer-events:none;overflow:hidden;z-index:2}' +
     '.trk-layer svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}' +
@@ -3848,7 +3884,7 @@ function chipName(c) {
     }
     viewer.__trackList.push(mine);
   });
-})();
+}));
 
 /* ---- 11. TRY IT (2026-12-10, Federico: «devo provare, devo girare le rotelle ... qualcuno
    deve provarla virtualmente ... l'animazione non deve andare a scatti»). A window lets the
@@ -3903,7 +3939,7 @@ function chipName(c) {
    THE LOOK of the controls (.try, .try-hint, .try-n, .try-row, .try-step, .try-v, .try-out and
    .try .mv-part) is in /assets/css/slant.css (2026-12-11), so a page that builds the same controls
    with a script of its own gets the same interface without this block. */
-(function () {
+part((function () {
   function sceneOf(viewer) {
     var syms = Object.getOwnPropertySymbols(viewer);
     for (var i = 0; i < syms.length; i++) {
@@ -4303,7 +4339,7 @@ function chipName(c) {
     viewer.addEventListener('load', function () { hooked = false; window.requestAnimationFrame(arm); });
     if (viewer.loaded) arm();
   });
-})();
+}));
 
 /* ---- 12. WHAT CANNOT BE SEEN IS NOT DRAWN (2026-12-11, Federico: «deve essere tutto
    velocissimo ed iper fluido»). The clips switch parts on and off by scale (a key at zero,
@@ -4326,7 +4362,7 @@ function chipName(c) {
    instances, no morph target, and no custom attribute (a name that begins with an underscore
    is what a shader of the page moves vertices with). A page that moves the vertices of a mesh
    in any other way sets userData.wide = true on it and it is always drawn. */
-(function () {
+part((function () {
   Array.prototype.forEach.call(document.querySelectorAll('model-viewer'), function (viewer) {
     var sc = null, list = [], out = [], hooked = null;
     function sceneOf() {
@@ -4393,16 +4429,16 @@ function chipName(c) {
     viewer.addEventListener('load', function () { window.requestAnimationFrame(arm); });
     if (viewer.loaded) arm();
   });
-})();
+}));
 
 /* ---- 13. THE REGULATORS (library, toolbar and clip bar, controls of a try): in /assets/js/try-controls.js since
    2026-12-16 (motore 9), read by the page right after its chip column. A page that does not read it gets it here. */
-(function () {
+part((function () {
   if (window.Regs || document.querySelector('script[src*="/try-controls.js"]')) return;
   var s = document.createElement('script');
   s.src = '/assets/js/try-controls.js';
   (document.head || document.documentElement).appendChild(s);
-})();
+}));
 
 /* ---- 14. FIG-PLAY (REVIEW_5 M, 2026-12-12, Federico: «l'animazione deve essere direttamente nello schemino, non
    nella finestra principale col 3D»). A figure with data-play="seconds" (2 to 6) and a button.fig-play in its title
@@ -4415,7 +4451,7 @@ function chipName(c) {
    the one its labels and leaders are right for). One drawing at a time; requestAnimationFrame, stopped at the end;
    per frame only transform, opacity and stroke-dashoffset. Not shown with prefers-reduced-motion. Never the scene,
    never a scroll, never another picture. */
-(function () {
+part((function () {
   'use strict';
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var current = null;
@@ -4518,7 +4554,7 @@ function chipName(c) {
   function scan() { Array.prototype.forEach.call(document.querySelectorAll('figure[data-play]'), setup); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan);
   else scan();
-})();
+}));
 
 /* ---- 15. SOFT BEAMS (2026-12-14, Federico: «tutti i fasci ora sono discretizzati ... Vietatissimo: continuo e
    fluido»). A beam of a scene (what a visor or a camera looks at, the field of a tracker, a light) is exported as N
@@ -4538,7 +4574,7 @@ function chipName(c) {
    marker) has its frame fitted again, by least squares on the outer shell, before each render in which the targets
    changed. Everything per beam travels in vertex attributes, so meshes may share a material. Nothing changes when
    the geometry is not read as shells. ?beams=raw in the address keeps the file as it is (before and after). */
-(function () {
+part((function () {
   'use strict';
   if (/[?&]beams=raw\b/.test(window.location.search)) return;
   if (typeof WeakMap !== 'function') return;
@@ -5250,6 +5286,8 @@ function chipName(c) {
      target ever goes (the end is never past the end of the mesh). Without it the beam ends at the end of its mesh. */
   var idle = window.requestIdleCallback ? function (f) { return window.requestIdleCallback(f, { timeout: 300 }); } :
     function (f) { return window.setTimeout(function () { f({ timeRemaining: function () { return 8; } }); }, 16); };
+  /* a phone: the model is shown first, then its beams are read in the turns of the page, the ones of the model in sight first */
+  if (window.__calm) idle = function (f, v) { window.__calm(function () { f(null); }, v); };
   function targetName(o) {
     for (var x = o, k = 0; x && k < 2; x = x.parent, k++) if (x.userData && typeof x.userData.beam_target === 'string' && x.userData.beam_target) return x.userData.beam_target;
     return null;
@@ -5567,19 +5605,20 @@ function chipName(c) {
       }
       function slice(dl) {
         if (me !== runs) return;
+        if (window.__calm && viewer.__fill) { window.setTimeout(function () { idle(slice, viewer); }, 100); return; }
         var s0 = window.performance.now();
         while (cands.length) {
           try { one(cands.shift()); } catch (e) { /* a mesh that cannot be read stays as it is */ }
-          if (window.performance.now() - s0 > 8 || (dl && dl.timeRemaining() < 1)) break;
+          if (window.performance.now() - s0 > (window.__calm ? 40 : 8) || (dl && dl.timeRemaining() < 1)) break;
         }
         busy += window.performance.now() - s0;
-        if (cands.length) { idle(slice); return; }
+        if (cands.length) { idle(slice, viewer); return; }
         report.ms = Math.round(busy);
         report.wall = Math.round(window.performance.now() - t0);
         report.done = true;
         viewer.dispatchEvent(new CustomEvent('soft-beams-ready'));
       }
-      idle(slice);
+      idle(slice, viewer);
       if (hooked === sc) return;
       hooked = sc;
       var before = sc.onBeforeRender;
@@ -5604,7 +5643,7 @@ function chipName(c) {
     viewer.addEventListener('load', function () { morphing = []; aimed = []; lit = []; coned = []; window.requestAnimationFrame(arm); });
     if (viewer.loaded) arm();
   });
-})();
+}));
 
 /* ---- 16. WARM UP (2026-12-14, Federico: «selezionare una animazione o un'altra l'animazione va a scatti ... tutto
    perfetto e super fluido»). three.js compiles the shader of a material the first time something drawn with it is
@@ -5619,11 +5658,11 @@ function chipName(c) {
    a few meshes at a time in the idle time of the page (6 ms at most each), the driver compiling in its own threads
    (KHR_parallel_shader_compile); when a program is ready, its uniforms are read, as a first draw would, also in idle
    time. Nothing is drawn or changed. ?warm=off in the address leaves it out (before and after). */
-(function () {
+part((function () {
   'use strict';
   if (/[?&]warm=off\b/.test(window.location.search)) return;
   window.__mvStage = true;   /* the shaders of a model are compiled here: model-load.js waits for them on a phone */
-  var BUDGET = 6;
+  var BUDGET = window.__phone ? 60 : 6;   /* a phone shows the poster meanwhile: fewer and longer turns */
   function sym(el, name) {
     for (var o = el; o; o = Object.getPrototypeOf(o)) {
       var s = Object.getOwnPropertySymbols(o);
@@ -5633,6 +5672,7 @@ function chipName(c) {
   }
   var idle = window.requestIdleCallback ? function (f) { return window.requestIdleCallback(f, { timeout: 500 }); } :
     function (f) { return window.setTimeout(function () { var t0 = performance.now(); f({ timeRemaining: function () { return Math.max(0, BUDGET - (performance.now() - t0)); }, didTimeout: false }); }, 30); };
+  if (window.__calm) idle = function (f, v) { window.__calm(function () { f({ timeRemaining: function () { return BUDGET; }, didTimeout: false }); }, v); };   /* a phone: when the finger rests, one turn for each frame, the model in sight first */
   /* what makes another program of the same material */
   function kind(o) {
     var g = o.geometry, a = (g && g.attributes) || {}, ma = (g && g.morphAttributes) || {};
@@ -5653,7 +5693,7 @@ function chipName(c) {
         var cam = sc.camera || (typeof sc.getCamera === 'function' ? sc.getCamera() : null);
         /* the environment is part of a program, and so are the beams of block 15: wait for them (10 s at most) */
         var beams = viewer.__softBeams;
-        if (!cam || ((!sc.environment || (beams && beams.done === false)) && tries++ < 50)) { window.setTimeout(go, 200); return; }
+        if (!cam || ((!sc.environment || (beams && beams.done === false && !window.__calm)) && tries++ < 50)) { window.setTimeout(go, 200); return; }
         var t0 = performance.now(), byMat = new Map(), reps = [], shadowReps = [], shadowKinds = {}, glass = false;
         sc.traverse(function (o) {
           if (!o.material || !(o.isMesh || o.isLine || o.isPoints)) return;
@@ -5713,9 +5753,9 @@ function chipName(c) {
             compileOne(jobs.shift());
             issued++;
             longest = Math.max(longest, performance.now() - a);
-            if (performance.now() - s0 > BUDGET * 0.5 || dl.timeRemaining() < 2) break;
+            if (performance.now() - s0 > BUDGET * 0.5 || (!window.__phone && dl.timeRemaining() < 2)) break;
           }
-          if (jobs.length) { idle(slice); return; }
+          if (jobs.length) { idle(slice, viewer); return; }
           if (rt) { rt.dispose(); rt = null; }
           viewer.__warm = { materials: byMat.size, jobs: issued, glass: glass, shadow: shadowReps.length, ms: Math.round(performance.now() - t0), longest: Math.round(longest * 10) / 10 };
           ready();
@@ -5738,26 +5778,27 @@ function chipName(c) {
             for (var i = 0; i < progs.length; i++) {
               var pr = progs[i];
               if (!pr || typeof pr.isReady !== 'function' || typeof pr.getUniforms !== 'function') continue;
-              if (done && (performance.now() - s0 > BUDGET * 0.5 || dl.timeRemaining() < 1)) { left.push(pr); continue; }
+              if (done && (performance.now() - s0 > BUDGET * 0.5 || (!window.__phone && dl.timeRemaining() < 1))) { left.push(pr); continue; }
               if (!pr.isReady()) { left.push(pr); continue; }
               done++;
               try { pr.getUniforms(); if (pr.getAttributes) pr.getAttributes(); } catch (e) { /* idem */ }
             }
             progs = left;
-            if (progs.length && polls++ < 300) window.setTimeout(function () { idle(touch); }, 50);
+            if (progs.length && polls++ < 300) window.setTimeout(function () { idle(touch, viewer); }, 50);
             else if (viewer.__warm) { viewer.__warm.ready = Math.round(performance.now() - t0); viewer.__warm.programs = gl.info.programs ? gl.info.programs.length : -1; }
           }
-          idle(touch);
+          idle(touch, viewer);
         }
-        idle(slice);
+        idle(slice, viewer);
       }
       /* after the first frame of the model and after blocks 12 and 15 (one frame after the load) */
       window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { window.requestAnimationFrame(go); }); });
     }
     viewer.addEventListener('load', start);
+    if (window.__calm) viewer.addEventListener('soft-beams-ready', start);   /* a phone does not wait for the beams: their programs come after */
     if (viewer.loaded) start();
   });
-})();
+}));
 
 /* ---- 17. CHANGE OF CLIP (2026-12-14, Federico: «cambi animazioni ovunque nelle scene fluidissimi»). When the clip
    of a model changes (the clip of the page, a try, a pose, back again), model-viewer puts every node at once in the
@@ -5774,7 +5815,7 @@ function chipName(c) {
    direct command (the cursor of the clip, a step, a wheel, a field of a try) is drawn at once: no inertia; a
    motion that goes on (a clip that plays, model-viewer's own crossfade) is not a jump. Off with
    prefers-reduced-motion. */
-(function () {
+part((function () {
   'use strict';
   var FADE = 250, JUMP = 0.008;   /* ms; m: a node that moves more than this in one frame from rest has jumped */
   /* a direct command (the cursor of the clip, a step, a wheel, a field of a try) moves the model at once */
@@ -6169,16 +6210,16 @@ function chipName(c) {
     viewer.addEventListener('load', function () { window.requestAnimationFrame(later); });
     if (viewer.loaded) later();
   });
-})();
+}));
 
 /* ---- 18. LOADING: the ring of every viewer, in /assets/js/model-load.js since 2026-12-16 (shared with projects.html,
    which does not load this file); added here once, so the work pages need no tag of their own. */
-(function () {
+part((function () {
   if (window.__mvLoadRing || document.querySelector('script[src*="/assets/js/model-load.js"]')) return;
   var s = document.createElement('script');
   s.src = '/assets/js/model-load.js';
   (document.head || document.documentElement).appendChild(s);
-})();
+}));
 
 /* ---- 19. PINS ONLY AT REST (Federico, 2026-12-15). The numbered pins are set on the model in its rest pose, so they
    are drawn only while the model stands in that pose. Out of it the viewer and its window carry .is-moved and the
@@ -6192,7 +6233,7 @@ function chipName(c) {
    and for BACK ms of rest without a break; the Reset follows the same held state, so it does not blink either.
    The Reset of a try follows the same test: at rest it stays where it is, same size, dimmed and not clickable
    (disabled), never hidden, so the column keeps its height; away from rest it is on. */
-(function () {
+part((function () {
   'use strict';
   var EPS = 2e-3, BACK = 400;
   /* a Reset the page hides at rest is shown, dimmed (2026-12-15: every column has room for it, page_qc measures the
@@ -6278,7 +6319,7 @@ function chipName(c) {
   function start() { Array.prototype.forEach.call(document.querySelectorAll('model-viewer'), watch); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
-})();
+}));
 
 /* ---- 20. THE TARGETS OF A FINGER (2026-12-16, main: «bersagli da toccare sul telefono»). On a coarse pointer
    only (the desktop is untouched): slant.css gives each small target a transparent ::after around it, a toolbar
@@ -6287,7 +6328,7 @@ function chipName(c) {
    steps and the controls of a try count as neighbours with their own box. The pins move with the model: theirs are
    computed again at every change of the camera (a circle of at most 18 px, at most half the way to the next pin,
    and never into the area of a fixed target). */
-(function () {
+part((function () {
   'use strict';
   if (!window.matchMedia || !window.matchMedia('(pointer:coarse)').matches) return;
   var GROW = '.ct, .fig-play, .ghost, .orcid a';
@@ -6411,27 +6452,27 @@ function chipName(c) {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
-})();
+}));
 
 /* ---- 21. ONE RESOLUTION, ALWAYS (2026-12-16, Federico: «quando regolo qualcosa con i regolatori è come se tremolasse
    tutto e ci sono dei glitch»). A renderer that lowers its resolution when its frames are late and raises it again when
    the model stops redraws the whole scene at another size at every touch of a regulator: the picture trembles. So the
    scale of model-viewer is held at 1 for good: the resolution, the framing and the shadow never change while something
    moves. Speed is to be found in what is drawn, never here. */
-(function () {
+part((function () {
   'use strict';
   if (!window.customElements || !window.customElements.whenDefined) return;
   window.customElements.whenDefined('model-viewer').then(function () {
     var V = window.customElements.get('model-viewer');
     try { if (V && 'minimumRenderScale' in V) V.minimumRenderScale = 1; } catch (e) {}
   });
-})();
+}));
 
 /* ---- 22. WHOLE ROWS (2026-12-26, Federico: «mai nulla deve essere tagliato»). In a very low window the column of the
    parts scrolls inside itself (slant.css): a row that the edge of the column would cut is not shown until it is all
    in, and a control and its name come and go together. Its place stays, and so does the keyboard: a row that takes
    the focus is scrolled into view by the browser. Where the column does not scroll nothing is touched. */
-(function () {
+part((function () {
   'use strict';
   var ROW = '.parts-t, .mv-part, .surf li, .try-n, .try-hint, .try-row, .try-fills, .try-out';
   function watch(col) {
@@ -6462,4 +6503,4 @@ function chipName(c) {
   function start() { [].forEach.call(document.querySelectorAll('.stage > .mv-parts'), watch); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
-})();
+}));
