@@ -26,7 +26,7 @@
         "copyrightHolder": { "@type": "Person", "name": "Federico Salerno" },
         "copyrightYear": 2026,
         "datePublished": "2026-12-26",
-        "dateModified": "2026-12-26",
+        "dateModified": "2026-12-27",
         "@id": "https://federicosalerno.phd/sheet-digitizer.html",
         "url": "https://federicosalerno.phd/sheet-digitizer.html",
         "name": "Sheet digitizer",
@@ -81,6 +81,13 @@
     .sd-plane{position:absolute;left:0;top:0;transform-origin:0 0}
     .sd-plane img{position:absolute;display:block;max-width:none;pointer-events:none}
     .sd-plane > img:first-child{left:0;top:0;width:100%;height:100%}
+    /* the colour: the same sheet in its liveliest version, over the redrawn one and as opaque as the tape says */
+    .sd-viv{position:absolute;inset:0;opacity:0;will-change:opacity}
+    .sd-viv > img:first-child{left:0;top:0;width:100%;height:100%}
+    /* its name and its figure on one line, as far from the chips as a second group of the column */
+    .mv-parts > .sd-colour{margin-top:var(--sp-4)}
+    @media (min-width:601px) and (max-height:960px){.mv-parts > .sd-colour{margin-top:var(--sp-2)}}
+    @media (pointer:coarse){.sd-colour .rg-tape::before{inset:-12px 0 -6px}}      /* 44 px for a finger, up to its name */
     /* no line on the edge: the two pictures make it. A short grip at the foot says that it moves */
     .sd-grip{position:absolute;left:var(--g,50%);bottom:calc(var(--gb,0px) + var(--sp-1));width:4px;height:28px;margin-left:-2px;border-radius:var(--pill);background:var(--accent);pointer-events:none}
     .win-stage:has(.sd:focus-visible)::after{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
@@ -90,10 +97,9 @@
     /* a finger: 32 px of target at least, foot included */
     @media (pointer:coarse){:root{--ct:28px;--btn-sm-h:28px}}
     /* film-css:start */
-    /* the film of the method: a window as wide as the one above, its stage 16 : 9 as the film. One finger up or down on
+    /* the film of the method: a window as wide as the one below, its stage 16 : 9 as the film. One finger up or down on
        it scrolls the page, two zoom it; a tap plays or stops */
-    .film{margin-top:16px}
-    .film + .figs{margin-top:12px}
+    .film ~ .win{margin-top:var(--s3)}
     .film-v{display:block;width:100%;height:auto;aspect-ratio:16 / 9;object-fit:contain;background:var(--surface-0);outline:none;cursor:pointer;touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
     .win-stage:has(.film-v:focus-visible)::after{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
     /* a finger: play and the cursor take 44 px, the drawing stays as it is */
@@ -104,6 +110,10 @@
     }
 /* film-css:end */
   </style>
+  <!-- film-pre:start -->
+  <link rel="preload" as="image" href="/assets/tools/sheet-digitizer/method/film-poster-1920.webp" fetchpriority="high">
+  <link rel="preload" as="script" href="/assets/js/try-controls.js">
+  <!-- film-pre:end -->
   <!-- preload:start (add_preload.py) -->
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*.html"},{"href_matches":"/"}]},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>
   <!-- preload:end -->
@@ -140,6 +150,27 @@
     <li class="work feature" id="sheet-digitizer">
       <div class="feature-grid">
         <div class="feature-media">
+<!-- film:start -->
+        <div class="win film" id="film">
+          <div class="win-bar"><div class="win-head"><p class="win-name" id="film-name">Animation</p></div></div>
+          <div class="win-tools">
+            <div class="ct-set ct-end clip">
+              <span class="clip-phase" aria-hidden="true"><span>Sheet</span><span>Capture</span><span>Registration</span><span>Alignment</span><span>Merging</span><span>Elements</span><span>Drawing</span></span>
+              <button type="button" class="ct clip-play" aria-label="Play the animation" title="Play the animation"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.2v13.6L19 12z"/></svg></button>
+              <span class="clip-rail"><input type="range" class="clip-range" min="0" max="40" step="any" value="0" style="--p:0" aria-label="Position in the animation"></span>
+            </div>
+          </div>
+          <div class="win-stage stage">
+            <video class="film-v" width="1920" height="1080" muted playsinline disablepictureinpicture disableremoteplayback preload="none" tabindex="0"
+              poster="/assets/tools/sheet-digitizer/method/film-poster-1920.webp" aria-label="The method from the framed sheet to the redrawn one, a film of 40 seconds without sound">
+              <source src="/assets/tools/sheet-digitizer/method/film-1280.mp4" type="video/mp4" media="(max-width: 600px)">
+              <source src="/assets/tools/sheet-digitizer/method/film-1920.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="win-status"><p class="status-text">The method, filmed on the longitudinal section.</p></div>
+          <script type="application/json" class="clip-phases">[[0,"Sheet"],[2.6,"Capture"],[10.5,"Registration"],[13.9,"Alignment"],[16.6,"Merging"],[21.2,"Elements"],[35.5,"Drawing"]]</script>
+        </div>
+<!-- film:end -->
         <div class="win">
         <div class="win-bar"><div class="win-head"><p class="win-name" id="sd-name">Longitudinal section</p></div></div>
         <div class="win-tools">
@@ -154,8 +185,8 @@
         <div class="sd" id="sd" tabindex="0" role="slider" aria-label="Edge between the original, on its left, and the redrawn sheet, on its right"
           aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 % original">
           <div class="sd-sheet" data-sheet="section" data-w="4000" data-h="3397">
-            <div class="sd-layer sd-red"><div class="sd-plane"><img src="/assets/tools/sheet-digitizer/section/redrawn.avif" alt="" width="2000" height="1698" draggable="false" decoding="async"></div></div>
-            <div class="sd-layer sd-org"><div class="sd-plane"><img src="/assets/tools/sheet-digitizer/section/original.avif" alt="" width="2000" height="1698" draggable="false" decoding="async"></div></div>
+            <div class="sd-layer sd-red"><div class="sd-plane"><img src="/assets/tools/sheet-digitizer/section/redrawn.avif" alt="" width="2000" height="1698" draggable="false" loading="lazy" fetchpriority="low" decoding="async"></div></div>
+            <div class="sd-layer sd-org"><div class="sd-plane"><img src="/assets/tools/sheet-digitizer/section/original.avif" alt="" width="2000" height="1698" draggable="false" loading="lazy" fetchpriority="low" decoding="async"></div></div>
           </div>
           <div class="sd-sheet" data-sheet="elevation" data-w="4000" data-h="3384" hidden>
             <div class="sd-layer sd-red"><div class="sd-plane"><img src="/assets/tools/sheet-digitizer/elevation/redrawn.avif" alt="" width="2000" height="1692" draggable="false" loading="lazy" decoding="async"></div></div>
@@ -164,11 +195,14 @@
           <span class="sd-grip" aria-hidden="true"></span>
         </div>
         </div>
-        <div class="mv-parts" role="group" aria-label="Sheet">
+        <div class="mv-parts" role="group" aria-label="Sheet and colour">
           <span class="parts-t">Sheet</span>
           <button type="button" class="mv-part" data-pick="section" aria-pressed="true">Section</button>
           <button type="button" class="mv-part" data-pick="elevation" aria-pressed="false">Elevation</button>
+          <div class="try sd-colour"><span class="try-n">Colour</span><div class="try-row" data-control="tape"><input class="try-v" id="sd-colour" type="number" min="0" max="100" step="5" value="0" autocomplete="off"
+            data-fine="1" data-digits="0" data-unit="%" data-home="0" data-pxu="2" data-ticks="5,10,20,20" aria-label="Colour of the redrawn sheet, liveliness"></div></div>
         </div>
+        <script src="/assets/js/try-controls.js"></script>
         </div>
         <div class="win-status">
           <p class="status-text" id="sd-status">Left of the edge, the original merged from 50 photographs. Right of it, the same sheet as vectors.</p>
@@ -181,27 +215,6 @@
       </div>
 
       <section class="rp-sec" id="method" aria-labelledby="method-t"><h2 class="rp-lbl" id="method-t">Method</h2>
-<!-- film:start -->
-        <div class="win film" id="film">
-          <div class="win-bar"><div class="win-head"><p class="win-name" id="film-name">Animation</p></div></div>
-          <div class="win-tools">
-            <div class="ct-set ct-end clip">
-              <span class="clip-phase" aria-hidden="true"></span>
-              <button type="button" class="ct clip-play" aria-label="Play the animation" title="Play the animation"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.2v13.6L19 12z"/></svg></button>
-              <span class="clip-rail"><input type="range" class="clip-range" min="0" max="40" step="any" value="0" style="--p:0" aria-label="Position in the animation"></span>
-            </div>
-          </div>
-          <div class="win-stage stage">
-            <video class="film-v" width="1280" height="720" muted playsinline disablepictureinpicture disableremoteplayback preload="none" tabindex="0"
-              poster="/assets/tools/sheet-digitizer/method/film-poster.webp" aria-label="The method from the framed sheet to the redrawn one, a film of 40 seconds without sound">
-              <source src="/assets/tools/sheet-digitizer/method/film-960.mp4" type="video/mp4" media="(max-width: 600px)">
-              <source src="/assets/tools/sheet-digitizer/method/film.mp4" type="video/mp4">
-            </video>
-          </div>
-          <div class="win-status"><p class="status-text">The method, filmed on the longitudinal section.</p></div>
-          <script type="application/json" class="clip-phases">[[0,"Sheet"],[2.6,"Capture"],[10.5,"Registration"],[13.9,"Alignment"],[16.6,"Merging"],[21.2,"Elements"],[35.5,"Drawing"]]</script>
-        </div>
-<!-- film:end -->
 <div class="figs">
         <figure class="fig fig-1" id="fig-1">
           <div class="fig-hd"><h3 class="fig-t">Registration</h3></div>
@@ -278,7 +291,7 @@
     Array.prototype.forEach.call(sd.querySelectorAll('.sd-sheet'), function (el) {
       sheets[el.getAttribute('data-sheet')] = {
         el: el, key: el.getAttribute('data-sheet'), w: +el.getAttribute('data-w'), h: +el.getAttribute('data-h'),
-        planes: Array.prototype.slice.call(el.querySelectorAll('.sd-plane')), z: 1, x: 0, y: 0, fw: 0, fh: 0, got: {}
+        planes: Array.prototype.slice.call(el.querySelectorAll('.sd-plane')), z: 1, x: 0, y: 0, fw: 0, fh: 0, got: {}, viv: null, gotViv: {}
       };
     });
 
@@ -321,19 +334,21 @@
       if (s.fw * s.z * (window.devicePixelRatio || 1) < BASE * 1.05) return;
       for (var r = Math.max(0, Math.floor(-s.y / k / T)); r * T < s.h && r * T * k + s.y < H; r++) {
         for (var c = Math.max(0, Math.floor(-s.x / k / T)); c * T < s.w && c * T * k + s.x < W; c++) {
+          if (s.viv && !s.gotViv[r + '' + c]) { s.gotViv[r + '' + c] = true; s.viv.appendChild(tile(s, 'vivid', r, c)); }
           if (s.got[r + '' + c]) continue;
           s.got[r + '' + c] = true;
-          ['redrawn'].forEach(function (n, i) {
-            var im = new Image();
-            im.alt = '';
-            im.draggable = false;
-            im.style.cssText = 'left:' + c * T / s.w * 100 + '%;top:' + r * T / s.h * 100 + '%;width:' +
-              Math.min(T, s.w - c * T) / s.w * 100 + '%;height:' + Math.min(T, s.h - r * T) / s.h * 100 + '%';
-            im.src = DIR + s.key + '/' + n + '-' + r + c + '.avif';
-            s.planes[i].appendChild(im);
-          });
+          s.planes[0].insertBefore(tile(s, 'redrawn', r, c), s.viv);
         }
       }
+    }
+    function tile(s, n, r, c) {
+      var im = new Image();
+      im.alt = '';
+      im.draggable = false;
+      im.style.cssText = 'left:' + c * T / s.w * 100 + '%;top:' + r * T / s.h * 100 + '%;width:' +
+        Math.min(T, s.w - c * T) / s.w * 100 + '%;height:' + Math.min(T, s.h - r * T) / s.h * 100 + '%';
+      im.src = DIR + s.key + '/' + n + '-' + r + c + '.avif';
+      return im;
     }
     function fit() {
       var w = sd.clientWidth, h = sd.clientHeight, old = W;
@@ -428,17 +443,63 @@
       e.preventDefault();
     });
 
+    /* the colour: a second picture of each redrawn sheet, its liveliest version, over the first; the tape is its opacity,
+       written in the event itself. Nothing of it is in the page until a hand or the keyboard gets to the tape. Then it is
+       fetched, and it shows only once decoded, with the tiles the zoom needs now: from nothing to the place of the tape
+       in RISE ms, once */
+    var tape = document.getElementById('sd-colour'), row = tape && tape.parentNode, armed = false, RISE = 160;
+    function paint(s) {
+      var o = s.up * tape.value / 100;
+      s.viv.style.opacity = o;
+      s.viv.style.visibility = o ? 'visible' : 'hidden';      /* at zero there is only the picture below */
+    }
+    function rise(s) {
+      var t0 = 0, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      requestAnimationFrame(function step(t) {
+        t0 = t0 || t;
+        s.up = still ? 1 : Math.min(1, (t - t0) / RISE);
+        paint(s);
+        if (s.up < 1) requestAnimationFrame(step);
+      });
+    }
+    function arm() {
+      if (armed) return;
+      armed = true;
+      Object.keys(sheets).forEach(function (n) {
+        var s = sheets[n], im = new Image();
+        s.viv = document.createElement('div');
+        s.viv.className = 'sd-viv';
+        s.up = 0;
+        im.alt = '';
+        im.draggable = false;
+        im.src = DIR + n + '/vivid.avif';
+        s.viv.appendChild(im);
+        s.planes[0].appendChild(s.viv);
+      });
+      tiles();
+      Object.keys(sheets).forEach(function (n) {
+        var s = sheets[n];
+        Promise.all(Array.prototype.map.call(s.viv.children, function (im) { return im.decode(); })).then(function () { rise(s); }, function () { /* not there: the colour stays */ });
+      });
+    }
+    if (tape) {
+      ['pointerenter', 'pointerdown', 'focusin'].forEach(function (e) { row.addEventListener(e, arm); });
+      tape.addEventListener('input', function () { arm(); Object.keys(sheets).forEach(function (n) { paint(sheets[n]); }); });
+    }
+
     pick('section');
     fit();
     new ResizeObserver(fit).observe(sd);
-    /* the other sheet once the page is loaded, so its chip answers at once */
-    window.addEventListener('load', function () {
+    /* the other sheet once the comparison is in sight, so its chip answers at once */
+    var near = new IntersectionObserver(function (seen) {
+      if (!seen[seen.length - 1].isIntersecting) return;
+      near.disconnect();
       Array.prototype.forEach.call(sd.querySelectorAll('img[loading="lazy"]'), function (im) { im.loading = 'eager'; });
     });
+    near.observe(sd);
   })();
 </script>
 <!-- film-js:start -->
-<script src="/assets/js/try-controls.js" defer></script>
 <script>
   /* The film of the method, with the commands of a clip (the row .clip of the research pages; its icons and its cursor
      are drawn by try-controls.js). The cursor is the time in seconds. */
@@ -450,7 +511,7 @@
     var names = win.querySelector('.clip-phase'), phases = JSON.parse(win.querySelector('.clip-phases').textContent);
     var DUR = +range.max, FRAME = 1 / 60;
     var on = false, idle = true, t = 0, want = null, raf = 0, at = -2;
-    phases.forEach(function (row) { names.appendChild(document.createElement('span')).textContent = row[1]; });
+    if (!names.children.length) phases.forEach(function (row) { names.appendChild(document.createElement('span')).textContent = row[1]; });
 
     function show() {
       var i = -1, n;
@@ -485,7 +546,16 @@
       show();
     }
     /* nothing is downloaded with the page (preload="none"): the film comes when play or the cursor asks for it */
-    function fetchIt() { if (v.preload === 'none') { v.preload = 'auto'; if (v.readyState < 1 && !on) v.load(); } }
+    function fetchIt(how) {
+      var was = v.preload;
+      if (was === 'auto' || was === how) return;
+      v.preload = how || 'auto';
+      if (was === 'none' && v.readyState < 1 && !on) v.load();
+    }
+    /* sooner than the click: the index of the file when a mouse comes over the window, the film from the press itself */
+    win.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') fetchIt('metadata'); });
+    play.addEventListener('pointerdown', function () { fetchIt(); });
+    v.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') fetchIt(); });      /* a finger may be scrolling the page */
     /* the middle of a frame, so that rounding never shows the one before; the end is the last frame */
     function go(to) { want = null; v.currentTime = Math.min(Math.floor(to / FRAME + 1e-3) * FRAME + FRAME / 2, DUR - FRAME / 2); }
     function pending() { if (want !== null) go(want); }
