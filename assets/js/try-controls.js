@@ -1229,7 +1229,7 @@
     w.insertBefore(surf.cv, inp);
     function draw() {
       var max = +inp.max || 1;
-      surf.draw({ p: Math.max(0, Math.min(1, (+inp.value - (+inp.min || 0)) / max)), hover: L.hover, kbd: L.kbd });
+      surf.draw({ p: Math.max(0, Math.min(1, typeof inp.__p === 'number' ? inp.__p : (+inp.value - (+inp.min || 0)) / max)), hover: L.hover, kbd: L.kbd });
     }
     inp.__paint = draw;
     new ResizeObserver(function () { surf.refit(); }).observe(w);

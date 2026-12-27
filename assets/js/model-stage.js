@@ -1198,8 +1198,15 @@ function chipName(c) {
     });
 
     /* a chip that is off in the markup, or was switched off before the model arrived */
+    var of = null;
     function sync() {
-      saved = {};
+      /* a model ready before this script runs comes here twice: the second time the parts already hidden would be
+         remembered as hidden, so only their colour is read again (model-tone.js may have toned it since) */
+      if (viewer.model !== of) { saved = {}; of = viewer.model; }
+      else if (of) of.materials.forEach(function (m) {
+        var was = saved[m.name];
+        if (was) was.factor = m.pbrMetallicRoughness.baseColorFactor.slice(0, 3).concat(was.factor[3]);
+      });
       buttons.forEach(function (button) {
         apply(button.getAttribute('data-group'),
               button.getAttribute('aria-pressed') === 'true');
@@ -1274,7 +1281,7 @@ function chipName(c) {
         sayName.textContent = chipName(chip);
         sayNote.nodeValue = ' ' + note;
       }
-      say.hidden = !note;
+      if (say.hidden !== !note) say.hidden = !note;   /* written only when it changes: a clip asks in every frame */
       rest.classList.toggle('is-away', !!note);
     }
     function point(group) {
@@ -1728,6 +1735,7 @@ function chipName(c) {
       if (typeof viewer.jumpCameraToGoal === 'function') viewer.jumpCameraToGoal();
     }
 
+    var wrote = 0;
     function show() {
       if (!ready) return;
       /* the element loops its clip, so the very end would wrap to the first frame: the
@@ -1740,8 +1748,15 @@ function chipName(c) {
       /* a clip that has not been played yet shows an empty bar with the knob on the left,
          as any player does, although the model stands finished (Federico, 2026-12-10) */
       var p = idle ? 0 : (dur > 0 ? t / dur : 1);
-      range.value = String(Math.round(p * STEPS));
-      range.style.setProperty('--p', p.toFixed(4));
+      /* the drawn bar takes the value itself, in every frame; the input under it (the keys, the readers) five times a
+         second while the clip runs: each write is a style and a layout of the page */
+      var at = window.performance.now();
+      range.__p = playing ? p : null;
+      if (!range.__paint || !playing || at - wrote > 200) {
+        wrote = at;
+        range.value = String(Math.round(p * STEPS));
+        range.style.setProperty('--p', p.toFixed(4));
+      }
       if (range.__paint) range.__paint();
       stage(whole);
       follow();
@@ -1752,9 +1767,9 @@ function chipName(c) {
       var step = Math.min(0.1, (now - last) / 1000);   /* a dropped frame is capped */
       last = now;
       t = Math.min(dur, t + step * speed);
-      if (until !== null && t >= until) { t = until; until = null; show(); stop(); return; }
+      if (until !== null && t >= until) { t = until; until = null; stop(); show(); return; }
+      if (t >= dur) { stop(); show(); return; }
       show();
-      if (t >= dur) { stop(); return; }
       raf = window.requestAnimationFrame(tick);
     }
 
@@ -1762,6 +1777,7 @@ function chipName(c) {
       if (raf) window.cancelAnimationFrame(raf);
       raf = 0;
       playing = false;
+      range.__p = null;
       label();
     }
 
@@ -1777,7 +1793,7 @@ function chipName(c) {
       raf = window.requestAnimationFrame(tick);
     }
 
-    play.addEventListener('click', function () { until = null; if (playing) stop(); else start(); });
+    play.addEventListener('click', function () { until = null; if (playing) { stop(); show(); } else start(); });
     range.addEventListener('input', function () {
       if (viewer.__explode) viewer.__explode.reset();
       until = null;
@@ -3247,8 +3263,10 @@ function chipName(c) {
       o = o.parent;
     }
     node.traverse(function (m) {
-      if (!m.isMesh || !m.material) return;
-      (Array.isArray(m.material) ? m.material : [m.material]).forEach(function (mt) {
+      /* (a joint of a rigid skin holds no mesh: the materials of the pieces it carries) */
+      var l = m.__skinMats || (m.isMesh && m.material ? (Array.isArray(m.material) ? m.material : [m.material]) : null);
+      if (!l) return;
+      l.forEach(function (mt) {
         mats++;
         if (mt.visible !== false && (mt.opacity === undefined || mt.opacity > 1e-3)) seen++;
       });
@@ -3344,6 +3362,13 @@ function chipName(c) {
         g.points.forEach(function (p) { find(p.node); });
       });
       if (!any) { sc = null; return; }
+      (sc._model || sc).traverse(function (o) {
+        if (!o.isSkinnedMesh || !o.skeleton || !(o.userData && o.userData.trk)) return;
+        o.skeleton.bones.forEach(function (b) {
+          if (!b.__skinMats) b.__skinMats = [];
+          if (b.__skinMats.indexOf(o.material) < 0) b.__skinMats.push(o.material);
+        });
+      });
       V = any.position.constructor;
       M4 = any.matrixWorld.constructor;
     }
@@ -3373,12 +3398,36 @@ function chipName(c) {
         (clip && viewer.animationName && viewer.animationName !== clip);
     }
     var wv, inv;
+    /* RIGID SKIN (2026-12-26, drafts/research/tools/glb_skin.py): in the phone variant of a model the pieces of one
+       material are one mesh, each piece still carried by its own node. The callouts keep clear of the pieces, not of the
+       mesh, so the file says where they are: extras.trk of the mesh's node, a row for each small piece, [joint, radius,
+       centre x y z, half box x y z, then 12 numbers of its matrix in the joint when it is not the joint's own]. Each row
+       stands here for the mesh it was */
+    function pieces(o, out) {
+      var g = o.geometry, Sphere, Box, tmp = new M4();
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      if (!g.boundingBox) g.computeBoundingBox();
+      Sphere = g.boundingSphere.constructor; Box = g.boundingBox.constructor;
+      o.userData.trk.forEach(function (u) {
+        var b = o.isSkinnedMesh ? o.skeleton.bones[u[0]] : o.parent, c = new V(u[2], u[3], u[4]), h = new V(u[5], u[6], u[7]), rel = null;
+        if (!b) return;
+        if (u.length > 8) { rel = new M4(); rel.set(u[8], u[9], u[10], u[11], u[12], u[13], u[14], u[15], u[16], u[17], u[18], u[19], 0, 0, 0, 1); }
+        out.push({
+          isMesh: true, name: b.name, parent: b, visible: true, scale: { x: 1, y: 1, z: 1 },
+          geometry: { boundingSphere: new Sphere(c, u[1]), boundingBox: new Box(c.clone().sub(h), c.clone().add(h)) },
+          get material() { return o.material; },
+          get matrixWorld() { return rel ? tmp.multiplyMatrices(b.matrixWorld, rel) : b.matrixWorld; },
+          traverse: function (f) { f(this); }
+        });
+      });
+    }
     /* the meshes of the scene, once: their bounding spheres are those three.js keeps for culling */
     function candidates() {
       if (cand) return cand;
       cand = [];
       (sc._model || sc).traverse(function (o) {
         if (!o.isMesh || o.isInstancedMesh || !o.geometry || !o.geometry.attributes || !o.geometry.attributes.position) return;
+        if (o.userData && o.userData.trk) { pieces(o, cand); return; }
         if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
         if (o.geometry.boundingSphere) cand.push(o);
       });
