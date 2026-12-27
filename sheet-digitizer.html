@@ -89,6 +89,20 @@
     .rights + .rights{margin-top:var(--sp-2)}
     /* a finger: 32 px of target at least, foot included */
     @media (pointer:coarse){:root{--ct:28px;--btn-sm-h:28px}}
+    /* film-css:start */
+    /* the film of the method: a window as wide as the one above, its stage 16 : 9 as the film. One finger up or down on
+       it scrolls the page, two zoom it; a tap plays or stops */
+    .film{margin-top:16px}
+    .film + .figs{margin-top:12px}
+    .film-v{display:block;width:100%;height:auto;aspect-ratio:16 / 9;object-fit:contain;background:var(--surface-0);outline:none;cursor:pointer;touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+    .win-stage:has(.film-v:focus-visible)::after{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
+    /* a finger: play and the cursor take 44 px, the drawing stays as it is */
+    @media (pointer:coarse){
+      .film .ct{--hit-y:calc((44px - var(--ct)) / 2);--hit-x:8px;--hit-cy:var(--hit-y);--hit-cx:8px}
+      .film .clip{gap:8px}
+      .film .clip-rail > .clip-range{height:44px}
+    }
+/* film-css:end */
   </style>
   <!-- preload:start (add_preload.py) -->
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*.html"},{"href_matches":"/"}]},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>
@@ -166,7 +180,29 @@
         </div>
       </div>
 
-      <section class="rp-sec" id="method" aria-labelledby="method-t"><h2 class="rp-lbl" id="method-t">Method</h2><div class="figs">
+      <section class="rp-sec" id="method" aria-labelledby="method-t"><h2 class="rp-lbl" id="method-t">Method</h2>
+<!-- film:start -->
+        <div class="win film" id="film">
+          <div class="win-bar"><div class="win-head"><p class="win-name" id="film-name">Animation</p></div></div>
+          <div class="win-tools">
+            <div class="ct-set ct-end clip">
+              <span class="clip-phase" aria-hidden="true"></span>
+              <button type="button" class="ct clip-play" aria-label="Play the animation" title="Play the animation"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.2v13.6L19 12z"/></svg></button>
+              <span class="clip-rail"><input type="range" class="clip-range" min="0" max="40" step="any" value="0" style="--p:0" aria-label="Position in the animation"></span>
+            </div>
+          </div>
+          <div class="win-stage stage">
+            <video class="film-v" width="1280" height="720" muted playsinline disablepictureinpicture disableremoteplayback preload="none" tabindex="0"
+              poster="/assets/tools/sheet-digitizer/method/film-poster.webp" aria-label="The method from the framed sheet to the redrawn one, a film of 40 seconds without sound">
+              <source src="/assets/tools/sheet-digitizer/method/film-960.mp4" type="video/mp4" media="(max-width: 600px)">
+              <source src="/assets/tools/sheet-digitizer/method/film.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="win-status"><p class="status-text">The method, filmed on the longitudinal section.</p></div>
+          <script type="application/json" class="clip-phases">[[0,"Sheet"],[2.6,"Capture"],[10.5,"Registration"],[13.9,"Alignment"],[16.6,"Merging"],[21.2,"Elements"],[35.5,"Drawing"]]</script>
+        </div>
+<!-- film:end -->
+<div class="figs">
         <figure class="fig fig-1" id="fig-1">
           <div class="fig-hd"><h3 class="fig-t">Registration</h3></div>
           <div class="fig-b"><svg class="fg" viewBox="0 0 480 240" width="480" height="240" role="img" aria-label="The framed sheet in perspective, with the 50 cameras placed in front of it"><image href="/assets/tools/sheet-digitizer/method/registration.webp" width="480" height="240"/></svg></div>
@@ -401,5 +437,110 @@
     });
   })();
 </script>
+<!-- film-js:start -->
+<script src="/assets/js/try-controls.js" defer></script>
+<script>
+  /* The film of the method, with the commands of a clip (the row .clip of the research pages; its icons and its cursor
+     are drawn by try-controls.js). The cursor is the time in seconds. */
+  (function () {
+    'use strict';
+    var win = document.getElementById('film');
+    if (!win) return;
+    var v = win.querySelector('.film-v'), play = win.querySelector('.clip-play'), range = win.querySelector('.clip-range');
+    var names = win.querySelector('.clip-phase'), phases = JSON.parse(win.querySelector('.clip-phases').textContent);
+    var DUR = +range.max, FRAME = 1 / 60;
+    var on = false, idle = true, t = 0, want = null, raf = 0, at = -2;
+    phases.forEach(function (row) { names.appendChild(document.createElement('span')).textContent = row[1]; });
+
+    function show() {
+      var i = -1, n;
+      range.value = String(t);
+      range.style.setProperty('--p', (t / DUR).toFixed(4));
+      if (range.__paint) range.__paint();
+      if (!idle && t < DUR - FRAME) { for (n = 0; n < phases.length; n++) { if (phases[n][0] <= t + 1e-6) i = n; } }
+      if (i === at) return;
+      at = i;
+      for (n = 0; n < names.children.length; n++) names.children[n].classList.toggle('is-on', n === i);
+      if (i < 0) range.removeAttribute('aria-valuetext');
+      else range.setAttribute('aria-valuetext', (i + 1) + ' of ' + phases.length + ', ' + phases[i][1]);
+    }
+    function label() {
+      var text = (on ? 'Pause' : 'Play') + ' the animation';
+      if (play.__ct) play.setAttribute('data-icon', on ? 'pause' : 'play');
+      play.setAttribute('aria-label', text);
+      play.title = text;
+    }
+    function tick() {
+      if (!on) return;
+      if (want === null && !v.seeking) { t = Math.min(DUR, v.currentTime); show(); }
+      raf = requestAnimationFrame(tick);
+    }
+    /* one seek at a time, always to the last place asked for: the picture never lags behind a queue */
+    function seek(to) {
+      t = Math.max(0, Math.min(DUR, to));
+      idle = false;
+      if (v.readyState < 1 || v.seeking) want = t;
+      else go(t);
+      fetchIt();
+      show();
+    }
+    /* nothing is downloaded with the page (preload="none"): the film comes when play or the cursor asks for it */
+    function fetchIt() { if (v.preload === 'none') { v.preload = 'auto'; if (v.readyState < 1 && !on) v.load(); } }
+    /* the middle of a frame, so that rounding never shows the one before; the end is the last frame */
+    function go(to) { want = null; v.currentTime = Math.min(Math.floor(to / FRAME + 1e-3) * FRAME + FRAME / 2, DUR - FRAME / 2); }
+    function pending() { if (want !== null) go(want); }
+    v.addEventListener('seeked', pending);
+    v.addEventListener('loadedmetadata', pending);
+
+    function stop() {
+      on = false;
+      cancelAnimationFrame(raf);
+      v.pause();
+      label();
+    }
+    function start() {
+      if (t >= DUR - FRAME) seek(0);
+      idle = false;
+      on = true;
+      label();
+      show();
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(tick);
+      var p = v.play();
+      if (p) p.catch(function () { if (on && v.paused) stop(); });
+    }
+    function toggle() { if (on) stop(); else start(); }
+    v.addEventListener('ended', function () { t = DUR; stop(); show(); });
+    /* stopped by the browser (another tab, a call) */
+    v.addEventListener('pause', function () { if (on && !v.ended) stop(); });
+
+    play.addEventListener('click', toggle);
+    v.addEventListener('click', toggle);
+    range.addEventListener('input', function () { if (on) stop(); seek(+range.value); });
+    win.addEventListener('keydown', function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      var k = e.key, d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[k], to = null;
+      if (k === ' ') {
+        if (e.target === play) return;      /* a button takes it by itself */
+        e.preventDefault();
+        if (!e.repeat) toggle();
+        return;
+      }
+      if (d) to = t + d;
+      else if (k === 'Home') to = 0;
+      else if (k === 'End') to = DUR;
+      else if (k === 'PageDown') { to = DUR; phases.slice().reverse().forEach(function (r) { if (r[0] > t + FRAME) to = r[0]; }); }
+      else if (k === 'PageUp') { to = 0; phases.forEach(function (r) { if (r[0] < t - FRAME) to = r[0]; }); }
+      else return;
+      e.preventDefault();
+      if (on) stop();
+      seek(to);
+    });
+    label();
+    show();
+    document.addEventListener('DOMContentLoaded', function () { label(); show(); });    /* the drawn icon and cursor are there */
+  })();
+</script>
+<!-- film-js:end -->
 </body>
 </html>
