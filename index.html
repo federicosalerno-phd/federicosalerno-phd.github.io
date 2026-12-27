@@ -211,7 +211,9 @@
    orientations, a light set for phones. A sheet is a row of them, one pitch: the short script beside the picture
    asks for the level row at once, and with that alone the head already follows; the others come in from the
    nearest, and until then the nearest row stands for them. One picture at a time, never two mixed, and no
-   delay: the head is where the pointer says in the same frame. It eases only when it takes over from the
+   delay: the head is where the pointer says in the same frame. Between two pictures the nearest one is drawn
+   with every point moved by the little that is missing to the very angle of the pointer, as measured between
+   the two (flow, on the graphics card): the head turns by hundredths of a degree and not by steps of two. It eases only when it takes over from the
    loop and when it goes back to the front, where the loop begins. A click is an expression, never the same
    twice in a row: the head comes to the front, plays the frames of a sheet of its own and follows again. */
 (() => {
@@ -222,14 +224,17 @@
   const PATH = [0.0,0.0,-0.1,-0.0,-0.1,-0.1,-0.0,-0.2,0.0,-0.4,0.2,-0.5,0.3,-0.7,0.6,-0.9,0.8,-1.2,1.2,-1.4,1.5,-1.6,1.9,-1.9,2.4,-2.1,2.9,-2.3,3.5,-2.5,4.1,-2.7,4.8,-2.8,5.5,-2.9,6.3,-3.0,7.2,-3.1,8.0,-3.1,9.0,-3.0,10.0,-2.9,11.1,-2.7,12.2,-2.5,13.3,-2.3,14.5,-2.0,15.7,-1.7,16.9,-1.4,18.1,-1.0,19.4,-0.7,20.6,-0.3,21.9,0.1,23.1,0.4,24.3,0.8,25.5,1.1,26.7,1.4,27.8,1.7,28.9,2.0,30.0,2.2,31.0,2.4,31.9,2.5,32.8,2.6,33.6,2.6,34.3,2.6,35.0,2.5,35.5,2.3,36.0,2.0,36.4,1.6,36.6,1.2,36.8,0.7,36.9,0.2,36.9,-0.4,36.7,-1.0,36.5,-1.6,36.2,-2.3,35.8,-2.9,35.3,-3.5,34.7,-4.1,34.0,-4.6,33.2,-5.1,32.3,-5.5,31.3,-5.8,30.2,-6.1,29.1,-6.2,27.8,-6.3,26.4,-6.2,25.0,-6.0,23.5,-5.6,21.8,-5.2,20.2,-4.6,18.4,-3.9,16.7,-3.1,14.9,-2.3,13.1,-1.5,11.3,-0.6,9.5,0.3,7.8,1.2,6.1,2.1,4.5,2.9,2.9,3.7,1.5,4.3,0.1,4.9,-1.1,5.4,-2.2,5.8,-3.2,6.0,-4.0,6.0,-4.6,5.9,-5.1,5.6,-5.5,5.1,-5.7,4.6,-5.8,3.9,-5.9,3.0,-5.9,2.0,-5.9,0.9,-5.8,-0.2,-5.8,-1.3,-5.7,-2.4,-5.7,-3.3,-5.8,-4.2,-5.9,-5.0,-6.2,-5.8,-6.5,-6.4,-7.0,-7.0,-7.6,-7.4,-8.4,-7.8,-9.3,-8.0,-10.3,-8.1,-11.5,-8.1,-12.7,-8.0,-14.0,-7.8,-15.4,-7.5,-16.8,-7.1,-18.2,-6.6,-19.7,-6.0,-21.2,-5.3,-22.7,-4.6,-24.2,-3.9,-25.6,-3.1,-27.0,-2.4,-28.4,-1.7,-29.7,-1.0,-30.9,-0.3,-32.1,0.4,-33.1,1.1,-34.0,1.7,-34.8,2.4,-35.5,3.0,-36.0,3.6,-36.4,4.1,-36.6,4.7,-36.7,5.1,-36.6,5.6,-36.4,6.0,-36.2,6.4,-35.7,6.7,-35.2,7.0,-34.6,7.3,-33.9,7.5,-33.1,7.7,-32.2,7.9,-31.2,8.0,-30.2,8.1,-29.1,8.2,-27.9,8.2,-26.6,8.2,-25.3,8.1,-24.0,8.0,-22.6,7.9,-21.2,7.7,-19.8,7.5,-18.3,7.2,-16.8,7.0,-15.3,6.7,-13.8,6.4,-12.4,6.0,-10.9,5.7,-9.5,5.3,-8.0,5.0,-6.7,4.6,-5.3,4.2,-4.0,3.8,-2.8,3.4,-1.6,2.9,-0.5,2.5,0.5,2.1,1.4,1.8,2.3,1.4,3.0,1.0,3.6,0.6,4.2,0.3,4.6,-0.0,5.0,-0.3,5.3,-0.6,5.5,-0.9,5.6,-1.1,5.6,-1.3,5.6,-1.5,5.6,-1.7,5.4,-1.8,5.3,-1.9,5.1,-2.0,4.9,-2.1,4.6,-2.1,4.3,-2.1,4.0,-2.0,3.7,-1.9,3.4,-1.8,3.0,-1.7,2.7,-1.5,2.4,-1.3,2.0,-1.1,1.7,-0.9,1.4,-0.8,1.1,-0.6,0.9,-0.4,0.6,-0.3,0.4,-0.2,0.2,-0.1,0.1,-0.0];      /* yaw and pitch of the loop, ten a second */
   const SPAN = 20;                                     /* degrees of tilt for the whole range */
   const FACES = DIR.replace('head', 'faces');           /* the expressions, a sheet each */
+  const FAST = 8;                                       /* degrees a frame at most: a pointer that jumps is seen to cross the angles between */
   const ctx = cv.getContext('2d'), files = [], sheets = [], btn = cv.closest('button');
   let G = null, YS, PS, NY, NP, KEEP = 0, J = 0, I = 0;            /* the map of the pictures; the one shown */
   let loaded = document.readyState === 'complete', seen = false, base = null, shut = null, asked = false, ready = false, filled = false;
   let live = false, home = false, raf = 0, at = 0, y = 0, p = 0, blink = 0, nap = 0, rest = 0, hush = 0;
+  let ys = 0, ps = 0, clock = 0;                          /* the pose on show, and when */
   let oy = 0, op = 0, t0 = 0, span = 0, wink = 0, side = 0, shown = '';      /* what is left of an ease; the wink and its eye */
   let lead = null, px = 0, py = 0, finger = false;       /* who leads: 'point' or 'tilt' */
   let last = null;                                       /* where the pointer was before the head could follow */
   const on = () => seen && !document.hidden && !still.matches;
+  const fade = (s, o) => { for (const c of [cv, glc]) if (c) { c.style.transitionDuration = s; c.style.opacity = o; } };
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), D = 180 / Math.PI;
   /* the picture nearest to x, from the one shown: it changes a little past the half way, or a still hand would flicker */
   const snap = (x, L, k) => {
@@ -282,7 +287,7 @@
     };
     await Promise.all([one(), one(), one()]);
     while (busy) await new Promise(f => setTimeout(f, 30));
-    performance.mark('face-all'); full(); cast();
+    performance.mark('face-all'); full(); cast(); idle(toCard);
   }
 
   /* over the poster, then over the loop, some pictures at one part in a hundred, which nobody sees: the first real
@@ -290,11 +295,11 @@
   function rehearse() {
     if (live || !on()) return;
     let n = 0;
-    cv.style.transitionDuration = '0s'; cv.style.opacity = .01;
+    fade('0s', .01);
     const f = () => {
       if (live) return;
       if (n++ < 24) { y = n - 12; p = 0; draw(performance.now()); return requestAnimationFrame(f); }
-      y = 0; cv.style.opacity = 0;
+      y = 0; fade('0s', 0);
     };
     f();
   }
@@ -314,12 +319,129 @@
     busy = true;
     for (;;) {
       held = I;
-      const lo = clamp(I - (KEEP >> 1), 0, NP - KEEP), k = [...Array(KEEP).keys()].map(n => n + lo).sort((a, b) => Math.abs(a - I) - Math.abs(b - I)).find(n => !sheets[n] && files[n]);
+      const lo = clamp(I - (KEEP >> 1), 0, NP - KEEP), k = [...Array(KEEP).keys()].map(n => n + lo).sort((a, b) => Math.abs(a - I) - Math.abs(b - I)).find(n => !sheets[n] && !tex[n] && files[n]);
       sheets.forEach((b, n) => { if (b && (n < lo || n >= lo + KEEP) && sheets.some((c, q) => c && q !== n && Math.abs(q - I) <= Math.abs(n - I))) { b.close(); sheets[n] = null; } });
       if (k === undefined) break;
       try { const b = await createImageBitmap(files[k]); await warm(b); sheets[k] = b; wake(); } catch (e) { files[k] = null; }
     }
     busy = false;
+  }
+
+  /* ---- between two pictures. For every two neighbours of the grid, how far each point of the head goes from one to
+     the other (FLOW: a few maps, and for every pair how much of each). The nearest picture is drawn with its points
+     moved by the share that is missing, forward from one side and back from the other, so the two agree where they
+     change over. Nothing moves outside the head. Drawn on a canvas of its own, over the one of the page, and only
+     one of the two is ever visible: without WebGL 2, or if the card lets go of it, the pictures alone, as before */
+  const tex = [];
+  let gl = null, glc = null, U = null, flow = null, lifting = false, falls = 0, card = false;
+  const top = g => { if (card === g) return; card = g; if (glc) glc.style.visibility = g ? 'visible' : 'hidden'; cv.style.visibility = g ? 'hidden' : 'visible'; };
+  const VERT = `#version 300 es
+in vec2 a; void main() { gl_Position = vec4(a, 0, 1); }`;
+  const FRAG = `#version 300 es
+precision highp float; precision highp sampler2D;
+uniform sampler2D base, sheet, lids, flow; uniform float size, cell, down; uniform vec2 go, bc; uniform vec4 box, lid; uniform vec2 at, lidAt; out vec4 o;
+/* sixteen points, on a wider net when the picture is made smaller; never past the edges of its own box. bc: which
+   cubic, the one nearest to what the browser itself draws, one for smaller and one for larger */
+vec4 k(float t, float w) { vec4 x = abs(vec4(t + 1., t, 1. - t, 2. - t)) / w, r = vec4(0); for (int i = 0; i < 4; i++) { float v = x[i]; r[i] = v < 1. ? ((12. - 9. * bc.x - 6. * bc.y) * v - 18. + 12. * bc.x + 6. * bc.y) * v * v + 6. - 2. * bc.x : v < 2. ? (((-bc.x - 6. * bc.y) * v + 6. * bc.x + 30. * bc.y) * v - 12. * bc.x - 48. * bc.y) * v + 8. * bc.x + 24. * bc.y : 0.; } return r / (r.x + r.y + r.z + r.w); }
+vec3 get(sampler2D s, vec2 p, vec2 lo, vec2 hi, float w) { p -= .5; vec2 f = floor(p), t = p - f; vec4 X = k(t.x, w), Y = k(t.y, w); vec3 c = vec3(0); ivec2 a = ivec2(lo), b = ivec2(hi) - 1, q = ivec2(f) - 1;
+  for (int j = 0; j < 4; j++) { vec3 r = vec3(0); for (int i = 0; i < 4; i++) r += X[i] * texelFetch(s, clamp(q + ivec2(i, j), a, b), 0).rgb; c += Y[j] * r; } return c; }
+bool in_(vec2 p, vec4 b) { return p.x >= b.x && p.y >= b.y && p.x < b.z && p.y < b.w; }
+void main() {
+  vec2 c = vec2(gl_FragCoord.x, size - gl_FragCoord.y) / size; vec4 f = texture(flow, c); vec2 p = (c - f.xy * go.x - f.zw * go.y) * cell; vec3 v;
+  if (in_(p, lid)) v = get(lids, p + lidAt, lid.xy + lidAt - 1., lid.zw + lidAt + 1., down);
+  else if (in_(p, box)) v = get(sheet, p + at, box.xy + at - 1., box.zw + at + 1., down);
+  else { vec2 n = vec2(textureSize(base, 0)); v = get(base, p / cell * n, vec2(0), n, max(1., size > cell ? n.x / cell * 1.5 : n.x / size * .95)); }
+  o = vec4(v, 1);
+}`;
+  /* the field of a pair on either axis: the maps, each by its amount, summed on the card */
+  const SUM = (KY, K) => `#version 300 es
+precision highp float; precision highp int; precision highp isampler2DArray;
+uniform isampler2DArray maps; uniform vec4 much[${Math.ceil(K / 4)}]; out vec4 o;
+void main() { vec4 s = vec4(0); for (int k = 0; k < ${K}; k++) { vec2 m = vec2(texelFetch(maps, ivec3(gl_FragCoord.xy, k), 0).rg) * much[k / 4][k % 4]; if (k < ${KY}) s.xy += m; else s.zw += m; } o = s; }`;
+  function start() {
+    if (glc) glc.remove();
+    glc = cv.cloneNode(); glc.className = 'face-gl'; glc.style.visibility = 'hidden'; const g = glc.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: true });
+    if (!g || g.getParameter(g.MAX_TEXTURE_SIZE) < 4096) return null;
+    glc.addEventListener('webglcontextlost', () => { if (gl !== g) return; gl = null; top(false); tex.length = 0; tex.shut = null; held = -1; shown = ''; falls++; hold(); lidsBack(); wake(); if (falls < 3) setTimeout(() => idle(toCard), 5000); }, { once: true });
+    if (!g.getExtension('EXT_color_buffer_float') && !g.getExtension('EXT_color_buffer_half_float')) return null;
+    const sh = (t, s) => { const q = g.createShader(t); g.shaderSource(q, s); g.compileShader(q); return q; };
+    return [g, ...[FRAG, SUM(flow.KY, flow.KY + flow.KP)].map(f => { const q = g.createProgram(); g.attachShader(q, sh(g.VERTEX_SHADER, VERT)); g.attachShader(q, sh(g.FRAGMENT_SHADER, f)); g.bindAttribLocation(q, 0, 'a'); g.linkProgram(q); return q; })];
+  }
+  const lidsBack = async () => { try { if (!shut) shut = await createImageBitmap(await (await fetch(DIR + 'shut.avif')).blob()); } catch (e) { /* no blink */ } };
+  const frame = () => new Promise(f => requestAnimationFrame(f)), texture = (g, u) => { const t = g.createTexture(); g.activeTexture(g.TEXTURE0 + u); g.bindTexture(g.TEXTURE_2D, t); for (const [a, b] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, u === 3 ? g.LINEAR : g.NEAREST], [g.TEXTURE_MAG_FILTER, u === 3 ? g.LINEAR : g.NEAREST]]) g.texParameteri(g.TEXTURE_2D, a, b); return t; };
+  /* a picture goes to the card in strips, a few milliseconds of every frame. Unit 4: none of those that draw */
+  async function up(g, b) {
+    const t = texture(g, 4), W = b.width, H = b.height, S = 128; g.texStorage2D(g.TEXTURE_2D, 1, g.RGBA8, W, H);
+    for (let r = 0; r < H;) {
+      const s = await createImageBitmap(b, 0, r, W, Math.min(S, H - r)); await frame(); if (g.isContextLost()) throw 0;
+      g.activeTexture(g.TEXTURE4); g.bindTexture(g.TEXTURE_2D, t); g.texSubImage2D(g.TEXTURE_2D, 0, 0, r, g.RGBA, g.UNSIGNED_BYTE, s); s.close(); r += S;
+    }
+    return t;
+  }
+  async function toCard() {
+    if (gl || lifting || !G || !fine) return; lifting = true;                 /* the phone not yet: its sheets are too small */
+    try {
+      flow = flow || await readFlow();
+      const s = start(); if (!s) throw 0; const [g, q, q2] = s, par = g.getExtension('KHR_parallel_shader_compile');
+      while (par && !g.isContextLost() && ![q, q2].every(n => g.getProgramParameter(n, par.COMPLETION_STATUS_KHR))) await frame();
+      if (![q, q2].every(n => g.getProgramParameter(n, g.LINK_STATUS))) throw 0;
+      g.useProgram(q); U = { q, q2, much: g.getUniformLocation(q2, 'much') }; for (const n of ['base', 'sheet', 'lids', 'flow', 'size', 'cell', 'down', 'go', 'bc', 'box', 'at', 'lid', 'lidAt']) U[n] = g.getUniformLocation(q, n);
+      g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
+      g.uniform1i(U.base, 0); g.uniform1i(U.sheet, 1); g.uniform1i(U.lids, 2); g.uniform1i(U.flow, 3); g.uniform1f(U.cell, G.cell);
+      const b = await up(g, base); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, b);
+      const { n, K, z } = flow, t = texture(g, 3); g.texStorage2D(g.TEXTURE_2D, 1, g.RGBA16F, n, n); flow.key = '';
+      U.f = t; U.to = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, U.to); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, t, 0); if (g.checkFramebufferStatus(g.FRAMEBUFFER) !== g.FRAMEBUFFER_COMPLETE) throw 0; g.bindFramebuffer(g.FRAMEBUFFER, null);
+      g.activeTexture(g.TEXTURE5); g.bindTexture(g.TEXTURE_2D_ARRAY, g.createTexture()); g.texStorage3D(g.TEXTURE_2D_ARRAY, 1, g.RG8I, n, n, K); g.texParameteri(g.TEXTURE_2D_ARRAY, g.TEXTURE_MIN_FILTER, g.NEAREST); g.texParameteri(g.TEXTURE_2D_ARRAY, g.TEXTURE_MAG_FILTER, g.NEAREST);
+      g.pixelStorei(g.UNPACK_ALIGNMENT, 1); g.texSubImage3D(g.TEXTURE_2D_ARRAY, 0, 0, 0, 0, n, n, K, g.RG_INTEGER, g.BYTE, z); g.pixelStorei(g.UNPACK_ALIGNMENT, 4);
+      g.useProgram(q2); g.uniform1i(g.getUniformLocation(q2, 'maps'), 5); g.useProgram(q);
+      if (!shut) await lidsBack(); if (shut) { const l = await up(g, shut); g.activeTexture(g.TEXTURE2); g.bindTexture(g.TEXTURE_2D, l); tex.shut = l; }
+      gl = g; glc.style.cssText = cv.style.cssText + ';visibility:hidden'; cv.after(glc);
+      /* from the row on show outwards; each closes the one it stands for */
+      for (;;) {
+        const k = PS.map((_, n) => n).filter(n => !tex[n] && files[n]).sort((a, c) => Math.abs(a - I) - Math.abs(c - I))[0]; if (k === undefined || gl !== g) break;
+        while (busy) await frame();
+        busy = true;                                       /* nothing else opens or closes a sheet meanwhile */
+        try {
+          const o = sheets[k] || await createImageBitmap(files[k]), t = await up(g, o); o.close(); sheets[k] = null;
+          if (gl === g) { tex[k] = t; if (live && !act) shown = ''; }
+        } catch (e) { if (gl === g) files[k] = null; } finally { busy = false; }
+        wake();
+      }
+      rehearse();
+      if (gl === g && shut) { shut.close(); shut = null; }
+      performance.mark('face-flow');
+    } catch (e) { if (!gl) { tex.length = 0; tex.shut = null; } /* as before */ }
+    lifting = false;
+  }
+  /* flow.bin: see flow_pack.py */
+  async function readFlow() {
+    const r = await fetch(DIR + 'flow.bin', { priority: 'low' }); if (!r.ok || !window.DecompressionStream) throw 0;
+    const b = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), [n, KY, KP, y, p] = new Int32Array(b, 0, 6), K = KY + KP, N = n * n;
+    if (y !== NY || p !== NP) throw 0;
+    const size = new Float32Array(b, 24, K), few = new Int16Array(b, 24 + 4 * K, NP * (NY - 1) * KY + (NP - 1) * NY * KP), d = new Int8Array(b, 24 + 4 * K + few.byteLength), z = new Int8Array(2 * N * K);
+    /* every value is written as the step from the one on its left */
+    for (let k = 0; k < K; k++) { for (let c = 0; c < 2; c++) for (let i = 0, q = (k * 2 + c) * N, t = k * 2 * N + c; i < N; q++, i++, t += 2) z[t] = i % n ? z[t - 2] + d[q] : d[q]; if (k % 16 === 15) await frame(); }
+    return { n, KY, KP, K, size, few, z, much: new Float32Array(4 * Math.ceil(K / 4)), key: '' };
+  }
+  /* the pair the pose lies in, on either axis: its field is made again only when the pair changes */
+  function field(i, mp, j, my) {
+    const g = gl, { n, KY, KP, few, size, much } = flow, Y = (i * (NY - 1) + my) * KY, P = NP * (NY - 1) * KY + (mp * NY + j) * KP, key = Y + ' ' + P; if (flow.key === key) return;
+    for (let k = 0; k < KY; k++) much[k] = few[Y + k] * size[k];
+    for (let k = 0; k < KP; k++) much[KY + k] = few[P + k] * size[KY + k];
+    flow.key = key; g.useProgram(U.q2); g.uniform4fv(U.much, much); g.bindFramebuffer(g.FRAMEBUFFER, U.to); g.viewport(0, 0, n, n); g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D, null); g.drawArrays(g.TRIANGLES, 0, 3);
+    g.bindTexture(g.TEXTURE_2D, U.f); g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, cv.width, cv.width); g.useProgram(U.q);
+  }
+  /* picture key of row i, lids down by c (one of them only for a wink), at the pose y, p */
+  function paint(i, key, c, one) {
+    const g = gl, s = cv.width; if (!g || g.isContextLost()) return false;
+    if (glc.width !== s) { glc.width = glc.height = s; g.viewport(0, 0, s, s); }
+    const j = key - i * NY, side1 = (x, L, k) => { const m = clamp(x < L[k] ? k - 1 : k, 0, L.length - 2); return [m, clamp((x - L[k]) / (L[m + 1] - L[m]), -1, 1)]; }, [my, dy] = side1(y, YS, j), [mp, dp] = side1(p, PS, i);
+    field(i, mp, j, my);
+    g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, tex[i]);
+    const [x, yy, W, H, sx, sy] = G.box.slice(key * 6, key * 6 + 6); g.uniform4f(U.box, x + 1, yy + 1, x + W - 1, yy + H - 1); g.uniform2f(U.at, sx - x, sy - yy);
+    if (c > 0) { const [x, yy, W, H, sx, sy, cut] = G.lid.slice(key * 7, key * 7 + 7), h = Math.max(3, H * (.15 + .85 * c)); g.uniform4f(U.lid, (one && side > 0 ? x + cut : x) + 1, yy + 1, (one && side <= 0 ? x + cut : x + W) - 1, yy + h - 1); g.uniform2f(U.lidAt, sx - x, sy - yy); } else g.uniform4f(U.lid, 0, 0, 0, 0);
+    g.uniform1f(U.size, s); g.uniform1f(U.down, Math.max(1, G.cell / s)); g.uniform2f(U.go, dy, dp); if (s < G.cell) g.uniform2f(U.bc, 0, .5); else g.uniform2f(U.bc, 1 / 3, 1 / 3); g.drawArrays(g.TRIANGLES, 0, 3);
+    top(true); return true;
   }
 
   /* ---- drawing */
@@ -337,14 +459,18 @@
   function draw(now) {
     J = snap(y, YS, J); I = snap(p, PS, I); hold();
     /* a sheet that is not open yet: the nearest one that is */
-    let i = I; for (let d = 1; !sheets[i] && d < NP; d++) i = sheets[I - d] ? I - d : sheets[I + d] ? I + d : I;
-    const w = wink ? lid(now - wink, 60, 200, 110) : 0, b = wink || !shut ? 0 : lid(now - blink, 70, 40, 120), c = Math.max(w, b), key = i * NY + J, what = key + ' ' + c;
-    if (what !== shown && sheets[i]) {
+    const has = n => sheets[n] || tex[n];
+    let i = I; for (let d = 1; !has(i) && d < NP; d++) i = has(I - d) ? I - d : has(I + d) ? I + d : I;
+    const w = wink ? lid(now - wink, 60, 200, 110) : 0, b = wink || !(shut || tex.shut) ? 0 : lid(now - blink, 70, 40, 120), c = Math.max(w, b), key = i * NY + J;
+    /* the front as it is: the picture of the page, which the expressions start from */
+    const plain = !y && !p && !c && !G.box.slice(key * 6 + 2, key * 6 + 4).some(n => n > 4), what = key + ' ' + c + (tex[i] ? ' ' + y.toFixed(3) + ' ' + p.toFixed(3) : '');
+    if (what !== shown && tex[i] && !plain) { if (paint(i, key, c, w > 0)) shown = what; }
+    else if (what !== shown && (sheets[i] || plain)) {
       shown = what;
-      const s = cv.width;
+      const s = cv.width; top(false);
       ctx.drawImage(base, 0, 0, s, s);
-      const [x, yy, W, H, sx, sy] = G.box.slice(key * 6, key * 6 + 6); put(sheets[i], x, yy, sx, sy, W, H);
-      if (c > 0) {
+      const [x, yy, W, H, sx, sy] = G.box.slice(key * 6, key * 6 + 6); if (!plain) put(sheets[i], x, yy, sx, sy, W, H);
+      if (c > 0 && shut) {
         /* the closed lids come down from above: their upper part first. For the wink the half of one eye */
         const [x, yy, W, H, sx, sy, cut] = G.lid.slice(key * 7, key * 7 + 7), h = Math.max(3, H * (.15 + .85 * c));
         if (!w) put(shut, x, yy, sx, sy, W, h); else if (side > 0) put(shut, x + cut, yy, sx + cut, sy, W - cut, h); else put(shut, x, yy, sx, sy, cut, h);
@@ -363,10 +489,12 @@
       ty = 38 * u(lean[0] - zero[0]); tp = u(lean[1] - zero[1]); tp *= tp > 0 ? 15 : 8;
     } else {
       /* the pointer as a point on a plane in front of the face: the nose then points along the line from
-         the face to the pointer. Wider below, where the page is */
+         the face to the pointer. Wider below, where the page is. A part of the turn goes with the distance itself,
+         up to the edge of the window: with the angle alone the last 300 px moved the head by one degree */
       const r = cv.getBoundingClientRect(), z = Math.max(fine ? 300 : 200, innerWidth * .32), dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height * .42);
-      const soft = (a, m) => m * Math.tanh(a * D / m);
-      ty = soft(Math.atan2(dx, z), 41); tp = soft(Math.atan2(dy, Math.hypot(dx, z)), dy > 0 ? 17 : 9);
+      const cx = px - dx, cy = py - dy, X = Math.max(cx, innerWidth - cx, 1), Y = Math.max(dy > 0 ? innerHeight - cy : cy, 120);
+      const soft = (a, m, u) => m * (.63 * Math.tanh(a * D / (.7 * m)) + .37 * clamp(u, -1, 1)), most = (e, m, k) => Math.min(m, k * Math.tanh(Math.atan2(e, z) * D / k));
+      ty = soft(Math.atan2(dx, z), most(X, YS[NY - 1], 41), dx / X); tp = soft(Math.atan2(dy, Math.hypot(dx, z)), dy > 0 ? most(Y, PS[NP - 1], 17) : most(Y, -PS[0], 9), dy / Y);
     }
     return [clamp(ty, YS[0], YS[NY - 1]), clamp(tp, PS[0], PS[NP - 1])];
   }
@@ -387,22 +515,26 @@
   }
 
   /* The tilt, from the direction of gravity on the screen: right side down, and foot down, in degrees. It is
-     read against how the phone is held, a zero that drifts after it in some seconds. A step under .35 degrees
-     is the tremble of the hand */
-  let lean = null, zero = null, mark = null, slow = null, when = 0;
+     read against how the phone is held, a zero that comes after it in some seconds while the loop plays or the hand
+     moves, never while the hand is still. The filter is a One Euro: slow with a hand at rest, a few hundredths of a
+     second behind one that moves; and what is left of the tremble is taken off the way, so there is never a step */
+  let lean = null, zero = null, mark = null, slow = null, when = 0, was2 = null, rate = [0, 0];
+  const keep = (hz, dt) => 1 - Math.exp(-2 * Math.PI * hz * dt), PLAY = .12;      /* degrees of the phone */
   function tilt(e) {
     if (e.beta === null || e.gamma === null || !on()) return;
     const b = e.beta / D, g = e.gamma / D, o = ((screen.orientation && screen.orientation.angle) || 0) / D;
     const gx = Math.cos(b) * Math.sin(g), gy = -Math.sin(b), gz = -Math.cos(b) * Math.cos(g), sx = gx * Math.cos(o) - gy * Math.sin(o), sy = gx * Math.sin(o) + gy * Math.cos(o);
     const now = performance.now(), dt = Math.min(.25, (now - when) / 1000), raw = [Math.asin(clamp(sx, -1, 1)) * D, Math.atan2(-sy, -gz) * D]; when = now;
-    if (!slow || Math.abs(raw[1] - slow[1]) > 120) { slow = raw; lean = raw; zero = raw; mark = raw; return; }
-    const f = 1 - Math.exp(-dt / .04), h = 1 - Math.exp(-dt / 6);
-    slow = slow.map((x, i) => x + (raw[i] - x) * f);
+    if (!slow || Math.abs(raw[1] - slow[1]) > 120) { slow = raw; lean = raw; zero = raw; mark = raw; was2 = raw; rate = [0, 0]; return; }
+    if (dt < .001) return;
+    rate = rate.map((x, i) => x + ((raw[i] - was2[i]) / dt - x) * keep(2, dt)); was2 = raw;
+    slow = slow.map((x, i) => x + (raw[i] - x) * keep(1 + .9 * Math.max(0, Math.abs(rate[i]) - 1), dt));
+    const free = !live || home, h = free || Math.hypot(...rate) > 3 ? 1 - Math.exp(-dt / (free ? 2 : 6)) : 0;
     zero = zero.map((x, i) => x + (slow[i] - x) * h);
     const far = (a, c) => Math.hypot(a[0] - c[0], a[1] - c[1]);
     if (finger) { mark = slow; return; }
     /* it takes the lead with a clear move, 2.5 degrees; then every step counts */
-    if (lead === 'tilt' && live && !home) { if (far(slow, lean) > .35) { lean = slow; if (far(slow, mark) > 1.2) { mark = slow; led(4000); } else { at = now; wake(); } } }
+    if (lead === 'tilt' && live && !home) { lean = lean.map((x, i) => { const d = slow[i] - x; return Math.abs(d) > PLAY ? x + d - Math.sign(d) * PLAY : x; }); if (far(slow, mark) > 1.2) { mark = slow; led(4000); } else wake(); }
     else if (far(slow, mark) > 2.5) { mark = slow; lean = slow; lead = 'tilt'; led(4000, true); }
     else if (!live) mark = mark.map((x, i) => x + (slow[i] - x) * h);
   }
@@ -410,11 +542,14 @@
   /* ---- the pose */
   function step(now) {
     raf = 0;
-    if (now < hush) { follow(); draw(now); ease(span); return wake(); }     /* while it fades in, the canvas moves as the loop under it */
+    if (now < hush) { follow(); ys = y; ps = p; clock = now; draw(now); ease(span); return wake(); }     /* while it fades in, the canvas moves as the loop under it */
     if (act && act.t) { if (perform(now)) over(); return wake(); }
     const [ty, tp] = aim(), u = clamp((now - t0) / span, 0, 1), r = home || act ? 1 - u * u * (3 - 2 * u) : (1 - u) ** 3;
     y = ty + oy * r; p = tp + op * r;
-    const busy = draw(now);
+    const far = Math.hypot(y - ys, p - ps), most = FAST * (now - clock < 40 ? clamp((now - clock) * .06, 1, 2) : 1), late = far > most;
+    if (late) { y = ys + (y - ys) * most / far; p = ps + (p - ps) * most / far; }
+    ys = y; ps = p; clock = now;
+    const busy = draw(now) || late;
     if (u === 1 && act && !busy) { act.t = now; return wake(); }
     if (u === 1 && home && !busy && !again) return leave();
     if (u < 1 || busy) wake();
@@ -429,21 +564,21 @@
   function enter() {
     /* before the loop has begun the poster is this same picture: nothing to fade, the head turns at once */
     const cut = v.currentTime === 0 && v.paused;
-    follow(); hush = cut ? 0 : performance.now() + 100;
+    follow(); ys = y; ps = p; clock = performance.now(); hush = cut ? 0 : performance.now() + 100;
     live = true; blink = 0; shown = ''; ease(260); if (cut) t0 -= 17;
-    fit(); draw(performance.now()); cv.style.transitionDuration = cut ? '0s' : '.09s'; cv.style.opacity = 1;
+    fit(); draw(performance.now()); fade(cut ? '0s' : '.09s', 1);
     setTimeout(() => { if (live) v.pause(); }, 200);
     nod(); wake();
   }
   function leave() {
     /* the front: frame 0 of the loop is this same picture */
     clearTimeout(nap);
-    const go = () => { if (!live || !home) return; live = false; lead = null; cv.style.transitionDuration = '.18s'; cv.style.opacity = 0; loop(); };
+    const go = () => { if (!live || !home) return; live = false; lead = null; fade('.18s', 0); loop(); };
     if (v.currentTime === 0) return go();
     v.addEventListener('seeked', go, { once: true });
     v.pause(); v.currentTime = 0;
   }
-  function off() { if (act) { act.img.close(); act = null; again = false; delete cv.dataset.face; cast(); } live = false; lead = null; cancelAnimationFrame(raf); raf = 0; clearTimeout(nap); clearTimeout(rest); cv.style.transitionDuration = '.18s'; cv.style.opacity = 0; }
+  function off() { if (act) { act.img.close(); act = null; again = false; delete cv.dataset.face; cast(); } live = false; lead = null; cancelAnimationFrame(raf); raf = 0; clearTimeout(nap); clearTimeout(rest); fade('.18s', 0); }
   function nod() { clearTimeout(nap); nap = setTimeout(() => { if (!live) return; if (!wink && !act) blink = performance.now(); wake(); nod(); }, 1800 + Math.random() * 2600); }
   function back() { clearTimeout(rest); if (act) { at = -1e4; return; } if (live && !home) { home = true; ease(320 + 9 * Math.hypot(y, p)); wake(); } }
   /* ---- the expressions. The first three clicks are always these; then a shuffled bag, the others and after them all:
@@ -508,13 +643,13 @@
     }
     const what = act.n + k;
     if (what !== shown) {
-      shown = what; ctx.drawImage(base, 0, 0, cv.width, cv.width);
+      shown = what; top(false); ctx.drawImage(base, 0, 0, cv.width, cv.width);
       if (k) { const [x, yy, W, H, sx, sy] = act.box.slice(k * 6 - 6, k * 6); put(act.img, x, yy, sx, sy, W, H); }
     }
     return false;
   }
   function over() {
-    act.img.close(); act = null; delete cv.dataset.face; y = p = 0; shown = '';
+    act.img.close(); act = null; delete cv.dataset.face; y = p = ys = ps = 0; clock = performance.now(); shown = '';
     if (lead && !again && (finger || performance.now() - at < 4000)) { home = false; ease(260); } else home = true;
     if (home) ease(1);
     if (again && ahead) express(); else cast();
@@ -522,7 +657,7 @@
   /* the pictures of the page are enough for this one: the eye on the near side closes for a quarter of a second, the
      other one if it has just winked. From the loop the head first comes to the front */
   function winks() {
-    if (!ready || !shut || !on() || wink) return;
+    if (!ready || !(shut || tex.shut) || !on() || wink) return;
     const now = performance.now();
     if (!live) { home = true; enter(); }
     wink = Math.max(now, hush ? hush + 160 : 0); side = was === 'wink_left' ? -1 : was === 'wink_right' || aim()[0] <= 6 ? 1 : -1; was = side > 0 ? 'wink_left' : 'wink_right'; blink = 0; wake();
