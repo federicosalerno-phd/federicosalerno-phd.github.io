@@ -138,7 +138,7 @@
 
       /* this page: the band drawn at its size, its dimension lines, the strips of the roles */
       --k:1;
-      --gut:44px;
+      --gut:calc(44 * var(--v));
       --tick:7px;
       --dims-h:24px;
       --role-h:28px;
@@ -1006,7 +1006,7 @@
       .ui-tools{flex-wrap:wrap;height:auto}
       .ui-tools > .ct{margin-block:calc((var(--toolbar) - var(--ct)) / 2)}
       .ui-zoom{margin-left:auto}
-      .ui-hint{order:1;flex:1 0 100%;padding-bottom:var(--sp-1)}
+      .ui-hint{order:1;flex:1 0 calc(100% - var(--sp-2));padding-bottom:var(--sp-1)}
     }
     /* a finger: 32 px of target at least, foot included */
     @media (pointer:coarse){

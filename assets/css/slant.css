@@ -1136,7 +1136,7 @@ model-viewer.pins{--min-hotspot-opacity:0.2}
 .try > .try-stick{--ink-t:.5px;--ink-b:1px}
 .try[hidden]{display:none}
 .try-hint{font-size:var(--fs-xs);line-height:var(--lh-s);color:var(--text-4);margin-bottom:2px}
-.try-n{font-size:var(--fs-xs);line-height:var(--try-lh,1.3);color:var(--text-3)}
+.try-n{font-size:var(--fs-xs);line-height:var(--try-lh,1.3);letter-spacing:-.012em;color:var(--text-3)}   /* a hair closer: «Second joint» and «-90.0°» share 112 px */
 .try-row{display:grid;grid-template-columns:var(--chip-h) minmax(0,1fr) var(--chip-h);gap:var(--sp-1);align-items:center;width:var(--chip-w);max-width:100%}
 .try-step{
   display:block;
@@ -2754,6 +2754,9 @@ h1{font:var(--f-title);color:var(--text-1);text-wrap:balance}
 /* one line each. A name wider than its tile goes over it by the same amount on both sides */
 .card .card-name,.card .card-kind,.card .card-cap{margin-inline:calc(-8 * var(--u));white-space:nowrap}
 .card .card-name{margin-top:var(--s2);font:var(--f-label);color:var(--text-2);transition:color var(--t)}
+/* the longest name, «Benchmarking platform», is 10.6 times its size: on a narrow tile every name of the grid or of the strip comes down with it, so none passes its picture */
+.grid > li,.strip > li{container-type:inline-size}
+.card .card-name{font-size:min(calc(16 * var(--u)),9.25cqi)}
 .card .card-kind{margin-top:var(--s1);font:var(--f-small);color:var(--text-3)}
 .card .card-cap{margin-top:var(--s2);font:var(--f-small);color:var(--text-2);transition:color var(--t)}
 .assets .card .card-name{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
