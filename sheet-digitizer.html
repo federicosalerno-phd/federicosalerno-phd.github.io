@@ -75,6 +75,11 @@
     .sd{position:relative;flex:1 1 auto;min-width:0;height:var(--stage-h);overflow:hidden;outline:none;cursor:ew-resize;touch-action:pan-y;-webkit-user-select:none;user-select:none}
     .sd.is-near{cursor:grab}
     .sd.is-near:active{cursor:grabbing}
+    /* the edge follows the pointer until it is locked: a click on the sheet, or the chip. A finger moves it only by dragging,
+       so there the lock is not shown */
+    .sd.is-locked:not(.is-near){cursor:default}
+    .sd.is-locked .sd-grip{opacity:.5}
+    @media (hover:none){.sd-lock-t,.sd-lock{display:none}}
     .sd-sheet,.sd-layer{position:absolute;inset:0;overflow:hidden}
     .sd-sheet[hidden]{display:none}
     .sd-org{clip-path:inset(0 calc(100% - var(--e,50%)) 0 0)}
@@ -199,6 +204,8 @@
           <span class="parts-t">Sheet</span>
           <button type="button" class="mv-part" data-pick="section" aria-pressed="true">Section</button>
           <button type="button" class="mv-part" data-pick="elevation" aria-pressed="false">Elevation</button>
+          <span class="parts-t sd-lock-t">Edge</span>
+          <button type="button" class="mv-part sd-lock" id="sd-lock" aria-pressed="false">Lock</button>
           <div class="try sd-colour"><span class="try-n">Colour</span><div class="try-row" data-control="tape"><input class="try-v" id="sd-colour" type="number" min="0" max="100" step="5" value="0" autocomplete="off"
             data-fine="1" data-digits="0" data-unit="%" data-home="0" data-pxu="2" data-ticks="5,10,20,20" aria-label="Colour of the redrawn sheet, liveliness"></div></div>
         </div>
@@ -286,7 +293,22 @@
       elevation: ['Elevation on Corso Garibaldi', 'Left of the edge, the original merged from 66 photographs. Right of it, the same sheet as vectors.']
     };
     var name = document.getElementById('sd-name'), status = document.getElementById('sd-status');
-    var W = 0, H = 0, edge = 0.5;     /* the stage, and the edge as a share of its width */
+    var W = 0, H = 0, edge = 0.5, locked = false, press = null, lockB = document.getElementById('sd-lock');
+    function setLock(v) {
+      locked = !!v;
+      sd.classList.toggle('is-locked', locked);
+      if (lockB) lockB.setAttribute('aria-pressed', String(locked));
+    }
+    if (lockB) lockB.addEventListener('click', function () {
+      var lo, hi, px;
+      setLock(!locked);
+      /* reached with the mouse, the chip finds the edge pulled to one side: it goes back to the middle of the drawing */
+      if (locked && on && on.fw) {
+        lo = Math.max(0, on.x); hi = Math.min(W, on.x + on.fw * on.z); px = edge * W;
+        if (px - lo < 8 || hi - px < 8) setEdge((lo + hi) / 2);
+      }
+    });
+    var HINT = window.matchMedia && window.matchMedia('(hover:hover)').matches ? ' A click on the sheet locks the edge.' : '';     /* the stage, and the edge as a share of its width */
     var on = null, sheets = {};
     Array.prototype.forEach.call(sd.querySelectorAll('.sd-sheet'), function (el) {
       sheets[el.getAttribute('data-sheet')] = {
@@ -367,7 +389,7 @@
       Object.keys(sheets).forEach(function (m) { sheets[m].el.hidden = m !== n; });
       Array.prototype.forEach.call(document.querySelectorAll('[data-pick]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-pick') === n)); });
       name.textContent = TEXT[n][0];
-      status.textContent = TEXT[n][1];
+      status.textContent = TEXT[n][1] + HINT;
       if (W) place();
     }
     Array.prototype.forEach.call(document.querySelectorAll('[data-pick]'), function (b) {
@@ -391,6 +413,7 @@
       if (e.pointerType === 'mouse' && e.button > 1) return;
       if (e.button === 1) e.preventDefault();
       hands[e.pointerId] = at(e);
+      press = e.pointerType === 'mouse' && e.button === 0 ? hands[e.pointerId] : null;
       sd.setPointerCapture(e.pointerId);
       var n = Object.keys(hands).length;
       tap = n === 1 && e.pointerType !== 'mouse' ? { x: hands[e.pointerId].x, moved: false } : null;
@@ -401,7 +424,8 @@
       if (e.pointerType === 'mouse') {
         if (h && on.z > 1) { on.x += p.x - h.x; on.y += p.y - h.y; place(); }
         if (h) hands[e.pointerId] = p;
-        setEdge(p.x);
+        if (press && Math.hypot(p.x - press.x, p.y - press.y) > 4) press = null;
+        if (!locked) setEdge(p.x);
         return;
       }
       if (!h) return;
@@ -418,6 +442,9 @@
     });
     function drop(e) {
       if (e.type === 'pointerup' && tap && !tap.moved && hands[e.pointerId]) setEdge(at(e).x);
+      /* a click of the mouse that did not drag: the edge stays where the click was, or follows again */
+      if (e.type === 'pointerup' && e.pointerType === 'mouse' && press) { setLock(!locked); setEdge(at(e).x); }
+      press = null;
       delete hands[e.pointerId];
       pinch = null;
       if (!Object.keys(hands).length) tap = null;
