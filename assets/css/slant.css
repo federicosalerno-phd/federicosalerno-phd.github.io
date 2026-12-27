@@ -2686,6 +2686,13 @@ h1,.g-head h2,.sec,.id p,.lede,.where,.copy,.rights,.brand span,.nav span,.act s
 .bar-in,.foot-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3) var(--s4)}
 .brand{display:flex;align-items:center;gap:var(--s2);font:var(--f-label);color:var(--text-1);white-space:nowrap;border-radius:var(--s1)}
 .brand img{flex:none;width:calc(32 * var(--u));height:calc(32 * var(--u))}
+/* the mark is the raised disc of SlantUI (SPEC 4.4): control-hover and the one shadow at rest, accent-surface-hover under the
+   pointer, accent-surface and no shadow while it is pressed. The disc lies under the picture, which keeps what is lighter than it */
+.brand{position:relative;isolation:isolate}
+.brand::before{content:"";position:absolute;z-index:-1;left:0;top:50%;width:calc(32 * var(--u));height:calc(32 * var(--u));margin-top:calc(-16 * var(--u));border-radius:50%;background-color:var(--control-hover);box-shadow:0 1px 3px var(--shadow);transition:background-color var(--t),box-shadow var(--t)}
+.brand img{border-radius:50%;mix-blend-mode:lighten}
+@media (hover:hover){.brand:hover::before{background-color:var(--accent-surface-hover)}}
+.brand:active::before{background-color:var(--accent-surface);box-shadow:none}
 .nav ul,.contacts{display:flex;gap:var(--s4)}
 .contacts{flex-wrap:wrap}
 .nav a,.contacts a,.act{position:relative;border-radius:2px;white-space:nowrap;transition:color var(--t),transform var(--t-grow) var(--ease-grow)}
