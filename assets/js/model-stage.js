@@ -53,7 +53,7 @@ function chipName(c) {
    the page for a third of a second. The brackets around each function are for the browser: it compiles it at once,
    as it did when it was called on the spot, and does not read it twice */
 var part = (function () {
-  var left = [], PART = 40;
+  var left = [], PART = window.__phone ? 40 : 16;
   function run() {
     var t = performance.now();
     try { while (left.length && performance.now() - t < PART) left.shift()(); } finally { if (left.length) window.__calm(run, null, 1); }
@@ -2105,10 +2105,34 @@ part((function () {
   }
   /* the vertices of a bending mesh in its pose of now, kept until the pose changes (its bones, its morph weights) */
   var BENT = typeof WeakMap === 'function' ? new WeakMap() : null, VB = null;
-  function bent(o) {
+  function poseKey(o) {
     var key = 0, i, a;
     if (o.isSkinnedMesh && o.skeleton && o.skeleton.boneMatrices) { a = o.skeleton.boneMatrices; for (i = 0; i < a.length; i++) key += a[i] * ((i % 97) + 1); }
     if (o.morphTargetInfluences) { a = o.morphTargetInfluences; for (i = 0; i < a.length; i++) key += a[i] * (i + 1) * 1009; }
+    return key;
+  }
+  /* a big skinned mesh (a hand has half a million vertices) read AHEAD vertices at a time: true when it is in the store */
+  var AHEAD = 24000;
+  function bendAhead(o, st) {
+    var n = o.geometry.attributes.position.count, key = poseKey(o), c = BENT && BENT.get(o);
+    if (!BENT || (c && c.key === key) || (st.done || (st.done = [])).indexOf(o) >= 0) return true;
+    if (st.pos && st.o === o && st.key !== key) { st.done.push(o); st.pos = null; return true; }   /* it moves: nothing to keep */
+    if (!st.pos || st.o !== o) { st.o = o; st.key = key; st.i = 0; st.pos = new Float32Array(3 * n); st.box = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]; }
+    var to = Math.min(n, st.i + AHEAD), B = st.box, P = st.pos;
+    if (!fastBend(o, P, st.i, to)) { st.done.push(o); st.pos = null; return true; }   /* read whole at the first hit, as before */
+    for (var i = 3 * st.i; i < 3 * to; i += 3) {
+      var x = P[i], y = P[i + 1], z = P[i + 2];
+      if (x < B[0]) B[0] = x; if (y < B[1]) B[1] = y; if (z < B[2]) B[2] = z;
+      if (x > B[3]) B[3] = x; if (y > B[4]) B[4] = y; if (z > B[5]) B[5] = z;
+    }
+    st.i = to;
+    if (to < n) return false;
+    BENT.set(o, { key: key, pos: P, box: new Float32Array(B) });
+    st.pos = null; st.done.push(o);
+    return true;
+  }
+  function bent(o) {
+    var key = poseKey(o), i;
     var c = BENT && BENT.get(o);
     if (c && c.key === key) return c;
     var n = o.geometry.attributes.position.count, pos = (c && c.pos.length === 3 * n) ? c.pos : new Float32Array(3 * n);
@@ -2132,23 +2156,24 @@ part((function () {
   /* the same sums as getVertexPosition (morph targets, then the skin: bindMatrix, the weighted bones, bindMatrixInverse)
      over the arrays at once; false when an attribute is not a plain array (interleaved), and the slow way is taken */
   function plain(a) { return !!a && !a.isInterleavedBufferAttribute && !!a.array; }
-  function fastBend(o, out) {
+  function fastBend(o, out, from, to) {
     var g = o.geometry, pa = g.attributes.position, n = pa.count, P = pa.array, i, j, k;
     if (!plain(pa) || pa.itemSize !== 3 || pa.normalized || !(P instanceof Float32Array)) return false;
     var inf = o.morphTargetInfluences, ma = g.morphAttributes && g.morphAttributes.position, base = P;
     if (inf && ma && ma.length) {
       for (j = 0; j < ma.length; j++) if (!plain(ma[j]) || ma[j].itemSize !== 3 || ma[j].normalized || ma[j].count !== n) return false;
-      for (i = 0; i < 3 * n; i++) out[i] = P[i];
+      var f3 = 3 * (from || 0), t3 = 3 * Math.min(n, to || n);
+      for (i = f3; i < t3; i++) out[i] = P[i];
       for (j = 0; j < ma.length; j++) {
         var w = inf[j];
         if (!w) continue;
         var M = ma[j].array;
-        if (g.morphTargetsRelative) for (i = 0; i < 3 * n; i++) out[i] += w * M[i];
-        else for (i = 0; i < 3 * n; i++) out[i] += w * (M[i] - P[i]);
+        if (g.morphTargetsRelative) for (i = f3; i < t3; i++) out[i] += w * M[i];
+        else for (i = f3; i < t3; i++) out[i] += w * (M[i] - P[i]);
       }
       base = out;
     }
-    if (!o.isSkinnedMesh) { if (base !== out) for (i = 0; i < 3 * n; i++) out[i] = base[i]; return true; }
+    if (!o.isSkinnedMesh) { if (base !== out) for (i = 3 * (from || 0); i < 3 * Math.min(n, to || n); i++) out[i] = base[i]; return true; }
     var si = g.attributes.skinIndex, sw = g.attributes.skinWeight, sk = o.skeleton;
     if (!plain(si) || !plain(sw) || si.itemSize !== 4 || sw.itemSize !== 4 || !sk || !sk.bones || !o.bindMatrix) return false;
     var SI = si.array, SW = sw.array, nb = sk.bones.length, D = new Float64Array(16 * nb), T = new o.bindMatrix.constructor();
@@ -2161,7 +2186,7 @@ part((function () {
     }
     var wn = sw.normalized ? (SW instanceof Uint8Array ? 1 / 255 : SW instanceof Uint16Array ? 1 / 65535 : 1) : 1;
     var E = o.bindMatrixInverse.elements;
-    for (i = 0; i < n; i++) {
+    for (i = from || 0, n = Math.min(n, to || n); i < n; i++) {
       var x = base[3 * i], y = base[3 * i + 1], z = base[3 * i + 2], sx = 0, sy = 0, sz = 0;
       for (j = 0; j < 4; j++) {
         var wt = SW[4 * i + j] * wn;
@@ -2276,11 +2301,15 @@ part((function () {
       rayIdle(slice);
     }
     /* the first hit computes the box of every mesh and reads the meshes that bend: after the load, in idle time */
+    var ahead = {};
     function first() {
-      var sc = window.__phone && sceneOf(viewer), late = false, t0 = window.performance.now();
-      if (sc && sc._model) sc._model.traverse(function (o) {   /* on a phone the boxes come first, a few at a time */
-        if (!o.isMesh || !o.geometry || o.geometry.boundingBox || late) return;
-        o.geometry.computeBoundingBox();
+      if (viewer.__fill) { window.setTimeout(function () { rayIdle(first); }, 200); return; }
+      var sc = sceneOf(viewer), late = false, t0 = window.performance.now();
+      if (sc && sc._model) sc._model.traverse(function (o) {   /* the boxes and the vertices of what bends come first, a few at a time */
+        if (!o.isMesh || !o.geometry || late) return;
+        if (o.geometry.boundingBox && (window.__phone || !(drawn(o, 0.02) && bends(o) && BENT))) return;
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        else if (!bendAhead(o, ahead)) { late = true; return; }
         late = window.performance.now() - t0 > 6;
       });
       if (late) { rayIdle(first); return; }
@@ -4652,7 +4681,7 @@ part((function () {
      parallelogram of the four far vertices, in their own plane (a foot laid on a tilted marker: hx = hy = 1, r = 0).
      Else the rounded rectangle of least area, in the plane across the axis or, when it fits badly there (a frame
      seen at a slant), in the plane, tilted up to 50 degrees, where it fits best. */
-  function section(dirs, axis) {
+  function* section(dirs, axis) {
     function basis(n) {
       var t0 = Math.abs(n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
       var u = norm(cross(n, t0));
@@ -4736,12 +4765,14 @@ part((function () {
     }
     var bestT = [0, 0], bestF = out.fit, ix, iy, rr;
     for (ix = -10; ix <= 10; ix++) for (iy = -10; iy <= 10; iy++) {
+      yield;
       if (!ix && !iy) continue;
       rr = rounded(tilted(Math.tan(ix * 5 * Math.PI / 180), Math.tan(iy * 5 * Math.PI / 180)), 5, false);
       if (rr.fit < bestF) { bestF = rr.fit; bestT = [ix * 5, iy * 5]; }
     }
     var c0 = bestT.slice();
     for (ix = -5; ix <= 5; ix++) for (iy = -5; iy <= 5; iy++) {
+      yield;
       var ax = c0[0] + ix, ay = c0[1] + iy;
       rr = rounded(tilted(Math.tan(ax * Math.PI / 180), Math.tan(ay * Math.PI / 180)), 3, true);
       if (rr.fit < bestF) { bestF = rr.fit; bestT = [ax, ay]; }
@@ -4774,7 +4805,7 @@ part((function () {
     return P;
   }
 
-  function analyse(geo, infl) {
+  function* analyse(geo, infl) {
     function no(w) { analyse.why = w; return null; }
     analyse.why = 0;
     var pa = geo.attributes.position;
@@ -4812,6 +4843,7 @@ part((function () {
       A = pp.A;
       for (i = 0; i < n; i++) if (Math.sqrt(dot(sub(P[i], A), sub(P[i], A))) < size * 1e-4) isApex[i] = 1;
     }
+    yield;
     /* the shells: connected pieces once the apex is taken out */
     var par = new Int32Array(n);
     for (i = 0; i < n; i++) par[i] = i;
@@ -4825,6 +4857,7 @@ part((function () {
       var pk = key(P[i]);
       if (at[pk] === undefined) at[pk] = i; else join(i, at[pk]);
     }
+    yield;
     var comps = {}, list = [];
     for (i = 0; i < n; i++) {
       if (isApex[i]) continue;
@@ -4860,7 +4893,8 @@ part((function () {
       /* the section from the far part of the outer shell: near the apex a frustum is not a cone */
       var dv = outer.verts.map(function (v) { return sub(P[v], A); }), far = 0;
       dv.forEach(function (d) { far = Math.max(far, dot(d, d)); });
-      var sec = section(dv.filter(function (d) { return dot(d, d) >= 0.0225 * far; }), B.axis);
+      yield;
+      var sec = yield* section(dv.filter(function (d) { return dot(d, d) >= 0.0225 * far; }), B.axis);
       var Mi = frameOf(A, sec);
       if (!Mi) return no(7);
       var scales = [], blo = 1e30, bhi = -1e30, spread = 0;
@@ -5555,9 +5589,9 @@ part((function () {
       });
       /* the beams are read in the idle time after the first frame, a few at a time (8 ms at most each): the
          page is drawn first; block 16 waits for them (soft-beams-ready) */
-      var me = ++runs, busy = 0;
+      var me = ++runs, busy = 0, now = null;
       report.done = false;
-      function one(o) {
+      function* one(o) {
         var geo = o.geometry;
         var st = STATE.get(geo);
         if (!st) {
@@ -5568,11 +5602,13 @@ part((function () {
             var poses = [null];
             if (o.morphTargetInfluences && o.morphTargetInfluences.length) poses = [Array.prototype.slice.call(o.morphTargetInfluences), null].concat(trackPoses(sc, o));
             for (var pi = 0; pi < poses.length && !info; pi++) {
-              try { info = analyse(geo, poses[pi]); } catch (e) { why = String(e && e.message); }
+              yield;
+              try { info = yield* analyse(geo, poses[pi]); } catch (e) { why = String(e && e.message); }
             }
           }
           if (!info) { STATE.set(geo, false); report.skipped.push(o.name + ' (' + (why || analyse.why) + ')'); return; }
           var kept;
+          yield;
           try { kept = prepare(geo, info, pos.constructor); } catch (e) {
             ['beamA', 'beamR0', 'beamR1', 'beamR2', 'beamShape', 'beamRange', 'beamCone'].forEach(function (nm) { geo.deleteAttribute(nm); });
             STATE.set(geo, false); report.skipped.push(o.name + ' (' + e.message + ')'); return;
@@ -5605,14 +5641,15 @@ part((function () {
       }
       function slice(dl) {
         if (me !== runs) return;
-        if (window.__calm && viewer.__fill) { window.setTimeout(function () { idle(slice, viewer); }, 100); return; }
+        if (window.__phone && viewer.__fill) { window.setTimeout(function () { idle(slice, viewer); }, 100); return; }
         var s0 = window.performance.now();
-        while (cands.length) {
-          try { one(cands.shift()); } catch (e) { /* a mesh that cannot be read stays as it is */ }
-          if (window.performance.now() - s0 > (window.__calm ? 40 : 8) || (dl && dl.timeRemaining() < 1)) break;
+        while (cands.length || now) {
+          if (!now) now = one(cands.shift());
+          try { if (now.next().done) now = null; } catch (e) { now = null; /* a mesh that cannot be read stays as it is */ }
+          if (window.performance.now() - s0 > (window.__phone ? 40 : 8) || (dl && dl.timeRemaining() < 1)) break;
         }
         busy += window.performance.now() - s0;
-        if (cands.length) { idle(slice, viewer); return; }
+        if (cands.length || now) { idle(slice, viewer); return; }
         report.ms = Math.round(busy);
         report.wall = Math.round(window.performance.now() - t0);
         report.done = true;
@@ -5662,7 +5699,7 @@ part((function () {
   'use strict';
   if (/[?&]warm=off\b/.test(window.location.search)) return;
   window.__mvStage = true;   /* the shaders of a model are compiled here: model-load.js waits for them on a phone */
-  var BUDGET = window.__phone ? 60 : 6;   /* a phone shows the poster meanwhile: fewer and longer turns */
+  var BUDGET = window.__phone ? 60 : window.__calm ? 16 : 6;   /* a phone shows the poster meanwhile: fewer and longer turns */
   function sym(el, name) {
     for (var o = el; o; o = Object.getPrototypeOf(o)) {
       var s = Object.getOwnPropertySymbols(o);
@@ -5672,7 +5709,8 @@ part((function () {
   }
   var idle = window.requestIdleCallback ? function (f) { return window.requestIdleCallback(f, { timeout: 500 }); } :
     function (f) { return window.setTimeout(function () { var t0 = performance.now(); f({ timeRemaining: function () { return Math.max(0, BUDGET - (performance.now() - t0)); }, didTimeout: false }); }, 30); };
-  if (window.__calm) idle = function (f, v) { window.__calm(function () { f({ timeRemaining: function () { return BUDGET; }, didTimeout: false }); }, v); };   /* a phone: when the finger rests, one turn for each frame, the model in sight first */
+  if (window.__calm) idle = function (f, v) { window.__calm(function () { f({ timeRemaining: function () { return BUDGET; }, didTimeout: false }); }, v); };
+  if (window.__calm && !window.__phone) { var turn = idle; idle = function (f, v) { if (window.__drained) window.__drained(function () { turn(f, v); }); else turn(f, v); }; }   /* a phone: when the finger rests, one turn for each frame, the model in sight first */
   /* what makes another program of the same material */
   function kind(o) {
     var g = o.geometry, a = (g && g.attributes) || {}, ma = (g && g.morphAttributes) || {};
@@ -5693,7 +5731,7 @@ part((function () {
         var cam = sc.camera || (typeof sc.getCamera === 'function' ? sc.getCamera() : null);
         /* the environment is part of a program, and so are the beams of block 15: wait for them (10 s at most) */
         var beams = viewer.__softBeams;
-        if (!cam || ((!sc.environment || (beams && beams.done === false && !window.__calm)) && tries++ < 50)) { window.setTimeout(go, 200); return; }
+        if (!cam || ((!sc.environment || (beams && beams.done === false && !window.__phone)) && tries++ < 50)) { window.setTimeout(go, 200); return; }
         var t0 = performance.now(), byMat = new Map(), reps = [], shadowReps = [], shadowKinds = {}, glass = false;
         sc.traverse(function (o) {
           if (!o.material || !(o.isMesh || o.isLine || o.isPoints)) return;
@@ -5753,7 +5791,7 @@ part((function () {
             compileOne(jobs.shift());
             issued++;
             longest = Math.max(longest, performance.now() - a);
-            if (performance.now() - s0 > BUDGET * 0.5 || (!window.__phone && dl.timeRemaining() < 2)) break;
+            if (performance.now() - s0 > BUDGET * 0.5 || (!window.__calm && dl.timeRemaining() < 2)) break;
           }
           if (jobs.length) { idle(slice, viewer); return; }
           if (rt) { rt.dispose(); rt = null; }
@@ -5778,7 +5816,7 @@ part((function () {
             for (var i = 0; i < progs.length; i++) {
               var pr = progs[i];
               if (!pr || typeof pr.isReady !== 'function' || typeof pr.getUniforms !== 'function') continue;
-              if (done && (performance.now() - s0 > BUDGET * 0.5 || (!window.__phone && dl.timeRemaining() < 1))) { left.push(pr); continue; }
+              if (done && (performance.now() - s0 > BUDGET * 0.5 || (!window.__calm && dl.timeRemaining() < 1))) { left.push(pr); continue; }
               if (!pr.isReady()) { left.push(pr); continue; }
               done++;
               try { pr.getUniforms(); if (pr.getAttributes) pr.getAttributes(); } catch (e) { /* idem */ }
@@ -5795,7 +5833,7 @@ part((function () {
       window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { window.requestAnimationFrame(go); }); });
     }
     viewer.addEventListener('load', start);
-    if (window.__calm) viewer.addEventListener('soft-beams-ready', start);   /* a phone does not wait for the beams: their programs come after */
+    if (window.__phone) viewer.addEventListener('soft-beams-ready', start);   /* a phone does not wait for the beams: their programs come after */
     if (viewer.loaded) start();
   });
 }));

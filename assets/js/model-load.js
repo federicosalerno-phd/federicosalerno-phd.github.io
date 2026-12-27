@@ -700,11 +700,11 @@
 (function () {
   'use strict';
   if (window.__phone === undefined) window.__phone = !!window.matchMedia && window.matchMedia('(pointer:coarse) and (max-width:950px)').matches;
-  if (!window.__phone || !window.customElements) return;
-  var CAP = 2;
+  if (!(window.__phone || window.__calm) || !window.customElements) return;
+  var CAP = window.__phone ? 2 : Infinity;
   /* the models of projects.html that have a light variant */
   var LIGHT = ['fixed-gear-bike', 'lathe-chuck', 'rzeppa-joint', 'wheel-rim', 'pug-statue', 'periflex-coupling', 'bearing'];
-  [].forEach.call(document.querySelectorAll('template'), function (t) {
+  if (window.__phone) [].forEach.call(document.querySelectorAll('template'), function (t) {
     [].forEach.call(t.content ? t.content.querySelectorAll('model-viewer[src]') : [], function (v) {
       var s = v.getAttribute('src'), n = s.split('/').pop().replace(/\.glb$/, '');
       if (LIGHT.indexOf(n) >= 0) v.setAttribute('src', s.replace(/\.glb$/, '.m.glb'));
@@ -718,6 +718,15 @@
     return null;
   }
   var R = null;
+  window.__drained = function (f) {
+    var c = R && R.threeRenderer && R.threeRenderer.getContext(), s = !window.__phone && c && c.fenceSync && !c.isContextLost() ? c.fenceSync(c.SYNC_GPU_COMMANDS_COMPLETE, 0) : null, t0 = performance.now();
+    if (!s) { f(); return; }
+    c.flush();
+    (function look() {
+      if (performance.now() - t0 > 2000 || c.isContextLost() || c.getSyncParameter(s, c.SYNC_STATUS) === c.SIGNALED) { c.deleteSync(s); f(); }
+      else window.setTimeout(look, 4);
+    })();
+  };
   function cap(v) {
     var r = R || rendererOf(v);
     if (!r || r.__cap || typeof r.updateRendererSize !== 'function') return;
@@ -755,7 +764,7 @@
   }
   /* the soft shadow under a clip draws the whole scene once more in every frame: here at most every SHADOW ms, and once
      more when the clip stops, so the shadow at rest is the exact one */
-  var SHADOW = 60;
+  var SHADOW = window.__phone ? 60 : 0;
   function shadow(v) {
     var sc = null;
     for (var o = v; o && !sc; o = Object.getPrototypeOf(o)) {
@@ -781,7 +790,56 @@
      its parts are handed to the GPU a few at a time, MANY meshes or HEAVY vertices a frame at most, and at
      the end all are drawn at once with their shadow. A part waits outside every layer
      of the camera: its visibility, which the clips, the chips and block 12 of model-stage.js use, is never touched */
-  var MANY = 24, HEAVY = 40000, READY = 8000;
+  var MANY = window.__phone ? 24 : 16, HEAVY = 40000, READY = 8000;
+  var QUICK = 12, SLOW = 28;   /* ms of the page a batch may take on a desktop: under QUICK the next one is twice as big, over SLOW half */
+  /* a picture of 4000 x 4000 handed over in one go holds the page for a fifth of a second: here every picture over PLAIN pixels
+     goes to the GPU in strips, a turn of the queue each, before the parts that wear it are drawn. three.js makes the
+     texture itself, empty (source.dataReady, its own switch), so its state is the one it would have */
+  var PLAIN = 1 << 20, STRIP = 1 << 20;
+  function pictures(root, gl, turn, end) {
+    var seen = [], jobs = [], c = gl && gl.getContext && gl.getContext();
+    if (window.__phone || !c || !gl.initTexture || !gl.properties || !gl.state || !window.ImageBitmap || !c.texStorage2D) { end(); return; }
+    root.traverse(function (o) {
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) {
+        if (!m) return;
+        Object.keys(m).forEach(function (k) {
+          var x = m[k], d = x && x.isTexture && x.source && x.source.data;
+          if (!(d instanceof window.ImageBitmap) || seen.indexOf(x.source) >= 0) return;
+          seen.push(x.source);
+          if (d.width * d.height > PLAIN && !x.flipY && !x.premultiplyAlpha && x.source.dataReady !== false && gl.properties.get(x.source).__version === undefined &&
+              d.width <= gl.capabilities.maxTextureSize && d.height <= gl.capabilities.maxTextureSize && x.format === 1023 && x.type === 1009) jobs.push(x);
+        });
+      });
+    });
+    function next() {
+      var x = jobs.shift(), d, y = 0, rows;
+      if (!x) { end(); return; }
+      d = x.source.data; rows = Math.max(16, Math.floor(STRIP / d.width));
+      x.source.dataReady = false;
+      var mip = c.generateMipmap;
+      try { c.generateMipmap = function () {}; gl.initTexture(x); } finally { delete c.generateMipmap; if (c.generateMipmap !== mip) c.generateMipmap = mip; x.source.dataReady = true; }
+      function bind() { gl.state.activeTexture(c.TEXTURE0); gl.state.bindTexture(c.TEXTURE_2D, gl.properties.get(x).__webglTexture); }
+      function strip() {
+        var h, k = 0, a = performance.now();
+        bind();
+        c.pixelStorei(c.UNPACK_FLIP_Y_WEBGL, false); c.pixelStorei(c.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); c.pixelStorei(c.UNPACK_ALIGNMENT, x.unpackAlignment);
+        c.pixelStorei(c.UNPACK_COLORSPACE_CONVERSION_WEBGL, c.NONE);
+        do {
+          h = Math.min(rows, d.height - y);
+          c.pixelStorei(c.UNPACK_SKIP_ROWS, y);
+          c.texSubImage2D(c.TEXTURE_2D, 0, 0, y, d.width, h, c.RGBA, c.UNSIGNED_BYTE, d);
+          y += h;
+        } while (y < d.height && ++k < 3 && performance.now() - a < 5);   /* three at most, while they cost the page nothing */
+        c.pixelStorei(c.UNPACK_SKIP_ROWS, 0);
+        if (y < d.height) { gl.state.unbindTexture(); turn(strip); return; }
+        if (x.generateMipmaps) c.generateMipmap(c.TEXTURE_2D);
+        gl.state.unbindTexture();
+        turn(next);
+      }
+      turn(strip);
+    }
+    next();
+  }
   function fill(v) {
     var sc = null;
     for (var o = v; o && !sc; o = Object.getPrototypeOf(o)) {
@@ -791,7 +849,9 @@
     if (!root || typeof sc.queueRender !== 'function') return;
     v.__fill = me; sc.__empty = true;   /* nothing is there to cast a shadow */
     /* on the work pages each step waits for a finger at rest (window.__calm, written in their head by add_preload.py) */
-    function later(f) { window.requestAnimationFrame(function () { if (window.__calm) window.__calm(f, v); else f(); }); }
+    function later(f) { window.requestAnimationFrame(function () { window.__drained(function () { if (window.__calm) window.__calm(f, v); else f(); }); }); }
+    function soon(f) { window.__drained(function () { if (window.__calm) window.__calm(f, v); else f(); }); }   /* no frame to wait for */
+    var many = MANY, heavy = HEAVY;
     function out() {
       root.traverse(function (o) { if ((o.isMesh || o.isLine || o.isPoints) && o.layers && o.layers.mask) { all.push([o, o.layers.mask]); o.layers.mask = 0; } });
       root.traverse(function (o) {
@@ -816,18 +876,31 @@
       if (v.__fill !== me) return;
       for (var j = from; j < i; j++) all[j][0].layers.mask = 0;   /* handed over: the next frame draws only the next ones */
       from = i;
-      for (var k = 0, w = 0, p; k < MANY && w < HEAVY && i < all.length; k++, i++) {
+      for (var k = 0, w = 0, p; k < many && w < heavy && i < all.length; k++, i++) {
         all[i][0].layers.mask = all[i][1];
         p = all[i][0].geometry && all[i][0].geometry.attributes.position;
         w += p ? p.count : 0;
       }
       if (i >= all.length) { done(); return; }
       sc.queueRender();
-      later(step);
+      if (window.__phone) { later(step); return; }
+      /* how long the frame that draws them holds the page: from its start to the first timer after it */
+      window.requestAnimationFrame(function () {
+        var a = performance.now(), c = new MessageChannel();
+        c.port1.onmessage = function () {
+          var d = performance.now() - a, z = d < QUICK ? 2 : d > SLOW ? 0.5 : 1;
+          many = Math.max(8, Math.min(256, many * z)); heavy = Math.max(20000, Math.min(640000, heavy * z));
+          soon(step);
+        };
+        c.port2.postMessage(0);
+      });
     }
+    /* the pictures go up while the driver compiles */
+    var up = window.__phone ? 2 : 0;
     (function wait() {
       if (v.__fill !== me) return;
-      if (!window.__mvStage || (v.__warm && v.__warm.ready) || performance.now() - t0 > READY) later(open); else window.setTimeout(wait, 30);
+      if (!up) { up = 1; soon(function () { pictures(root, R && R.threeRenderer, soon, function () { up = 2; }); }); }
+      if (up === 2 && (!window.__mvStage || (v.__warm && v.__warm.ready) || performance.now() - t0 > READY)) later(open); else window.setTimeout(wait, 30);
     })();
   }
   document.addEventListener('load', function (e) {
@@ -844,7 +917,7 @@
   });
   var gone = false;
   window.addEventListener('pagehide', function () {
-    if (!R || !R.threeRenderer) return;
+    if (!window.__phone || !R || !R.threeRenderer) return;
     gone = true;
     try { R.threeRenderer.forceContextLoss(); } catch (e) { /* it was lost already */ }
   });
