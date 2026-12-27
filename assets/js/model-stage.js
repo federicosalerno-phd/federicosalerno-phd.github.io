@@ -1709,7 +1709,7 @@ part((function () {
       var centre = [a[2] + (b[2] - a[2]) * f + shift[0] * box,
                     a[3] + (b[3] - a[3]) * f + shift[1] * box,
                     a[4] + (b[4] - a[4]) * f + shift[2] * box];
-      if (!guided) {
+      if (!guided || rested()) {   /* at rest the camera that follows the steps has no step to follow: the whole scene */
         /* THE STILL LOOK (Federico, 2026-12-09: the scene «shakes, as in an earthquake», then
            «no camera that zooms, a still camera as in the other files»). One target and one
            distance for the whole clip: the view the page opens on. A clip that is watched in
