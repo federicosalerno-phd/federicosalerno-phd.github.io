@@ -226,6 +226,13 @@
   .entries.pubs li{grid-template-columns:minmax(0,1fr) calc(104 * var(--u))}
   .pubs .when{grid-column:1 / -1}
 }
+/* a tablet: title, labels and dates from the edge, as the title of the other pages; the words of an entry on the second column */
+@media (min-width:768px) and (max-width:1279px){
+  .wrap > .ph{grid-template-columns:minmax(0,1fr)}
+  .wrap > .ph > *{grid-column:1}
+  .sec{margin-left:0}
+  .entries .when{text-align:left}
+}
 </style>
 <!-- rest-layout:end -->
 </head>
