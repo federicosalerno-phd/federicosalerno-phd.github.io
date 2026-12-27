@@ -213,6 +213,21 @@
   <!-- preload:start (add_preload.py) -->
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*.html"},{"href_matches":"/"}]},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>
   <!-- preload:end -->
+<!-- rest-layout:start (drafts/layout/apply_rest.py) -->
+<style>
+/* two columns of 496, 48 apart, for the three sections: the date over its entry, the first page of a paper on the right of its words */
+@media (min-width:1280px){
+  .wrap > .ph{grid-template-columns:minmax(0,1fr)}
+  .wrap > .ph > *{grid-column:1}
+  .sec{margin-left:0}
+  .entries{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s5);align-items:start}
+  .entries li{grid-template-columns:minmax(0,1fr);row-gap:var(--s2)}
+  .entries .when{text-align:left}
+  .entries.pubs li{grid-template-columns:minmax(0,1fr) calc(104 * var(--u))}
+  .pubs .when{grid-column:1 / -1}
+}
+</style>
+<!-- rest-layout:end -->
 </head>
 <body>
 <a class="skip" href="#cv">Skip to the content</a>

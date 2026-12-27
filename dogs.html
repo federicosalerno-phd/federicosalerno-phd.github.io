@@ -24,6 +24,26 @@
   <!-- preload:start (add_preload.py) -->
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":"/*.html"},{"href_matches":"/"}]},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}]}</script>
   <!-- preload:end -->
+<!-- rest-layout:start (drafts/layout/apply_rest.py) -->
+<style>
+/* a pet is a block, its name over it. From 1280: three blocks of two photos, 48 between the blocks, 16 inside */
+@media (min-width:768px){
+  .groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--s5);align-items:start;margin-top:var(--s6)}
+  .groups > .group{display:block;margin:0;min-width:0}
+  .g-head{display:block;height:auto;margin-bottom:var(--s3);text-align:left}
+  .pets .grid{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:var(--gap)}
+}
+@media (min-width:1280px){
+  .wrap > .ph{grid-template-columns:minmax(0,1fr)}
+  .wrap > .ph > *{grid-column:1}
+}
+/* a tablet: the two photos of a pet one over the other */
+@media (min-width:768px) and (max-width:1279px){
+  .groups{column-gap:var(--gap)}
+  .pets .grid{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+<!-- rest-layout:end -->
 </head>
 <body>
 <a class="skip" href="#ludovico">Skip to the photos</a>
