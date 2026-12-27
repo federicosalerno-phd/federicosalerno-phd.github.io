@@ -5587,10 +5587,39 @@ part((function () {
         if (STATE.get(o.geometry) === false) return;
         cands.push(o);
       });
+      /* NEVER THE LOOK OF THE FILE (2026-12-27): a beam that is not read yet is not drawn at all. The ones in sight are read
+         first, and a scene still under its poster waits for them (fill in model-load.js, and block 16 for their shaders): the
+         rest are read once it is shown, and one that comes into sight meanwhile appears when it is ready */
+      var held = cands.slice();
+      held.forEach(function (o) {
+        var g = o.geometry;
+        if (!STATE.get(g) && !g.__range) { g.__range = [g.drawRange.start, g.drawRange.count]; g.setDrawRange(0, 0); }
+      });
+      function drawn(o) {
+        if (!(o.material.opacity > 0)) return false;
+        for (var p = o; p; p = p.parent) if (!p.visible || Math.abs(p.scale.x * p.scale.y * p.scale.z) < 1e-9) return false;   /* a clip switches a piece off with a scale of 0.0001 */
+        return true;
+      }
+      function waits(o) { return !!o.geometry.__range && drawn(o); }
+      report.first = [];   /* read under the poster, for the measures */
+      report.clear = function () { return !held.some(waits); };
       /* the beams are read in the idle time after the first frame, a few at a time (8 ms at most each): the
          page is drawn first; block 16 waits for them (soft-beams-ready) */
-      var me = ++runs, busy = 0, now = null;
+      var me = ++runs, busy = 0, now = null, mesh = null;
       report.done = false;
+      /* read: drawn as a beam, or as in the file when it is none. A material is changed when the last mesh that wears it is
+         read, so they appear together (a cone of revolution keeps its shells out) */
+      function show(o) {
+        var all = users.get(o.material) || [o];
+        if (all.some(function (x) { return cands.indexOf(x) >= 0; })) return;
+        all.forEach(function (x) {
+          var g = x.geometry, r = g.__range;
+          if (!r) return;
+          g.__range = null;
+          if (!coned.some(function (c) { return c.o === x; })) g.setDrawRange(r[0], r[1]);
+        });
+        if (!viewer.__fill && typeof sc.queueRender === 'function') sc.queueRender();
+      }
       function* one(o) {
         var geo = o.geometry;
         var st = STATE.get(geo);
@@ -5641,11 +5670,22 @@ part((function () {
       }
       function slice(dl) {
         if (me !== runs) return;
-        if (window.__phone && viewer.__fill) { window.setTimeout(function () { idle(slice, viewer); }, 100); return; }
+        /* block 16 asks for them when its other shaders are on their way: by then the page has put away what it does not show */
+        if (window.__phone && viewer.__fill && ((window.__mvStage && !report.asked) || report.clear())) { window.setTimeout(function () { idle(slice, viewer); }, 40); return; }
         var s0 = window.performance.now();
         while (cands.length || now) {
-          if (!now) now = one(cands.shift());
+          if (!now) {
+            var at = 0;
+            if (window.__phone) {
+              at = cands.findIndex(waits);
+              if (at < 0) at = cands.findIndex(function (o) { return held.some(function (x) { return x.material === o.material && waits(x); }); });
+            }
+            if (at < 0) { if (viewer.__fill) break; at = 0; }
+            mesh = cands.splice(at, 1)[0]; now = one(mesh);
+            if (viewer.__fill) report.first.push(mesh.name);
+          }
           try { if (now.next().done) now = null; } catch (e) { now = null; /* a mesh that cannot be read stays as it is */ }
+          if (!now) show(mesh);
           if (window.performance.now() - s0 > (window.__phone ? 40 : 8) || (dl && dl.timeRemaining() < 1)) break;
         }
         busy += window.performance.now() - s0;
@@ -5677,7 +5717,7 @@ part((function () {
         }
       };
     }
-    viewer.addEventListener('load', function () { morphing = []; aimed = []; lit = []; coned = []; window.requestAnimationFrame(arm); });
+    viewer.addEventListener('load', function () { morphing = []; aimed = []; lit = []; coned = []; report.done = report.asked = false; report.clear = null; window.requestAnimationFrame(arm); });
     if (viewer.loaded) arm();
   });
 }));
@@ -5721,9 +5761,10 @@ part((function () {
   }
   function mats(o) { return Array.isArray(o.material) ? o.material : [o.material]; }
   Array.prototype.forEach.call(document.querySelectorAll('model-viewer'), function (viewer) {
-    var run = 0;
+    var run = 0, late = false;
     function start() {
       var me = ++run, tries = 0;
+      late = !!window.__phone;
       function go() {
         if (me !== run) return;
         var sc = sym(viewer, 'scene'), rr = sym(viewer, 'renderer'), gl = rr && rr.threeRenderer;
@@ -5733,8 +5774,8 @@ part((function () {
         var beams = viewer.__softBeams;
         if (!cam || ((!sc.environment || (beams && beams.done === false && !window.__phone)) && tries++ < 50)) { window.setTimeout(go, 200); return; }
         var t0 = performance.now(), byMat = new Map(), reps = [], shadowReps = [], shadowKinds = {}, glass = false;
-        sc.traverse(function (o) {
-          if (!o.material || !(o.isMesh || o.isLine || o.isPoints)) return;
+        function list(o) {
+          if (!o.material || !(o.isMesh || o.isLine || o.isPoints) || (o.geometry && o.geometry.__range)) return;   /* a beam not read yet: see below */
           var k = kind(o), fresh = false;
           mats(o).forEach(function (m) {
             if (!m) return;
@@ -5748,19 +5789,21 @@ part((function () {
           var sk = (o.isSkinnedMesh ? 's' : '') + (o.isInstancedMesh ? 'i' : '') +
             (o.geometry && o.geometry.morphAttributes && o.geometry.morphAttributes.position ? 'm' + o.geometry.morphAttributes.position.length : '');
           if (o.isMesh && sk && !shadowKinds[sk]) { shadowKinds[sk] = 1; shadowReps.push(o); }
-        });
+        }
+        sc.traverse(list);
         var shadow = sc.shadow, depth = shadow && (shadow.depthMaterial || shadow.material);
         var rtSrc = shadow && shadow.renderTarget && typeof shadow.renderTarget.clone === 'function' ? shadow.renderTarget : null;
         /* the jobs: [mesh, material to draw it with or null, into a target] */
         var jobs = [], glowKinds = {};
-        reps.forEach(function (o) {
+        function add(o) {
           jobs.push([o, null, false]);
           /* the glow of a selection (block 9): one program for each kind of mesh, face shading and side */
           var g = typeof viewer.__glowOf === 'function' && !o.userData.noHit ? viewer.__glowOf(o) : null;
           var gk = g ? kind(o) + (g.flatShading ? 'f' : '') + g.side + (g.constructor && g.constructor.name) : null;
           if (g && !glowKinds[gk]) { glowKinds[gk] = 1; jobs.push([o, g, false]); byMat.set(g, {}); }
           if (glass && rtSrc && mats(o).some(function (m) { return m && !m.transparent && !(m.transmission > 0); })) jobs.push([o, null, true]);
-        });
+        }
+        reps.forEach(add);
         if (depth && depth.isMaterial) shadowReps.forEach(function (o) { jobs.push([o, depth, !!rtSrc]); });
         var rt = null, issued = 0, longest = 0;
         function compileOne(j) {
@@ -5792,6 +5835,14 @@ part((function () {
             issued++;
             longest = Math.max(longest, performance.now() - a);
             if (performance.now() - s0 > BUDGET * 0.5 || (!window.__calm && dl.timeRemaining() < 2)) break;
+          }
+          if (!jobs.length && late) {
+            /* a phone does not wait for its beams to begin, but the ones in sight are part of the first picture */
+            if (beams) beams.asked = true;
+            if (beams && !beams.done && !(beams.clear && beams.clear())) { window.setTimeout(function () { idle(slice, viewer); }, 30); return; }
+            late = false; reps = [];
+            sc.traverse(list);
+            reps.forEach(add);
           }
           if (jobs.length) { idle(slice, viewer); return; }
           if (rt) { rt.dispose(); rt = null; }
@@ -5833,7 +5884,7 @@ part((function () {
       window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { window.requestAnimationFrame(go); }); });
     }
     viewer.addEventListener('load', start);
-    if (window.__phone) viewer.addEventListener('soft-beams-ready', start);   /* a phone does not wait for the beams: their programs come after */
+    if (window.__phone) viewer.addEventListener('soft-beams-ready', function () { if (!late) start(); });   /* the beams read once the model is in view: their programs come after */
     if (viewer.loaded) start();
   });
 }));

@@ -895,12 +895,14 @@
         c.port2.postMessage(0);
       });
     }
+    /* the beams in sight are read (block 15 of model-stage.js) */
+    function seen(b) { return !b || b.done || !!(b.clear && b.clear()) || performance.now() - t0 > 2 * READY; }
     /* the pictures go up while the driver compiles */
     var up = window.__phone ? 2 : 0;
     (function wait() {
       if (v.__fill !== me) return;
       if (!up) { up = 1; soon(function () { pictures(root, R && R.threeRenderer, soon, function () { up = 2; }); }); }
-      if (up === 2 && (!window.__mvStage || (v.__warm && v.__warm.ready) || performance.now() - t0 > READY)) later(open); else window.setTimeout(wait, 30);
+      if (up === 2 && seen(v.__softBeams) && (!window.__mvStage || (v.__warm && v.__warm.ready) || performance.now() - t0 > READY)) later(open); else window.setTimeout(wait, 30);
     })();
   }
   document.addEventListener('load', function (e) {
