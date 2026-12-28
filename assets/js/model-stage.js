@@ -5672,6 +5672,14 @@ part((function () {
         if (me !== runs) return;
         /* block 16 asks for them when its other shaders are on their way: by then the page has put away what it does not show */
         if (window.__phone && viewer.__fill && ((window.__mvStage && !report.asked) || report.clear())) { window.setTimeout(function () { idle(slice, viewer); }, 40); return; }
+        work(dl);
+        if (cands.length || now) { idle(slice, viewer); return; }
+        report.ms = Math.round(busy);
+        report.wall = Math.round(window.performance.now() - t0);
+        report.done = true;
+        viewer.dispatchEvent(new CustomEvent('soft-beams-ready'));
+      }
+      function work(dl) {
         var s0 = window.performance.now();
         while (cands.length || now) {
           if (!now) {
@@ -5689,12 +5697,8 @@ part((function () {
           if (window.performance.now() - s0 > (window.__phone ? 40 : 8) || (dl && dl.timeRemaining() < 1)) break;
         }
         busy += window.performance.now() - s0;
-        if (cands.length || now) { idle(slice, viewer); return; }
-        report.ms = Math.round(busy);
-        report.wall = Math.round(window.performance.now() - t0);
-        report.done = true;
-        viewer.dispatchEvent(new CustomEvent('soft-beams-ready'));
       }
+      report.turn = function () { if (me === runs) work(null); };   /* a poster that has waited too long (model-load.js) */
       idle(slice, viewer);
       if (hooked === sc) return;
       hooked = sc;
@@ -5717,7 +5721,7 @@ part((function () {
         }
       };
     }
-    viewer.addEventListener('load', function () { morphing = []; aimed = []; lit = []; coned = []; report.done = report.asked = false; report.clear = null; window.requestAnimationFrame(arm); });
+    viewer.addEventListener('load', function () { morphing = []; aimed = []; lit = []; coned = []; report.done = report.asked = false; report.clear = report.turn = null; window.requestAnimationFrame(arm); });
     if (viewer.loaded) arm();
   });
 }));

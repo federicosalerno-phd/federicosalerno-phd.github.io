@@ -895,8 +895,14 @@
         c.port2.postMessage(0);
       });
     }
-    /* the beams in sight are read (block 15 of model-stage.js) */
-    function seen(b) { return !b || b.done || !!(b.clear && b.clear()) || performance.now() - t0 > 2 * READY; }
+    /* the beams in sight are read (block 15 of model-stage.js). At READY they no longer wait for the shaders nor for a free moment of
+       the page, which on a slow phone may not come: they are read from here, a turn at a time, for a second more at most */
+    function seen(b) {
+      if (!b || b.done || (b.clear && b.clear())) return true;
+      var late = performance.now() - t0 - READY;
+      if (late > 0) { b.asked = true; if (b.turn) b.turn(); }
+      return late > 1000 || !!(b.clear && b.clear());
+    }
     /* the pictures go up while the driver compiles */
     var up = window.__phone ? 2 : 0;
     (function wait() {
@@ -911,7 +917,7 @@
   /* model-viewer fires this one just before it draws a new model for the first time */
   document.addEventListener('before-render', function (e) { if (e.target && e.target.localName === 'model-viewer') { shadow(e.target); fill(e.target); } }, true);
   window.customElements.whenDefined('model-viewer').then(function () {
-    [].forEach.call(document.querySelectorAll('model-viewer'), cap);
+    [].forEach.call(document.querySelectorAll('model-viewer'), function (v) { cap(v); if (v.loaded) shadow(v); });   /* a model can be there before this file */
     if (!R && window.MutationObserver) {
       var o = new MutationObserver(function () { var v = document.querySelector('model-viewer'); if (v) { cap(v); if (R) o.disconnect(); } });
       o.observe(document.body, { childList: true, subtree: true });
