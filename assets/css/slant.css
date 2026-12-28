@@ -2968,3 +2968,80 @@ svg math msubsup > msubsup:nth-child(2){transform:translate(.08em,-.12em)}
    page took a third of a second. The box is 2 : 1 whatever is in it, so nothing moves; what a drawing
    puts a little outside its box is still drawn (the margin), as without this rule */
 @media (pointer:coarse) and (max-width:950px){.rp .figs > .fig > .fig-b{content-visibility:auto;overflow-clip-margin:24px}}
+
+/* touch:start (2026-12-27) ---------------------------------------------------- 44 px for a finger
+   Federico, 2026-12-26: «dal telefono tutti i vari slider, tutti i vari regolatori sono difficili da premere». On a
+   coarse pointer every control takes 44 x 44 where there is room, and half of the space up to the next one where there
+   is not. Only invisible areas: no box moves and nothing is drawn. Two controls never share a pixel. */
+@media (pointer:coarse){
+  .mv-part,
+  .surf button,
+  .try-fill{--tap-t:0px;--tap-b:0px;--tap-x:0px}
+  /* a chip: rows of 32 with no space between them, so only the first two and the last two of a group have where to
+     grow, 12 px over the white of the labels; to the side, half of the 8 px between two chips. The clip of the name
+     lets the area out (overflow-clip-margin); an old browser keeps the 32 px */
+  @supports (overflow-clip-margin:1px){
+    /* an area past the edge of the window must not make it scroll by those 2 px when a control takes the focus */
+    .win,
+    .win-stage{overflow:clip;min-width:0;min-height:0}
+    .mv-part,
+    .surf button{overflow:clip;overflow-clip-margin:padding-box 20px;--tap-x:4px}
+    .mv-part::after,
+    .surf button::after{
+      content:"";
+      position:absolute;
+      inset:calc(-1 * (var(--chip-hit,0px) + var(--tap-t))) calc(-1 * var(--tap-x)) calc(-1 * (var(--chip-hit,0px) + var(--tap-b)));
+    }
+  }
+  .parts-t + .mv-part,
+  .surf > li:first-child > button{--tap-t:12px}
+  .mv-part:not(:has(+ .mv-part)),
+  .surf > li:last-child > button{--tap-b:12px}
+  @media (max-width:600px){                      /* two chips to a row */
+    .parts-t + .mv-part + .mv-part,
+    .surf > li:nth-child(2) > button{--tap-t:12px}
+    .mv-part:not(:has(+ .mv-part + .mv-part)),
+    .surf > li:nth-last-child(2) > button{--tap-b:12px}
+  }
+  .try > .mv-part:not(.parts-t + .mv-part){--tap-t:0px}
+  /* the fills of the syringe: 16 px up, towards the syringe (16 is a whole number of device pixels at any density of a
+     phone, so the round ends are drawn as before); under them the next chip begins */
+  .try-fill{border-top-width:calc(var(--chip-hit) + 16px);height:calc(var(--chip-h) + 2 * var(--chip-hit) + 16px);margin-top:calc(-1 * var(--chip-hit) - 16px)}
+  .try-fill:first-child,
+  .try-fill:only-child{border-top-left-radius:calc(var(--chip-h) / 2) calc(var(--chip-h) / 2 + 16px)}
+  .try-fill:last-child{border-top-right-radius:calc(var(--chip-h) / 2) calc(var(--chip-h) / 2 + 16px)}
+  /* a drawn tape and a wheel, 27 to 32 px high: 44, and the last one shares with Reset the white between them */
+  .rg-tape::before{inset:min(0px,(100% - 44px) / 2) 0}
+  .try-row:has(+ .mv-part) .rg-tape::before{top:min(0px,100% - 39px);bottom:-5px}
+  .try-wheel::before{content:"";position:absolute;inset:min(0px,(100% - 44px) / 2) -4px}
+  .try-row:has(+ .mv-part) .try-wheel::before{top:min(0px,100% - 42px);bottom:-2px}
+  /* a button of a toolbar: 44 high; block 20 of model-stage.js still cuts what would touch a neighbour */
+  .ct{--hit-y:max(0px,(44px - var(--ct)) / 2);--hit-cy:max(0px,(44px - var(--ct)) / 2)}
+  /* a pin: up to 44 as soon as block 20 allows it (its R is 18 today) */
+  .hs-pin{--hit-cy:max(0px,(44px - var(--pin)) / 2);--hit-cx:max(0px,(44px - var(--pin)) / 2)}
+  /* the first button of a toolbar and the last one of a row have the white of the bar beside them */
+  .win-tools > .ct-set:first-child > .ct:first-child::after{left:-16px;clip-path:none}
+  .win-tools > .ct-set:not(:has(~ .ct-set)) > .ct:last-child::after{right:-16px;clip-path:none}
+  /* the play of a drawing: the drawing under it, a layer of its own since content-visibility, covers the last 4 px of
+     the area, so the area takes them above. Its lower edge stays where it was: moving it, or a z-index here, redraws the figure */
+  .fig > .fig-hd > .fig-play::after{top:calc(var(--chip-h) - 36.5px)}
+  .arrows .ct:first-child::after{left:-22px;right:-6px}
+  .arrows .ct + .ct::after{left:-18px}
+}
+/* the toolbar of a clip on a phone, two rows of 32: the upper one takes the 12 px over it, the lower one the 12 px
+   under it, and they part on the line between them */
+@media (max-width:600px) and (pointer:coarse){
+  .win-tools:has(.clip-phase){--row-gap:max(0px,(32px - var(--ct)) / 2)}
+  .win-tools:has(.clip-phase) > .ct-set .ct::after{top:calc(var(--row-gap) - 44.5px + var(--ct));bottom:calc(-1 * var(--row-gap));clip-path:none}
+  .win-tools:has(.clip-phase) > .clip .ct::after{top:calc(-1 * var(--row-gap));bottom:calc(var(--row-gap) - 44.5px + var(--ct));clip-path:none}
+  .win-tools:has(.clip-phase) .clip-rail > .clip-range{top:calc(50% - 16.5px);height:44.5px;transform:none}
+  /* the drawing of the track is the canvas: the transparent input may be as tall as it needs */
+  .win-tools:has(.clip-phase) > .clip .clip-view::after{right:-16px}
+}
+@media (max-width:600px) and (pointer:coarse){
+  /* the last chips of the column end 10 px over the edge of the stage: 2 px more, over the line of the status */
+  .win-stage{overflow-clip-margin:2px}
+  /* a download under the text of the status: its area ends with the window, so it grows over the text */
+  .win-status > .ghost::after{top:-14px}
+}
+/* touch:end */
