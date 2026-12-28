@@ -280,7 +280,7 @@
     fit(); if (!shown) draw(performance.now());
     ready = true; performance.mark('face-ready'); setTimeout(full, 1500);
     late(); rehearse(); v.addEventListener('playing', () => setTimeout(rehearse, 200), { once: true });
-    /* only listened to, the permission is never asked for: on iOS nothing arrives and the finger is enough */
+    /* only listened to: where the browser gives the tilt without asking it arrives at once; iOS gives it after the first tap on the face, below */
     if (!fine) addEventListener('deviceorientation', tilt, { passive: true });
     if (await reel()) { performance.mark('face-all'); return full(); }
     await plan(); full(); cast(); idle(toCard);
@@ -671,7 +671,7 @@ void main() { vec4 s = vec4(0); for (int k = 0; k < ${K}; k++) { vec2 m = vec2(t
   const keep = (hz, dt) => 1 - Math.exp(-2 * Math.PI * hz * dt), PLAY = [.12, .35];      /* degrees of the phone, moving and still */
   function tilt(e) {
     if (e.beta === null || e.gamma === null || !on()) return;
-    const b = e.beta / D, g = e.gamma / D, o = ((screen.orientation && screen.orientation.angle) || 0) / D;
+    const b = e.beta / D, g = e.gamma / D, o = ((screen.orientation ? screen.orientation.angle : window.orientation) || 0) / D;
     const gx = Math.cos(b) * Math.sin(g), gy = -Math.sin(b), gz = -Math.cos(b) * Math.cos(g), sx = gx * Math.cos(o) - gy * Math.sin(o), sy = gx * Math.sin(o) + gy * Math.cos(o);
     const now = performance.now(), dt = Math.min(.25, (now - when) / 1000), raw = [Math.asin(clamp(sx, -1, 1)) * D, Math.atan2(-sy, -gz) * D]; when = now;
     if (!slow || Math.abs(raw[1] - slow[1]) > 120) { slow = raw; lean = raw; zero = raw; mark = raw; was2 = raw; rate = [0, 0]; pace = 0; return; }
@@ -822,6 +822,11 @@ void main() { vec4 s = vec4(0); for (int k = 0; k < ${K}; k++) { vec2 m = vec2(t
   addEventListener('touchstart', touch, { passive: true }); addEventListener('touchmove', touch, { passive: true });
   addEventListener('touchend', lift, { passive: true }); addEventListener('touchcancel', lift, { passive: true });
   if (btn) btn.addEventListener('click', express);
+  /* iOS gives the tilt of the phone only to a page that has asked, and only from a tap: the first tap on the face asks, once */
+  const DO = window.DeviceOrientationEvent;
+  if (btn && !fine && DO && typeof DO.requestPermission === 'function') btn.addEventListener('click', () => {
+    DO.requestPermission().then(s => { if (s === 'granted') addEventListener('deviceorientation', tilt, { passive: true }); }).catch(() => {});
+  }, { once: true });
   addEventListener('blur', back);
   new ResizeObserver(fit).observe(cv);
   new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; sync(); }).observe(v);
