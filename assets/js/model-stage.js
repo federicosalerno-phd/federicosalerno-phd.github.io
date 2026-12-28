@@ -578,7 +578,7 @@ part((function () {
 
     viewer.addEventListener('pointerdown', function (event) {
       /* a pin answers for itself, but on a phone its area is wide (block 20): a finger that lands on it may be the
-         first or the second of a pinch, so it is counted as a finger; alone it stays the pin's tap */
+         first or the second of a pinch, so it is counted as a finger; alone it is the pin's tap, or a turn once it travels */
       var onPin = event.target !== viewer && event.pointerType === 'touch' && event.target.closest && !!event.target.closest('.hs-pin');
       if (event.target !== viewer && !onPin) return;   /* a card: it answers for itself */
       var id = event.pointerId;
@@ -586,7 +586,7 @@ part((function () {
         fingers[id] = { x: event.clientX, y: event.clientY, pin: onPin };
         var ids = Object.keys(fingers).map(Number);
         if (ids.length === 1) {
-          if (onPin) return;
+          if (onPin) { pinchedPin = false; pending = { id: id, x: event.clientX, y: event.clientY, pin: true }; return; }
           /* the orbit controls of the element never see a press: they keep the keyboard only */
           event.stopPropagation();
           press = { id: id, x: event.clientX, y: event.clientY, t: event.timeStamp, travel: 0, touch: true };
@@ -638,6 +638,7 @@ part((function () {
         pending = null;
         if (Math.abs(my) > Math.abs(mx) && scrolls()) { press = null; return; }   /* the page's */
         if (!beginTurn(id, from.x, from.y)) return;
+        if (from.pin) pinchedPin = true;   /* no longer the tap of the pin */
         capture(id);
       }
       if (drag && drag.ids) {
