@@ -6420,7 +6420,7 @@ part((function () {
    button and a play 40 px, a pin 36, a small link 36; here each side of it is cut to half the gap to the next target,
    so where two targets are close the distance wins and neither area covers the other. The chips (32 px rows), the
    steps and the controls of a try count as neighbours with their own box. The pins move with the model: theirs are
-   computed again at every change of the camera (a circle of at most 18 px, at most half the way to the next pin,
+   computed again at every change of the camera (a circle of at most 22 px, at most half the way to the next pin,
    and never into the area of a fixed target). */
 part((function () {
   'use strict';
@@ -6511,7 +6511,7 @@ part((function () {
     });
     apart(ps);
     ps.forEach(function (p) {
-      var R = 18;
+      var R = 22;
       ps.forEach(function (q) { if (q !== p) R = Math.min(R, Math.hypot(q.x - p.x, q.y - p.y) / 2); });
       fixed.forEach(function (f) {
         var dx = Math.max(f.l - p.x, 0, p.x - f.r), dy = Math.max(f.t - p.y, 0, p.y - f.b);
