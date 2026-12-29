@@ -1543,16 +1543,23 @@
   }, true);
   /* the readout (C5): the lines a page writes as "name   value" become a name on the left and the
      value on the right, in the type of the site with tabular figures */
-  function lines(out) {
-    if (out.__own === out.textContent) return;
-    var t = out.textContent, frag = document.createDocumentFragment();
+  function split(t) {
+    var L = [];
     t.split('\n').forEach(function (ln) {
       if (!ln.trim()) return;
       var m = /^(.*?\S)\s{2,}(\S.*)$/.exec(ln) || /^(.*\D)\s+([\u2212+\-]?\d.*)$/.exec(ln);
+      L.push(m ? [m[1].trim(), m[2].trim()] : [ln.trim(), '']);
+    });
+    return L;
+  }
+  function lines(out) {
+    if (out.__own === out.textContent) return;
+    var frag = document.createDocumentFragment();
+    split(out.textContent).forEach(function (p) {
       var row = document.createElement('span'), a = document.createElement('span'), b = document.createElement('span');
       row.className = 'try-l';
-      a.textContent = m ? m[1].trim() : ln.trim();
-      b.textContent = m ? m[2].trim() : '';
+      a.textContent = p[0];
+      b.textContent = p[1];
       row.appendChild(a); row.appendChild(b);
       frag.appendChild(row);
     });
@@ -1560,12 +1567,34 @@
     out.appendChild(frag);
     out.__own = out.textContent;
   }
+  /* a page writes the whole text at every move of the hand. Rows taken away and made again send the browser through the
+     :has() rules of slant.css for the whole page each time (6 ms, 25 on a phone): when the rows are the same in number,
+     only their figures are written, in the text that is there. A text that ends with a new line is the beginning of one
+     that the page goes on writing: that goes the way of before */
+  var TEXT = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+  function inPlace(out, t) {
+    var K = out.children, L, i, j, n;
+    if (out.__own === undefined || out.__own !== TEXT.get.call(out) || /\n\s*$/.test(t)) return false;
+    L = split(t);
+    if (!L.length || L.length !== K.length || out.childNodes.length !== K.length) return false;
+    for (i = 0; i < L.length; i++) {
+      if (K[i].className !== 'try-l' || K[i].childNodes.length !== 2) return false;
+      for (j = 0; j < 2; j++) { n = K[i].childNodes[j]; if (n.childNodes.length !== (L[i][j] ? 1 : 0) || (L[i][j] && n.firstChild.nodeType !== 3)) return false; }
+    }
+    for (i = 0; i < L.length; i++) for (j = 0; j < 2; j++) {
+      n = K[i].childNodes[j].firstChild;
+      if (n && n.nodeValue !== L[i][j]) n.nodeValue = L[i][j];
+    }
+    out.__own = TEXT.get.call(out);
+    return true;
+  }
   function readouts(root) {
     var o = root.querySelectorAll ? root.querySelectorAll('.try-out') : [];
     Array.prototype.forEach.call(o, function (out) {
       if (out.__lines) return;
       out.__lines = true;
       lines(out);
+      if (TEXT && TEXT.set) Object.defineProperty(out, 'textContent', { configurable: true, get: function () { return TEXT.get.call(this); }, set: function (t) { if (!inPlace(this, String(t === null || t === undefined ? '' : t))) TEXT.set.call(this, t); } });
       if (window.MutationObserver) new MutationObserver(function () { lines(out); }).observe(out, { childList: true, characterData: true, subtree: true });
     });
   }
