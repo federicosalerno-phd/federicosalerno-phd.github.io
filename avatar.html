@@ -34,7 +34,7 @@
         },
         "copyrightYear": 2026,
         "datePublished": "2026-12-26",
-        "dateModified": "2026-12-28",
+        "dateModified": "2026-12-29",
         "image": "https://federicosalerno.phd/assets/creations/avatar/face/shot-grid.png",
         "isPartOf": {
           "@type": "WebSite",
@@ -163,6 +163,7 @@
           <button type="button" class="mv-part" data-do="face" aria-pressed="false">Face</button>
           <span class="parts-t">Body</span>
           <button type="button" class="mv-part" data-do="wave" aria-pressed="false">Wave</button>
+          <button type="button" class="mv-part" data-do="stand" aria-pressed="true">Stand</button>
           <span class="parts-t">Face</span>
           <button type="button" class="mv-part" data-do="smile" aria-pressed="false">Smile</button>
           <button type="button" class="mv-part" data-do="wink" aria-pressed="false">Wink</button>
@@ -178,7 +179,7 @@
       </div>
     </li>
   </ol>
-  <p class="rights">© 2026 Federico Salerno, all rights reserved. A portrait: pictures only, no model download.</p>
+  <p class="rights">© 2026 Federico Salerno, all rights reserved. A portrait: no model download.</p>
 
 </main>
 
@@ -200,7 +201,7 @@
 <script>
 (() => {
   'use strict';
-  const FACE = {"face":[1120,800],"head":{"n":4,"f":[[0,0,0,563,658,274,68],[0,565,0,563,658,274,68],[0,0,660,563,658,274,68],[0,565,660,563,658,274,68],[0,0,1320,563,658,274,68],[0,565,1320,563,658,274,68],[0,0,1980,563,658,274,68],[0,565,1980,563,658,274,68],[0,0,2640,563,658,274,68],[0,565,2640,563,658,274,68],[0,0,3300,563,659,274,67],[0,565,3300,563,659,274,67],[0,0,3961,563,659,274,67],[0,565,3961,563,659,274,67],[0,0,4622,563,659,274,67],[1,0,0,563,659,274,67],[1,565,0,563,659,274,67],[1,0,661,563,660,274,66],[1,565,661,563,660,274,66],[1,0,1323,563,660,274,66],[1,565,1323,563,660,274,66],[1,0,1985,563,660,274,66],[1,565,1985,563,660,274,66],[1,0,2647,563,660,274,66],[1,565,2647,563,660,274,66],[1,0,3309,563,660,274,66],[1,565,3309,563,660,274,66],[1,0,3971,563,660,274,66],[1,565,3971,563,660,274,66],[1,0,4633,563,660,274,66],[2,0,0,563,659,274,67],[2,565,0,563,660,274,66],[2,0,662,563,659,274,67],[2,565,662,563,660,274,66],[2,0,1324,563,659,274,67],[2,565,1324,563,660,274,66],[2,0,1986,563,659,274,67],[2,565,1986,563,659,274,67],[2,0,2647,563,659,274,67],[2,565,2647,563,659,274,67],[2,0,3308,563,659,274,67],[2,565,3308,563,659,274,67],[2,0,3969,563,659,274,67],[2,565,3969,563,659,274,67],[2,0,4630,563,659,274,67],[3,0,0,563,659,274,67],[3,565,0,563,658,274,68],[3,0,661,563,659,274,67],[3,565,661,563,658,274,68],[3,0,1322,563,658,274,68],[3,565,1322,563,658,274,68]],"h":[274,65],"deg":0.2862,"step":1.6,"front":25},"smile":{"n":1,"f":[[0,0,0,531,617,288,66],[0,533,0,531,617,288,66],[0,0,619,531,617,288,66],[0,533,619,531,617,288,66],[0,0,1238,531,617,288,66],[0,533,1238,531,617,288,66],[0,0,1857,531,617,288,66],[0,533,1857,531,617,288,66],[0,0,2476,531,617,288,66],[0,533,2476,531,617,288,66],[0,0,3095,531,617,288,66],[0,533,3095,531,617,288,66],[0,0,3714,531,617,288,66],[0,533,3714,531,617,288,66],[0,0,4333,531,617,288,66],[0,533,4333,531,617,288,66]],"h":[288,65]},"wink":{"n":2,"f":[[0,0,0,557,635,278,66],[0,559,0,557,634,278,67],[0,0,637,557,634,278,67],[0,559,637,557,634,278,67],[0,0,1273,557,634,278,67],[0,559,1273,557,634,278,67],[0,0,1909,557,634,278,67],[0,559,1909,557,633,278,68],[0,0,2545,557,633,278,68],[0,559,2545,557,633,278,68],[0,0,3180,557,633,278,68],[0,559,3180,557,633,278,68],[0,0,3815,557,633,278,68],[0,559,3815,557,633,278,68],[0,0,4450,557,632,278,69],[1,0,0,557,632,278,69]],"h":[278,65]},"yes":{"n":2,"f":[[0,0,0,501,653,304,66],[0,503,0,501,653,304,66],[0,0,655,501,652,304,67],[0,503,655,501,652,304,67],[0,0,1309,501,651,304,68],[0,503,1309,501,651,304,68],[0,0,1962,501,651,304,68],[0,503,1962,501,651,304,68],[0,0,2615,501,650,304,69],[0,503,2615,501,650,304,69],[0,0,3267,501,649,304,70],[0,503,3267,501,649,304,70],[1,0,0,501,648,304,71],[1,503,0,501,647,304,72],[1,0,650,501,647,304,72],[1,503,650,501,646,304,73],[1,0,1299,501,645,304,74],[1,503,1299,501,645,304,74],[1,0,1946,501,643,304,76]],"h":[304,65]},"no":{"n":2,"f":[[0,0,0,542,654,283,66],[0,544,0,542,654,283,66],[0,0,656,542,654,283,66],[0,544,656,542,653,283,67],[0,0,1312,542,653,283,67],[0,544,1312,542,653,283,67],[0,0,1967,542,653,283,67],[0,544,1967,542,653,283,67],[0,0,2622,542,653,283,67],[0,544,2622,542,653,283,67],[0,0,3277,542,653,283,67],[0,544,3277,542,654,283,66],[0,0,3933,542,654,283,66],[0,544,3933,542,654,283,66],[0,0,4589,542,654,283,66],[0,544,4589,542,654,283,66],[1,0,0,542,654,283,66],[1,544,0,542,654,283,66],[1,0,656,542,653,283,67],[1,544,656,542,654,283,66],[1,0,1312,542,654,283,66],[1,544,1312,542,653,283,67],[1,0,1968,542,653,283,67],[1,544,1968,542,654,283,66],[1,0,2624,542,653,283,67],[1,544,2624,542,654,283,66],[1,0,3280,542,653,283,67],[1,544,3280,542,654,283,66],[1,0,3936,542,654,283,66],[1,544,3936,542,654,283,66]],"h":[283,65]}}, SETS = {"dir":"/assets/creations/avatar/figure/","w":900,"h":1048,"room":[84,97.5],"low":0.5,"phone":0.8333333333333334,"still":"/assets/creations/avatar/turn-still/","large":"(pointer:fine) and (min-resolution:1dppx) and (min-height:1400px), (pointer:fine) and (min-resolution:1.1dppx) and (min-height:1300px), (pointer:fine) and (min-resolution:1.25dppx) and (min-height:1200px), (pointer:fine) and (min-resolution:1.5dppx) and (min-height:1090px), (pointer:fine) and (min-resolution:1.75dppx) and (min-height:970px), (pointer:fine) and (min-resolution:2dppx) and (min-height:850px), (pointer:fine) and (min-resolution:2.5dppx) and (min-height:740px), (pointer:fine) and (min-resolution:3dppx) and (min-height:640px)","views":{"phone":{"k":0.8333333333333334,"sheets":5,"px":10715812,"f":[[0,499,745,240,450,255,70,0,152,1662,136,282,306,520],[0,251,745,240,451,257,70,0,441,1662,137,281,305,521],[0,4,745,239,452,260,70,0,586,1662,136,281,305,522],[0,798,4,237,459,264,70,0,730,1662,133,274,306,529],[0,747,745,234,450,268,71,0,296,1662,137,282,306,521],[0,4,1205,229,449,273,71,0,4,1662,140,284,307,520],[0,241,1205,223,447,278,71,0,695,1205,142,286,308,518],[0,472,1205,215,447,284,71,0,845,1205,144,286,310,518],[0,4,4,206,733,291,71],[0,218,4,195,733,298,71],[0,421,4,184,733,305,71],[0,613,4,177,732,308,72],[1,4,4,169,732,311,72],[1,181,4,162,731,312,72],[1,351,4,155,731,313,72],[1,514,4,147,730,315,73],[1,669,4,145,729,316,73],[1,822,4,140,729,319,73],[1,4,744,137,728,321,73],[1,149,744,140,728,320,73],[1,297,744,144,726,318,74],[1,449,744,150,726,317,74],[1,607,744,158,726,315,74],[1,773,744,165,725,314,75],[1,4,1480,171,725,313,75],[1,183,1480,177,725,312,75],[1,368,1480,186,725,307,75],[1,562,1480,196,725,301,75],[1,766,1480,160,725,294,75,1,934,1480,45,316,454,204],[2,4,4,213,443,288,76,2,1591,455,140,281,312,519],[2,225,4,219,443,283,76,2,1739,455,137,281,311,519],[2,918,4,224,442,278,76,2,4,905,135,281,310,518],[2,1150,4,228,442,273,76,2,147,905,132,281,309,518],[2,1386,4,230,442,269,76,2,287,905,133,281,309,518],[2,237,455,232,441,265,76,2,428,905,134,281,309,517],[2,477,455,234,441,261,76,2,570,905,136,281,308,517],[2,719,455,235,441,258,76,2,714,905,137,281,308,517],[2,962,455,235,441,255,76,2,859,905,137,281,308,517],[2,1205,455,233,441,253,76,2,1446,455,137,282,308,517],[2,452,4,231,443,251,76,2,1438,905,135,280,309,519],[2,1624,4,229,442,249,76,2,1004,905,134,281,309,518],[2,4,455,225,442,248,76,2,1146,905,137,281,305,518],[2,691,4,219,443,248,76,2,1291,905,139,281,302,519],[3,1090,743,212,443,249,76,3,1363,743,141,281,298,519],[3,1310,743,45,315,251,204,3,157,743,159,725,296,75],[3,324,743,195,725,253,75],[3,527,743,186,725,257,75],[3,721,743,180,725,261,75],[3,909,743,173,725,265,75],[3,1082,4,166,726,271,74],[3,1256,4,159,726,277,74],[3,1423,4,151,726,283,74],[3,4,743,145,726,288,74],[3,789,4,140,728,290,73],[3,937,4,137,728,292,73],[3,489,4,140,729,291,73],[3,637,4,144,729,289,73],[3,4,4,146,731,288,72],[3,158,4,154,731,282,72],[3,320,4,161,731,276,72],[4,801,4,168,732,270,72],[4,4,4,175,733,265,71],[4,187,4,186,733,261,71],[4,381,4,197,733,257,71],[4,586,4,207,733,253,71],[4,481,1204,215,447,251,71,4,704,1204,143,286,296,518],[4,251,1204,222,448,249,71,4,855,1204,140,285,300,519],[4,735,745,228,450,248,70,4,4,1662,138,284,303,520],[4,4,745,233,451,248,70,4,150,1662,134,282,307,521],[4,245,745,236,451,249,70,4,292,1662,132,282,309,521],[4,489,745,238,451,251,70,4,432,1662,133,282,308,521],[4,4,1204,239,450,253,70,4,573,1662,135,282,307,520]]},"pc":{"k":1.0,"sheets":6,"px":14964092,"f":[[0,4,1432,284,535,308,87,0,175,1975,159,338,369,622],[0,576,887,283,536,311,87,0,342,1975,159,338,369,623],[0,932,4,281,541,315,87,0,843,1975,158,333,369,628],[0,4,887,280,537,319,87,0,509,1975,158,338,369,624],[0,292,887,276,537,324,87,0,675,1975,160,338,370,624],[0,867,887,270,536,330,87,0,4,1975,163,339,371,623],[0,296,1432,263,534,336,87,0,1005,1432,166,342,372,621],[0,567,1432,254,532,343,87,0,829,1432,168,344,374,619],[0,4,4,243,875,351,88],[0,255,4,229,875,360,88],[0,492,4,216,875,369,88],[0,716,4,208,875,372,88],[1,4,4,199,873,375,89],[1,211,4,190,873,377,89],[1,409,4,182,873,378,89],[1,599,4,172,872,380,89],[1,779,4,169,871,382,90],[1,956,4,165,870,384,90],[1,1129,4,161,869,387,90],[1,1298,4,164,868,386,91],[1,1470,4,168,867,384,91],[1,1646,4,176,867,382,91],[1,1830,4,186,867,380,91],[1,2024,4,194,866,379,92],[1,2226,4,201,866,378,92],[1,2435,4,207,866,377,92],[2,4,4,218,866,371,92],[2,230,4,231,865,363,93],[2,469,4,188,865,355,93,2,858,1413,54,376,543,245],[2,665,4,251,528,348,93,2,4,1947,164,337,376,621],[2,924,4,258,528,342,93,2,176,1947,161,337,375,621],[2,4,878,264,527,336,93,2,345,1947,158,337,374,620],[2,276,878,269,527,330,93,2,511,1947,154,337,373,620],[2,835,878,271,526,325,94,2,673,1947,155,337,373,620],[2,553,878,274,527,320,94,2,1004,1947,156,335,373,621],[2,289,1413,276,524,316,94,2,920,1413,159,338,372,618],[2,573,1413,277,524,312,94,2,1087,1413,159,338,372,618],[2,4,1413,277,526,308,94,2,836,1947,160,336,372,620],[3,285,2288,275,525,306,94,3,175,2822,159,337,372,619],[3,4,2288,273,526,304,93,3,686,2288,159,338,372,619],[3,4,1753,269,527,302,93,3,342,2822,157,337,373,620],[3,281,1753,265,527,300,93,3,507,2822,160,337,368,620],[3,554,1753,258,527,300,93,3,4,2822,163,338,364,620],[3,591,879,250,528,301,93,3,675,2822,165,337,360,621],[3,568,2288,54,376,303,245,3,208,879,186,865,357,93],[3,630,2288,48,368,306,254,3,402,879,181,865,354,93],[3,199,4,219,866,311,92],[3,426,4,212,866,315,92],[3,646,4,203,866,321,92],[3,4,879,196,866,327,92],[3,4,4,187,867,334,91],[4,695,887,177,867,342,91],[4,880,887,169,867,348,91],[4,523,887,164,869,350,90],[4,183,887,160,870,352,90],[4,351,887,164,870,351,90],[4,1274,4,168,872,349,89],[4,4,887,171,872,348,89],[4,888,4,181,873,340,89],[4,1077,4,189,873,333,89],[4,683,4,197,874,326,88],[4,4,4,205,875,321,88],[4,217,4,219,875,315,88],[4,444,4,231,875,311,88],[4,1057,887,244,532,306,87,4,1309,887,168,344,355,619],[5,564,549,254,532,303,87,5,826,549,167,344,358,619],[5,294,549,262,535,301,87,5,4,1093,164,341,362,622],[5,286,4,269,536,300,87,5,176,1093,160,339,366,623],[5,4,4,274,537,300,87,5,506,1093,157,338,370,624],[5,563,4,278,536,301,87,5,344,1093,154,339,373,623],[5,849,4,280,536,304,87,5,671,1093,155,338,372,623],[5,4,549,282,536,306,87,5,834,1093,157,338,371,623]]}},"top":{"phone":1.5,"pc":1.41},"soft":1};
+  const FACE = {"face":[1120,800],"head":{"n":4,"f":[[0,0,0,563,658,274,68],[0,565,0,563,658,274,68],[0,0,660,563,658,274,68],[0,565,660,563,658,274,68],[0,0,1320,563,658,274,68],[0,565,1320,563,658,274,68],[0,0,1980,563,658,274,68],[0,565,1980,563,658,274,68],[0,0,2640,563,658,274,68],[0,565,2640,563,658,274,68],[0,0,3300,563,659,274,67],[0,565,3300,563,659,274,67],[0,0,3961,563,659,274,67],[0,565,3961,563,659,274,67],[0,0,4622,563,659,274,67],[1,0,0,563,659,274,67],[1,565,0,563,659,274,67],[1,0,661,563,660,274,66],[1,565,661,563,660,274,66],[1,0,1323,563,660,274,66],[1,565,1323,563,660,274,66],[1,0,1985,563,660,274,66],[1,565,1985,563,660,274,66],[1,0,2647,563,660,274,66],[1,565,2647,563,660,274,66],[1,0,3309,563,660,274,66],[1,565,3309,563,660,274,66],[1,0,3971,563,660,274,66],[1,565,3971,563,660,274,66],[1,0,4633,563,660,274,66],[2,0,0,563,659,274,67],[2,565,0,563,660,274,66],[2,0,662,563,659,274,67],[2,565,662,563,660,274,66],[2,0,1324,563,659,274,67],[2,565,1324,563,660,274,66],[2,0,1986,563,659,274,67],[2,565,1986,563,659,274,67],[2,0,2647,563,659,274,67],[2,565,2647,563,659,274,67],[2,0,3308,563,659,274,67],[2,565,3308,563,659,274,67],[2,0,3969,563,659,274,67],[2,565,3969,563,659,274,67],[2,0,4630,563,659,274,67],[3,0,0,563,659,274,67],[3,565,0,563,658,274,68],[3,0,661,563,659,274,67],[3,565,661,563,658,274,68],[3,0,1322,563,658,274,68],[3,565,1322,563,658,274,68]],"h":[274,65],"deg":0.2862,"step":1.6,"front":25},"smile":{"n":1,"f":[[0,0,0,531,617,288,66],[0,533,0,531,617,288,66],[0,0,619,531,617,288,66],[0,533,619,531,617,288,66],[0,0,1238,531,617,288,66],[0,533,1238,531,617,288,66],[0,0,1857,531,617,288,66],[0,533,1857,531,617,288,66],[0,0,2476,531,617,288,66],[0,533,2476,531,617,288,66],[0,0,3095,531,617,288,66],[0,533,3095,531,617,288,66],[0,0,3714,531,617,288,66],[0,533,3714,531,617,288,66],[0,0,4333,531,617,288,66],[0,533,4333,531,617,288,66]],"h":[288,65]},"wink":{"n":2,"f":[[0,0,0,557,635,278,66],[0,559,0,557,634,278,67],[0,0,637,557,634,278,67],[0,559,637,557,634,278,67],[0,0,1273,557,634,278,67],[0,559,1273,557,634,278,67],[0,0,1909,557,634,278,67],[0,559,1909,557,633,278,68],[0,0,2545,557,633,278,68],[0,559,2545,557,633,278,68],[0,0,3180,557,633,278,68],[0,559,3180,557,633,278,68],[0,0,3815,557,633,278,68],[0,559,3815,557,633,278,68],[0,0,4450,557,632,278,69],[1,0,0,557,632,278,69]],"h":[278,65]},"yes":{"n":2,"f":[[0,0,0,501,653,304,66],[0,503,0,501,653,304,66],[0,0,655,501,652,304,67],[0,503,655,501,652,304,67],[0,0,1309,501,651,304,68],[0,503,1309,501,651,304,68],[0,0,1962,501,651,304,68],[0,503,1962,501,651,304,68],[0,0,2615,501,650,304,69],[0,503,2615,501,650,304,69],[0,0,3267,501,649,304,70],[0,503,3267,501,649,304,70],[1,0,0,501,648,304,71],[1,503,0,501,647,304,72],[1,0,650,501,647,304,72],[1,503,650,501,646,304,73],[1,0,1299,501,645,304,74],[1,503,1299,501,645,304,74],[1,0,1946,501,643,304,76]],"h":[304,65]},"no":{"n":2,"f":[[0,0,0,542,654,283,66],[0,544,0,542,654,283,66],[0,0,656,542,654,283,66],[0,544,656,542,653,283,67],[0,0,1312,542,653,283,67],[0,544,1312,542,653,283,67],[0,0,1967,542,653,283,67],[0,544,1967,542,653,283,67],[0,0,2622,542,653,283,67],[0,544,2622,542,653,283,67],[0,0,3277,542,653,283,67],[0,544,3277,542,654,283,66],[0,0,3933,542,654,283,66],[0,544,3933,542,654,283,66],[0,0,4589,542,654,283,66],[0,544,4589,542,654,283,66],[1,0,0,542,654,283,66],[1,544,0,542,654,283,66],[1,0,656,542,653,283,67],[1,544,656,542,654,283,66],[1,0,1312,542,654,283,66],[1,544,1312,542,653,283,67],[1,0,1968,542,653,283,67],[1,544,1968,542,654,283,66],[1,0,2624,542,653,283,67],[1,544,2624,542,654,283,66],[1,0,3280,542,653,283,67],[1,544,3280,542,654,283,66],[1,0,3936,542,654,283,66],[1,544,3936,542,654,283,66]],"h":[283,65]}}, SETS = {"dir":"/assets/creations/avatar/figure/","w":900,"h":1048,"room":[84,97.5],"low":0.5,"phone":0.8333333333333334,"still":"/assets/creations/avatar/turn-still/","large":"(pointer:fine) and (min-resolution:1dppx) and (min-height:1400px), (pointer:fine) and (min-resolution:1.1dppx) and (min-height:1300px), (pointer:fine) and (min-resolution:1.25dppx) and (min-height:1200px), (pointer:fine) and (min-resolution:1.5dppx) and (min-height:1090px), (pointer:fine) and (min-resolution:1.75dppx) and (min-height:970px), (pointer:fine) and (min-resolution:2dppx) and (min-height:850px), (pointer:fine) and (min-resolution:2.5dppx) and (min-height:740px), (pointer:fine) and (min-resolution:3dppx) and (min-height:640px)","views":{"phone":{"k":0.8333333333333334,"sheets":5,"px":10715812,"f":[[0,499,745,240,450,255,70,0,152,1662,136,282,306,520],[0,251,745,240,451,257,70,0,441,1662,137,281,305,521],[0,4,745,239,452,260,70,0,586,1662,136,281,305,522],[0,798,4,237,459,264,70,0,730,1662,133,274,306,529],[0,747,745,234,450,268,71,0,296,1662,137,282,306,521],[0,4,1205,229,449,273,71,0,4,1662,140,284,307,520],[0,241,1205,223,447,278,71,0,695,1205,142,286,308,518],[0,472,1205,215,447,284,71,0,845,1205,144,286,310,518],[0,4,4,206,733,291,71],[0,218,4,195,733,298,71],[0,421,4,184,733,305,71],[0,613,4,177,732,308,72],[1,4,4,169,732,311,72],[1,181,4,162,731,312,72],[1,351,4,155,731,313,72],[1,514,4,147,730,315,73],[1,669,4,145,729,316,73],[1,822,4,140,729,319,73],[1,4,744,137,728,321,73],[1,149,744,140,728,320,73],[1,297,744,144,726,318,74],[1,449,744,150,726,317,74],[1,607,744,158,726,315,74],[1,773,744,165,725,314,75],[1,4,1480,171,725,313,75],[1,183,1480,177,725,312,75],[1,368,1480,186,725,307,75],[1,562,1480,196,725,301,75],[1,766,1480,160,725,294,75,1,934,1480,45,316,454,204],[2,4,4,213,443,288,76,2,1591,455,140,281,312,519],[2,225,4,219,443,283,76,2,1739,455,137,281,311,519],[2,918,4,224,442,278,76,2,4,905,135,281,310,518],[2,1150,4,228,442,273,76,2,147,905,132,281,309,518],[2,1386,4,230,442,269,76,2,287,905,133,281,309,518],[2,237,455,232,441,265,76,2,428,905,134,281,309,517],[2,477,455,234,441,261,76,2,570,905,136,281,308,517],[2,719,455,235,441,258,76,2,714,905,137,281,308,517],[2,962,455,235,441,255,76,2,859,905,137,281,308,517],[2,1205,455,233,441,253,76,2,1446,455,137,282,308,517],[2,452,4,231,443,251,76,2,1438,905,135,280,309,519],[2,1624,4,229,442,249,76,2,1004,905,134,281,309,518],[2,4,455,225,442,248,76,2,1146,905,137,281,305,518],[2,691,4,219,443,248,76,2,1291,905,139,281,302,519],[3,1090,743,212,443,249,76,3,1363,743,141,281,298,519],[3,1310,743,45,315,251,204,3,157,743,159,725,296,75],[3,324,743,195,725,253,75],[3,527,743,186,725,257,75],[3,721,743,180,725,261,75],[3,909,743,173,725,265,75],[3,1082,4,166,726,271,74],[3,1256,4,159,726,277,74],[3,1423,4,151,726,283,74],[3,4,743,145,726,288,74],[3,789,4,140,728,290,73],[3,937,4,137,728,292,73],[3,489,4,140,729,291,73],[3,637,4,144,729,289,73],[3,4,4,146,731,288,72],[3,158,4,154,731,282,72],[3,320,4,161,731,276,72],[4,801,4,168,732,270,72],[4,4,4,175,733,265,71],[4,187,4,186,733,261,71],[4,381,4,197,733,257,71],[4,586,4,207,733,253,71],[4,481,1204,215,447,251,71,4,704,1204,143,286,296,518],[4,251,1204,222,448,249,71,4,855,1204,140,285,300,519],[4,735,745,228,450,248,70,4,4,1662,138,284,303,520],[4,4,745,233,451,248,70,4,150,1662,134,282,307,521],[4,245,745,236,451,249,70,4,292,1662,132,282,309,521],[4,489,745,238,451,251,70,4,432,1662,133,282,308,521],[4,4,1204,239,450,253,70,4,573,1662,135,282,307,520]]},"pc":{"k":1.0,"sheets":6,"px":14964092,"f":[[0,4,1432,284,535,308,87,0,175,1975,159,338,369,622],[0,576,887,283,536,311,87,0,342,1975,159,338,369,623],[0,932,4,281,541,315,87,0,843,1975,158,333,369,628],[0,4,887,280,537,319,87,0,509,1975,158,338,369,624],[0,292,887,276,537,324,87,0,675,1975,160,338,370,624],[0,867,887,270,536,330,87,0,4,1975,163,339,371,623],[0,296,1432,263,534,336,87,0,1005,1432,166,342,372,621],[0,567,1432,254,532,343,87,0,829,1432,168,344,374,619],[0,4,4,243,875,351,88],[0,255,4,229,875,360,88],[0,492,4,216,875,369,88],[0,716,4,208,875,372,88],[1,4,4,199,873,375,89],[1,211,4,190,873,377,89],[1,409,4,182,873,378,89],[1,599,4,172,872,380,89],[1,779,4,169,871,382,90],[1,956,4,165,870,384,90],[1,1129,4,161,869,387,90],[1,1298,4,164,868,386,91],[1,1470,4,168,867,384,91],[1,1646,4,176,867,382,91],[1,1830,4,186,867,380,91],[1,2024,4,194,866,379,92],[1,2226,4,201,866,378,92],[1,2435,4,207,866,377,92],[2,4,4,218,866,371,92],[2,230,4,231,865,363,93],[2,469,4,188,865,355,93,2,858,1413,54,376,543,245],[2,665,4,251,528,348,93,2,4,1947,164,337,376,621],[2,924,4,258,528,342,93,2,176,1947,161,337,375,621],[2,4,878,264,527,336,93,2,345,1947,158,337,374,620],[2,276,878,269,527,330,93,2,511,1947,154,337,373,620],[2,835,878,271,526,325,94,2,673,1947,155,337,373,620],[2,553,878,274,527,320,94,2,1004,1947,156,335,373,621],[2,289,1413,276,524,316,94,2,920,1413,159,338,372,618],[2,573,1413,277,524,312,94,2,1087,1413,159,338,372,618],[2,4,1413,277,526,308,94,2,836,1947,160,336,372,620],[3,285,2288,275,525,306,94,3,175,2822,159,337,372,619],[3,4,2288,273,526,304,93,3,686,2288,159,338,372,619],[3,4,1753,269,527,302,93,3,342,2822,157,337,373,620],[3,281,1753,265,527,300,93,3,507,2822,160,337,368,620],[3,554,1753,258,527,300,93,3,4,2822,163,338,364,620],[3,591,879,250,528,301,93,3,675,2822,165,337,360,621],[3,568,2288,54,376,303,245,3,208,879,186,865,357,93],[3,630,2288,48,368,306,254,3,402,879,181,865,354,93],[3,199,4,219,866,311,92],[3,426,4,212,866,315,92],[3,646,4,203,866,321,92],[3,4,879,196,866,327,92],[3,4,4,187,867,334,91],[4,695,887,177,867,342,91],[4,880,887,169,867,348,91],[4,523,887,164,869,350,90],[4,183,887,160,870,352,90],[4,351,887,164,870,351,90],[4,1274,4,168,872,349,89],[4,4,887,171,872,348,89],[4,888,4,181,873,340,89],[4,1077,4,189,873,333,89],[4,683,4,197,874,326,88],[4,4,4,205,875,321,88],[4,217,4,219,875,315,88],[4,444,4,231,875,311,88],[4,1057,887,244,532,306,87,4,1309,887,168,344,355,619],[5,564,549,254,532,303,87,5,826,549,167,344,358,619],[5,294,549,262,535,301,87,5,4,1093,164,341,362,622],[5,286,4,269,536,300,87,5,176,1093,160,339,366,623],[5,4,4,274,537,300,87,5,506,1093,157,338,370,624],[5,563,4,278,536,301,87,5,344,1093,154,339,373,623],[5,849,4,280,536,304,87,5,671,1093,155,338,372,623],[5,4,549,282,536,306,87,5,834,1093,157,338,371,623]]}},"top":{"phone":1.5,"pc":1.41},"soft":1,"spin":"/assets/creations/avatar/figure/turn-"};
   const el = document.getElementById('av'), stills = [...el.querySelectorAll('img')], status = document.getElementById('av-status');
   if (!window.ResizeObserver || !window.PointerEvent || !window.createImageBitmap) return;
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), bare = matchMedia('(hover: none)'), coarse = matchMedia('(pointer:coarse)');
@@ -273,8 +274,8 @@ void main() {
     begin(); return C;
   }
   const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true');
-  const C = card(cv, () => { stills.forEach(i => { i.style.visibility = ''; }); cv.remove(); }, () => {
-    for (const r of all) r.b = null; stat.bytes = 0; for (const S of [base, big, low]) if (S && S.J) { S.asked = null; S.ok = false; S.rest = {}; S.holes = {}; } for (const n in L) { L[n].o = null; L[n].key = null; } bust = null; for (const n in seqs) delete seqs[n]; shown = ''; Object.assign(spin, { on: false, v: 0, a: 0, have: null, want: null, busy: 0 }); soon3(1000);
+  const C = card(cv, () => { stills.forEach(i => { i.style.visibility = ''; }); cv.remove(); bare3(); }, () => {
+    for (const r of all) r.b = null; stat.bytes = 0; for (const S of [base, big, low]) if (S && S.J) { S.asked = null; S.ok = false; S.rest = {}; S.holes = {}; } for (const n in L) { L[n].o = null; L[n].key = null; } bust = null; for (const n in seqs) delete seqs[n]; shown = ''; bare3(); soon3(1000);
     if (base) layers(base).then(() => draw(true)); if (view === 'face') getBust();
   });
   if (!C) return;
@@ -289,7 +290,7 @@ void main() {
   let owed = null;
   let kring = '';
   let last = null;
-  const cap = () => coarse.matches ? (96e6) : near ? 90e6 : 130e6, all = [], stat = { bytes: 0, most: 0, late: 0, soft: 0 };
+  const cap = () => coarse.matches ? (spin.flat ? 96e6 : 84e6) : near ? 90e6 : 130e6, all = [], stat = { bytes: 0, most: 0, late: 0, soft: 0 };
   let ups = [], urun = 0, lifted = -99;
   const put_up = () => { urun = 0; const t = performance.now(), most = hold && hold.wait ? 10 : 3; while (ups.length && performance.now() - t < most) if (C.up(ups[0])) { const q = ups.shift(); q.ok(q.o); } lifted = performance.now(); if (ups.length) urun = requestAnimationFrame(put_up); };
   const unpack = b => createImageBitmap(b, { premultiplyAlpha: 'premultiply' }).then(async b => { await C.ready; return new Promise(ok => { ups.push({ b, ok }); if (!urun) { if (performance.now() - lifted > 14) put_up(); else urun = requestAnimationFrame(put_up); } }); });
@@ -573,7 +574,7 @@ void main() {
     }
     const h = face(); if (able('head')) see('head', Math.hypot((x - h[0]) / 64, (y - h[1] + 14) / 76));
     for (const r of ['chest', 'waist', 'pelvis']) if (able(r)) { const [a, b] = node(r); see(r, Math.hypot((x - a) / 62, y - b < 0 ? (y - b) / 50 : (y - b) / 46)); }
-    if (!I3 || (best && !(spin.on && spin.v))) return best;
+    if (best && !(spin.on && spin.v)) return best;
     return Math.abs(x - 450) < 150 && y > J.nodes.head[1] - 90 && y < J.nodes.footL[1] + 40 ? 'body' : '';
   }
   function light(move_) {
@@ -584,8 +585,9 @@ void main() {
       const v = !body || move || (turned() && (spin.v || r !== 'waist')) ? 0 : r === on ? r === kring ? 3 : 2 : bare.matches ? 1 : 0; let d = dot[r]; if (!d && !v) continue; if (!d) d = dot[r] = { v: 0, to: 0, s: 0, w: 0 };
       if (v !== d.w) { d.w = v; if (v) d.s = v; const to = [0, .34, 1, 1][v]; if (d.to !== to) { d.to = to; new_ = true; } }
     }
-    if (new_) fade(); if (move_ || new_) touch();
+    if (new_) fade(); if (move_ || new_) touch(); stood();
   }
+  const stood = () => { const s = String(view === 'body' && !spin.on && !kept && !Object.keys(P).length); if (chips.stand.getAttribute('aria-pressed') !== s) chips.stand.setAttribute('aria-pressed', s); };
   function say() {
     const rest = String(z === 1 && !move && !task && (view === 'body' ? !Object.keys(P).length : yawFrame() === FRONT)); if (back.getAttribute('aria-disabled') !== rest) back.setAttribute('aria-disabled', rest);
     const near = z > 1, line = view === 'body' ? near ? LINE.near : LINE.body : LINE.face; if (status.textContent !== line) status.textContent = line;
@@ -749,8 +751,109 @@ void main() {
     if (out.length) h.begin = () => { h.begin = null; relax(out, go, J.back); }; else go();
     el.classList.add('is-held');
   }
-  const ARC = 72, PX = 6, SNAP = 120, STILL = 'turn.rest', spin = { on: false, v: 0, a: 0, keep: false, waist: false, flat: true, have: null, want: null, busy: 0, tries: 0, S3: null, owed: null }, I3 = {};
-  const total = () => stat.bytes + coming, turned = () => spin.on && spin.v !== 0, held_ = () => !!hold && hold.kind === 'part', mine = h => hold === h || !hold && spin.owed === h, now_ = () => hold ? hold.kind === 'turn' : !!spin.owed;
+  const ARC = 72, PX = 6, SNAP = 120, spin = { on: false, v: 0, a: 0, C: null, T: null, key: '', pose: null, have: null, want: null, films: {}, busy: 0, gen: 0, flat: false, tries: 0, S3: null, owed: null, kit: false };
+  const tag3 = N => Object.keys(N).filter(l => N[l]).sort().map(l => l + N[l].join('')).join(' '), total = () => stat.bytes + coming + (spin.C ? spin.C.bytes : 0);
+  const turned = () => spin.on && spin.v !== 0, held_ = () => !!hold && hold.kind === 'part', mine = h => hold === h || !hold && spin.owed === h, now_ = () => hold ? hold.kind === 'turn' : !!spin.owed;
+  const SOON = 100;
+  let I3 = null, cloth = null;
+  function notch(p) {
+    const o = {}; for (const l in p) { const M = !spin.flat && I3.at[l] && I3.at[l][p[l][0]]; if (!M) { o[l] = null; continue; } const d = degree(l + '.' + p[l][0], at_(p[l])), a = [0, ...M].reduce((a, b) => Math.abs(b - d) < Math.abs(a - d) ? b : a); o[l] = a ? [p[l][0], a] : null; } return o;
+  }
+  function pieces(N, kit = spin.kit) {
+    const L4 = Object.keys(N).filter(l => N[l]), F = I3.films, one = (kind, l) => { const q = N[l], n = q ? kind + '.' + l + '.' + q[0] + '.' + q[1] : kind + '.' + l + '.rest'; return F[n] ? [kind + '.' + l + '.' + F[n][0], ...F[n]] : null; }, need = {}, use = f => { need[f[0]] = f[1]; return { film: f[0], col: 0, from: f[2] }; };
+    if (!L4.length && !kit) return { need: { rest: F.rest[0] }, spec: { trunk: { film: 'rest', col: 0 } } };
+    const up = ['legL', 'legR'].some(l => N[l] && one('H', l)), strip3 = l => N[l] && one('H', l) || ['H.' + l + '.' + F['H.' + l + '.rest'][0], ...F['H.' + l + '.rest']];
+    const spec = { trunk: use(['trunk', ...F.trunk]), arms: [use(one('A', 'armL')), use(one('A', 'armR'))], warp: ['armL', 'armR'].map((l, i) => ({ ...use(one('T', l)), group: 0, side: i + 1, l, half: 1 - 2 * i, hem: up ? I3.hem : undefined })) };
+    if (up) for (const l of ['legL', 'legR']) spec.warp.push({ ...use(strip3(l)), group: 0, l, half: l === 'legL' ? 1 : -1 }); for (const l of ['legL', 'legR']) spec.warp.push({ ...use(one('P', l)), group: 1 });
+    return { need, spec };
+  }
+  let seat3 = null; const points3 = async () => { [cloth, seat3] = await Promise.all([read3(I3.shifts), I3.jeans ? read3(I3.jeans).catch(() => null) : null]); };
+  async function read3(file) {
+    const [Jc, b] = await Promise.all([I3.meta && I3.meta[file] || fetch(I3.dir + file + '.json').then(r => r.json()), fetch(I3.dir + file + '.bin').then(r => new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())]), N = Jc.points, B = new Uint8Array(b); let at = 0;
+    const read = (blocks, wide) => { const n = blocks * 3 * N, o = new Float32Array(n), m = wide ? 65536 : 256; for (let r = 0; r < blocks * 3; r++) for (let i = 0, v = 0; i < N; i++) { const j = r * N + i; v = (v + (wide ? B[at + j] | B[at + n + j] << 8 : B[at + j])) % m; o[j] = v >= m / 2 ? v - m : v; } at += wide ? 2 * n : n; return o; };
+    const rest = read(1, 1), norm = read(1, 0), one = read(Jc.names.length, 1), pat = read(Jc.couples.length * Jc.patterns, 0), D = new DataView(b), coef = Jc.couples.map(([, , p, q]) => { const o = new Float32Array(p * q * Jc.patterns); for (let i = 0; i < o.length; i++, at += 2) o[i] = D.getInt16(at, true) / Jc.coef; return o; });
+    Jc.start.forEach((s, i) => { if (s >= 0) for (let j = 0; j < 3 * N; j++) one[i * 3 * N + j] += one[s * 3 * N + j]; });
+    const name = {}, nth = {}; Jc.names.forEach(([n, d], i) => { const l = n.split('.')[0]; name[n + '.' + d] = [i, nth[l] = nth[l] === undefined ? 0 : nth[l] + 1]; }); return { N, rest, norm, one, pat, coef, name, J: Jc };
+  }
+  function shape(N, of = cloth) {
+    const { N: n, rest, one, pat, coef, name, J: Jc } = of, o = Float32Array.from(rest), k = {}; for (const l in N) if (N[l]) { const q = name[l + '.' + N[l].join('.')]; if (q) { k[l] = q[1]; for (let j = 0; j < 3 * n; j++) o[j] += one[q[0] * 3 * n + j]; } }
+    Jc.couples.forEach(([a, b, , nb], c) => { if (k[a] === undefined || k[b] === undefined) return; for (let p = 0; p < Jc.patterns; p++) { const w = coef[c][(k[a] * nb + k[b]) * Jc.patterns + p], s = (c * Jc.patterns + p) * 3 * n; for (let j = 0; j < 3 * n; j++) o[j] += w * pat[s + j]; } }); return o;
+  }
+  function moved_(q, K, v) {
+    const { N: n, rest, norm } = cloth, a = v * 2 * Math.PI / ARC, c = Math.cos(a), s = Math.sin(a), F = 3181.8 * K, d = q.points.data, A = q.own, B = spin.shape, sg = q.half; let m = 0;
+    for (let i = 0; i < n && m < 512; i++) {
+      if (-s * norm[i] + c * norm[2 * n + i] <= -6 || rest[i] * sg <= -180 || (!q.side && rest[n + i] >= 2 * I3.hem[1] + 100)) continue;
+      const x = A[i] / 2000, z = A[2 * n + i] / 2000, x2 = B[i] / 2000, z2 = B[2 * n + i] / 2000, e = 7 + s * x - c * z, e2 = 7 + s * x2 - c * z2, X = (c * x + s * z) * F / e, Y = -(A[n + i] / 2000 - 1.03) * F / e, j = 4 * m, k = j + 2048;
+      d[j] = I3.cx + X; d[j + 1] = I3.cy + Y; d[j + 2] = (c * x2 + s * z2) * F / e2 - X; d[j + 3] = -(B[n + i] / 2000 - 1.03) * F / e2 - Y; d[k] = (e2 - e) / 2.2 * 255; d[k + 1] = rest[n + i] / 2; m++;
+    }
+    d.copyWithin(4 * m, 2048, 2048 + 4 * m); q.points.n = m;
+  }
+  const lane = [], LANES = (coarse.matches ? 2 : 4); let open_ = 0, each = 120; const lanes = () => { while (lane.length && open_ < (((hold || spin.owed) || 0).way === 'back' ? 4 : LANES) && !(coarse.matches && (opening || line.length || task && !spin.owed && !(hold && hold.kind === 'turn')))) { let j = 0; lane.forEach((q, i) => { if (q.g.pr < lane[j].g.pr) j = i; }); const p = lane.splice(j, 1)[0].go(); if (p) { open_++; p.finally(() => { open_--; lanes(); }); } } };
+  function film(n, file, pr) {
+    const f = spin.films[n]; if (f) { f.out = false; f.pr = Math.min(f.pr, pr); return; } const g = spin.films[n] = { ok: false, out: false, pr, file }, gen = spin.gen, X = spin.C; spin.busy++;
+    lane.push({ g, go: () => {
+      if (gen !== spin.gen) return null; if (g.out) { spin.busy--; if (spin.films[n] === g) delete spin.films[n]; return null; }
+      const m = I3.meta && I3.meta[file]; if (m) (globalThis.EARLY = globalThis.EARLY || {})[I3.dir + file + '.json'] = { ok: true, json: async () => m }; keep3(I3.dir + file + '.av1');
+      return X.load(n, I3.dir + file).then(i => { g.ok = spin.sure = true; if (kept3[I3.dir + file + '.av1'] && i.decode) each += (i.decode - each) / 6; }, e => { g.bad = true; if (gen !== spin.gen) return; if (OFF3.test(e)) soon3(1500); else fail3(e); }).finally(() => { if (gen !== spin.gen) return; spin.busy--; if (g.out || g.bad) { delete spin.films[n]; clear3(n); } });
+    } });
+  }
+  const all_ = (need, f) => Object.keys(need).every(f), on_ = n => { const f = spin.films[n]; return !!f && f.ok && !spin.C.wait.some(w => w[0] === spin.C.films[n]); };
+  const ready3 = (N, kit) => { const X = spin.C; if (!X || !I3 || !C.ok) return false; const { need, spec } = pieces(N, kit); return all_(need, on_) && (!spec.warp || !!cloth && X.compiled()); };
+  function left3(N) {
+    const X = spin.C; if (!X || !cloth || !X.compiled()) return 1 / 0; const { need } = pieces(N, true); let ms = 0, most = 0; for (const n in need) if (!on_(n)) { const f = spin.films[n], F = X.films[n]; if (!f || !kept3[I3.dir + need[n] + '.av1']) return 1 / 0; const q = f.ok ? .1 : 1 - (F && F.pic && F.pic[0] ? F.pic[0].filter(Boolean).length : 0) / ARC; ms += q * each; most = Math.max(most, q * each); }
+    return Math.max(most, ms / LANES) + 16;
+  }
+  let next3 = null;
+  const spare = (n, need, N) => { const l = n.split('.')[1]; return coarse.matches && !!N[l] && !(held_() && hold.limb === l) && all_(need, q => q.split('.')[1] !== l || on_(q)); };
+  function tend() {
+    if (spin.flat) return void still3(); if (!I3 || spin.dead || !C.ok || view !== 'body') return; if (!spin.C) return void begin3(); if (task && !spin.owed && !hold) return void soon3(120);
+    const p = ((hold || spin.owed) || 0).way === 'back' ? {} : next3 && held_() ? next3 : figure(P), N = notch(p), some = Object.values(N).some(Boolean); spin.want = tag3(N);
+    const again = coarse.matches && spin.sure && !spin.films.rest;
+    if (!spin.kit && !spin.films.rest && !some && !again) film('rest', pieces({}, false).need.rest, 0); const { need } = pieces(N, true), rest = pieces({}, true).need, first = spin.kit || some || again || (spin.films.rest && spin.films.rest.ok);
+    if (first) { spin.whole = true; for (const n in need) film(n, need[n], n in rest ? 1 : 0); for (const n in rest) if (!spare(n, need, N)) film(n, rest[n], 2); if (!cloth && !cloth3) cloth3 = points3().then(tend, () => { cloth3 = null; }); spin.C.compile(); }
+    for (const n in spin.films) if (n !== 'rest' && !(n in need) && (!(n in rest) || spare(n, need, N))) unfilm(n);
+    lanes(); raise(); watch3();
+  }
+  let cloth3 = null, making = null; const begin3 = () => making || (making = import(I3.comp).then(({ Comp }) => { making = null; if (!C.ok || spin.dead || spin.C || view !== 'body') return; const t = performance.now(); spin.C = new Comp(cv, { width: I3.w, height: I3.h, ground: null, size: false, ...I3.canvas }); C.own(); stat.comp = [t, performance.now() - t].map(Math.round); tend(); }).catch(e => { making = null; stat.spin = String(e); if (!OFF3.test(e)) fail3(e); }));
+  const kit3 = () => { if (!spin.kit && spin.whole && !spin.on && ready3({}, true)) { spin.kit = true; spin.have = null; unfilm('rest'); } };
+  let eye3 = 0; function watch3() {
+    if (eye3) return; const go = () => {
+      eye3 = 0; const X = spin.C; if (!X || spin.flat || spin.dead) return; if (!spin.sure && mute()) return void fail3('no picture'); const h = hold || spin.owed, turn = h && h.kind === 'turn';
+      if (spin.whole && !X.two && !hold && !task && cloth && X.compiled()) { try { X.finish(); } catch (e) { return void fail3(e); } C.own(); }
+      kit3();
+      if (turn && h.wait) open3(h); if (!spin.busy && !X.wait.length && (spin.kit || !spin.whole)) { if (!spin.whole && !thrifty()) tend(); if (!stat.dressed) stat.dressed = performance.now(); if (!hold && !spin.on && (spin.kit || !spin.whole)) { const N = notch(figure(P)); if (ready3(N)) { suit(N); const { need } = pieces(N, true); if (spin.kit) for (const n in pieces({}, true).need) if (spin.films[n] && !(n in need) && spare(n, need, N)) unfilm(n); } } if (!(turn && h.wait)) return; } if (!eye3) eye3 = setTimeout(go, 16);
+    }; eye3 = setTimeout(go, 0);
+  }
+  function suit(N) {
+    const key = tag3(N); if (spin.have === key && spin.with === spin.kit) return true; const X = spin.C, { spec } = pieces(N);
+    if (seat3 && (N.legL || N.legR)) spec.web = { tri: seat3.J.tri, at: shape(N, seat3) };
+    if (spec.warp) { if (!X.two) { try { X.finish(); } catch (e) { fail3(e); return false; } C.own(); } spin.shape = shape(N); for (const q of spec.warp) if (q.group === 0) { q.own = shape({ [q.l]: q.from }); q.points = { n: 0, sigma: 14 * I3.k, data: new Float32Array(4096) }; } }
+    spin.spec = spec; spin.pose = N; spin.have = key; spin.with = spin.kit; spin.key = ''; return true;
+  }
+  let way3 = null;
+  function along3() {
+    if (way3 || spin.flat || !I3 || !spin.C || thrifty()) return; const h = hold; let was = null, t0 = performance.now(), at = '', since = 0;
+    way3 = setInterval(() => {
+      if (hold !== h || !held_()) { clearInterval(way3); way3 = null; return; } if (!spin.C || !cur[h.limb] || !I3.at[h.limb]) return; const p = figure(P), q = p[h.limb], t = performance.now(), N = notch(p), key = tag3(N); if (key !== at) { at = key; since = t; }
+      const d = q ? degree(h.limb + '.' + q[0], at_(q)) : 0, a = q ? q[0] : '', pace = was && was[0] === a ? (d - was[1]) / Math.max(1, t - t0) : 0; was = [a, d]; t0 = t;
+      if (t - since > 30) { const list = I3.at[h.limb][a], next = list && list[[0, ...list].indexOf(N[h.limb] ? N[h.limb][1] : 0) - 1 + Math.sign(pace)]; for (const M of [N, next && pace ? { ...N, [h.limb]: [a, next] } : null]) if (M) { const { need } = pieces(M, true); for (const n in need) ahead3(I3.dir + need[n] + '.av1'); } }
+      if (Math.abs(pace) < .05 && t - since > 60 && tag3(notch(next3 || {})) !== key) { next3 = { ...p }; tend(); }
+    }, 40);
+  }
+  const OFF3 = /fetch|network|load failed|abort|cut off|bytes, not| \d{3}$/i, STILL = 'turn.rest';
+  async function opens3(I) {
+    try {
+      if (!self.VideoDecoder || !self.EncodedVideoChunk || !self.Worker) return false; new DecompressionStream('deflate-raw'); const m = I.meta[I.films.rest[0]], conf = m => ({ codec: m.codec, codedWidth: m.frame[0], codedHeight: m.frame[1], hardwareAcceleration: 'prefer-software', optimizeForLatency: true });
+      const said = await Promise.race([VideoDecoder.isConfigSupported(conf(m)).then(r => !!r.supported), new Promise(ok => setTimeout(ok, 1000, true))]); if (!said || !I.probe) return said;
+      const w = new Worker(URL.createObjectURL(new Blob(['onmessage=({data:q})=>{try{const d=new VideoDecoder({output(f){f.close();postMessage(1)},error(){postMessage(0)}});d.configure(q.c);d.decode(new EncodedVideoChunk({type:"key",timestamp:0,data:q.b}));d.flush().catch(()=>postMessage(0))}catch(e){postMessage(0)}}'], { type: 'text/javascript' })));
+      const ok = await new Promise(ok => { w.onmessage = e => ok(!!e.data); w.onerror = () => ok(false); w.postMessage({ c: conf(I.meta[I.probe[0]]), b: Uint8Array.from(atob(I.probe[1]), c => c.charCodeAt(0)) }); setTimeout(() => setTimeout(ok, 50, false), 700); }); w.terminate(); if (!ok) stat.spin = 'the first picture does not come'; return ok;
+    } catch (e) { return false; }
+  }
+  const mute = () => { const F = Object.values(spin.C.films); if (F.some(f => f.first)) { spin.sure = true; return false; } if (document.hidden || !Object.values(spin.films).some(f => kept3[I3.dir + f.file + '.av1'])) { spin.came = 0; return false; } spin.came = spin.came || performance.now(); return performance.now() - spin.came > 1500; };
+  function fail3(e) {
+    if (spin.flat) return; stat.spin = String(e); spin.flat = true; spin.gen++; lane.length = 0; open_ = 0; spin.busy = 0; const X = spin.C; if (X) { X.w.terminate(); for (const n in X.films) clear3(n); C.own(); } spin.films = {}; for (const u in kept3) delete kept3[u]; spin.want = spin.have = null; spin.kit = spin.whole = false; if (!spin.on) still3(); const h = hold || spin.owed; if (h && h.kind === 'turn' && h.wait) { h.way = ''; open3(h); }
+  }
+  function bare3() { const X = spin.C; spin.gen++; lane.length = 0; open_ = 0; cancelAnimationFrame(fr3); fr3 = 0; if (X) { X.w.terminate(); X.wait.length = 0; X.jobs = {}; } Object.assign(spin, { on: false, v: 0, C: null, T: null, key: '', have: null, want: null, films: {}, busy: 0, owed: null, kit: false, whole: false }); next3 = null; }
   const all3 = () => !!spin.S3 && spin.S3.sheets[STILL].every(r => r.b);
   function set3() {
     if (spin.S3 || !base) return spin.S3; const z = base.dir.endsWith('phone/') ? 'phone' : 'pc', V = SETS.views[z], S = { dir: SETS.still + z + '/', k: V.k, J: { moves: { [STILL]: V } }, rest: {}, holes: {}, sheets: {} };
@@ -765,17 +868,44 @@ void main() {
     try { for (const r of R) { if (now_()) break; if (!r.blob) await early(r); } room = fits(); if (room) { const t = performance.now(); for (const r of R) r.used = t; for (const r of R) { if (now_() || held_()) break; if (!r.b) await want(r); } } } catch (e) { stat.spin = String(e); }
     spin.busy--; if (all3()) stat.dressed = performance.now(); spin.tries++; if (all3() || now_() && spin.tries < 9) still3(); else if (!held_() && spin.tries < 5 && (room || !R.every(r => r.blob))) soon3(1500);
   }
-  function strip() { clearTimeout(spin.t); }
-  const soon3 = (ms = 350) => { clearTimeout(spin.t); if (!thrifty()) spin.t = setTimeout(() => { if (hold || task || run3 || low && !stat.quick) return soon3(); spin.tries = 0; still3(); }, ms); };
-  function render() { const S = spin.S3, f = spin.v && S && S.J.moves[STILL].f[spin.v]; if (!f || !all3()) return; const I = []; for (let a = 0; a < f.length; a += 7) I.push([S.sheets[STILL][f[a]].b, f[a + 1], f[a + 2], f[a + 3], f[a + 4], f[a + 5], f[a + 6], f[a + 3], f[a + 4]]); compose(L.turn, 'v' + spin.v, S.k, I); }
-  function paint3() { render(); put2(L.turn, UNIT); }
+  const kept3 = {}, keep3 = u => { (globalThis.EARLY = globalThis.EARLY || {})[u] = kept3[u] ? new Response(kept3[u]) : fetch(u, { priority: hold ? 'high' : 'low' }).then(r => { if (r.ok) r.clone().blob().then(b => { kept3[u] = b; }, () => {}); return r; }); };
+  const ahead3 = u => { if (kept3[u] || coming3.has(u)) return; coming3.add(u); fetch(u, { priority: 'low' }).then(r => r.ok ? r.blob() : null).then(b => { if (b) kept3[u] = b; }, () => {}).finally(() => coming3.delete(u)); }, coming3 = new Set();
+  const clear3 = n => { const X = spin.C, f = X.films[n]; X.wait = X.wait.filter(w => w[0] !== f); X.free(n); };
+  const unfilm = n => { const f = spin.films[n]; if (!f) return; if (f.ok) { delete spin.films[n]; clear3(n); C.own(); } else f.out = true; };
+  function strip() { clearTimeout(spin.t); spin.want = spin.have = null; next3 = null; along3(); }
+  let fr3 = 0; const raise = () => { if (fr3) return; const go = () => { fr3 = 0; if (!spin.C) return; if (lane.length) lanes(); if (spin.C.wait.length && !(coarse.matches && opening && !spin.owed && !(hold && hold.kind === 'turn'))) { spin.C.lift(held_() ? 1.5 : 2); C.own(); trim(); } if (spin.busy || spin.C.wait.length) fr3 = requestAnimationFrame(go); }; fr3 = requestAnimationFrame(go); };
+  const soon3 = (ms = 350) => { clearTimeout(spin.t); if (I3 && !thrifty()) spin.t = setTimeout(() => { if (low && !stat.quick && !spin.flat && !spin.whole && !now_()) return soon3(); tend(); }, ms); };
+  function render() {
+    if (spin.flat) return render_();
+    const X = spin.C, v = spin.v, key = spin.have + v; if (!X || spin.have === null || key === spin.key) return; spin.key = key; const T = spin.T || (spin.T = C.layer(I3.w, I3.h)), at = q => ({ ...q, view: v }), S = spin.spec;
+    if (S.warp) for (const q of S.warp) if (q.group === 0) moved_(q, I3.k, v);
+    X.draw({ trunk: at(S.trunk), arms: (S.arms || []).map(at), warp: (S.warp || []).map(at), web: S.web || null, to: T.fb, ground: null }); C.own();
+  }
+  function render_() { const S = spin.S3, f = spin.v && S && S.J.moves[STILL].f[spin.v]; if (!f || !all3()) return; const I = []; for (let a = 0; a < f.length; a += 7) I.push([S.sheets[STILL][f[a]].b, f[a + 1], f[a + 2], f[a + 3], f[a + 4], f[a + 5], f[a + 6], f[a + 3], f[a + 4]]); compose(L.turn, 'v' + spin.v, S.k, I); }
+  function paint3() { render(); if (spin.flat) return put2(L.turn, UNIT); C.pic(spin.T, [0, I3.h, I3.w, -I3.h], [I3.x - (I3.cx + I3.ox) / I3.k, I3.y - (I3.cy + I3.oy) / I3.k, I3.w / I3.k, I3.h / I3.k], onto(UNIT), { many: I3.k / k }); }
   function open3(h) {
+    if (spin.flat) return open3_(h); if (!mine(h) || h.kind !== 'turn') return; const paid = () => { if (spin.owed === h) { spin.owed = null; if (!spin.v) shut3(); } }; if (spin.on) { h.u = 1; return put(h); } if (h.way) return; if (!I3) { h.wait = true; return; }
+    kit3(); const N = notch(figure(P)), key = tag3(N), posed = Object.keys(P).length, now = performance.now(); h.asked = h.asked || now;
+    if (!ready3(N)) { if (!posed || (now - h.asked < SOON + 60 && left3(N) <= SOON)) { h.wait = true; return void tend(); } h.wait = false; h.way = 'back'; stat.back = (stat.back || 0) + 1; return back3(h); }
+    h.wait = false; if (!suit(N)) return; h.way = posed ? 'pose' : 'rest'; if (posed) stat.pose = (stat.pose || 0) + 1;
+    const near_ = [], gone = [], far = [], goal = {}; for (const l in P) if (N[l]) { const M = moves[l + '.' + N[l][0]]; goal[l] = [at_(P[l]), (N[l][1] - M.deg[0]) / (M.deg[1] - M.deg[0]) * (M.n - 1)]; if (Math.abs(goal[l][1] - goal[l][0]) > .5) near_.push(l); } else if (I3.at[l] && I3.at[l][P[l][0]]) { goal[l] = [at_(P[l]), moves[l + '.' + P[l][0]].rest]; near_.push(l); gone.push(l); } else far.push([l, backward(l)]);
+    for (const l in cur) if (!P[l] && N[l]) { P[l] = [...cur[l]]; const M = moves[l + '.' + N[l][0]]; goal[l] = [cur[l][1], (N[l][1] - M.deg[0]) / (M.deg[1] - M.deg[0]) * (M.n - 1)]; near_.push(l); }
+    const go = () => { for (const l of [...gone, ...far.map(f => f[0])]) delete P[l]; if (!mine(h)) return; draw(true); if (spin.flat || spin.have !== key) { h.way = ''; h.wait = true; return void tend(); } spin.on = true; spin.v = 0; shed3(); if (Math.abs(h.d * k / ratio) > 1.5 * PX) play(calm.matches ? 0 : 120, u => { if (mine(h)) { h.u = Math.max(u, .001); put(h); } }, () => { h.u = 1; if (mine(h)) put(h); paid(); }); else { h.u = 1; put(h); paid(); } };
+    if (!near_.length && !far.length) return go(); const from = far.map(([l, f]) => [l, f]);
+    play(calm.matches ? 0 : far.length ? Math.max(SNAP, span(from)) : SNAP, u => { const e = ease(u); for (const l of near_) P[l] = [N[l] ? N[l][0] : P[l][0], Math.round(goal[l][0] + (goal[l][1] - goal[l][0]) * e)]; for (const [l, f] of far) P[l] = f(u); }, go);
+  }
+  function back3(h) {
+    const paid = () => { if (spin.owed === h) { spin.owed = null; if (!spin.v) shut3(); } }, far = Object.keys(P).map(l => [l, backward(l)]);
+    const go = () => { for (const [l] of far) delete P[l]; if (!mine(h)) return; draw(true); kit3(); if (spin.flat || !ready3({}) || !suit({})) { h.way = ''; h.wait = true; return void tend(); } spin.on = true; spin.v = 0; shed3(); if (Math.abs(h.d * k / ratio) > 1.5 * PX) play(calm.matches ? 0 : 120, u => { if (mine(h)) { h.u = Math.max(u, .001); put(h); } }, () => { h.u = 1; if (mine(h)) put(h); paid(); }); else { h.u = 1; put(h); paid(); } };
+    play(calm.matches ? 0 : Math.max(SNAP, span(far)), u => { for (const [l, f] of far) P[l] = f(u); }, go); tend();
+  }
+  function open3_(h) {
     if (!mine(h) || h.kind !== 'turn') return; const paid = () => { if (spin.owed === h) { spin.owed = null; if (!spin.v) shut3(); } }; if (spin.on) { h.u = 1; return put(h); } const far = Object.keys(P).map(l => [l, backward(l)]);
     if (!all3()) { stat.late3 = (stat.late3 || 0) + 1; h.wait = !far.length; still3(); if (!far.length) return; }
     const go = () => { for (const [l] of far) delete P[l]; if (!mine(h)) return; draw(true); if (!all3()) { h.wait = true; return void still3(); } spin.on = true; spin.v = 0; shed3(); if (Math.abs(h.d * k / ratio) > 1.5 * PX) play(calm.matches ? 0 : 120, u => { if (mine(h)) { h.u = Math.max(u, .001); put(h); } }, () => { h.u = 1; if (mine(h)) put(h); paid(); }); else { h.u = 1; put(h); paid(); } };
     if (!far.length) return go(); play(calm.matches ? 0 : Math.max(SNAP, span(far)), u => { for (const [l, f] of far) P[l] = f(u); }, go);
   }
-  function shed3() { for (const r of all) if (r.b && r.S !== low && r.S !== spin.S3) { C.free(r.b); r.b = null; stat.bytes -= r.size; } }
+  function shed3() { for (const r of all) if (r.b && r.S !== low && r.S !== spin.S3) { C.free(r.b); r.b = null; stat.bytes -= r.size; } if (big && big.J && big.ok) { for (const n in big.rest) C.free(big.rest[n]); big.rest = {}; big.ok = false; big.asked = null; } }
   function view3(v) { v = mod(v, ARC); if (v === spin.v) return; spin.v = v; light(true); }
   let run3 = 0;
   function front(then) { if (!spin.on) return then(); const a = spin.v > ARC / 2 ? spin.v - ARC : spin.v, end = () => { run3 = 0; spin.v = 0; light(true); shut3(); then(); }; if (!a) return end(); run3 = 1; play(calm.matches ? 0 : clamp(Math.abs(a) * 17, 80, 520), u => view3(Math.round(a * (1 - ease(u)))), end); }
@@ -813,7 +943,7 @@ void main() {
     if (e.type === 'pointercancel') hold.gone = true; release(); if (e.pointerType === 'mouse') cursor(e); draw();
   }
   function release() {
-    const h = hold; hold = null; soon3(); if (h && h.kind === 'turn' && view === 'body' && h.ring === 'body' && !h.begin && !h.gone && !spin.on && Math.abs(h.d) * k / ratio > PX) { spin.owed = h; return el.classList.remove('is-held'); } if (h && h.kind === 'turn' && view === 'body') { if (h.u > 0 && h.u < 1) { cancelAnimationFrame(run); task = null; } h.wait = false; if (h.ring === 'waist' && Math.abs(spin.a) < 2) spin.a = 0; if (!spin.v) shut3(); if (!spin.on) spin.waist = false; } el.classList.remove('is-held');
+    const h = hold; hold = null; if (h && h.kind === 'part') { soon3(0); setTimeout(() => { if (!hold) tend(); }, 400); } else soon3(); if (h && h.kind === 'turn' && view === 'body' && h.ring === 'body' && !h.begin && !h.gone && (!spin.on || h.u < 1) && Math.abs(h.d) * k / ratio > PX) { spin.owed = h; return el.classList.remove('is-held'); } if (h && h.kind === 'turn' && view === 'body') { if (h.u > 0 && h.u < 1) { cancelAnimationFrame(run); task = null; } h.wait = false; if (h.ring === 'waist' && Math.abs(spin.a) < 2) spin.a = 0; if (!spin.v) shut3(); if (!spin.on) spin.waist = false; } el.classList.remove('is-held');
     if (h && h.kind === 'part' && h.wait) owed = h;
     else if (h && h.kind === 'part') { if (h.u > 0 && h.u < 1) { cancelAnimationFrame(run); task = null; } const q = P[h.limb]; if (q && q[1] === moves[h.limb + '.' + q[0]].rest) delete P[h.limb]; }
   }
@@ -864,13 +994,14 @@ void main() {
   function show(v) {
     if (v === view || !J) return;
     cancelAnimationFrame(run); task = null; hold = spin.owed = owed = null; move = null; yaw = 0; settle(); lit(''); halt(); z = 1; px = py = 0; last = null; shown = ''; for (const n in lamps) delete lamps[n]; for (const n in dot) delete dot[n];
-    spin.on = spin.keep = spin.waist = false; spin.v = spin.a = run3 = 0; spin.want = spin.have = null; soon3(1000); view = v; if (small()) { if (v === 'body') drop(); else shed(); }
+    spin.on = spin.keep = false; spin.v = run3 = 0; spin.want = spin.have = null; spin.kit = spin.whole = false; for (const n in spin.films) unfilm(n); soon3(1000); view = v; if (small()) { if (v === 'body') drop(); else shed(); }
     chips.body.setAttribute('aria-pressed', String(v === 'body')); chips.face.setAttribute('aria-pressed', String(v === 'face')); el.classList.remove('on-part', 'on-view', 'is-held');
     role();
     if (v === 'face') getBust(); fit(); light(); idle();
   }
   chips.body.addEventListener('click', () => show('body')); chips.face.addEventListener('click', () => show('face'));
   MOVES.filter(n => chips[n]).forEach(n => chips[n].addEventListener('click', () => act(n)));
+  chips.stand.addEventListener('click', () => { show('body'); hold = kept = null; home(() => {}); });
   back.addEventListener('click', () => { hold = kept = null; home(() => { if (z > 1) glide(1); }); });
   const LIKELY = n => (n.startsWith('arm') ? n.endsWith('.wave') ? 1 : 0 : n.startsWith('leg') ? 2 : n.startsWith('hips') ? 3 : 4), rest_ = ms => new Promise(f => setTimeout(f, ms));
   const busy_ = () => hold || task || run3 || performance.now() - touched < 1000;
@@ -892,7 +1023,10 @@ void main() {
   (async () => {
     [base, low] = await Promise.all([open(matchMedia(SETS.large).matches ? 'pc' : 'phone'), SETS.low ? open('low').catch(() => null) : null]); J = base.J; moves = J.moves; box.querySelectorAll('[data-ring]').forEach(b => { b.hidden = !able(b.dataset.ring); }); await layers(base);
     await C.ready; if (J.field) { C.own(); C.field(J.field); } new ResizeObserver(fit).observe(el); fit();
-    stat.turn = performance.now(); const then = () => soon3(0); if (low) quick().then(then, then); else then();
+    const more = async () => {
+      try { const I = await fetch(SETS.spin + (base.dir.endsWith('phone/') ? 'phone' : 'pc') + '.json').then(r => { if (!r.ok) throw Error(r.status); return r.json(); }); spin.flat = !(await opens3(I)); I3 = I; } catch (e) { stat.spin = String(e); spin.flat = true; I3 = {}; }
+      stat.turn = performance.now(); if (now_()) tend();
+    }, info = more(), then = () => info.then(() => soon3(0)); if (low) quick().then(then, then); else then();
     if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
   })();
   
