@@ -63,7 +63,7 @@ dd{overflow-wrap:anywhere}
   'use strict';
   var PAGES = [['platform', 'Tracking platform'], ['guide', 'Cutting guide'], ['gestures', 'Hand gestures'], ['bench', 'Marker impact bench'],
     ['impactguide', 'ImpactGuide'], ['artifact', 'Measuring artifact'], ['imtop', 'Wound patch'], ['mould', 'Silicone mould']];
-  var CLIP = 8000, TURN = 3000, SETTLE = 2000, OPEN = 30000, ALL = 178000;
+  var CLIP = 8000, TURN = 3000, SETTLE = 2000, OPEN = 30000, ALL = 178000, HEAD = '/assets/home/head-s/';
   var only = /[?&]only=([\w,]+)/.exec(location.search);   /* ?only=platform,guide: a shorter run */
   if (only) PAGES = PAGES.filter(function (p) { return only[1].split(',').indexOf(p[0]) >= 0; });
   var $ = function (id) { return document.getElementById(id); };
@@ -119,6 +119,63 @@ dd{overflow-wrap:anywhere}
     dev['Cores'] = String(navigator.hardwareConcurrency || 'unknown');
     dev['Graphics'] = gpu();
     paint();
+  }
+  /* what the face on the home page asks of this browser: read from the same files, with the same settings */
+  function gl2() {
+    try {
+      var g = document.createElement('canvas').getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: true }), l = g && g.getExtension('WEBGL_lose_context');
+      if (l) l.loseContext();
+      return !!g;
+    } catch (e) { return false; }
+  }
+  function why(e) { return String(e && e.message || e).slice(0, 80); }
+  function codecs() {
+    if (!window.VideoDecoder) return Promise.resolve('no video decoder');
+    var can = function (c, soft) {
+      var how = { codec: c, codedWidth: 360, codedHeight: 416, optimizeForLatency: true };
+      if (soft) how.hardwareAcceleration = 'prefer-software';
+      return VideoDecoder.isConfigSupported(how).then(function (s) { return !!s.supported; }, function () { return false; });
+    };
+    return Promise.all([['AV1', 'av01.0.01M.08'], ['H.264', 'avc1.42E01E'], ['HEVC', 'hvc1.1.6.L93.B0'], ['VP9', 'vp09.00.10.08']].map(function (c) {
+      return Promise.all([can(c[1], true), can(c[1], false)]).then(function (r) { return c[0] + (r[0] ? ' yes' : r[1] ? ' hardware only' : ' no'); });
+    })).then(function (a) { return a.join(', '); });
+  }
+  function sheet() {
+    var t = performance.now();
+    return fetch(HEAD + '4.avif').then(function (r) { if (!r.ok) throw r.status; return r.blob(); }).then(function (b) { return createImageBitmap(b); }).then(function (b) {
+      var s = b.width + ' x ' + b.height + ', ' + Math.round(performance.now() - t) + ' ms'; b.close(); return s;
+    }).catch(function (e) { return 'failed, ' + why(e); });
+  }
+  function film() {
+    if (!window.VideoDecoder) return Promise.resolve('no video decoder');
+    var k = 4, get = function (n, as) { return fetch(HEAD + n).then(function (r) { if (!r.ok) throw r.status; return r[as](); }); };
+    return Promise.all([get('film.json', 'json'), get(k + '.av1', 'arrayBuffer')]).then(function (r) {
+      var f = r[0], how = { codec: f.codec, codedWidth: f.cell, codedHeight: f.high, hardwareAcceleration: 'prefer-software', optimizeForLatency: true };
+      return VideoDecoder.isConfigSupported(how).then(function (s) {
+        if (!s.supported) return f.codec + ' not supported';
+        return new Promise(function (done) {
+          var n = 0, as = '', t = performance.now(), bad = function (e) { done('failed after ' + n + ' pictures, ' + why(e)); };
+          var d = new VideoDecoder({ error: bad, output: function (v) { if (!n++) as = v.format + ', ' + v.codedWidth + ' x ' + v.codedHeight; v.close(); } }), at = 0;
+          d.configure(how);
+          f.row[k].forEach(function (s, j) { d.decode(new EncodedVideoChunk({ type: j ? 'delta' : 'key', timestamp: j * 4e4, data: new Uint8Array(r[1], at, s) })); at += s; });
+          d.flush().then(function () { d.close(); done(n + ' pictures, ' + as + ', ' + Math.round(performance.now() - t) + ' ms'); }, bad);
+        });
+      });
+    }).catch(function (e) { return 'failed, ' + why(e); });
+  }
+  function support() {
+    var m = function (q) { return matchMedia(q).matches; }, c = navigator.connection, DO = window.DeviceOrientationEvent;
+    dev['Pointer'] = (m('(hover: hover) and (pointer: fine)') ? 'fine' : 'coarse') + (m('(prefers-reduced-motion: reduce)') ? ', reduced motion' : '') + (c ? ', line ' + (c.effectiveType || 'unknown') + (c.saveData ? ', data saver' : '') : '');
+    dev['Tilt'] = !DO ? 'no' : typeof DO.requestPermission === 'function' ? 'asks first' : 'yes';
+    dev['Features'] = [['createImageBitmap', window.createImageBitmap], ['OffscreenCanvas', window.OffscreenCanvas], ['DecompressionStream', window.DecompressionStream],
+      ['Worker', window.Worker], ['WebGL 2', gl2()], ['VideoDecoder', window.VideoDecoder]].map(function (x) { return x[0] + (x[1] ? ' yes' : ' no'); }).join(', ');
+    var checks = [['Codecs', codecs], ['Face sheet', sheet], ['Face film', film]];
+    checks.forEach(function (x) { dev[x[0]] = 'checking'; });
+    paint();
+    checks.forEach(function (x) {
+      var p; try { p = x[1](); } catch (e) { p = Promise.resolve('failed, ' + why(e)); }
+      p.then(function (s) { dev[x[0]] = s; }, function (e) { dev[x[0]] = 'failed, ' + why(e); }).then(paint);
+    });
   }
   function paint() {
     var d = $('device'); d.textContent = '';
@@ -209,6 +266,7 @@ dd{overflow-wrap:anywhere}
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(function () { done(true); }, old); else old();
   });
   device();
+  support();
 })();
 </script>
 </body>
