@@ -2805,6 +2805,10 @@ h1{font:var(--f-title);color:var(--text-1);text-wrap:balance}
 .acts{grid-row:6}
 .avatar-btn{position:relative;grid-area:1/1/-1/2;align-self:center;display:block;width:var(--side);height:var(--side);border-radius:50%}
 .avatar{position:absolute;inset:0;border-radius:50%;overflow:hidden;clip-path:circle(50%);background:var(--surface-0);isolation:isolate}
+/* the ground of the pictures may come out of a decoder some levels off the page, and then the round shows: over the head it fades out before
+   the edge, past the hair of every pose (91% of the radius), and at the sides much earlier, past the ears (67%). The jacket, from 130 degrees
+   down, keeps its sharp cut. One mask, the wedge of the jacket added to the two fades: two masks one in the other round twice, in stripes */
+.face-fill{-webkit-mask-image:conic-gradient(transparent 129deg,#000 133.5deg 226.5deg,transparent 231deg),radial-gradient(closest-side,#000 91%,transparent 99.5%),linear-gradient(90deg,transparent .5%,#000 16.5% 83.5%,transparent 99.5%);mask-image:conic-gradient(transparent 129deg,#000 133.5deg 226.5deg,transparent 231deg),radial-gradient(closest-side,#000 91%,transparent 99.5%),linear-gradient(90deg,transparent .5%,#000 16.5% 83.5%,transparent 99.5%);-webkit-mask-composite:source-over,source-in,source-over;mask-composite:add,intersect,add}
 .avatar-btn::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none}
 .avatar-btn:focus-visible::after{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
 /* the ink of the last chevron, not its box, is on the axis */

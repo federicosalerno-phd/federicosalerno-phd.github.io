@@ -344,14 +344,14 @@
      one of the two is ever visible: without WebGL 2, or if the card lets go of it, the pictures alone, as before.
      On a phone the pictures between which it moves are not sheets but film (film.py): every row a short AV1 sequence, four
      times lighter than a sheet as good, unrolled off the main thread into one texture for the row, light and tint
-     apart as the film has them. Whenever it does not come, or not in time, or this browser cannot unroll it, the
-     sheets of before are fetched instead */
+     apart as the film has them. Whenever it does not come, or not in time, or this browser cannot unroll it (many an
+     iPhone), the sheets are fetched instead, and then they go onto the card with the flow as on a computer: softer, and as smooth */
   const tex = [];
-  let film = null, gl = null, glc = null, U = null, flow = null, lifting = false, falls = 0, card = false;
+  let film = null, gl = null, glc = null, U = null, flow = null, lifting = false, falls = 0, fell = 0, card = false;
   const top = g => { if (card === g) return; card = g; if (glc) glc.style.visibility = g ? 'visible' : 'hidden'; cv.style.visibility = g ? 'hidden' : 'visible'; };
   const VERT = `#version 300 es
 in vec2 a; void main() { gl_Position = vec4(a, 0, 1); }`;
-  const FRAG = film => `#version 300 es
+  const FRAG = (film, soft) => `#version 300 es
 precision highp float; precision highp sampler2D;
 uniform sampler2D base, sheet, ${film ? 'tint' : 'lids'}, flow; uniform float size, cell, down; uniform vec2 go, bc; uniform vec4 box, lid; uniform vec2 at, lidAt; out vec4 o;
 /* sixteen points, on a wider net when the picture is made smaller; never past the edges of its own box. bc: which
@@ -359,17 +359,18 @@ uniform sampler2D base, sheet, ${film ? 'tint' : 'lids'}, flow; uniform float si
 vec4 k(float t, float w) { vec4 x = abs(vec4(t + 1., t, 1. - t, 2. - t)) / w, r = vec4(0); for (int i = 0; i < 4; i++) { float v = x[i]; r[i] = v < 1. ? ((12. - 9. * bc.x - 6. * bc.y) * v - 18. + 12. * bc.x + 6. * bc.y) * v * v + 6. - 2. * bc.x : v < 2. ? (((-bc.x - 6. * bc.y) * v + 6. * bc.x + 30. * bc.y) * v - 12. * bc.x - 48. * bc.y) * v + 8. * bc.x + 24. * bc.y : 0.; } return r / (r.x + r.y + r.z + r.w); }
 vec3 get(sampler2D s, vec2 p, vec2 lo, vec2 hi, float w) { p -= .5; vec2 f = floor(p), t = p - f; vec4 X = k(t.x, w), Y = k(t.y, w); vec3 c = vec3(0); ivec2 a = ivec2(lo), b = ivec2(hi) - 1, q = ivec2(f) - 1;
   for (int j = 0; j < 4; j++) { vec3 r = vec3(0); for (int i = 0; i < 4; i++) r += X[i] * texelFetch(s, clamp(q + ivec2(i, j), a, b), 0).rgb; c += Y[j] * r; } return c; }
-${film ? `vec3 roll(vec2 p, vec2 lo, vec2 hi) { float l = get(sheet, p, lo, hi, down).r; vec2 t = vec2(textureSize(tint, 0)), q = clamp(p, lo + 1., hi - 1.) / 2.; vec2 c = vec2(texture(tint, q / t).r, texture(tint, q / t + vec2(.5, 0)).r) - .50196; return vec3(l + 1.402 * c.y, l - .344136 * c.x - .714136 * c.y, l + 1.772 * c.x); }
-vec4 kc(float t) { return vec4(((-.5 * t + 1.) * t - .5) * t, (1.5 * t - 2.5) * t * t + 1., ((-1.5 * t + 2.) * t + .5) * t, (.5 * t - .5) * t * t); }
+${film ? `vec3 roll(vec2 p, vec2 lo, vec2 hi) { float l = get(sheet, p, lo, hi, down).r; vec2 t = vec2(textureSize(tint, 0)), q = clamp(p, lo + 1., hi - 1.) / 2.; vec2 c = vec2(texture(tint, q / t).r, texture(tint, q / t + vec2(.5, 0)).r) - .50196; return vec3(l + 1.402 * c.y, l - .344136 * c.x - .714136 * c.y, l + 1.772 * c.x); }` : ''}
+${soft ? `vec4 kc(float t) { return vec4(((-.5 * t + 1.) * t - .5) * t, (1.5 * t - 2.5) * t * t + 1., ((-1.5 * t + 2.) * t + .5) * t, (.5 * t - .5) * t * t); }
 vec4 move(vec2 c) { ivec2 n = textureSize(flow, 0); vec2 p = c * vec2(n) - .5, f = floor(p); vec4 X = kc(p.x - f.x), Y = kc(p.y - f.y), s = vec4(0);
   for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) s += X[i] * Y[j] * texelFetch(flow, clamp(ivec2(f) + ivec2(i, j) - 1, ivec2(0), n - 1), 0); return s; }` : ''}
 bool in_(vec2 p, vec4 b) { return p.x >= b.x && p.y >= b.y && p.x < b.z && p.y < b.w; }
 void main() {
-  vec2 c = vec2(gl_FragCoord.x, size - gl_FragCoord.y) / size; vec4 f = ${film ? 'move(c)' : 'texture(flow, c)'}; vec2 p = (c - f.xy * go.x - f.zw * go.y) * cell; vec3 v;
+  vec2 c = vec2(gl_FragCoord.x, size - gl_FragCoord.y) / size; vec4 f = ${soft ? 'move(c)' : 'texture(flow, c)'}; vec2 p = (c - f.xy * go.x - f.zw * go.y) * cell; vec3 v;
   if (in_(p, lid)) v = ${film ? 'roll(p + lidAt, lid.xy + lidAt - 1., lid.zw + lidAt + 1.)' : 'get(lids, p + lidAt, lid.xy + lidAt - 1., lid.zw + lidAt + 1., down)'};
   else if (in_(p, box)) v = ${film ? 'roll(p + at, box.xy + at - 1., box.zw + at + 1.)' : 'get(sheet, p + at, box.xy + at - 1., box.zw + at + 1., down)'};
   else { vec2 n = vec2(textureSize(base, 0)); v = get(base, p / cell * n, vec2(0), n, max(1., size > cell ? n.x / cell * 1.5 : n.x / size * .95)); }
-  o = vec4(v, 1);
+  /* the ground of the pictures is a level or two off the page, and not the same in all: it is brought to it (#0D0D0F) */
+  vec3 page = vec3(13, 13, 15) / 255., e = abs(v - page) * 255.; o = vec4(mix(page, v, smoothstep(2.2, 4., max(e.r, max(e.g, e.b)))), 1);
 }`;
   /* the field of a pair on either axis: the maps, each by its amount, summed on the card */
   const SUM = (KY, K) => `#version 300 es
@@ -380,10 +381,10 @@ void main() { vec4 s = vec4(0); for (int k = 0; k < ${K}; k++) { vec2 m = vec2(t
     if (glc) glc.remove();
     glc = cv.cloneNode(); glc.className = 'face-gl'; glc.style.visibility = 'hidden'; const g = glc.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: true });
     if (!g || g.getParameter(g.MAX_TEXTURE_SIZE) < 4096) return null;
-    glc.addEventListener('webglcontextlost', () => { if (gl !== g) return; gl = null; top(false); tex.length = 0; tex.shut = null; held = -1; shown = ''; falls++; hold(); lidsBack(); wake(); if (falls < 3) setTimeout(relift, film && falls < 2 ? 100 : 5000); else if (film) { film.work.end(); film = null; plan(); } }, { once: true });
+    glc.addEventListener('webglcontextlost', () => { if (gl !== g) return; gl = null; top(false); tex.length = 0; tex.shut = null; held = -1; shown = ''; falls++; hold(); lidsBack(); wake(); if (!fine && !film) { if (performance.now() - fell > 3e4) falls = 1; fell = performance.now(); } if (falls < 3) setTimeout(relift, (film || !fine) && falls < 2 ? 100 : 5000); else if (film) { film.work.end(); film = null; plan(); } }, { once: true });
     if (!g.getExtension('EXT_color_buffer_float') && !g.getExtension('EXT_color_buffer_half_float')) return null;
     if (!fine) await frame();                              /* a phone: the card is woken in one frame, the programs start in another */
-    return [g, ...[FRAG(film), ...(flow ? [SUM(flow.KY, flow.KY + flow.KP)] : [])].map(f => make(g, f))];
+    return [g, ...[FRAG(film, !fine), ...(flow ? [SUM(flow.KY, flow.KY + flow.KP)] : [])].map(f => make(g, f))];
   }
   const make = (g, f) => {
     const sh = (t, s) => { const q = g.createShader(t); g.shaderSource(q, s); g.compileShader(q); return q; }, q = g.createProgram(); g.attachShader(q, sh(g.VERTEX_SHADER, VERT)); g.attachShader(q, sh(g.FRAGMENT_SHADER, f)); g.bindAttribLocation(q, 0, 'a'); g.linkProgram(q); return q;
@@ -403,9 +404,9 @@ void main() { vec4 s = vec4(0); for (int k = 0; k < ${K}; k++) { vec2 m = vec2(t
     return t;
   }
   async function toCard() {
-    if (gl || lifting || !G || (!fine && !film)) return; lifting = true;
+    if (gl || lifting || !G || (!fine && !film && !olds)) return; lifting = true;
     try {
-      if (!film) flow = flow || await readFlow();
+      if (!film) flow = flow || await (fine ? readFlow() : lent());
       const s = await start(); if (!s) throw 0; const [g, q, q2] = s; await linked(g, s.slice(1));
       g.useProgram(q); U = { q }; for (const n of ['base', 'sheet', 'lids', 'tint', 'flow', 'size', 'cell', 'down', 'go', 'bc', 'box', 'at', 'lid', 'lidAt']) U[n] = g.getUniformLocation(q, n);
       g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
@@ -539,7 +540,7 @@ void main() { vec4 s = vec4(0); for (int k = 0; k < ${K}; k++) { vec2 m = vec2(t
   async function swap(g) {
     if (!film || film.late) return; film.late = true; film.stop.abort(); await plan();
     while (gl === g && live) await new Promise(f => setTimeout(f, 200));
-    if (gl === g) drop(g);
+    if (gl === g) { drop(g); relift(); }
   }
   /* on a phone: the film, if this browser can unroll it and the line is not slow (there the sheets, that come one by one, are better).
      First the level row, then the others, three at a time and the nearest first, and last the flow: so the head turns every
@@ -555,12 +556,19 @@ void main() { vec4 s = vec4(0); for (int k = 0; k < ${K}; k++) { vec2 m = vec2(t
       if (!(await VideoDecoder.isConfigSupported(f.how)).supported) throw 0;
       f.roll = []; go.forEach((k, i) => { f.roll[k] = i ? f.roll[go[Math.max(0, i - 3)]].catch(() => {}).then(() => get(k)) : one; f.roll[k].catch(() => {}); });
       await frame(); f.work = hire();
-      f.moves = f.roll[go[NP - 2]].catch(() => {}).then(() => grab('flow.bin', 'arrayBuffer')).then(file => f.work.do({ file })).then(q => { if (q.NY !== NY || q.NP !== NP) throw 0; return Object.assign(q, { much: new Float32Array(4 * Math.ceil(q.K / 4)), key: '' }); }); f.moves.catch(() => {});
+      f.moves = f.roll[go[NP - 2]].catch(() => {}).then(() => grab('flow.bin', 'arrayBuffer')).then(file => f.work.do({ file })).then(fit4); f.moves.catch(() => {});
       film = f; await frame(); await toCard();
     } catch (e) { stop.abort(); }
     if (!gl && film) { stop.abort(); film.work.end(); film = null; }
     return !!film;
   }
+  /* the flow of a phone (flow_w.py) without its film */
+  async function lent() {
+    if (!window.WebGL2RenderingContext || !window.Worker || !window.DecompressionStream) throw 0;
+    const r = await fetch(DIR + 'flow.bin', { priority: 'low' }); if (!r.ok) throw 0;
+    const file = await r.arrayBuffer(), w = hire(); try { return fit4(await w.do({ file })); } finally { w.end(); }
+  }
+  const fit4 = q => { if (q.NY !== NY || q.NP !== NP) throw 0; return Object.assign(q, { much: new Float32Array(4 * Math.ceil(q.K / 4)), key: '' }); };
   /* flow.bin: see flow_pack.py */
   async function readFlow() {
     const r = await fetch(DIR + 'flow.bin', { priority: 'low' }); if (!r.ok || !window.DecompressionStream) throw 0;
@@ -662,20 +670,35 @@ void main() { vec4 s = vec4(0); for (int k = 0; k < ${K}; k++) { vec2 m = vec2(t
     if (!live) enter(); else { if (first) ease(180); wake(); }
   }
 
-  /* The tilt, from the direction of gravity on the screen: right side down, and foot down, in degrees. It is
+  /* The tilt, from the direction of gravity on the screen: right side down, and foot down, in degrees. Of a turn about the long side
+     gravity shows the cosine of how upright the phone is held, at 85 degrees nothing: past 45 what is missing to the share it has there is
+     added from the turn since the event before (alpha counts). Without alpha, or where it leaps, gravity alone, as below 45; and what turns
+     slower than a hand is the sensor that slides, and is left out. It is
      read against how the phone is held, a zero that comes after it in some seconds while the loop plays or the hand
      moves, never while the hand is still. The filter is a One Euro: slow with a hand at rest, a few hundredths of a
      second behind one that moves; and what is left of the tremble is taken off the way (PLAY), more of it once the hand is still, so that the head
      stands quite still with it and there is never a step */
-  let lean = null, zero = null, mark = null, slow = null, when = 0, was2 = null, rate = [0, 0], pace = 0;
+  let axes = null, more = 0, spin = 0, hot = 0, lean = null, zero = null, mark = null, slow = null, when = 0, turn = 0, was2 = null, rate = [0, 0], pace = 0;
   const keep = (hz, dt) => 1 - Math.exp(-2 * Math.PI * hz * dt), PLAY = [.12, .35];      /* degrees of the phone, moving and still */
+  /* where the right side of the screen and its front point in the room */
+  function sides(e, b, g, o) {
+    if (e.alpha === null || e.alpha === undefined) return null;
+    const a = e.alpha / D, [ca, sa, cb, sb, cg, sg, co, so] = [a, b, g, o].flatMap(x => [Math.cos(x), Math.sin(x)]);
+    return [[(ca * cg - sa * sb * sg) * co + sa * cb * so, (sa * cg + ca * sb * sg) * co - ca * cb * so, -cb * sg * co - sb * so], [ca * sg + sa * sb * cg, sa * sg - ca * sb * cg, cb * cg]];
+  }
   function tilt(e) {
-    if (e.beta === null || e.gamma === null || !on()) return;
+    if (e.beta === null || e.gamma === null) { deaf = true; return; }
+    given(); if (!ready || !on()) return;
     const b = e.beta / D, g = e.gamma / D, o = ((screen.orientation ? screen.orientation.angle : window.orientation) || 0) / D;
     const gx = Math.cos(b) * Math.sin(g), gy = -Math.sin(b), gz = -Math.cos(b) * Math.cos(g), sx = gx * Math.cos(o) - gy * Math.sin(o), sy = gx * Math.sin(o) + gy * Math.cos(o);
-    const now = performance.now(), dt = Math.min(.25, (now - when) / 1000), raw = [Math.asin(clamp(sx, -1, 1)) * D, Math.atan2(-sy, -gz) * D]; when = now;
-    if (!slow || Math.abs(raw[1] - slow[1]) > 120) { slow = raw; lean = raw; zero = raw; mark = raw; was2 = raw; rate = [0, 0]; pace = 0; return; }
-    if (dt < .001) return;
+    const now = performance.now(), gap = now - when > 500 || o !== turn, dt = Math.min(.25, (now - when) / 1000), raw = [Math.asin(clamp(sx, -1, 1)) * D, Math.atan2(-sy, -gz) * D], was3 = axes; when = now; turn = o; axes = sides(e, b, g, o);
+    if (!slow || gap || Math.abs(raw[1] - slow[1]) > 120) { slow = raw; lean = raw; zero = raw; mark = raw; was2 = raw; rate = [0, 0]; pace = more = spin = hot = 0; if (lead === 'tilt' && live && !home && !act) { ease(320); wake(); } return; }
+    if (was3 && axes) {
+      const d = (was3[0][0] * axes[1][0] + was3[0][1] * axes[1][1] + was3[0][2] * axes[1][2] - was3[1][0] * axes[0][0] - was3[1][1] * axes[0][1] - was3[1][2] * axes[0][2]) / 2 * D, lone = Math.abs(d) < 15 ? d : 0;
+      spin += (lone / Math.max(dt, .004) - spin) * keep(1, Math.max(dt, .004)); hot = Math.max(Math.abs(spin), hot * Math.exp(-dt / .5));                       /* a hand that turns back passes through zero and is still a hand */
+      more += lone * Math.max(0, Math.SQRT1_2 + gz) * clamp((hot - .7) / 1.5, 0, 1);
+    }
+    raw[0] += more; if (dt < .001) return;
     rate = rate.map((x, i) => x + ((raw[i] - was2[i]) / dt - x) * keep(2, dt)); was2 = raw;
     const old = slow; slow = slow.map((x, i) => x + (raw[i] - x) * keep(1 + .9 * Math.max(0, Math.abs(rate[i]) - 1), dt));
     pace += (Math.hypot(slow[0] - old[0], slow[1] - old[1]) / dt - pace) * keep(3, dt); const play = PLAY[1] + (PLAY[0] - PLAY[1]) * clamp((pace - 1.5) / 2.5, 0, 1);
@@ -822,11 +845,28 @@ void main() { vec4 s = vec4(0); for (int k = 0; k < ${K}; k++) { vec2 m = vec2(t
   addEventListener('touchstart', touch, { passive: true }); addEventListener('touchmove', touch, { passive: true });
   addEventListener('touchend', lift, { passive: true }); addEventListener('touchcancel', lift, { passive: true });
   if (btn) btn.addEventListener('click', express);
-  /* iOS gives the tilt of the phone only to a page that has asked, and only from a tap: the first tap on the face asks, once */
-  const DO = window.DeviceOrientationEvent;
-  if (btn && !fine && DO && typeof DO.requestPermission === 'function') btn.addEventListener('click', () => {
-    DO.requestPermission().then(s => { if (s === 'granted') addEventListener('deviceorientation', tilt, { passive: true }); }).catch(() => {});
-  }, { once: true });
+  /* iOS gives the tilt of the phone only to a page that has asked, and only from a tap: a tap on the face asks, until the answer is yes. A
+     refusal or an error leaves the next tap free to ask again. The listener is then put afresh: one put before the consent may stay asleep,
+     and the same one put twice counts once */
+  const DO = window.DeviceOrientationEvent, asks = !!btn && !fine && !!DO && typeof DO.requestPermission === 'function';
+  let have = false, asking = false, deaf = false;       /* deaf: no sensor, an empty event says so */
+  function given() { if (!have) { have = true; if (btn) delete btn.dataset.tilt; } }
+  async function askTilt() {
+    if (!asks || have || asking) return;
+    asking = true;
+    try { if (await DO.requestPermission() === 'granted') { removeEventListener('deviceorientation', tilt); addEventListener('deviceorientation', tilt, { passive: true }); given(); } } catch (e) { /* the next tap */ }
+    asking = false;
+  }
+  if (asks) btn.addEventListener('click', askTilt);
+  /* tilt-chip:start. A small word over the face, only where the tilt has to be asked for and is not there yet: a browser that gives it by
+     itself has sent an event well before. It takes no room of the page. To do without it, delete from here to the closing mark */
+  if (asks) {
+    const c = document.createElement('button'), s = document.createElement('style'); c.type = 'button'; c.className = 'tilt-chip'; c.textContent = 'Tilt'; c.setAttribute('aria-label', 'Let the face follow the tilt of the phone');
+    s.textContent = '.id > .tilt-chip{display:none;position:relative;z-index:1;grid-area:1/1;align-self:start;justify-self:center;margin-top:-32px;height:var(--chip-h);padding:0 10px 0 var(--chip-pad-l);border-radius:calc(var(--chip-h)/2);background:var(--control);color:var(--text-2);font:var(--f-small);line-height:var(--chip-h)}.avatar-btn[data-tilt] + .tilt-chip{display:block}.tilt-chip:active{background:var(--accent-surface)}.tilt-chip:focus-visible{box-shadow:0 0 0 var(--ring) var(--accent-text)}.tilt-chip::before{content:"";position:absolute;top:calc((var(--chip-h) - var(--chip-dot))/2);left:calc((var(--chip-h) - var(--chip-dot))/2);width:var(--chip-dot);height:var(--chip-dot);border-radius:50%;background:var(--accent)}.tilt-chip::after{content:"";position:absolute;inset:-12px -4px}';
+    btn.after(c); document.head.append(s); c.addEventListener('click', askTilt);
+    const show = () => { if (have || deaf || still.matches) return; if (ready) btn.dataset.tilt = 'ask'; else setTimeout(show, 500); }; setTimeout(show, 1200);
+  }
+  /* tilt-chip:end */
   addEventListener('blur', back);
   new ResizeObserver(fit).observe(cv);
   new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; sync(); }).observe(v);
