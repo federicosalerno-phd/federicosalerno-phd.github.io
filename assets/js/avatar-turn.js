@@ -81,6 +81,8 @@ void main() {
   else acc = pile(acc, L, K);
   o = ground.x < 0. ? acc : vec4(acc.rgb + ground * (1. - min(acc.a, 1.)), 1.);
 }`;
+// the same with an arm in the hand: a program of its own, made after the first, so the turn does not wait for it
+const FS2M = [["uniform vec3 k1, k2;", "uniform vec3 k1, k2; uniform mat4 m1, m2; uniform vec4 w1, w2; uniform vec3 z1, z2; uniform vec2 far1, far2;"], ["vec4 put(vec4 acc, vec4 l)", "bool soft = false;\nvec4 put(vec4 acc, vec4 l)"], ["bool same = e.y == 1.;", "bool same = e.y == 1. && !soft;"], ["bool has(sampler2D t, vec4 b,", "float bent(vec4 w, vec2 p) { return w.w > 0. ? smoothstep(-1., 1., (dot(w.xy, p) - w.z) * w.w) : 1.; }\nvec2 mv(vec4 m, vec2 o, vec2 p) { return vec2(dot(m.xy, p), dot(m.zw, p)) + o; }\n// an arm, moved: one map at the hand and one at the joint, and between them by how deep the point is along the arm\nvec4 moved(sampler2D t, sampler2D c, vec4 b, vec3 e, vec4 f, vec2 p, vec3 deep, mat4 m, vec4 w, vec3 z, vec2 far, out float d) {\n  if (m[3].x < .5) return look(t, c, b, e, f, p, deep, d);\n  float k = bent(w, p); vec2 qh = mv(m[0], m[2].xy, p), qj = mv(m[1], m[2].zw, p); vec4 l; soft = true;\n  for (int n = 0; n < 2; n++) {\n    float s = far.x == far.y || (far.y < far.x) == (n == 0) ? 1. : 0.; vec2 q = mix(qj, qh, s);\n    if (far.x != far.y) for (int i = 0; i < 4; i++) { vec2 u = (mix(p, q, k) - b.xy) / e.y; float y = depth(t, clamp(u * .25, vec2(.5), b.zw * .25 - .5) + f.xy + vec2(0., 2. * b.w), b.z * .25, vec2(textureSize(t, 0)), deep); s = clamp((y - far.x) / (far.y - far.x), 0., 1.); q = mix(qj, qh, s); }\n    l = look(t, c, b, e, f, mix(p, q, k), deep, d); if (d < NO) d = clamp(d + (far.x == far.y ? dot(z, vec3(p, 1.)) : mix(m[3].z, m[3].y, s)) * k, 0., .996); if (l.a > .5 || far.x == far.y) break;\n  }\n  soft = false; return l;\n}\nvec2 back1(vec2 p) { return m1[3].x < .5 ? p : mix(p, mv(m1[0], m1[2].xy, p), bent(w1, p)); }\nvec2 back2(vec2 p) { return m2[3].x < .5 ? p : mix(p, mv(m2[0], m2[2].xy, p), bent(w2, p)); }\nbool has(sampler2D t, vec4 b,"], ["L[2] = look(t1, c1, b1, e1, f1, p, k1, x); L[3] = look(t2, c2, b2, e2, f2, p, k2, y);", "L[2] = moved(t1, c1, b1, e1, f1, p, k1, m1, w1, z1, far1, x); L[3] = moved(t2, c2, b2, e2, f2, p, k2, m2, w2, z2, far2, y);"], ["has(t1, b1, e1.y, f1, p + o) || has(t1, b1, e1.y, f1, p - o)", "has(t1, b1, e1.y, f1, back1(p + o)) || has(t1, b1, e1.y, f1, back1(p - o))"], ["has(t2, b2, e2.y, f2, p + o) || has(t2, b2, e2.y, f2, p - o)", "has(t2, b2, e2.y, f2, back2(p + o)) || has(t2, b2, e2.y, f2, back2(p - o))"]].reduce((s, [a, b]) => s.replace(a, () => b), FS2);
 const VS3 = `#version 300 es
 in vec3 p; uniform vec2 size; out float z; void main() { z = p.z; gl_Position = vec4(p.x / size.x * 2. - 1., 1. - p.y / size.y * 2., 0., 1.); }`, FS3 = `#version 300 es
 precision highp float; in float z; out vec4 o; void main() { o = vec4(1. - z); }`;
@@ -137,6 +139,7 @@ function worker() {
     delete got[id];
   };
 }
+const NONE = new Float32Array(16);
 export class Comp {
   constructor(canvas, { width, height, margin = [0, 0, 0, 0], ground = [13 / 255, 13 / 255, 15 / 255], power = 'default', size = true }) {
     Object.assign(this, { W: width, H: height, M: margin, CW: width + margin[0] + margin[2], CH: height + margin[1] + margin[3], ground, films: {}, wait: [], jobs: {}, bytes: 0, n: 0 }); if (size) { canvas.width = this.CW; canvas.height = this.CH; }
@@ -144,10 +147,12 @@ export class Comp {
     const slow = g.getExtension('KHR_parallel_shader_compile');
     const begin = (v, f) => { const p = g.createProgram(), H = [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]].map(([t, s]) => { const h = g.createShader(t); g.shaderSource(h, s); g.compileShader(h); g.attachShader(p, h); return h; }); g.linkProgram(p); return { p, H }; };
     const end = ({ p, H }, units) => { if (!g.getProgramParameter(p, g.LINK_STATUS)) throw Error(g.getProgramInfoLog(p) + H.map(h => g.getShaderInfoLog(h)).join()); const u = new Proxy({}, { get: (o, k) => k in o ? o[k] : o[k] = g.getUniformLocation(p, k) }); g.useProgram(p); for (const [n, i] of units) g.uniform1i(u[n], i); return { p, u }; };
-    const TWO = [['sheet', 4], ['keys', 5], ['t0', 6], ['c0', 7], ['t1', 8], ['c1', 9], ['t2', 10], ['c2', 11], ['t3', 12], ['c3', 13], ['seat', 14]], ONE = [['tone', 0], ['tint', 1], ['pts', 2], ['grid', 3]]; let L = null;
+    const TWO = [['sheet', 4], ['keys', 5], ['t0', 6], ['c0', 7], ['t1', 8], ['c1', 9], ['t2', 10], ['c2', 11], ['t3', 12], ['c3', 13], ['seat', 14]], ONE = [['tone', 0], ['tint', 1], ['pts', 2], ['grid', 3]]; let L = null, M2 = null;
     this.still = end(begin(VS2, FS0), [['t0', 6], ['c0', 7]]);
     this.compile = () => { L = L || [begin(VS1, FS1), begin(VS2, FS2), begin(VS3, FS3)]; };
     this.finish = () => { if (!this.two) { this.compile(); this.one = end(L[0], ONE); this.two = end(L[1], TWO); this.seat = end(L[2], []); this.seat.at = g.getAttribLocation(this.seat.p, 'p'); } };
+    this.limber = () => { if (M2 || !this.two || g.isContextLost()) return; M2 = begin(VS2, FS2M); const ask = () => { if (!g.isContextLost() && !this.limbs()) setTimeout(ask, 60); }; setTimeout(ask, 60); };
+    this.limbs = () => !!this.limb || !!M2 && (!slow || g.getProgramParameter(M2.p, slow.COMPLETION_STATUS_KHR)) && !g.isContextLost() && !!(() => { const was = g.getParameter(g.CURRENT_PROGRAM); this.limb = end(M2, TWO); g.useProgram(was); return this.limb; })();
     this.compiled = () => !!this.two || (this.compile(), !slow || L.every(q => g.getProgramParameter(q.p, slow.COMPLETION_STATUS_KHR)));
     g.bindVertexArray(this.vao = g.createVertexArray());
     const ix = new Uint16Array(CELLS * CELLS * 6); let k = 0; for (let j = 0; j < CELLS; j++) for (let i = 0; i < CELLS; i++) { const a = j * (CELLS + 1) + i, b = a + CELLS + 1; ix.set([a, a + 1, b, b, a + 1, b + 1], k); k += 6; }
@@ -193,7 +198,7 @@ export class Comp {
     if (!arms.length && !warp.length) { const { p, u } = this.still; g.useProgram(p); this.last(u, to, ground); this.picture(u, 0, trunk); g.drawArrays(g.TRIANGLES, 0, 3); g.bindVertexArray(null); return; }
     this.finish(); this.plain(4); const M = 40, S = [], U = []; let x = 0, y = 0, row = 0, wide = 0; const lim = Math.min(4096, 2 * this.W);
     for (const q of warp.slice(0, SLOTS)) {
-      const p = this.pick(q); if (!p) { S.push(null); continue; } const big = this.big(q), [a, b, w, h] = p.box.map(v => v * big), still = !q.points && !q.grid, m = still ? 0 : M, X = Math.max(-this.M[0], Math.floor(a) - m), Y = Math.max(-this.M[1], Math.floor(b) - m), ww = Math.min(this.W + this.M[2], Math.ceil(a + w) + m) - X, hh = Math.min(this.H + this.M[3], Math.ceil(b + h) + m) - Y;
+      const p = this.pick(q); if (!p) { S.push(null); continue; } const big = this.big(q), [a, b, w, h] = p.box.map(v => v * big), still = !q.points && !q.grid, m = still ? 0 : q.room || M, X = Math.max(-this.M[0], Math.floor(a) - m), Y = Math.max(-this.M[1], Math.floor(b) - m), ww = Math.min(this.W + this.M[2], Math.ceil(a + w) + m) - X, hh = Math.min(this.H + this.M[3], Math.ceil(b + h) + m) - Y;
       if (x + ww > lim) { x = 0; y += row; row = 0; } S.push({ p, q, big, box: [a, b, w, h], at: [x, y, ww, hh], from: [X, Y] }); x += ww; row = Math.max(row, hh); wide = Math.max(wide, x);
     }
     const tall = y + row;
@@ -209,11 +214,11 @@ export class Comp {
       g.disable(g.SCISSOR_TEST);
     }
     const m = web && this.films[trunk.film], seat = !!(m && m.meta); if (seat) this.under(web, m.meta.views[trunk.view]);
-    const { p, u } = this.two; g.useProgram(p); const slot = new Int32Array(4 * SLOTS), from = new Int32Array(4 * SLOTS);
+    const lift = arms.some(q => q && q.move) && this.limbs(), { p, u } = lift ? this.limb : this.two; g.useProgram(p); const slot = new Int32Array(4 * SLOTS), from = new Int32Array(4 * SLOTS);
     S.forEach((s, i) => { if (s) { slot.set(s.at, 4 * i); from.set([...s.from, s.q.group || 0, s.q.side || 0], 4 * i); } });
     g.uniform4iv(u.slot, slot); g.uniform4iv(u.from, from); this.last(u, to, ground); this.bind(4, this.col || this.none); this.bind(5, this.key || this.none);
     const side = q => { const f = this.films[q.film], a = f && f.meta ? f.meta.views[q.view] : -1; return q.hem && q.side && a >= FILL[q.side - 1][0] && a <= FILL[q.side - 1][1]; }, fill = warp.find(side);
-    [trunk, ...arms, null, null].slice(0, 3).concat(fill || null).forEach((q, n) => this.picture(u, n, q)); g.uniform1i(u.arm, fill ? fill.side : 0); g.uniform1f(u.near, 2 * this.W / 900); g.uniform1f(u.thin, !seat ? 0 : warp.every(q => q.group !== 1 || q.film.includes('.fwd.')) ? 2 : 1); arms.slice(0, 2).forEach((q, i) => g.uniform3f(u['k' + (i + 1)], ...this.deep(q)));
+    [trunk, ...arms, null, null].slice(0, 3).concat(fill || null).forEach((q, n) => this.picture(u, n, q)); g.uniform1i(u.arm, fill ? fill.side : 0); g.uniform1f(u.near, 2 * this.W / 900); g.uniform1f(u.thin, !seat ? 0 : warp.every(q => q.group !== 1 || q.film.includes('.fwd.')) ? 2 : 1); [0, 1].forEach(i => { const w = arms[i] && arms[i].move, n = i + 1; if (arms[i]) g.uniform3f(u['k' + n], ...this.deep(arms[i])); if (!lift) return; g.uniformMatrix4fv(u['m' + n], false, w ? w.m : NONE); g.uniform4f(u['w' + n], ...(w && w.w || [0, 0, 0, 0])); g.uniform2f(u['far' + n], ...(w ? w.far : [0, 0])); g.uniform3f(u['z' + n], ...(w ? w.z : [0, 0, 0])); });
     this.bind(14, seat ? this.cloth : this.none);
     g.drawArrays(g.TRIANGLES, 0, 3); g.bindVertexArray(null);
   }

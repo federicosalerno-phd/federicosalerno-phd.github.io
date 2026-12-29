@@ -92,13 +92,12 @@
   <link rel="preload" as="image" href="/assets/creations/avatar/figure/phone/upper.avif" type="image/avif" media="not ((pointer:fine) and (((min-resolution:1dppx) and (min-height:1400px)) or ((min-resolution:1.1dppx) and (min-height:1300px)) or ((min-resolution:1.25dppx) and (min-height:1200px)) or ((min-resolution:1.5dppx) and (min-height:1090px)) or ((min-resolution:1.75dppx) and (min-height:970px)) or ((min-resolution:2dppx) and (min-height:850px)) or ((min-resolution:2.5dppx) and (min-height:740px)) or ((min-resolution:3dppx) and (min-height:640px))))" fetchpriority="high">
   <link rel="stylesheet" href="/assets/css/slant.css">
   <style>
-    .av{position:relative;z-index:1;flex:1 1 auto;min-width:0;height:var(--stage-h);outline:none;cursor:ew-resize;touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+    .av{position:relative;z-index:1;flex:1 1 auto;min-width:0;height:var(--stage-h);outline:none;cursor:grab;touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
     @media (pointer:coarse){:root{--ct:28px;--btn-sm-h:28px}}
-    .av.on-part{cursor:grab}
     .av.is-held{cursor:grabbing}
-    .av.on-view{cursor:move}
     .av picture{display:contents}.av img,.av > canvas{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;pointer-events:none}
     .av{container-type:size;--u:min(100cqw / 900,100cqh / 1048)}.av img{inset:auto;left:calc(50cqw - 450 * var(--u));top:calc(50cqh - 524 * var(--u));width:calc(900 * var(--u));height:calc(1048 * var(--u))}
+    .av > .av-grips{z-index:1;right:auto;bottom:auto}
     .av.is-pinch{touch-action:pan-y}
     .av-keys button{position:absolute;left:50%;top:50%;width:1px;height:1px;padding:0;border:0;opacity:0;overflow:hidden;pointer-events:none}
     .works .win{position:relative}
@@ -156,6 +155,103 @@
           <picture><source media="(pointer:fine) and (min-resolution:1dppx) and (min-height:1400px), (pointer:fine) and (min-resolution:1.1dppx) and (min-height:1300px), (pointer:fine) and (min-resolution:1.25dppx) and (min-height:1200px), (pointer:fine) and (min-resolution:1.5dppx) and (min-height:1090px), (pointer:fine) and (min-resolution:1.75dppx) and (min-height:970px), (pointer:fine) and (min-resolution:2dppx) and (min-height:850px), (pointer:fine) and (min-resolution:2.5dppx) and (min-height:740px), (pointer:fine) and (min-resolution:3dppx) and (min-height:640px)" srcset="/assets/creations/avatar/figure/pc/lower.avif"><img src="/assets/creations/avatar/figure/phone/lower.avif" alt="" width="900" height="1048" draggable="false" fetchpriority="high"></picture>
           <picture><source media="(pointer:fine) and (min-resolution:1dppx) and (min-height:1400px), (pointer:fine) and (min-resolution:1.1dppx) and (min-height:1300px), (pointer:fine) and (min-resolution:1.25dppx) and (min-height:1200px), (pointer:fine) and (min-resolution:1.5dppx) and (min-height:1090px), (pointer:fine) and (min-resolution:1.75dppx) and (min-height:970px), (pointer:fine) and (min-resolution:2dppx) and (min-height:850px), (pointer:fine) and (min-resolution:2.5dppx) and (min-height:740px), (pointer:fine) and (min-resolution:3dppx) and (min-height:640px)" srcset="/assets/creations/avatar/figure/pc/upper.avif"><img src="/assets/creations/avatar/figure/phone/upper.avif" alt="" width="900" height="1048" draggable="false" fetchpriority="high"></picture>
         </div>
+        <script>
+/* THE DOTS of the Avatar page: one 2D canvas over the figure, from the first paint on. It runs by itself (the figure at
+   rest, seen from the front) until the engine calls Grips.draw with the pose, the view and the zoom.
+   Where a dot is comes from what the page already has: the 2D places of the joints (index.json), the axis and the degrees
+   of the movement and, once the figure can turn, how deep the joints are, read in the films.
+   Lengths in CSS px, places of the figure in units of the picture (900 x 1048), places in space in metres. */
+const Grips = ((el, REST2) => {
+  'use strict';
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), F = 3181.8, UNIT = [1, 0, 0, 1, 0, 0], RAD = Math.PI / 180;
+  /* a full disc, 10 px across at every zoom; only its fill changes */
+  const DOT = 5, ROOM = 12, css = getComputedStyle(el), ink = (n, d) => css.getPropertyValue(n).trim() || d, INK = { rest: ink('--accent', '#3FBFB0'), on: ink('--accent-hover', '#55D1C1'), held: ink('--text-1', '#E6E6EC'), key: ink('--accent-text', '#3FBFB0') };
+  const LIMBS = ['kneeR', 'kneeL', 'footR', 'footL', 'elbowR', 'elbowL', 'handR', 'handL'], LIST = [...LIMBS, 'pelvis', 'chest', 'head'], BASE = r => r.replace(/[RL]$/, ''), SIDE = r => /[RL]$/.test(r) ? r.slice(-1) : '';
+  const LIMB = r => ({ hand: 'arm', elbow: 'arm', foot: 'leg', knee: 'leg' }[BASE(r)] || '') + SIDE(r);
+  /* on which bone of the limb the dot is, how far along it; DEEP: where along the bone its depth is read in the films */
+  const ON = { elbow: [0, 1], hand: [1, 1.26], knee: [0, 1], foot: [1, 1.054] }, DEEP = { elbow: .8, hand: .74, knee: .84, foot: .865 };
+  const JOINT = { arm: ['shoulder', 'fore', 'hand'], leg: ['hip', 'shin', 'foot'] };
+  const START = { view: 0, pose: {}, chest: UNIT, hips: UNIT, on: '', held: '', key: '' };
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.className = 'av-grips'; cv.setAttribute('aria-hidden', 'true'); el.append(cv);
+  let q = 1, S = START, k = 1, ox = 0, oy = 0, box = null, now = {};
+  /* data: { nodes, points(movement, joint), degree(movement, frame), count(movement) }, by the engine; z: how deep a joint is, metres
+     towards the eye */
+  const G = { cv, data: { nodes: REST2 }, z: {} };
+
+  /* ---------------------------------------------------------------- places */
+  const un = ([X, Y], z) => { const e = 7 - z; return [(X - 450) * e / F, 1.03 + (483 - Y) * e / F, z]; }, near = (o, i) => { const a = clamp(Math.floor(i), 0, o.length - 1), b = Math.min(a + 1, o.length - 1), u = clamp(i - a, 0, 1); return [o[a][0] + (o[b][0] - o[a][0]) * u, o[a][1] + (o[b][1] - o[a][1]) * u]; };
+  /* the three joints of a limb: a movement in the plane of the picture out of its 2D places; one towards the eye or away
+     has its depth by turning the joints below the one that moves about the axis across the body */
+  const AWAY = { 'arm.fwd': [0, 1], 'arm.back': [0, -1], 'arm.bend': [1, 1], 'leg.fwd': [0, 1], 'leg.bend': [1, -1] };
+  function joints(l, a, hips) {
+    const s = '_' + l.slice(-1).toLowerCase(), N = G.data.nodes, B = JOINT[l.slice(0, 3)].map(b => b + s), rest = B.map(b => un(N[b], G.z[b] || 0)), P = G.data.points;
+    if (!a) { if (hips && l[0] === 'l') return B.map(b => un(near(P('hips.' + hips[0], b), hips[2]), G.z[b] || 0)); return rest; }
+    const w = AWAY[l.slice(0, 3) + '.' + a[0]]; if (!w) return B.map(b => un(near(P(l + '.' + a[0], b), a[2]), G.z[b] || 0));
+    const t = a[1] * RAD * w[1], c = Math.cos(t), n = Math.sin(t), [, y0, z0] = rest[w[0]]; return rest.map((p, i) => { if (i <= w[0]) return p; const y = p[1] - y0, z = p[2] - z0; return un(near(P(l + '.' + a[0], B[i]), a[2]), z0 - y * n + z * c); });
+  }
+  G.bones = joints;
+  /* the place of a dot in space */
+  const spot = (r, pose, a = pose[LIMB(r)]) => { const [n, t] = ON[BASE(r)], J = joints(LIMB(r), a, pose.hips); return J[n].map((v, i) => v + (J[n + 1][i] - v) * t); };
+  /* and as the camera of the pictures sees it: in the picture, and e from the eye */
+  function seen([x, y, z], view, m) { const a = view * 5 * RAD, c = Math.cos(a), s = Math.sin(a), e = 7 + s * x - c * z, X = 450 + (c * x + s * z) * F / e, Y = 483 - (y - 1.03) * F / e; return { e, c: [m[0] * X + m[2] * Y + m[4], m[1] * X + m[3] * Y + m[5]] }; }
+  G.along = r => DEEP[BASE(r)];
+  const MIDDLE = { head: [REST2.head[0], REST2.head[1] - 92], chest: REST2.chest, pelvis: REST2.pelvis };
+  function where(r) {
+    const l = LIMB(r), b = BASE(r), m = l[0] === 'a' || b === 'chest' || b === 'head' ? S.chest : l && !S.pose[l] && S.pose.hips ? UNIT : S.hips;
+    const o = l ? seen(spot(r, S.pose), S.view, m) : { e: 6.8, c: [m[0] * MIDDLE[b][0] + m[2] * MIDDLE[b][1] + m[4], m[1] * MIDDLE[b][0] + m[3] * MIDDLE[b][1] + m[5]] }; return { r, b, l, e: o.e, c: [ox + o.c[0] * k, oy + o.c[1] * k], at: null };
+  }
+  /* TWO DOTS CLOSER THAN 12 px: the one in front stays on its place, the one it covers goes straight up by what is missing; down
+     when it was more than 4 px lower than the other as they met (under: which ones; forgotten as soon as they are 12 px apart, or it is clearly on the other side). So that
+     nothing jumps in a turn it starts earlier, where the two are R apart across the picture (W, when the covered one is a little
+     lower), along the tangent to the circle of 12 px: this first part never takes the dot off its limb (h.free) */
+  const across = (a, b) => Math.abs(a.c[0] - b.c[0]), start = (a, b, most = 30) => Math.max(ROOM + .5, Math.min(most, .9 * Math.hypot(a.c[0] - b.c[0], (a.e - b.e) * F / 7 * k)));
+  const close = (a, b) => across(a, b) < start(a, b, 60) && Math.abs(a.c[1] - b.c[1]) < 2 * ROOM;
+  function lift(a, b, y, under) {
+    const x = across(a, b), R = start(a, b), W = start(a, b, 60), id = a.r + b.r, up = a.at[1] - y, low = -up, gone = b.c[1] - y, T = Math.min(4, b.free);
+    const dy = b.c[1] - a.at[1]; if (dy < -2 || dy > T + 2 || Math.hypot(x, dy) >= ROOM) under.set(id, dy > T); const full = x < ROOM ? Math.sqrt(ROOM * ROOM - x * x) : 0;
+    if (under.get(id)) return Math.min(0, low - full); if (x >= W || low > 2 * ROOM) return 0;
+    const t = ROOM * ROOM / R, h = x >= R ? 0 : x > t ? (R - x) * Math.sqrt(ROOM * ROOM - t * t) / (R - t) : Math.sqrt(ROOM * ROOM - x * x), soft = Math.min(b.free - gone, up >= 0 ? h - up : h + low * Math.min(1, (W - x) / (W - ROOM)));
+    return Math.max(0, soft, Math.hypot(x, low) < ROOM ? full - up : 0);
+  }
+  /* how far up a dot can go and still be on the limb as it is seen: to the end of the bone that goes up from it, and half a
+     limb across where the bone leans */
+  const HALF = { hand: .03, elbow: .038, knee: .05, foot: .035 };
+  function free(h) {
+    if (!h.l) return 99; const [n] = ON[h.b], J = joints(h.l, S.pose[h.l], S.pose.hips).map(p => seen(p, S.view, UNIT).c), D = seen(spot(h.r, S.pose), S.view, UNIT).c, w = HALF[h.b] * F / h.e * k; let best = 0;
+    for (const E of [J[n], ...(n ? [] : [J[2]])]) { const x = (E[0] - D[0]) * k, y = (D[1] - E[1]) * k, L = Math.hypot(x, y); if (y > 0) best = Math.max(best, Math.min(y, w * L / Math.max(1e-3, Math.abs(x)))); } return Math.max(w, best);
+  }
+  /* all of them, also behind the body, the farthest first; the middle ones only where they can be moved, from the front */
+  let order = [], under = new Map();
+  function lay() {
+    const L = (S.turned ? LIMBS : LIST).map(where), A = Object.fromEntries(L.map(h => [h.r, h])), O = [...order.filter(r => A[r]), ...LIST.filter(r => A[r] && !order.includes(r))].map(r => A[r]); for (const h of L) h.free = free(h);
+    for (let n = O.length; n--;) for (let i = 0; i < n; i++) if (O[i + 1].e < O[i].e - (close(O[i], O[i + 1]) ? .05 : 1e-6)) [O[i], O[i + 1]] = [O[i + 1], O[i]];
+    order = O.map(h => h.r); O.forEach((h, i) => { let y = h.c[1]; for (let n = 0; n < 3; n++) { const M = O.slice(0, i).map(a => lift(a, h, y, under)), s = Math.max(0, ...M) || Math.min(0, ...M); if (Math.abs(s) < .01) break; y -= s; } h.at = [h.c[0], y]; }); return O.reverse();
+  }
+  const byName = L => Object.fromEntries(L.map(h => [h.r, h])), disc = (p, r) => { g.beginPath(); g.arc(p[0], p[1], r, 0, 2 * Math.PI); };
+  G.draw = s => {
+    if (s) S = { ...START, ...s }; if (!box) return; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(q, 0, 0, q, 0, 0); if (S.hide) { now = {}; return; }
+    const L = lay(); now = byName(L); for (const h of L) { disc(h.at, DOT); g.fillStyle = h.r === S.held ? INK.held : h.r === S.on ? INK.on : INK.rest; g.fill(); if (h.r === S.key) { disc(h.at, DOT + 3); g.lineWidth = 2; g.strokeStyle = INK.key; g.stroke(); } }
+  };
+  /* where the dots will be in another state, nothing drawn: for a finger that comes while the figure is on its way there */
+  G.then = s => { const S0 = S, o0 = order, u0 = under; under = new Map(under); S = { ...START, ...s }; const o = byName(lay()); S = S0; order = o0; under = u0; return o; };
+  /* the canvas has the box of the figure's canvas: the picture at ox, oy with k px a unit */
+  G.size = b => { box = b; k = b.k; ox = b.ox; oy = b.oy; q = Math.min(window.devicePixelRatio || 1, 2); const W = Math.round(b.W * q), H = Math.round(b.H * q); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } Object.assign(cv.style, { left: b.left + 'px', top: b.top + 'px', width: b.W + 'px', height: b.H + 'px' }); };
+  G.at = (a, x, y) => { k = a; ox = x; oy = y; };
+  /* what a finger or the mouse takes: the nearest dot within reach, the one in front of two as near; '' where there is none. The two
+     of the trunk lie where the figure is turned from: 20 x 24 and 44 x 24 px for a finger, for the mouse little more than the dot */
+  const REACH = { true: 22, false: 13 }, TRUNK = { chest: 10, pelvis: 22 };
+  G.hit = (x, y, touch, now_ = now) => { let best = '', bd = 1e9; for (const h of Object.values(now_)) { const X = Math.abs(x - h.at[0]), Y = Math.abs(y - h.at[1]), d = Math.hypot(X, Y), w = TRUNK[h.b]; if ((!w ? d <= REACH[!!touch] : touch ? X <= w && Y <= 12 : d <= DOT + .5) && d <= bd) { bd = d; best = h.r; } } return best; };
+  /* on the dot itself */
+  G.on = (r, x, y) => { const h = now[r]; return !!h && Math.hypot(x - h.at[0], y - h.at[1]) <= DOT + .5; };
+  Object.defineProperty(G, 'now', { get: () => now });
+  /* the way of a dot through the pictures of a movement, seen from a view with the trunk at rest */
+  G.path3 = (n, r, view) => { const a = n.split('.')[1]; return Array.from({ length: G.data.count(n) }, (_, i) => seen(spot(r, {}, [a, G.data.degree(n, i), i]), view, UNIT).c); };
+  G.path = (n, r) => /^(arm|leg)/.test(n) && !n.endsWith('.wave') ? G.path3(n, r, 0) : null;
+  /* before the engine: the figure at rest, as the two pictures of the page are placed by the style sheet */
+  G.rest = () => { const w = el.clientWidth, h = el.clientHeight, c = Math.min(w / 900, h / 1048); if (!w || !h) return; G.size({ W: w, H: h, left: 0, top: 0, k: c, ox: w / 2 - 450 * c, oy: h / 2 - 524 * c }); G.draw(START); };
+  G.rest(); const early = new ResizeObserver(() => { if (G.live) early.disconnect(); else G.rest(); }); early.observe(el); return G;
+})(document.getElementById('av'), {"shoulder_l":[533.6,268.1],"fore_l":[559.7,422.3],"hand_l":[576.7,544.6],"hip_l":[502.7,491.6],"shin_l":[491.8,695.2],"foot_l":[480.5,906.0],"shoulder_r":[366.4,268.1],"fore_r":[340.3,422.3],"hand_r":[323.3,544.6],"hip_r":[397.3,491.6],"shin_r":[408.2,695.2],"foot_r":[419.5,906.0],"head":[450.0,161.4],"chest":[450.0,292.8],"pelvis":[450.0,503.1]});
+        </script>
         </div>
         <div class="mv-parts av-chips" role="group" aria-label="Avatar">
           <span class="parts-t">View</span>
@@ -172,7 +268,7 @@
         </div>
         </div>
         <div class="win-status">
-          <p class="status-text" id="av-status">Drag a hand, a foot, the head or the chest.</p>
+          <p class="status-text" id="av-status">Drag a dot to move a part, anywhere else to turn the figure.</p>
         </div>
         </div>
         </div>
@@ -205,7 +301,7 @@
   const el = document.getElementById('av'), stills = [...el.querySelectorAll('img')], status = document.getElementById('av-status');
   if (!window.ResizeObserver || !window.PointerEvent || !window.createImageBitmap) return;
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), bare = matchMedia('(hover: none)'), coarse = matchMedia('(pointer:coarse)');
-  const LINE = { body: 'Drag a hand, a foot, the head or the chest.', near: 'Drag a part of the figure, or the background to move the view.', face: 'Drag the head to turn it.', fnear: 'Drag the head, or the background to move the view.' };
+  const LINE = { body: 'Drag a dot to move a part, anywhere else to turn the figure.', near: 'Drag a dot to move a part, the figure to turn it.', face: 'Drag the head to turn it.', fnear: 'Drag the head, or the background to move the view.' };
   const PLAY = { smile: [380, 800, 480], wink: [150, 170, 240] }, MOVES = ['wave', 'smile', 'wink', 'yes', 'no'];
   const HEAD = { yes: [[0, 0], [260, 13.5], [500, 3], [750, 12], [1130, 0]], no: [[0, 0], [230, 16.5], [530, -16.5], [820, 15], [1080, -12], [1400, 0]] };
   const frameOf = (seq, a, edge) => { if (seq === 'yes') return Math.round(a / .75); const n = Math.round(a / 1.5); return !edge || Math.abs(n) > 3 ? 15 + n : n > 0 ? n : n ? 26 - n : 0; };
@@ -217,19 +313,12 @@
 precision highp float; layout(location = 0) in vec2 p; layout(location = 1) in vec4 d;
 uniform vec4 dst, map, turn; uniform mat3x2 m; uniform vec3 size; out vec2 t, v;
 void main() { vec2 a = dst.xy + p * dst.zw; t = a * map.xy + map.zw; v = a + d.xy * turn.x + d.zw * turn.y + turn.zw; vec2 s = m * vec3(v, 1.); gl_Position = vec4((s / size.xy * 2. - 1.) * vec2(1., size.z), 0., 1.); }`, FRAG = `#version 300 es
-precision highp float; in vec2 t, v; uniform sampler2D s; uniform vec4 lim, edge, line, look, ink; uniform vec2 tap; uniform float k; uniform int mode; out vec4 o;
+precision highp float; in vec2 t, v; uniform sampler2D s; uniform vec4 lim, edge; uniform vec2 tap; uniform float k; out vec4 o;
 vec4 at(vec2 q) { return texture(s, clamp(q, lim.xy + .5, lim.zw - .5) / vec2(textureSize(s, 0))); }
-float erf(float x) { x = clamp(x, -2.6, 2.6); return tanh(x * (1.129 + .1 * x * x)); }
 void main() {
-  if (mode == 0) {
-    if (any(lessThan(t, lim.xy)) || any(greaterThan(t, lim.zw))) discard;
-    o = tap.x > 0. ? .25 * (at(t + tap) + at(t - tap) + at(t + vec2(tap.x, -tap.y)) + at(t - vec2(tap.x, -tap.y))) : at(t);
-    if (edge.w != 0.) o *= clamp((edge.x + edge.z * max(v.y - edge.y, 0.) - v.x) * edge.w * k + .5, 0., 1.);
-  } else if (mode == 1) {
-    vec2 q = v - line.xy; float x = dot(q, line.zw) / look.y, n = dot(q, vec2(-line.w, line.z)) / (look.y * look.z);
-    float a = look.w * exp(-n * n) * (erf(x) - erf(x - look.x / look.y)) * .5, r = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
-    o = max(ink * a + (r - .5) / 255., 0.);
-  } else o = ink * clamp((look.x - distance(v, line.xy)) * k + .5, 0., 1.);
+  if (any(lessThan(t, lim.xy)) || any(greaterThan(t, lim.zw))) discard;
+  o = tap.x > 0. ? .25 * (at(t + tap) + at(t - tap) + at(t + vec2(tap.x, -tap.y)) + at(t - vec2(tap.x, -tap.y))) : at(t);
+  if (edge.w != 0.) o *= clamp((edge.x + edge.z * max(v.y - edge.y, 0.) - v.x) * edge.w * k + .5, 0., 1.);
 }`;
     const C = { g, ok: false, bytes: 0, ready: null }; let good = null, no = null; const fresh = () => { C.ready = new Promise((a, b) => { good = a; no = b; }); }; fresh();
     C.steps = []; const step = n => C.steps.push([n, Math.round(performance.now())]); let pr = null, u = {}, quad = null, mesh = {}, field = null, size = [1, 1, 1], unit = null;
@@ -240,10 +329,10 @@ void main() {
         const look = () => {
           if (g.isContextLost() || mine !== pr) return; if (slow && !g.getProgramParameter(pr, slow.COMPLETION_STATUS_KHR)) return setTimeout(look, 4);
           if (!g.getProgramParameter(pr, g.LINK_STATUS)) return no(Error(g.getProgramInfoLog(pr) + H.map(h => g.getShaderInfoLog(h)).join()));
-          for (const n of ['dst', 'map', 'turn', 'm', 'size', 's', 'lim', 'edge', 'line', 'look', 'ink', 'tap', 'k', 'mode']) u[n] = g.getUniformLocation(pr, n);
+          for (const n of ['dst', 'map', 'turn', 'm', 'size', 's', 'lim', 'edge', 'tap', 'k']) u[n] = g.getUniformLocation(pr, n);
           quad = g.createVertexArray(); g.bindVertexArray(quad); attr(0, 2, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1])); attr(1, 4, new Float32Array(16)); if (field) C.field(field);
           C.own(); const a = C.layer(8, 8), b = C.layer(8, 8); C.into(a); for (const cut of [false, true]) C.pic(b, [0, 0, 8, 8], [0, 0, 8, 8], [1, 0, 0, 1, 0, 0], { cut }); size = [8, 8, -1]; g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, 8, 8);
-          C.pic(b, [0, 0, 8, 8], [0, 0, 8, 8], [1, 0, 0, 1, 0, 0]); for (const n in mesh) C.mesh(n, b, 1, 0, 0, 8, 8, [1, 0, 0, 1, 0, 0], [0, 0, 0, 0]); C.line([0, 0, 4, 0, 2, 0], [0, 0, 0], 0, [1, 0, 0, 1, 0, 0]); C.free(a); C.free(b); g.flush();
+          C.pic(b, [0, 0, 8, 8], [0, 0, 8, 8], [1, 0, 0, 1, 0, 0]); for (const n in mesh) C.mesh(n, b, 1, 0, 0, 8, 8, [1, 0, 0, 1, 0, 0], [0, 0, 0, 0]); C.free(a); C.free(b); g.flush();
           step('ready'); C.ok = true; good();
         }; look();
     }
@@ -257,19 +346,16 @@ void main() {
     C.free = o => { if (!o || !o.t) return; g.deleteTexture(o.t); if (o.fb) g.deleteFramebuffer(o.fb); o.t = o.fb = null; C.bytes -= o.width * o.height * 4; };
     C.layer = (w, h) => { const o = C.tex(w, h); o.fb = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, o.fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, o.t, 0); return o; };
     C.into = o => { g.bindFramebuffer(g.FRAMEBUFFER, o ? o.fb : null); const w = o ? o.width : cv.width, h = o ? o.height : cv.height; size = [w, h, o ? 1 : -1]; g.viewport(0, 0, w, h); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); };
-    const common = (m, mode) => { g.uniformMatrix3x2fv(u.m, false, m); g.uniform3f(u.size, ...size); g.uniform1i(u.mode, mode); g.uniform1f(u.k, Math.hypot(m[0], m[1])); }, BOX = [0, 0, 1, 1];
+    const common = m => { g.uniformMatrix3x2fv(u.m, false, m); g.uniform3f(u.size, ...size); g.uniform1f(u.k, Math.hypot(m[0], m[1])); }, BOX = [0, 0, 1, 1];
     C.pic = (o, a, b, m, { cut, many = 1, edge } = {}) => {
-      g.bindVertexArray(quad); g.bindTexture(g.TEXTURE_2D, o.t); common(m, 0); if (cut) g.blendFunc(g.ZERO, g.ONE_MINUS_SRC_ALPHA); else g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
+      g.bindVertexArray(quad); g.bindTexture(g.TEXTURE_2D, o.t); common(m); if (cut) g.blendFunc(g.ZERO, g.ONE_MINUS_SRC_ALPHA); else g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
       const x = a[2] / b[2], y = a[3] / b[3], t = Math.max(0, many - 1) / 2; g.uniform4f(u.dst, ...b); g.uniform4f(u.map, x, y, a[0] - b[0] * x, a[1] - b[1] * y); g.uniform4f(u.lim, Math.min(a[0], a[0] + a[2]), Math.min(a[1], a[1] + a[3]), Math.max(a[0], a[0] + a[2]), Math.max(a[1], a[1] + a[3])); g.uniform4f(u.turn, 0, 0, 0, 0); g.uniform2f(u.tap, t, t); g.uniform4f(u.edge, ...(edge || [0, 0, 0, 0])); g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
     };
     C.field = F => {
       field = F; if (!quad) return; const N = F.nx * F.ny, I = []; for (let y = 0; y < F.ny - 1; y++) for (let x = 0; x < F.nx - 1; x++) { const a = y * F.nx + x; I.push(a, a + 1, a + F.nx, a + 1, a + F.nx + 1, a + F.nx); }
       for (const n of ['trunk.lean']) if (F[n]) { const a = g.createVertexArray(); g.bindVertexArray(a); attr(0, 2, Float32Array.from({ length: 2 * N }, (_, i) => i % 2 ? F.y + F.step * Math.floor((i >> 1) / F.nx) : F.x + F.step * ((i >> 1) % F.nx))); attr(1, 4, Float32Array.from(F[n], v => v / 10)); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ELEMENT_ARRAY_BUFFER, new Uint16Array(I), g.STATIC_DRAW); mesh[n] = [a, I.length]; }
     };
-    C.mesh = (n, o, K, x0, y0, w, h, m, turn, many = 1) => { const [a, c] = mesh[n], t = Math.max(0, many - 1) / 2; g.bindVertexArray(a); g.bindTexture(g.TEXTURE_2D, o.t); common(m, 0); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.uniform4f(u.dst, ...BOX); g.uniform4f(u.map, K, K, -x0, -y0); g.uniform4f(u.lim, 0, 0, w, h); g.uniform4f(u.turn, ...turn); g.uniform2f(u.tap, t, t); g.uniform4f(u.edge, 0, 0, 0, 0); g.drawElements(g.TRIANGLES, c, g.UNSIGNED_SHORT, 0); };
-    const flat = (m, mode, b, c, f) => { g.bindVertexArray(quad); common(m, mode); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.uniform4f(u.dst, ...b); g.uniform4f(u.turn, 0, 0, 0, 0); g.uniform4f(u.ink, c[0] * f, c[1] * f, c[2] * f, f); };
-    C.line = (q, c, f, m) => { const [x, y, X, Y, s, p, w = 1] = q, l = Math.hypot(X - x, Y - y) || 1, r = 3.7 * s; flat(m, 1, [Math.min(x, X) - r, Math.min(y, Y) - r, Math.abs(X - x) + 2 * r, Math.abs(Y - y) + 2 * r], c, f); g.uniform4f(u.line, x, y, (X - x) / l, (Y - y) / l); g.uniform4f(u.look, l, s * Math.SQRT2, w, p); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); };
-    C.disc = (x, y, r, c, f) => { flat([1, 0, 0, 1, 0, 0], 2, [x - r - 1, y - r - 1, 2 * r + 2, 2 * r + 2], c, f); g.uniform4f(u.line, x, y, 0, 0); g.uniform4f(u.look, r, 0, 0, 0); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); };
+    C.mesh = (n, o, K, x0, y0, w, h, m, turn, many = 1) => { const [a, c] = mesh[n], t = Math.max(0, many - 1) / 2; g.bindVertexArray(a); g.bindTexture(g.TEXTURE_2D, o.t); common(m); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.uniform4f(u.dst, ...BOX); g.uniform4f(u.map, K, K, -x0, -y0); g.uniform4f(u.lim, 0, 0, w, h); g.uniform4f(u.turn, ...turn); g.uniform2f(u.tap, t, t); g.uniform4f(u.edge, 0, 0, 0, 0); g.drawElements(g.TRIANGLES, c, g.UNSIGNED_SHORT, 0); };
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); step('lost'); if (C.ok) { C.ok = false; fresh(); } gone(); }); cv.addEventListener('webglcontextrestored', () => { quad = null; mesh = {}; u = {}; C.bytes = 0; begin(); C.ready.then(again); });
     begin(); return C;
   }
@@ -324,7 +410,7 @@ void main() {
   const shed = () => { for (const r of all) if (r.b) { C.free(r.b); r.b = null; stat.bytes -= r.size; } };
   let coming = 0;
   function trim() {
-    if (total() <= cap()) return; const keep = new Set(); for (const l in cur) for (const S of [base, big, low]) if (S && S.J) cells(S, l + '.' + cur[l][0], cur[l][1]).forEach(r => keep.add(r)); if (spin.S3 && (spin.on || hold && hold.kind === 'turn')) spin.S3.sheets[STILL].forEach(r => keep.add(r));
+    if (total() <= cap()) return; const keep = new Set(); for (const q of [cur, spin.keep ? figure(P) : {}]) for (const l in q) for (const S of [base, big, low]) if (S && S.J) cells(S, l + '.' + q[l][0], q[l][1]).forEach(r => keep.add(r)); if (spin.S3 && (spin.on || hold && hold.kind === 'turn')) spin.S3.sheets[STILL].forEach(r => keep.add(r));
     if (kept) base.sheets['armR.wave'].forEach(r => keep.add(r));
     for (const r of all.filter(r => r.b && !keep.has(r) && r.S !== low).sort((a, b) => a.used - b.used)) { if (total() <= cap()) return; C.free(r.b); r.b = null; stat.bytes -= r.size; }
   }
@@ -457,7 +543,7 @@ void main() {
   function half(x, s) { const N = J.nodes, y0 = N.pelvis[1], y1 = (N.foot_l[1] + N.foot_r[1]) / 2, u = (N.foot_l[0] + N.foot_r[0]) / 2; return [MIDDLE + x + 2 * s, y0, (u - MIDDLE - x) / (y1 - y0), s]; }
   let due = false; const touch = () => { if (!due) { due = true; queueMicrotask(() => { due = false; paint(); }); } };
   function paint() {
-    if (!C.ok || !cv.width || !shown.startsWith(view)) return; C.own(); if (spin.on) render(); C.into(null); const g = C.g; g.enable(g.SCISSOR_TEST); g.scissor(pad[0], 0, cv.width - 2 * pad[0], cv.height - pad[1]); glows(); g.disable(g.SCISSOR_TEST);
+    if (!C.ok || !cv.width || !shown.startsWith(view)) return; C.own(); if (spin.on) render(); C.into(null); const g = C.g; g.enable(g.SCISSOR_TEST); g.scissor(pad[0], 0, cv.width - 2 * pad[0], cv.height - pad[1]); g.disable(g.SCISSOR_TEST);
     if (view === 'face') { const l = L.face; if (l.w) C.pic(l.o, [0, 0, l.w, l.h], [l.x0, l.y0, l.w, l.h], onto(UNIT), { many: 1 / k }); }
     else if (spin.on && !(spin.flat && !spin.v)) paint3();
     else {
@@ -468,14 +554,14 @@ void main() {
       const l = L.body; if (cur.trunk) C.mesh('trunk.' + cur.trunk[0], l.o, l.k, l.x0, l.y0, l.w, l.h, onto(UNIT), [Math.sin(now.a), 1 - Math.cos(now.a), now.x, now.y], l.k / k); else put2(l, chest);
       put2(L.front, hips); put2(L.armR, chest); put2(L.armL, chest);
     }
-    rings(); if (!cv.parentNode) { el.insertBefore(cv, box); stills.forEach(i => { i.style.visibility = 'hidden'; }); }
+    prese(); if (!cv.parentNode) { el.insertBefore(cv, box); stills.forEach(i => { i.style.visibility = 'hidden'; }); }
   }
   function fit() {
     held = null; const q = window.devicePixelRatio || 1, w = el.clientWidth, h = el.clientHeight; if (!w || !h || !J) return;
     const c = Math.min(w / J.w, h / J.h), b = el.getBoundingClientRect(), [sx, sy] = SETS.room; pad = [Math.floor(clamp(sx * c - (w - J.w * c) / 2, 0, Math.max(0, Math.min(b.left, document.documentElement.clientWidth - b.right))) * q), Math.ceil(Math.max(0, sy * c - (h - J.h * c) / 2) * q)];
     const [X, Y] = pad, W = Math.round(w * q) + 2 * X, H = Math.round(h * q) + Y; Object.assign(cv.style, { left: -X / q + 'px', top: -Y / q + 'px', width: w + 2 * X / q + 'px', height: h + Y / q + 'px' });
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    place(); draw(true);
+    place(); GS.live = true; GS.size({ W: w + 2 * X / q, H: h + Y / q, left: -X / q, top: -Y / q, k: k / ratio, ox: ox / ratio, oy: oy / ratio }); draw(true); prese();
   }
   const DIR = '/assets/creations/avatar/face/', SEQ = ['head', 'smile', 'wink', 'yes', 'no'], seqs = {}; let bust = null;
   const getBust = () => bust || (bust = { p: file(DIR + 'face.avif').then(unpack).then(b => { bust.b = b; draw(true); return b; }) });
@@ -509,7 +595,7 @@ void main() {
     const X = Math.min((z - 1) * W / 2, W * .4), Y = (z - 1) * H / 2; px = clamp(px, -X, X); py = clamp(py, -Y, Y);
     ox = pad[0] + (W - w * k) / 2 + px; oy = pad[1] + (H - h * k) / 2 + py; if (z > 1) { ox = Math.round(ox); oy = Math.round(oy); }
     ratio = W / el.clientWidth || 1; ox0 = ox; oy0 = oy; level_();
-    const u = view === 'face' ? 1 : clamp((z - 1) * 10, 0, 1); cv.style.clipPath = u ? `inset(${pad[1] * u / ratio}px ${pad[0] * u / ratio}px 0)` : '';
+    const u = view === 'face' ? 1 : clamp((z - 1) * 10, 0, 1); cv.style.clipPath = u ? `inset(${pad[1] * u / ratio}px ${pad[0] * u / ratio}px 0)` : ''; GS.cv.style.clipPath = cv.style.clipPath;
     tools.hidden = false; plus.style.display = minus.style.display = room ? '' : 'none'; plus.setAttribute('aria-disabled', String(z >= zm)); minus.setAttribute('aria-disabled', String(z <= 1)); if (J) say();
     el.classList.toggle('is-pinch', view === 'body' && zm > 1);
     const n = view === 'body' && k > base.k * (coarse.matches ? 1.5 : z > 1 ? 1.02 : 1.15) && large();
@@ -542,54 +628,58 @@ void main() {
     const n = clamp(e.deltaY * ({ 1: 1 / 3, 2: 1 }[e.deltaMode] || 1 / 100), -3, 3), [x, y] = spot(e);
     halt(); moved = true; if (n) zoom(z * Math.pow(STEP_Z, -n), x, y); if (!hold) cursor(e);
   }, { passive: false });
-  const ink = (n, d) => { const v = /^#([0-9a-f]{6})/i.exec(getComputedStyle(el).getPropertyValue(n).trim()), x = parseInt(v ? v[1] : d, 16); return [x >> 16 & 255, x >> 8 & 255, x & 255].map(v => v / 255); };
-  const INK = ink('--accent', '3FBFB0'), INK_TEXT = ink('--accent-text', '6FD6C8'), INK_BACK = ink('--surface-0', '0D0D0F'), lamps = {}, dot = {}; let lrun = 0, lt = 0;
-  function fades(t) { lrun = 0; let on = false; const s = calm.matches ? 1 : clamp((t - lt) / 100, 0, 1); lt = t; for (const g of [...Object.values(lamps), ...Object.values(dot)]) if (g.v !== g.to) { g.v = g.to > g.v ? Math.min(g.to, g.v + s) : Math.max(g.to, g.v - s); on = on || g.v !== g.to; } touch(); if (on) lrun = requestAnimationFrame(fades); }
-  const fade = () => { if (!lrun) { lt = performance.now(); lrun = requestAnimationFrame(fades); } };
-  function glows() { const m = onto(UNIT); for (const n in lamps) if (lamps[n].v > 0) for (const q of LIT[kind(lamps[n].r)](lamps[n].r)) C.line(q, INK, lamps[n].v, m); }
-  function rings() { for (const r in dot) { const d = dot[r]; if (d.v <= 0) continue; const [x, y] = r === 'head' ? above() : node(r), a = ox + x * k, b = oy + y * k; if (d.s === 3) { C.disc(a, b, 9 * ratio, INK_TEXT, d.v); C.disc(a, b, 7 * ratio, INK_BACK, d.v); } C.disc(a, b, (d.s === 1 ? 2.5 : 5) * ratio, INK, d.v); } }
-  const mix = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u], bone = (r, ...n) => n.map(b => node(b + '_' + r.slice(-1).toLowerCase())), wide = (r, w, s, p) => { const [x, y] = node(r); return [[x - w, y, x + w, y, s, p]]; };
-  const above = () => { const [x, y] = J.nodes.head, p = [x, y - 92]; return now ? move2(now.chest, p) : p; };
-  const LIT = {
-    hand: r => { const [a, b, c, d] = bone(r, 'shoulder', 'fore', 'hand', 'tip'); return [[...a, ...b, 32, .16], [...b, ...c, 36, .42], [...c, ...mix(c, d, 1.25), 40, .56]]; },
-    elbow: r => { const [a, b, c] = bone(r, 'shoulder', 'fore', 'hand'); return [[...a, ...b, 38, .5], [...b, ...mix(b, c, .4), 38, .34]]; },
-    foot: r => { const [a, b, c] = bone(r, 'shin', 'foot', 'toe'); return [[...a, ...b, 38, .36], [...b, ...mix(b, c, 1.6), 42, .56]]; },
-    knee: r => { const [a, b, c] = bone(r, 'hip', 'shin', 'foot'); return [[...a, ...b, 44, .44], [...b, ...mix(b, c, .4), 42, .4]]; },
-    head: () => { if (view === 'face') return [[562, 200, 562, 340, 132, .74]]; const [x, y] = face(); return [[x, y - 40, x, y + 10, 58, .72]]; },
-    chest: r => wide(r, 110, 66, .9), waist: r => wide(r, 120, 62, .95), pelvis: r => wide(r, 110, 62, .9),
-    body: () => [[450, J.nodes.head[1], 450, J.nodes.footL[1] - 50, 100, .34], [340, J.nodes.footL[1] + 12 - down.v, 560, J.nodes.footL[1] + 12 - down.v, 74, .24, .3]]
-  };
-  const RINGS = ['handR', 'handL', 'elbowR', 'elbowL', 'footR', 'footL', 'kneeR', 'kneeL', 'head', 'chest', 'waist', 'pelvis'];
+  const GS = window.Grips || Grips, deeps = {}; let over = '', had = false, told = false;
+  function sound() {
+    for (const [f, o] of spin.C.wait) {      // [film, sheet of views]: a quarter of the size, 0 where there is nothing
+      if (o.read) continue; o.read = true; const n = f.name; if (!f.meta || !/^[AP]\..*\.rest/.test(n)) continue; const t = o.tone, W = o.w;
+      for (const [i, v, box, off] of o.on) {
+        const c = f.meta.cols[i]; if (!c.depth || i || v && v !== SIDE_ON) continue; const [, , w0, h0] = box, w = w0 / 4, h = h0 / 4, d = new Uint8Array(w * h), [a, b] = c.span || [0, 255], z = (b - a) / 255, from = off[1] * W + off[0];
+        for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) { if (t[from + (h0 + 4 * y + 2) * W + 4 * x + 2] < 70) continue; const r = from + (2 * h0 + y) * W + x, e = c.depth > 1 && t[r + 3 * w] > 140 ? t[r + 2 * w] : t[r]; d[i] = clamp(Math.round(((a + e * z) / 255 * 2.2 + 5.9 - 6.2) / 1.6 * 254) + 1, 1, 255); }
+        (deeps[n] = deeps[n] || { u: 900 / (f.meta.width || 900), v: [] }).v[v] = [box[0], box[1], w, h, d]; if (v === SIDE_ON) deep0(n, deeps[n]);
+      }
+    }
+  }
+  const at0 = (D, v, x, y) => { const m = D && D.v[v]; if (!m) return 0; const a = Math.floor((x / D.u - m[0]) / 4), b = Math.floor(((y + 37.5) / D.u - m[1]) / 4), e = a < 0 || b < 0 || a >= m[2] || b >= m[3] ? 0 : m[4][b * m[2] + a]; return e && (e - 1) / 254 * 1.6 + 6.2; };
+  const SIDE_ON = 18;      // the view from his right, 90 degrees: there the picture is as wide as the figure is deep
+  /* how deep the joints of a limb at rest are, metres. The elbow is under the sleeve: its surface from the front, less the
+     arm. The wrist, knee and ankle: the middle of the limb in the view from the side, at the height of the grip */
+  function deep0(n, D) {
+    if (!I3) return; for (const l of ['armL', 'armR', 'legL', 'legR']) {
+      const f = I3.films[(l[0] === 'a' ? 'A.' : 'P.') + l + '.rest'], N = J.nodes, Z = GS.z; if (!f || !n.endsWith('.' + l + '.' + f[0]) || !/^[AP]/.test(n)) continue; const s = l.slice(-1), t = '_' + s.toLowerCase();
+      if (l[0] === 'a') { const e = at0(D, 0, ...N['fore' + t]); Z['shoulder' + t] = 0; if (e) Z['fore' + t] = 7 - e - .05; } else Z['hip' + t] = 0;
+      for (const [r, a, b] of l[0] === 'a' ? [['hand', 'fore', 'hand']] : [['knee', 'hip', 'shin'], ['foot', 'shin', 'foot']]) {
+        const u = GS.along(r + s), A = N[a + t], B = N[b + t], m = D.v[SIDE_ON], y = A[1] + (B[1] - A[1]) * u, q = Math.floor(((y + 37.5) / D.u - m[1]) / 4); if (q < 0 || q >= m[3]) continue;
+        let x0 = -1, x1 = -1; for (let x = 0; x < m[2]; x++) if (m[4][q * m[2] + x]) { if (x0 < 0) x0 = x; x1 = x + 1; } if (x0 < 0) continue; const X = ((x0 + x1) / 2 * 4 + m[0]) * D.u - 450, z = 7 * X / (3181.8 - X); Z[b + t] = (Z[a + t] || 0) + (z - (Z[a + t] || 0)) / u;
+      }
+    }
+  }
+  // back at the front the last turned picture stays until the sheets of the pose are here: the grips stay on it
+  let from3 = null;
+  function prese() {
+    if (!J || !now) return; if (!told) { told = true; GS.data = { nodes: J.nodes, points, degree, count: n => moves[n].n }; }
+    const pose = {}, turn = spin.on || spin.keep && !!from3, from = !turn || spin.flat ? cur : !spin.on ? from3 : spin.live ? spin.live.D : spin.pose || {}; from3 = turn && !spin.flat ? from : null;
+    for (const l in from) if (from[l] && /^(arm|leg|hips)/.test(l)) { const n = l + '.' + from[l][0], M = moves[n]; pose[l] = turn ? [...from[l], (from[l][1] - M.deg[0]) / (M.deg[1] - M.deg[0]) * (M.n - 1)] : [from[l][0], degree(n, at_(from[l])), at_(from[l])]; }
+    GS.at(k / ratio, ox / ratio, oy / ratio); GS.draw({ hide: view !== 'body', turned: turned(), view: turn ? spin.v : 0, pose, chest: turn ? UNIT : now.chest, hips: turn ? UNIT : now.hips, on: over, held: hold && hold.kind === 'part' ? hold.ring : '', key: kring });
+    if (view === 'body') el.classList.toggle('is-key', !!kring && !GS.now[kring]);   // the keys are on the whole figure, or on a part with no dot from here
+  }
+  // the grips of the pose as they will be from the front
+  const ahead_ = () => { const pose = {}; for (const l in cur) if (cur[l] && /^(arm|leg|hips)/.test(l)) pose[l] = [cur[l][0], degree(l + '.' + cur[l][0], at_(cur[l])), at_(cur[l])]; return GS.then({ pose }); };
   const able = r => r !== 'waist' && Object.keys(moves).some(n => n.startsWith(limbOf(r) + '.'));
   const kind = r => /[LR]$/.test(r) ? r.slice(0, -1) : r, LIMB = { hand: 'arm', elbow: 'arm', foot: 'leg', knee: 'leg', head: 'head' }, limbOf = r => LIMB[kind(r)] ? LIMB[kind(r)] + r.slice(kind(r).length) : r === 'pelvis' ? 'hips' : 'trunk';
-  const face = () => now ? move2(now.chest, J.nodes.head) : J.nodes.head;
-  const TAKE = { hand: [['fore', 'hand', .4, 1, 24, 12, 20], ['hand', 'tip', 0, 1.3, 22, 24, 30]], elbow: [['shoulder', 'fore', .55, 1, 28, 14, 22], ['fore', 'hand', 0, .3, 28, 16, 24]], foot: [['shin', 'foot', .5, 1, 26, 12, 20], ['foot', 'toe', 0, 1.3, 26, 22, 30]], knee: [['hip', 'shin', .5, 1, 34, 14, 22], ['shin', 'foot', 0, .4, 32, 16, 24]] };
   function part(e) {
     const [x, y, q] = at(e), touch = e.pointerType !== 'mouse';
     if (view === 'face') return Math.hypot((x - 562) / 190, (y - 272) / 220) < 1 || (y > 440 && Math.abs(x - 560) < 200 + clamp((y - 560) * 2.2, 0, 230)) ? 'head' : '';
-    let best = '', bd = 1; const see = (r, d) => { if (d < bd) { bd = d; best = r; } };
-    for (const r of RINGS.slice(0, 8)) if (able(r)) for (const [a, b, u, v, w, mouse, finger] of TAKE[kind(r)]) {
-      const [A, B] = bone(r, a, b), [ax, ay] = mix(A, B, u), [bx, by] = mix(A, B, v), dx = bx - ax, dy = by - ay, t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1);
-      see(r, Math.hypot(x - ax - t * dx, y - ay - t * dy) / Math.max(w, (touch ? finger : mouse) * q));
-    }
-    const h = face(); if (able('head')) see('head', Math.hypot((x - h[0]) / 64, (y - h[1] + 14) / 76));
-    for (const r of ['chest', 'waist', 'pelvis']) if (able(r)) { const [a, b] = node(r); see(r, Math.hypot((x - a) / 62, y - b < 0 ? (y - b) / 50 : (y - b) / 46)); }
-    if (best && !(spin.on && spin.v)) return best;
+    const [X, Y] = spot(e), g = GS.hit(X / ratio, Y / ratio, touch) || (run3 && !spin.flat ? GS.hit(X / ratio, Y / ratio, touch, ahead_()) : ''); if (g && able(g)) return g; if (z === 1) return 'body';
     return Math.abs(x - 450) < 150 && y > J.nodes.head[1] - 90 && y < J.nodes.footL[1] + 40 ? 'body' : '';
   }
+  const upon = e => { if (view !== 'body') return ''; const [X, Y] = spot(e); return GS.hit(X / ratio, Y / ratio, e.pointerType !== 'mouse'); };
   function light(move_) {
-    if (!J) return; const body = view === 'body', on = hold ? hold.kind === 'part' ? hold.ring : hold.kind === 'turn' && hold.lit ? body ? hold.ring : 'head' : '' : kring && !task ? kring : last && !move && !task ? part(last) : '', name = on && (body ? on : 'bust'); let new_ = false;
-    if (name && !lamps[name]) lamps[name] = { v: 0, to: 0 }; if (name) lamps[name].r = on;
-    for (const n in lamps) { const v = n === name ? 1 : 0; if (lamps[n].to !== v) { lamps[n].to = v; new_ = true; } }
-    for (const r of RINGS) if (able(r)) {
-      const v = !body || move || (turned() && (spin.v || r !== 'waist')) ? 0 : r === on ? r === kring ? 3 : 2 : bare.matches ? 1 : 0; let d = dot[r]; if (!d && !v) continue; if (!d) d = dot[r] = { v: 0, to: 0, s: 0, w: 0 };
-      if (v !== d.w) { d.w = v; if (v) d.s = v; const to = [0, .34, 1, 1][v]; if (d.to !== to) { d.to = to; new_ = true; } }
-    }
-    if (new_) fade(); if (move_ || new_) touch(); stood();
+    if (!J) return; const on = view !== 'body' ? '' : hold ? hold.kind === 'part' ? hold.ring : '' : kring && !task ? kring : last && !move && !task ? upon(last) : '', new_ = on !== over || !!hold !== had; over = on; had = !!hold;
+    if (move_ || new_) touch(); stood();
   }
   const stood = () => { const s = String(view === 'body' && !spin.on && !kept && !Object.keys(P).length); if (chips.stand.getAttribute('aria-pressed') !== s) chips.stand.setAttribute('aria-pressed', s); };
   function say() {
-    const rest = String(z === 1 && !move && !task && (view === 'body' ? !Object.keys(P).length : yawFrame() === FRONT)); if (back.getAttribute('aria-disabled') !== rest) back.setAttribute('aria-disabled', rest);
+    const rest = String(z === 1 && !move && !task && (view === 'body' ? !Object.keys(P).length && !spin.v : yawFrame() === FRONT)); if (back.getAttribute('aria-disabled') !== rest) back.setAttribute('aria-disabled', rest);
     const near = z > 1, line = view === 'body' ? near ? LINE.near : LINE.body : LINE.face; if (status.textContent !== line) status.textContent = line;
     const d = view === 'body' ? 0 : yawFrame() * STEP - FRONT * STEP, t = view === 'body' ? '0 degrees' : Math.abs(d) < .1 ? 'front' : Math.round(Math.abs(d)) + ' degrees to the ' + (d > 0 ? 'right' : 'left') + ' of the picture';
     if (view === 'body' || el.getAttribute('aria-valuetext') === t) return;
@@ -613,7 +703,7 @@ void main() {
   }
   function relax(limbs, then, ms) {
     const from = limbs.filter(l => P[l]).map(l => [l, backward(l)]); if (!from.length) return then();
-    play(calm.matches ? 0 : ms || span(from), u => { for (const [l, f] of from) P[l] = f(u); }, () => { for (const [l] of from) delete P[l]; then(); });
+    play(calm.matches ? 0 : ms || span(from), u => { for (const [l, f] of from) P[l] = f(u); }, () => { for (const [l] of from) { delete P[l]; delete spin.goal[l]; } then(); });
   }
   const away = {}; let arun = 0;
   function yield_(l) {
@@ -625,13 +715,13 @@ void main() {
     arun = requestAnimationFrame(go);
   }
   const settle = () => { cancelAnimationFrame(arun); arun = 0; for (const l in away) { delete away[l]; delete P[l]; } };
-  function home(then) {
-    cancelAnimationFrame(run); task = spin.owed = owed = kept = null; lit(''); cancelAnimationFrame(arun); arun = 0; for (const l in away) delete away[l];
+  function home(then, soon) {
+    spin.goal = {}; cancelAnimationFrame(run); task = spin.owed = owed = kept = null; lit(''); cancelAnimationFrame(arun); arun = 0; for (const l in away) delete away[l];
     run3 = 0; if (view === 'body') return front(() => { soon3(); relax(Object.keys(P), then); });
     if (move) {
       const m = move, a = m.i, end = () => { move = null; draw(); then(); };
-      if (HEAD[m.seq]) { const g = m.a || 0; return play(clamp(16 * Math.abs(g), 60, 250), u => { m.i = frameOf(m.seq, g * (1 - ease(u)), true); }, end); }
-      return play(clamp(250 * a / 15, 60, 250), u => { m.i = Math.round(a * (1 - ease(u))); }, end);
+      if (HEAD[m.seq]) { const g = m.a || 0; return play(soon ? clamp(6 * Math.abs(g), 32, 90) : clamp(16 * Math.abs(g), 60, 250), u => { m.i = frameOf(m.seq, g * (1 - ease(u)), true); }, end); }
+      return play(soon ? clamp(6 * a, 32, 90) : clamp(250 * a / 15, 60, 250), u => { m.i = Math.round(a * (1 - ease(u))); }, end);
     }
     if (yawFrame() !== FRONT) { const a = yaw; return play(clamp(300 * Math.abs(a) / 40, 80, 300), u => { yaw = a * (1 - ease(u)); }, () => { yaw = 0; draw(); then(); }); }
     then();
@@ -640,7 +730,7 @@ void main() {
   const at_t = (M, u) => { if (!M.t) return Math.round(u * (M.n - 1)); const x = u * M.t[M.n - 1] + 1; let a = 0, b = M.n - 1; while (a < b) { const m = (a + b + 1) >> 1; if (M.t[m] <= x) a = m; else b = m - 1; } return a; };
   function wave() {
     const n = 'armR.wave', M = moves && moves[n]; if (!M) return; if (view !== 'body') show('body'); if (hold || kept) return; if (spin.on) return front(wave);
-    cancelAnimationFrame(run); task = spin.owed = owed = null; settle(); lit('wave'); hole(base, n); const all = kept = {}, off = ['armR']; if (pushed(P, 'R')) off.push('legR', 'trunk');
+    cancelAnimationFrame(run); task = spin.owed = owed = null; settle(); delete spin.goal.armR; lit('wave'); hole(base, n); const all = kept = {}, off = ['armR']; if (pushed(P, 'R')) off.push('legR', 'trunk');
     for (const l of off) if (P[l]) all[l] = [P[l], backward(l)];
     const W1 = base.sheets[n].map(want); Promise.resolve(W1[0]).catch(() => {}).then(() => {
       if (kept !== all || hold) return; const T = (M.seconds || 3.2) * 1000, end = () => { delete P.armR; bring(all); };
@@ -666,13 +756,13 @@ void main() {
       play(a + b + c, u => { const t = u * (a + b + c); m.i = Math.round(15 * (t < a ? ease(t / a) : t < a + b ? 1 : 1 - ease((t - a - b) / c))); }, end);
     }));
   }
-  const GRIP = { hand: [['side', 'bend'], ['fwd', 'back']], elbow: [['fwd', 'side', 'back'], ['bend']], foot: [['side', 'bend'], ['fwd']], knee: [['fwd', 'side'], ['bend']], chest: [['lean'], []], waist: [['twist'], []], pelvis: [['squat', 'shift'], []] };
+  const GRIP = { hand: [['side', 'bend'], ['fwd', 'back']], elbow: [['side', 'fwd', 'back'], ['bend']], foot: [['side', 'bend'], ['fwd']], knee: [['fwd', 'side'], ['bend']], chest: [['lean'], []], waist: [['twist'], []], pelvis: [['squat', 'shift'], []] };
   const grips = (r, a) => { const [s, g] = GRIP[kind(r)]; return a && g.includes(a) ? [...s, a] : s; };
-  const TWIST = 130 / 30, FLAT = ['chest', 'waist', 'body'];
+  const TWIST = 130 / 30, FLAT = ['body'];
   const LEAST = 2, WINDOW = 26, SWITCH = 14, BETTER = 6, paths = {};
   function path(n, r) {
     if (paths[n + r]) return paths[n + r];
-    const M = moves[n], o = points(n, r) || points(n, M.ring), a = J.nodes[r], len = o.reduce((s, p, i) => i ? s + Math.hypot(p[0] - o[i - 1][0], p[1] - o[i - 1][1]) : 0, 0), W = len < 40 && !M.travel ? points(n, M.ring) : o, Q = [], S = [], v2 = Array.isArray(M.travel) && M.travel, far = v2 ? Math.hypot(...v2) : M.travel; Q[M.rest] = a; S[M.rest] = 0;
+    const M = moves[n], o = GS.path(n, r) || points(n, r) || points(n, M.ring), a = GS.path(n, r) ? o[M.rest] : J.nodes[r], len = o.reduce((s, p, i) => i ? s + Math.hypot(p[0] - o[i - 1][0], p[1] - o[i - 1][1]) : 0, 0), W = len < 40 && !M.travel ? points(n, M.ring) : o, Q = [], S = [], v2 = Array.isArray(M.travel) && M.travel, far = v2 ? Math.hypot(...v2) : M.travel; Q[M.rest] = a; S[M.rest] = 0;
     for (const d of [1, -1]) for (let i = M.rest + d, v = [0, 0]; i >= 0 && i < M.n; i += d) {
       let x = W[i][0] - W[i - d][0], y = W[i][1] - W[i - d][1], l = Math.hypot(x, y);
       if (far) { [x, y] = v2 ? [v2[0] / far * d, v2[1] / far * d] : [Math.sign(W[M.n - 1][0] - W[0][0]) * d, 0]; l = far / Math.max(M.rest, M.n - 1 - M.rest); } else { if (l > 1e-3) { x /= l; y /= l; v = [x, y]; } else [x, y] = v[0] || v[1] ? v : [0, -1]; l = Math.max(l, LEAST); }
@@ -689,7 +779,7 @@ void main() {
     const c = local(h.limb, h.p), x = c[0] + h.off[0], y = c[1] + h.off[1];
     if (h.ring === 'head') { const M = moves['head.grid'], C = M.cols, R = M.n / C, [a, b] = M.travel, r0 = M.rest % C, s = (M.pitch[1] - M.pitch[0]) / (R - 1); return ['grid', [clamp(h.v[0] + (h.p[0] - h.p0[0]) / a * (C - 1 - r0), 0, C - 1), clamp(h.v[1] + (h.p[1] - h.p0[1]) / b * M.pitch[1] / s, 0, R - 1)]]; }
     let [i, d] = along(h.t, h.i, x, y);
-    if (Math.abs(h.t.S[i]) < SWITCH) for (const o of h.all) if (o !== h.t) { const [j, e] = along(o, o.rest, x, y); if (e + BETTER < d) { h.t = o; i = j; d = e; } }
+    const elbow = kind(h.ring) === 'elbow' && !h.side, wide = elbow && h.all.find(o => o.axis === 'side'), lead = !!wide && along(wide, wide.rest, x, y)[0] !== wide.rest, out = o => lead && o.axis === 'fwd' && Math.abs(x - o.Q[o.rest][0]) > (o === h.t ? .9 : .45) * Math.abs(y - o.Q[o.rest][1]) ? 1e3 : 0; if (Math.abs(h.t.S[i]) < SWITCH * (h.side ? 3 : elbow ? 2 : 1)) { d = d * (h.t.w || 1) + out(h.t); for (const o of h.all) if (o !== h.t) { const [j, e0] = along(o, o.rest, x, y), e = e0 * (o.w || 1) + out(o); if (e + BETTER < d) { h.t = o; i = j; d = e; } } }
     h.i = i; const { Q, last } = h.t;
     if (h.limb === 'trunk' || h.limb === 'hips') {
       const on = j => { const a = Q[j], b = Q[j + 1], u = b[0] - a[0], v = b[1] - a[1]; return clamp(((x - a[0]) * u + (y - a[1]) * v) / (u * u + v * v || 1), 0, 1); }, m = i, p = m < last ? on(m) : 0, q = m > 0 ? on(m - 1) : 1; i = p > 0 ? m + p : m - 1 + q;
@@ -699,9 +789,9 @@ void main() {
   const COL = () => moves['head.grid'].cols, split = (l, i) => l === 'head' ? [i % COL(), Math.floor(i / COL())] : [i], join = (l, v) => l === 'head' ? Math.round(v[0]) + Math.round(v[1]) * COL() : Math.round(v[0]);
   const at_ = q => q[2] === undefined ? q[1] : q[2];
   function put(h) {
-    if (h.kind === 'turn' && view === 'body') { if (h.begin || h.wait || !spin.on) return; if (h.ring === 'body') view3(h.v0 + Math.round(h.d * k / ratio / PX * h.u)); return; }
+    if (h.kind === 'turn' && view === 'body') { if (h.begin || h.wait || !spin.on) return; if (h.ring === 'body') { spin.f = h.v0 + h.d * k / ratio / PX * h.u; view3(Math.round(spin.f)); } return; }
     if (h.kind === 'turn') { yaw = clamp(h.az + h.d * FACE.head.deg * h.u, -40, 40); return draw(); }
-    if (h.u === 0) return;
+    if (h.u === 0) return; if (h.side) return put3(h);
     const [a, v] = aim(h), l = h.limb; if (l === 'hips' && a === 'squat' && !squat(h, v)) return draw();
     const c = cur[l] && cur[l][0] === a ? at_(cur[l]) : moves[l + '.' + a].rest, to = h.u < 1 ? split(l, h.from).map((f, i) => f + (v[i] - f) * ease(h.u)) : v, p = { ...P, [l]: l === 'trunk' || l === 'hips' ? place_(l, a, to[0]) : [a, join(l, to)] };
     if (!ready(figure(p))) { if (!h.wait) stat.late++; h.wait = true; return; }
@@ -722,24 +812,33 @@ void main() {
   }
   const soon = (n, i, d) => { if (big && big.ok && big.J.moves[n]) for (const j of [i, i + d, i - d]) cells(big, n, clamp(j, 0, moves[n].n - 1)).forEach(want); };
   function grab(e) {
-    const touch = e.pointerType !== 'mouse', p = at(e); if (view === 'body') { const r = part(e); if (r === 'body') { owed = null; return swing(p, e); } return take(r, p, e.pointerId); } owed = null;
+    const touch = e.pointerType !== 'mouse', p = at(e); if (view === 'body') { const r = part(e); if (r === 'body') { owed = null; return swing(p, e); } if (r === 'pelvis' && touch) { const [X, Y] = spot(e); if (!GS.on(r, X / ratio, Y / ratio)) { owed = null; swing(p, e); hold.other = r; return; } } return take(r, p, e.pointerId); } owed = null;
     if (view === 'face') {
-      const h = hold = { id: e.pointerId, kind: 'turn', p, x: p[0], d: 0, u: 0, az: 0, lit: !touch }; need('head');
-      const go = () => { if (hold !== h) return; h.az = yaw; if (Math.abs(h.d) > 12) play(120, u => { h.u = ease(u); put(h); }, () => { h.u = 1; }); else { h.u = 1; put(h); } };
-      if (move) home(go); else { cancelAnimationFrame(run); task = null; go(); } return el.classList.add('is-held');
+      const h = hold = { id: e.pointerId, kind: 'turn', p, x: p[0], d: 0, u: 0, az: 0 }; need('head');
+      const go = () => { if (hold !== h) return; h.az = yaw; if (Math.abs(h.d) > 12) play(90, u => { h.u = ease(u); put(h); }, () => { h.u = 1; }); else { h.u = 1; put(h); } };
+      if (move) home(go, true); else { cancelAnimationFrame(run); task = null; go(); } return el.classList.add('is-held');
     }
   }
+  function rules3(h, L, c) {
+    const l = h.limb, side = l.slice(-1);
+    const G = J.rules.hip, g = P['leg' + side], out = l[0] === 'a' && g && g[0] === 'side' ? degree(l.replace('arm', 'leg') + '.side', g[1]) : 0, only = l[0] === 'a' && pushed(P, side) > 0 && (!c || c[0] === 'side');
+    h.all = L.filter(t => only ? t.axis === 'side' : t.axis !== 'back' || out <= G.armBack || (c && c[0] === 'back')); if (!h.all.length) h.all = L;
+    const arm = P['arm' + side], d = arm ? degree('arm' + side + '.' + arm[0], arm[1]) : 0;
+    for (const t of h.all) { t.cap = t.floor = undefined; if (t.axis === 'back' && out > G.armBack) t.floor = frame(t.n, G.armBackFree) + 1; if (l[0] === 'l' && t.axis === 'side' && arm) { if (arm[0] === 'back' ? d < G.armBackFree : arm[0] !== 'side' && d < 10) t.cap = Math.floor(frame(t.n, arm[0] === 'back' ? G.armBack : J.auto['leg.side'][2]) - .3); } }
+    return h.all;
+  }
   function take(r, p, id) {
+    delete spin.goal[limbOf(r)];
     spin.owed = owed = null; if (!r) return;
     if (kept) { kept = null; lit(''); if (limbOf(r) !== 'armR') yield_('armR'); }
-    const l = limbOf(r), h = hold = { id, kind: 'part', ring: r, limb: l, was: { ...P }, p, p0: p, off: [0, 0], u: 0 }, side = l.slice(-1); cancelAnimationFrame(run); task = null; delete away[l]; strip(l); prepare(r);
+    const l = limbOf(r), h = hold = { id, kind: 'part', ring: r, limb: l, was: { ...P }, p, p0: p, off: [0, 0], u: 0 }, side = l.slice(-1); cancelAnimationFrame(run); task = null; delete away[l]; if (!spin.on) strip(l); prepare(r);
     const go = () => {
-      if (hold !== h) return; const c = l === 'head' ? P.head : cur[l];
+      if (hold !== h) return; const c = l === 'head' ? P.head : cur[l] || spin.keep && figure(P)[l] || undefined;
       if (r === 'head') h.v = split(l, c ? c[1] : moves['head.grid'].rest);
       else {
         const G = J.rules.hip, g = P['leg' + side], out = l[0] === 'a' && g && g[0] === 'side' ? degree(l.replace('arm', 'leg') + '.side', g[1]) : 0, only = l[0] === 'a' && pushed(P, side) > 0 && (!c || c[0] === 'side');
         h.all = grips(r, c && c[0]).filter(a => moves[l + '.' + a] && (only ? a === 'side' : a !== 'back' || out <= G.armBack || (c && c[0] === 'back'))).map(a => path(l + '.' + a, r));
-        if (!h.all.length) { hold = null; return; }
+        if (!h.all.length) h.all = grips(r, c && c[0]).filter(a => moves[l + '.' + a]).map(a => path(l + '.' + a, r));
         const arm = P['arm' + side], d = arm ? degree('arm' + side + '.' + arm[0], arm[1]) : 0;
         for (const t of h.all) { t.cap = t.floor = undefined; if (t.axis === 'back' && out > G.armBack) t.floor = frame(t.n, G.armBackFree) + 1; if (l[0] === 'l' && t.axis === 'side' && arm) { if (arm[0] === 'back' ? d < G.armBackFree : arm[0] !== 'side' && d < 10) t.cap = Math.floor(frame(t.n, arm[0] === 'back' ? G.armBack : J.auto['leg.side'][2]) - .3); } }
         const p1 = local(l, h.p0);
@@ -748,10 +847,12 @@ void main() {
       if (Math.hypot(h.p[0] - h.p0[0], h.p[1] - h.p0[1]) > 12) ramp(h, 120, c ? at_(c) : h.t ? h.t.rest : moves['head.grid'].rest); else h.u = 1;
     };
     const out = l === 'trunk' ? (P.trunk && P.trunk[0] !== GRIP[r][0][0] ? ['trunk'] : []) : l.startsWith('leg') && P.hips ? ['hips'] : l === 'armR' && P.armR && P.armR[0] === 'wave' ? ['armR'] : [];
-    if (out.length) h.begin = () => { h.begin = null; relax(out, go, J.back); }; else go();
+    const set = () => { if (hold !== h) return; strip(l); if (!out.length) go(); else if (l === 'armR') relax(out, go, 140); else h.begin = () => { h.begin = null; relax(out, go, 140); }; };
+    const side_ = () => { if (hold !== h) return; if (sees3(r)) take3(h); else if (performance.now() - t0 < 3000) requestAnimationFrame(side_); else front(set, 120); }, t0 = performance.now();   // what moves a limb from the side may still be on its way
+    if (turned() && !spin.flat && !run3 && limb3.test(l)) side_(); else if (spin.on) front(set, 120); else set();
     el.classList.add('is-held');
   }
-  const ARC = 72, PX = 6, SNAP = 120, spin = { on: false, v: 0, a: 0, C: null, T: null, key: '', pose: null, have: null, want: null, films: {}, busy: 0, gen: 0, flat: false, tries: 0, S3: null, owed: null, kit: false };
+  const ARC = 72, PX = 6, SNAP = 120, spin = { on: false, v: 0, f: 0, a: 0, C: null, T: null, key: '', pose: null, have: null, want: null, films: {}, busy: 0, gen: 0, flat: false, tries: 0, S3: null, owed: null, goal: {}, kit: false };
   const tag3 = N => Object.keys(N).filter(l => N[l]).sort().map(l => l + N[l].join('')).join(' '), total = () => stat.bytes + coming + (spin.C ? spin.C.bytes : 0);
   const turned = () => spin.on && spin.v !== 0, held_ = () => !!hold && hold.kind === 'part', mine = h => hold === h || !hold && spin.owed === h, now_ = () => hold ? hold.kind === 'turn' : !!spin.owed;
   const SOON = 100;
@@ -807,9 +908,9 @@ void main() {
   const spare = (n, need, N) => { const l = n.split('.')[1]; return coarse.matches && !!N[l] && !(held_() && hold.limb === l) && all_(need, q => q.split('.')[1] !== l || on_(q)); };
   function tend() {
     if (spin.flat) return void still3(); if (!I3 || spin.dead || !C.ok || view !== 'body') return; if (!spin.C) return void begin3(); if (task && !spin.owed && !hold) return void soon3(120);
-    const p = ((hold || spin.owed) || 0).way === 'back' ? {} : next3 && held_() ? next3 : figure(P), N = notch(p), some = Object.values(N).some(Boolean); spin.want = tag3(N);
+    const p = ((hold || spin.owed) || 0).way === 'back' && !spin.on ? {} : next3 && held_() ? next3 : figure(P), N = notch(p), some = Object.values(N).some(Boolean); spin.want = tag3(N);
     const again = coarse.matches && spin.sure && !spin.films.rest;
-    if (!spin.kit && !spin.films.rest && !some && !again) film('rest', pieces({}, false).need.rest, 0); const { need } = pieces(N, true), rest = pieces({}, true).need, first = spin.kit || some || again || (spin.films.rest && spin.films.rest.ok);
+    if (!spin.kit && !spin.films.rest && !some && !again) film('rest', pieces({}, false).need.rest, 0); const { need } = pieces(N, true), rest = pieces({}, true).need, first = spin.kit || some || again || (spin.films.rest && spin.films.rest.ok); if (spin.on) ahead_3(need);
     if (first) { spin.whole = true; for (const n in need) film(n, need[n], n in rest ? 1 : 0); for (const n in rest) if (!spare(n, need, N)) film(n, rest[n], 2); if (!cloth && !cloth3) cloth3 = points3().then(tend, () => { cloth3 = null; }); spin.C.compile(); }
     for (const n in spin.films) if (n !== 'rest' && !(n in need) && (!(n in rest) || spare(n, need, N))) unfilm(n);
     lanes(); raise(); watch3();
@@ -828,7 +929,162 @@ void main() {
     const key = tag3(N); if (spin.have === key && spin.with === spin.kit) return true; const X = spin.C, { spec } = pieces(N);
     if (seat3 && (N.legL || N.legR)) spec.web = { tri: seat3.J.tri, at: shape(N, seat3) };
     if (spec.warp) { if (!X.two) { try { X.finish(); } catch (e) { fail3(e); return false; } C.own(); } spin.shape = shape(N); for (const q of spec.warp) if (q.group === 0) { q.own = shape({ [q.l]: q.from }); q.points = { n: 0, sigma: 14 * I3.k, data: new Float32Array(4096) }; } }
-    spin.spec = spec; spin.pose = N; spin.have = key; spin.with = spin.kit; spin.key = ''; return true;
+    spin.live = null; spin.spec = spec; spin.pose = N; spin.have = key; spin.with = spin.kit; spin.key = ''; return true;
+  }
+  /* A LIMB IN THE HAND WHEN THE FIGURE IS TURNED. The films have a limb at some degrees only (I3.at). Between two of them the
+     nearest film that is here is moved there: the jacket and the seat of the trousers by the points that move them anyway,
+     between the shapes of the two, the forearm with its hand and the shin with its shoe as solid pieces about their joints.
+     One picture at a time, never two mixed. Nothing is asked for that the turn does not have */
+  const limb3 = /^(arm|leg)[LR]$/, shapes = new Map(), nth3 = (l, a, d) => { const n = l + '.' + a, M = moves[n]; return (d - M.deg[0]) / (M.deg[1] - M.deg[0]) * (M.n - 1); };
+  const goal3 = p => { const o = {}; for (const l in p) if (p[l] && limb3.test(l) && I3.at[l] && I3.at[l][p[l][0]]) { const d = degree(l + '.' + p[l][0], at_(p[l])); if (d > .05) o[l] = [p[l][0], d]; } return o; };
+  /* WHERE A MOVED PICTURE DOES NOT HOLD the limb goes by the positions there are pictures of, clean: more than 15% of it with the
+     wrong tone against a true picture (tune.py; 45, 90 and 180 degrees), or a tear or a hand over the face seen in the other
+     views (sweep.py); and an arm everywhere until the program that moves it is ready. By movement: from, to in degrees of the movement; from, to in degrees of the turn, as the right limb has
+     them, the left one mirrored */
+  const STEP3 = { 'arm.side': [[0, 15, 120, 360], [15, 999, 0, 360]], 'arm.fwd': [[0, 15, 46, 360], [15, 30, 46, 120], [30, 75, 46, 90], [75, 999, 0, 45], [15, 999, 240, 360]], 'arm.back': [[0, 999, 46, 360]], 'arm.bend': [[80, 999, 0, 90], [100, 999, 91, 360]], 'leg.bend': [[0, 35, 91, 360], [70, 999, 91, 360]] };
+  // the program that moves an arm is made when the first one is taken from the side, and comes in a few seconds: until then an arm stays at its filmed places, and it leaves them only where nothing jumps
+  const able3 = () => { const X = spin.C; return X.able || (X.limbs() && (!spin.on || !stood3.armL && !stood3.armR) && (X.able = true)); };
+  const steps3 = (l, a, d, v) => { const t = v * 5 % 360, s = l.slice(-1) === 'R' ? t : (360 - t) % 360; return l[0] === 'a' && !able3() || (STEP3[l.slice(0, 3) + '.' + a] || []).some(q => d > q[0] && d < q[1] && s >= q[2] && s <= q[3]); };
+  /* the end of its interval the limb stands at, null where it moves freely; it goes to the other end a tenth of the way past the
+     middle, not to and fro */
+  const stood3 = {}; function snap3(l, a, d, ok = () => true) {
+    const M = [0, ...I3.at[l][a]], n = M.findIndex(m => m > d + .05); if (n < 1 || d < M[n - 1] + .05 || !steps3(l, a, d, spin.v)) { delete stood3[l]; return null; }
+    const lo = M[n - 1], hi = M[n], w = stood3[l], mid = (lo + hi) / 2 + (w === a + lo ? .1 : w === a + hi ? -.1 : 0) * (hi - lo); let q = d > mid ? hi : lo; if (!ok(q)) q = q === hi ? lo : hi; stood3[l] = a + q; return q;
+  }
+  const here3 = (l, n) => all_(pieces({ ...(spin.pose || {}), [l]: n }, true).need, on_);
+  function shape_(N, of) { const k = tag3(N) + (of === cloth ? '' : '|'); let s = shapes.get(k); if (s) shapes.delete(k); else s = shape(N, of); shapes.set(k, s); if (shapes.size > 40) shapes.delete(shapes.keys().next().value); return s; }
+  function between3(D, of) {
+    let L = [[{}, 1]]; for (const l in D) { const [a, d] = D[l], M = [0, ...I3.at[l][a]]; let i = 0; while (i < M.length - 2 && M[i + 1] <= d) i++; const u = clamp((d - M[i]) / (M[i + 1] - M[i]), 0, 1), two = [[M[i] ? [a, M[i]] : null, 1 - u], [[a, M[i + 1]], u]].filter(q => q[1] > .002); L = L.flatMap(([N, w]) => two.map(([n, v]) => [{ ...N, [l]: n }, w * v])); }
+    if (L.length === 1) return shape_(L[0][0], of); const o = new Float32Array(3 * of.N); for (const [N, w] of L) { const s = shape_(N, of); for (let j = 0; j < o.length; j++) o[j] += w * s[j]; } return o;
+  }
+  /* the pose of P on the figure as it is turned */
+  function live3() {
+    if (!spin.C.two && !spin.C.compiled()) return false;
+    const D = goal3(figure(P)), N = {}, B = {}, was3 = spin.pose || {}; for (const l in D) if (!(held_() && hold.limb === l)) { const q = snap3(l, ...D[l]); if (q) D[l][1] = q; else if (q === 0) delete D[l]; } for (const l of ['armL', 'armR', 'legL', 'legR']) { const n = D[l] ? notch({ [l]: [D[l][0], nth3(l, ...D[l])] })[l] : null; N[l] = n; B[l] = here3(l, n) ? n : was3[l] && here3(l, was3[l]) ? was3[l] : here3(l, null) ? null : was3[l]; }
+    const key = tag3(B); if (spin.have !== key && !ready3(B, true)) return false; if (!spin.kit) { spin.kit = true; spin.have = null; } if (!suit(B)) return false;
+    const off = ['armL', 'armR', 'legL', 'legR'].some(l => D[l] ? !B[l] || B[l][0] !== D[l][0] || Math.abs(B[l][1] - D[l][1]) > .05 : B[l]); spin.live = off ? { D, B } : null; spin.at = D;
+    if (off && spin.spec.warp) { spin.shape = between3(D, cloth); if (seat3) { spin.seat = between3(D, seat3); if (spin.spec.web) spin.spec.web.at = spin.seat; } } else if (spin.spec.warp) { spin.shape = shape_(B, cloth); if (spin.spec.web && seat3) spin.spec.web.at = shape_(B, seat3); }
+    spin.key = ''; const want = tag3(N); if (want !== spin.want3) { spin.want3 = want; next3 = null; tend(); } touch(); return true;
+  }
+  /* what may be needed next: the film that is on, and the ones on both sides of the limb in the hand */
+  function ahead_3(need) {
+    if (!spin.on || !spin.kit) return; const add = M => Object.assign(need, pieces(M, true).need); if (spin.pose) add(spin.pose); if (held_() && hold.due && hold.side) add({ ...(spin.pose || {}), [hold.limb]: film3(hold.limb, ...hold.due) });
+    for (const l in spin.goal) { const [a, d] = spin.goal[l], p = P[l], b = p ? p[0] : a, M = [0, ...I3.at[l][b]], n = p && film3(l, b, degree(l + '.' + b, at_(p))), e = film3(l, b, b === a ? d : 0), i = n ? M.indexOf(n[1]) : 0, j = e ? M.indexOf(e[1]) : 0; for (const m of [1, 2]) if (m <= Math.abs(j - i)) { const v = M[i + Math.sign(j - i) * m]; add({ ...(spin.pose || {}), [l]: v ? [b, v] : null }); } }
+    if (!held_() || !hold.t || !spin.at) return;
+    const l = hold.limb, a = hold.t.axis, M = I3.at[l] && I3.at[l][a]; if (!M) return; const d = hold.step != null ? hold.step : spin.at[l] && spin.at[l][0] === a ? spin.at[l][1] : 0, L = [0, ...M], i = L.reduce((b, v, j) => Math.abs(v - d) < Math.abs(L[b] - d) ? j : b, 0); for (const j of [i, i + 1, i - 1]) if (L[j] !== undefined) add({ ...(spin.pose || {}), [l]: L[j] ? [a, L[j]] : null });
+  }
+  const V3 = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add: (a, b, t = 1) => [a[0] + b[0] * t, a[1] + b[1] * t, a[2] + b[2] * t], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit: a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; } };
+  /* the least turn that brings the direction a on b */
+  function bring3(a, b) { const v = V3.cross(a, b), c = V3.dot(a, b), k = 1 / (1 + c || 1e-6); return p => { const d = V3.dot(v, p), w = V3.cross(v, p); return [p[0] * c + w[0] + v[0] * d * k, p[1] * c + w[1] + v[1] * d * k, p[2] * c + w[2] + v[2] * d * k]; }; }
+  const bones3 = (l, q) => GS.bones(l, q ? [q[0], q[1], nth3(l, ...q)] : null);
+  const eye3_ = v => { const a = v * 5 * RAD; return [-Math.sin(a), 0, Math.cos(a)]; }, spot3 = (p, v, K) => { const a = v * 5 * RAD, c = Math.cos(a), s = Math.sin(a), e = 7 + s * p[0] - c * p[2], F = 3181.8 * K / e; return [I3.cx + (c * p[0] + s * p[2]) * F, I3.cy - (p[1] - 1.03) * F, (e - 5.9) / 2.2]; };
+  /* a solid piece about its joint: from the bones of the film to those of the pose; a movement about the axis across the body
+     (AXIS3: its joint, which way) by its own degrees, so the hand and the shoe lean as they should */
+  const AXIS3 = { 'arm.fwd': [0, 1], 'arm.back': [0, -1], 'arm.bend': [1, 1], 'leg.fwd': [0, 1], 'leg.bend': [1, -1] };
+  function about3(l, from, to) { const q = AXIS3[l.slice(0, 3) + '.' + (from || to || [''])[0]]; if (!q || from && to && from[0] !== to[0]) return null; const t = ((to ? to[1] : 0) - (from ? from[1] : 0)) * RAD * q[1], c = Math.cos(t), s = Math.sin(t), O = bones3(l, null)[q[0]]; const T = p => [p[0], p[1] * c + p[2] * s, p[2] * c - p[1] * s]; return { O, T, go: p => V3.add(O, T(V3.sub(p, O))) }; }
+  function solid3(l, from, to) { const A = bones3(l, from), B = bones3(l, to), X = about3(l, from, to); if (X) return { A, B, T: X.T, go: X.go }; const T = bring3(V3.unit(V3.sub(A[2], A[1])), V3.unit(V3.sub(B[2], B[1]))); return { A, B, T, go: p => V3.add(B[1], T(V3.sub(p, A[1]))) }; }
+  /* the picture of an arm: three points of its near side at the hand, before and after, make the map back and the change of
+     depth; an arm that points at the eye, or away, has a second map at its joint, and each point goes by how deep it is */
+  function arm3(l, from, to, v, K) {
+    const { A, B, go } = solid3(l, from, to), E = eye3_(v), w = V3.unit(V3.sub(A[2], A[1])), t = V3.dot(E, w), bend = (from || to)[0] === 'bend' || !!to && to[0] === 'bend'; let m = V3.sub(E, w.map(x => x * t)); m = Math.hypot(...m) < .4 ? E : V3.unit(m); const n = V3.unit(V3.cross(m, Math.abs(V3.dot(m, w)) > .9 ? [0, 1, 0] : w)), u = V3.cross(n, m);
+    const map = O => {
+      const S = [O, V3.add(O, n, .1), V3.add(O, u, .1)], a = S.map(p => spot3(p, v, K)), b = S.map(p => spot3(go(p), v, K)), p = b[1][0] - b[0][0], q = b[2][0] - b[0][0], r = b[1][1] - b[0][1], s = b[2][1] - b[0][1], D = p * s - q * r; if (Math.abs(D) < 1e-3) return null;
+      const X = f => { const g = f(1) - f(0), h = f(2) - f(0), x = (g * s - h * r) / D, y = (h * p - g * q) / D; return [x, y, f(0) - x * b[0][0] - y * b[0][1]]; }; return { x: X(i => a[i][0]), y: X(i => a[i][1]), z: X(i => b[i][2] - a[i][2]), at: a[0][2], dz: b[0][2] - a[0][2] };
+    };
+    const h = map(V3.add(A[2], m, .03)), j = map(V3.add(A[bend ? 1 : 0], m, .05)); if (!h) return null; const o = j && Math.abs(h.at - j.at) > .04 ? j : null, J_ = o || h; let w_ = null;
+    if (bend) { const [s0, e0, h0] = B.map(p => spot3(p, v, K)), one = (p, P) => { const r = 1 / Math.max(.05, Math.hypot(...V3.sub(P, B[1]))); return [(p[0] - e0[0]) * r, (p[1] - e0[1]) * r]; }, f = one(h0, B[2]), g0 = one(s0, B[0]), g = [f[0] - g0[0], f[1] - g0[1]], L = Math.hypot(...g); if (L > 1) w_ = [g[0] / L, g[1] / L, (g[0] * e0[0] + g[1] * e0[1]) / L, 1 / (16 * K)]; }
+    return { m: [h.x[0], h.x[1], h.y[0], h.y[1], J_.x[0], J_.x[1], J_.y[0], J_.y[1], h.x[2], h.y[2], J_.x[2], J_.y[2], 1, h.dz, J_.dz, 0], z: h.z, far: o ? [o.at, h.at] : [0, 0], w: w_ };
+  }
+  /* a leg: the points of its half of the seat, then its shin and shoe */
+  function leg3(q, l, from, to, v, K) {
+    const E = eye3_(v), d = q.points.data, A = shape_({ [l]: from }, seat3), B = spin.seat, { N: n, rest, norm } = seat3, sg = l === 'legL' ? 1 : -1; let m = 0; const dist = [], put_ = (a, b) => { dist[m] = a[2]; const j = 4 * m++, k = j + 2048; d[j] = a[0]; d[j + 1] = a[1]; d[j + 2] = b[0] - a[0]; d[j + 3] = b[1] - a[1]; d[k] = (b[2] - a[2]) * 255; d[k + 1] = 0; };
+    for (let i = 0; i < n && m < 400; i++) { if (E[0] * norm[i] + E[2] * norm[2 * n + i] <= -6 || rest[i] * sg < -10) continue; put_(spot3([A[i] / 2000, A[n + i] / 2000, A[2 * n + i] / 2000], v, K), spot3([B[i] / 2000, B[n + i] / 2000, B[2 * n + i] / 2000], v, K)); }
+    const { A: P0, go } = solid3(l, from, to), R0 = bones3(l, null), T0 = (about3(l, null, from) || { T: bring3(V3.unit(V3.sub(R0[2], R0[1])), V3.unit(V3.sub(P0[2], P0[1]))) }).T, w = V3.sub(P0[2], P0[1]), u = V3.unit(w), n_ = V3.unit(V3.cross(E, Math.abs(V3.dot(E, u)) > .95 ? [0, 1, 0] : u)), pt3 = p => put_(spot3(V3.add(p, E, .05), v, K), spot3(go(V3.add(p, E, .05)), v, K));
+    const bent3 = (from || to)[0] === 'bend' && (!to || to[0] === 'bend'), B0 = bones3(l, to), T1 = bring3(V3.unit(V3.sub(P0[1], P0[0])), V3.unit(V3.sub(B0[1], B0[0]))), t0 = V3.sub(P0[1], P0[0]); for (const i of [.5, .6, .7, .8, .9]) for (const s of [-.07, 0, .07]) { const p = V3.add(V3.add(V3.add(P0[0], t0, i), n_, s), E, .06); put_(spot3(p, v, K), spot3(bent3 ? p : V3.add(B0[0], T1(V3.sub(p, P0[0]))), v, K)); }
+    for (let i = 1; i <= 10; i++) for (const s of [-.06, 0, .06]) pt3(V3.add(V3.add(P0[1], w, i / 10), n_, s)); for (const z of [-.08, -.02, .05, .12, .19]) for (const x of [-.04, .04]) { const p = V3.add(P0[2], T0([x, -.07, z])); put_(spot3(p, v, K), spot3(go(p), v, K)); }
+    // where the shin points at the eye, or away, what is behind another point does not move the picture
+    const N0 = m, near2 = (30 * K) ** 2, off = new Uint8Array(N0); if (Math.abs(V3.dot(E, u)) > .5) for (let i = 0; i < N0; i++) for (let j = 0; j < N0 && !off[i]; j++) if (dist[j] < dist[i] - .05 && (d[4 * i] - d[4 * j]) ** 2 + (d[4 * i + 1] - d[4 * j + 1]) ** 2 < near2) off[i] = 1;
+    m = 0; for (let i = 0; i < N0; i++) if (!off[i]) { if (m < i) { d.copyWithin(4 * m, 4 * i, 4 * i + 4); d.copyWithin(4 * m + 2048, 4 * i + 2048, 4 * i + 2052); } m++; }
+    d.copyWithin(4 * m, 2048, 2048 + 4 * m); q.points.n = m;
+  }
+  function pose3(v, S) {      // the pieces of the view v, moved; nothing when every limb is where its film has it
+    const { D, B } = spin.live, K = I3.k, W = S.warp.map(q => { if (q.group !== 1) return { ...q, room: 60 }; const l = q.film.split('.')[1]; if (!q.l3) { q.l3 = l; q.room = 110; } const still = !D[l] && !B[l] || D[l] && B[l] && D[l][0] === B[l][0] && Math.abs(D[l][1] - B[l][1]) < .05; if (still || !seat3) return { ...q, points: undefined }; q.own3 = q.own3 || { n: 0, sigma: 14 * I3.k, data: new Float32Array(4096) }; const o = { ...q, points: q.own3 }; leg3(o, l, B[l], D[l], v, K); return o; });
+    return { warp: W, arms: S.arms.map((q, i) => { const l = i ? 'armR' : 'armL', to = D[l], from = q.from; return !to && !from || to && from && to[0] === from[0] && Math.abs(to[1] - from[1]) < .05 ? q : { ...q, move: arm3(l, from, to, v, K) }; }) };
+  }
+  /* THE HAND. A limb is taken as it is seen: the way of its grip in this view, only along the movements that go somewhere on
+     the picture from here, or the longest there is */
+  const LONG3 = 70, can3 = r => view === 'body' && spin.on && !spin.flat && !run3 && limb3.test(limbOf(r)) && !!spin.C && !!cloth && !!seat3;
+  function path3(n, r) {
+    const id = n + r + '@' + spin.v; if (paths[id]) return paths[id]; const M = moves[n], o = GS.path3(n, r, spin.v), Q = [], S = []; Q[M.rest] = o[M.rest]; S[M.rest] = 0; let len = 0;
+    for (const d of [1, -1]) for (let i = M.rest + d; i >= 0 && i < M.n; i += d) { const l = Math.hypot(o[i][0] - o[i - d][0], o[i][1] - o[i - d][1]); len += l; Q[i] = o[i]; S[i] = S[i - d] + Math.max(l, .05) * d; }
+    return paths[id] = { n, axis: n.split('.')[1], rest: M.rest, Q, S, last: M.n - 1, len, w: 2.2 - 1.2 * Math.abs(eye3_(spin.v)[n.endsWith('.side') ? 2 : 0]) };
+  }
+  function ways3(r, c) { const l = limbOf(r), A = [...new Set(GRIP[kind(r)].flat())].filter(a => moves[l + '.' + a]), L = A.map(a => path3(l + '.' + a, r)), up3 = kind(r) === 'hand', K = L.filter(t => c && t.axis === c || t.len > 15 && !(up3 && t.axis === 'fwd')); return (K.some(t => t.len > LONG3) ? K : L.sort((a, b) => b.len - a.len).slice(0, 1).concat(K)).sort((a, b) => a.w - b.w); }
+  const sees3 = r => can3(r);
+  /* where on the way t the finger at x, y has the limb: the nearest point; and for a finger that goes up, not along the way, as
+     high as the finger is (softly at first), so that every drag with some way up lifts the limb */
+  function follow3(t, i0, x, y) {
+    const R = t.Q[t.rest], up = R[1] - y, dx = x - R[0], lo = t.floor || 0, hi = t.cap === undefined ? t.last : t.cap, [j] = along(t, i0, x, y); let i = clamp(fine3(t, j, x, y), lo, hi);
+    if (up > 0) {
+      const want = up * up / (up + 30); let r = -1, top = lo, was = R[1] - t.Q[lo][1], best = was;
+      for (let n = lo + 1; n <= hi; n++) { const u = R[1] - t.Q[n][1]; if (u >= want) { r = was >= want ? lo : n - 1 + (want - was) / (u - was); break; } if (u > best) { best = u; top = n; } was = u; } if (r < 0) r = top;
+      const m = t.Q[Math.round(clamp(r, 0, t.last))][0] - R[0]; if (r > i) i += (r - i) * clamp(1 - 2 * dx * Math.sign(m) / up, 0, 1);
+    }
+    return { j, i };
+  }
+  /* WHICH MOVEMENT: by the direction of the finger alone, as if it had gone 200 units that way, so a small screen and a slow hand
+     choose the same. What misses in height counts half as much again as what misses across; a movement that takes the limb across
+     the other way is out, and when they all do, the one that does it least is in. Chosen after 4 px, once more at 14 for one that is clearly better, and then only near its rest for a finger that goes somewhere
+     else: one that shakes does not change it */
+  function aim3(h, x, y) {
+    const R = h.t.Q[h.t.rest], dx = x - R[0], up = R[1] - y, D = Math.hypot(dx, up), px = Math.hypot(h.p[0] - h.p0[0], h.p[1] - h.p0[1]) * k / ratio, far = Math.abs(h.t.S[Math.round(h.i)]) >= SWITCH * 3;
+    if (!h.picked && far) h.picked = true; if (!h.picked && px < 4) return h.i;
+    const other = !h.dir || D > 1 && (h.dir[0] * dx + h.dir[1] * up) / D < .64;   // more than 50 degrees from where it was going
+    if (D > 1 && (!h.picked || !h.sure && px >= 14 || other && (!far || px < 14))) {
+      h.dir = [dx / D, up / D]; if (px >= 14) h.sure = true; const u = dx / D, X = R[0] + 200 * u, Y = R[1] - 200 * up / D, miss = t => { const q = between(t.Q, follow3(t, t.rest, X, Y).i), o = (q[0] - R[0]) * Math.sign(u); return Math.hypot(X - q[0], 1.5 * (Y - q[1])) + (o < -8 && Math.abs(u) > (h.picked && t === h.t ? .34 : .17) ? 1e3 - 6 * o : 0); };
+      let b = h.t, m = h.picked ? miss(b) - 30 : 1e9; for (const o of h.all) if (o !== b || !h.picked) { const e = miss(o); if (e < m - 1) { m = e; b = o; } } if (b !== h.t) { h.t = b; h.i = b.rest; } h.picked = true;
+    }
+    const f = follow3(h.t, h.i, x, y); h.i = f.j; return f.i;
+  }
+  function take3(h) {
+    const l = h.limb, side = l.slice(-1), q = figure(P), c = q[l]; for (const m in away) { delete away[m]; delete P[m]; } h.side = true; h.all = rules3(h, ways3(h.ring, c && c[0]), c); if (!h.all.length) { hold = null; return; }
+    h.t = h.all.find(t => c && c[0] === t.axis) || h.all[0]; const j = c ? at_(c) : h.t.rest, o = between(h.t.Q, clamp(j, 0, h.t.last)); h.i = Math.round(j); h.off = [o[0] - h.p0[0], o[1] - h.p0[1]]; h.u = 1; P = { ...P }; tend(); put(h);
+  }
+  /* a point of the way between two pictures: from the side a limb is not held to whole ones */
+  function fine3(t, i, x, y) { const { Q, last } = t, on = j => { const a = Q[j], b = Q[j + 1], u = b[0] - a[0], v = b[1] - a[1]; return clamp(((x - a[0]) * u + (y - a[1]) * v) / (u * u + v * v || 1), 0, 1); }, p = i < last ? on(i) : 0, q = i > 0 ? on(i - 1) : 1; return p > 0 ? i + p : i - 1 + q; }
+  function put3(h) {
+    if (h.limb[0] === 'a') spin.C.limber();   // nobody pays for the program of the arms before an arm is taken from the side
+    const i = aim3(h, h.p[0] + h.off[0], h.p[1] + h.off[1]), l = h.limb, t = h.t, a = t.axis, was = P, d0 = degree(l + '.' + a, i), q = d0 > 0 ? snap3(l, a, d0, m => { const j = nth3(l, a, m); return j >= (t.floor || 0) - .01 && (t.cap === undefined || j <= t.cap + .01); }) : null, d = q === null ? d0 : q; h.step = q;
+    const e = whole3(l, a, d, q !== null); h.due = e === d ? null : [a, d]; if (e !== null) { const n = e === d && q === null ? i : nth3(l, a, e); P = { ...P, [l]: [a, Math.round(n), n] }; if (!live3()) { P = was; h.due = [a, d]; } }
+    if (h.due) { tend(); if (!h.wait3) h.wait3 = requestAnimationFrame(() => { h.wait3 = 0; if (hold === h) put3(h); }); }
+  }
+  /* how far towards d the limb can go with the films that are here: all the way, or to the edge of what the one that is on
+     covers, so that it is never drawn in part; null when that one belongs to another movement */
+  const film3 = (l, a, d) => notch({ [l]: [a, nth3(l, a, d)] })[l];
+  function whole3(l, a, d, step) {
+    if (here3(l, film3(l, a, d))) return d; const b = (spin.pose || {})[l]; if (b && b[0] !== a) return null; const M = [0, ...I3.at[l][a]], n = b ? M.indexOf(b[1]) : 0; if (step) return M[n];
+    return clamp(d, n ? (M[n - 1] + M[n]) / 2 + .01 : 0, n < M.length - 1 ? (M[n] + M[n + 1]) / 2 : M[n]);
+  }
+  /* A POSE IS NEVER LOST. spin.goal has the poses the figure is still to take: of a limb let go of before its film was here, and
+     of one put down so that a turn could begin at once. It goes there film by film, as they come, from the side or at the front */
+  let run4 = 0, last4 = 0, ask4 = ''; const goals = () => Object.keys(spin.goal);
+  function reach3() {
+    if (run4 || !goals().length) return; last4 = 0;
+    const go = t => {
+      run4 = 0; const G = spin.goal; if (view !== 'body' || !goals().length || spin.flat && spin.on) return; const dt = Math.min(34, t - (last4 || t - 16)); last4 = t; run4 = requestAnimationFrame(go);
+      if (spin.on ? !cloth || !seat3 || still_ || !spin.kit && !ready3({}, true) : hold || spin.owed || task || kept) return; let moved = false, short = ''; const was = P, done = [];
+      for (const l in G) {
+        if (held_() && hold.limb === l) continue; const [a, d] = G[l], p = P[l], b = p ? p[0] : a, c = p ? degree(l + '.' + b, at_(p)) : 0, to = b === a ? d : 0, s = (calm.matches ? 1e3 : .25) * dt, x = Math.abs(to - c) <= s ? to : c + Math.sign(to - c) * s;
+        if (spin.on && !here3(l, film3(l, b, x))) { short += l + b + film3(l, b, x); continue; } P = { ...P }; moved = true; if (x < .05) delete P[l]; else { const n = nth3(l, b, x); P[l] = spin.on ? [b, Math.round(n), n] : [b, Math.round(n)]; } if (b === a && x === d) done.push(l);
+      }
+      if (moved && spin.on && !live3()) { P = was; return; } for (const l of done) delete G[l]; if (moved && !spin.on) draw(); if (short !== ask4) { ask4 = short; if (short) tend(); }
+      if (!goals().length) { cancelAnimationFrame(run4); run4 = 0; say(); light(); }
+    }; run4 = requestAnimationFrame(go);
+  }
+  /* turned further, the pose goes to the nearest one there are pictures of, as it does when a turn begins */
+  let still_ = 0; function settle3() {
+    const S = spin.live; if (!S || still_ || held_() || goals().length) return; const N = notch(figure(P)), from = {}, to = {}; for (const l in S.D) { from[l] = S.D[l]; to[l] = N[l] ? N[l][1] : 0; } const t0 = performance.now(), T = calm.matches ? 0 : SNAP;
+    const go = t => { still_ = 0; if (!spin.on || held_()) return; const u = T ? clamp((t - t0) / T, 0, 1) : 1, e = ease(u); for (const l in from) { const [a, d] = from[l], i = nth3(l, a, d + (to[l] - d) * e); if (u === 1 && !N[l]) delete P[l]; else P[l] = [a, Math.round(i), i]; } const ok = live3(); if (u < 1 || !ok) still_ = requestAnimationFrame(go); }; still_ = requestAnimationFrame(go);
   }
   let way3 = null;
   function along3() {
@@ -853,7 +1109,7 @@ void main() {
   function fail3(e) {
     if (spin.flat) return; stat.spin = String(e); spin.flat = true; spin.gen++; lane.length = 0; open_ = 0; spin.busy = 0; const X = spin.C; if (X) { X.w.terminate(); for (const n in X.films) clear3(n); C.own(); } spin.films = {}; for (const u in kept3) delete kept3[u]; spin.want = spin.have = null; spin.kit = spin.whole = false; if (!spin.on) still3(); const h = hold || spin.owed; if (h && h.kind === 'turn' && h.wait) { h.way = ''; open3(h); }
   }
-  function bare3() { const X = spin.C; spin.gen++; lane.length = 0; open_ = 0; cancelAnimationFrame(fr3); fr3 = 0; if (X) { X.w.terminate(); X.wait.length = 0; X.jobs = {}; } Object.assign(spin, { on: false, v: 0, C: null, T: null, key: '', have: null, want: null, films: {}, busy: 0, owed: null, kit: false, whole: false }); next3 = null; }
+  function bare3() { const X = spin.C; spin.gen++; lane.length = 0; open_ = 0; cancelAnimationFrame(fr3); fr3 = 0; if (X) { X.w.terminate(); X.wait.length = 0; X.jobs = {}; } Object.assign(spin, { on: false, v: 0, f: 0, C: null, T: null, key: '', have: null, want: null, films: {}, busy: 0, owed: null, kit: false, whole: false }); next3 = null; }
   const all3 = () => !!spin.S3 && spin.S3.sheets[STILL].every(r => r.b);
   function set3() {
     if (spin.S3 || !base) return spin.S3; const z = base.dir.endsWith('phone/') ? 'phone' : 'pc', V = SETS.views[z], S = { dir: SETS.still + z + '/', k: V.k, J: { moves: { [STILL]: V } }, rest: {}, holes: {}, sheets: {} };
@@ -868,18 +1124,19 @@ void main() {
     try { for (const r of R) { if (now_()) break; if (!r.blob) await early(r); } room = fits(); if (room) { const t = performance.now(); for (const r of R) r.used = t; for (const r of R) { if (now_() || held_()) break; if (!r.b) await want(r); } } } catch (e) { stat.spin = String(e); }
     spin.busy--; if (all3()) stat.dressed = performance.now(); spin.tries++; if (all3() || now_() && spin.tries < 9) still3(); else if (!held_() && spin.tries < 5 && (room || !R.every(r => r.blob))) soon3(1500);
   }
-  const kept3 = {}, keep3 = u => { (globalThis.EARLY = globalThis.EARLY || {})[u] = kept3[u] ? new Response(kept3[u]) : fetch(u, { priority: hold ? 'high' : 'low' }).then(r => { if (r.ok) r.clone().blob().then(b => { kept3[u] = b; }, () => {}); return r; }); };
-  const ahead3 = u => { if (kept3[u] || coming3.has(u)) return; coming3.add(u); fetch(u, { priority: 'low' }).then(r => r.ok ? r.blob() : null).then(b => { if (b) kept3[u] = b; }, () => {}).finally(() => coming3.delete(u)); }, coming3 = new Set();
-  const clear3 = n => { const X = spin.C, f = X.films[n]; X.wait = X.wait.filter(w => w[0] !== f); X.free(n); };
+  const kept3 = {}, coming3 = new Map(), ask3 = (u, priority) => { const r = fetch(u, { priority }); coming3.set(u, r.then(r => r.ok ? r.clone().blob() : null).then(b => { if (b) kept3[u] = b; return b; }, () => null).finally(() => coming3.delete(u))); return r; };
+  const keep3 = u => { (globalThis.EARLY = globalThis.EARLY || {})[u] = kept3[u] ? new Response(kept3[u]) : coming3.has(u) ? coming3.get(u).then(b => b ? new Response(b) : fetch(u)) : ask3(u, hold ? 'high' : 'low'); };
+  const ahead3 = u => { if (!kept3[u] && !coming3.has(u)) ask3(u, 'low').catch(() => {}); };
+  const clear3 = n => { const X = spin.C, f = X.films[n]; X.wait = X.wait.filter(w => w[0] !== f); X.free(n); delete deeps[n]; };
   const unfilm = n => { const f = spin.films[n]; if (!f) return; if (f.ok) { delete spin.films[n]; clear3(n); C.own(); } else f.out = true; };
   function strip() { clearTimeout(spin.t); spin.want = spin.have = null; next3 = null; along3(); }
-  let fr3 = 0; const raise = () => { if (fr3) return; const go = () => { fr3 = 0; if (!spin.C) return; if (lane.length) lanes(); if (spin.C.wait.length && !(coarse.matches && opening && !spin.owed && !(hold && hold.kind === 'turn'))) { spin.C.lift(held_() ? 1.5 : 2); C.own(); trim(); } if (spin.busy || spin.C.wait.length) fr3 = requestAnimationFrame(go); }; fr3 = requestAnimationFrame(go); };
+  let fr3 = 0; const raise = () => { if (fr3) return; const go = () => { fr3 = 0; if (!spin.C) return; if (lane.length) lanes(); if (spin.C.wait.length && !(coarse.matches && opening && !spin.owed && !(hold && hold.kind === 'turn'))) { sound(); spin.C.lift(held_() ? 1.5 : 2); C.own(); trim(); } if (spin.busy || spin.C.wait.length) fr3 = requestAnimationFrame(go); }; fr3 = requestAnimationFrame(go); };
   const soon3 = (ms = 350) => { clearTimeout(spin.t); if (I3 && !thrifty()) spin.t = setTimeout(() => { if (low && !stat.quick && !spin.flat && !spin.whole && !now_()) return soon3(); tend(); }, ms); };
   function render() {
     if (spin.flat) return render_();
     const X = spin.C, v = spin.v, key = spin.have + v; if (!X || spin.have === null || key === spin.key) return; spin.key = key; const T = spin.T || (spin.T = C.layer(I3.w, I3.h)), at = q => ({ ...q, view: v }), S = spin.spec;
     if (S.warp) for (const q of S.warp) if (q.group === 0) moved_(q, I3.k, v);
-    X.draw({ trunk: at(S.trunk), arms: (S.arms || []).map(at), warp: (S.warp || []).map(at), web: S.web || null, to: T.fb, ground: null }); C.own();
+    const M = spin.live ? pose3(v, S) : S; X.draw({ trunk: at(S.trunk), arms: (M.arms || []).map(at), warp: (M.warp || []).map(at), web: S.web || null, to: T.fb, ground: null }); C.own();
   }
   function render_() { const S = spin.S3, f = spin.v && S && S.J.moves[STILL].f[spin.v]; if (!f || !all3()) return; const I = []; for (let a = 0; a < f.length; a += 7) I.push([S.sheets[STILL][f[a]].b, f[a + 1], f[a + 2], f[a + 3], f[a + 4], f[a + 5], f[a + 6], f[a + 3], f[a + 4]]); compose(L.turn, 'v' + spin.v, S.k, I); }
   function paint3() { render(); if (spin.flat) return put2(L.turn, UNIT); C.pic(spin.T, [0, I3.h, I3.w, -I3.h], [I3.x - (I3.cx + I3.ox) / I3.k, I3.y - (I3.cy + I3.oy) / I3.k, I3.w / I3.k, I3.h / I3.k], onto(UNIT), { many: I3.k / k }); }
@@ -890,68 +1147,79 @@ void main() {
     h.wait = false; if (!suit(N)) return; h.way = posed ? 'pose' : 'rest'; if (posed) stat.pose = (stat.pose || 0) + 1;
     const near_ = [], gone = [], far = [], goal = {}; for (const l in P) if (N[l]) { const M = moves[l + '.' + N[l][0]]; goal[l] = [at_(P[l]), (N[l][1] - M.deg[0]) / (M.deg[1] - M.deg[0]) * (M.n - 1)]; if (Math.abs(goal[l][1] - goal[l][0]) > .5) near_.push(l); } else if (I3.at[l] && I3.at[l][P[l][0]]) { goal[l] = [at_(P[l]), moves[l + '.' + P[l][0]].rest]; near_.push(l); gone.push(l); } else far.push([l, backward(l)]);
     for (const l in cur) if (!P[l] && N[l]) { P[l] = [...cur[l]]; const M = moves[l + '.' + N[l][0]]; goal[l] = [cur[l][1], (N[l][1] - M.deg[0]) / (M.deg[1] - M.deg[0]) * (M.n - 1)]; near_.push(l); }
-    const go = () => { for (const l of [...gone, ...far.map(f => f[0])]) delete P[l]; if (!mine(h)) return; draw(true); if (spin.flat || spin.have !== key) { h.way = ''; h.wait = true; return void tend(); } spin.on = true; spin.v = 0; shed3(); if (Math.abs(h.d * k / ratio) > 1.5 * PX) play(calm.matches ? 0 : 120, u => { if (mine(h)) { h.u = Math.max(u, .001); put(h); } }, () => { h.u = 1; if (mine(h)) put(h); paid(); }); else { h.u = 1; put(h); paid(); } };
+    const go = () => { for (const l of [...gone, ...far.map(f => f[0])]) delete P[l]; if (!mine(h)) return; draw(true); if (spin.flat || spin.have !== key) { h.way = ''; h.wait = true; return void tend(); } spin.on = true; spin.v = 0; shed3(); reach3(); if (Math.abs(h.d * k / ratio) > 1.5 * PX) play(calm.matches ? 0 : 120, u => { if (mine(h)) { h.u = Math.max(u, .001); put(h); } }, () => { h.u = 1; if (mine(h)) put(h); paid(); }); else { h.u = 1; put(h); paid(); } };
     if (!near_.length && !far.length) return go(); const from = far.map(([l, f]) => [l, f]);
     play(calm.matches ? 0 : far.length ? Math.max(SNAP, span(from)) : SNAP, u => { const e = ease(u); for (const l of near_) P[l] = [N[l] ? N[l][0] : P[l][0], Math.round(goal[l][0] + (goal[l][1] - goal[l][0]) * e)]; for (const [l, f] of far) P[l] = f(u); }, go);
   }
   function back3(h) {
+    const K0 = notch(figure(P)); for (const l in P) if (limb3.test(l) && K0[l]) spin.goal[l] = K0[l];
     const paid = () => { if (spin.owed === h) { spin.owed = null; if (!spin.v) shut3(); } }, far = Object.keys(P).map(l => [l, backward(l)]);
-    const go = () => { for (const [l] of far) delete P[l]; if (!mine(h)) return; draw(true); kit3(); if (spin.flat || !ready3({}) || !suit({})) { h.way = ''; h.wait = true; return void tend(); } spin.on = true; spin.v = 0; shed3(); if (Math.abs(h.d * k / ratio) > 1.5 * PX) play(calm.matches ? 0 : 120, u => { if (mine(h)) { h.u = Math.max(u, .001); put(h); } }, () => { h.u = 1; if (mine(h)) put(h); paid(); }); else { h.u = 1; put(h); paid(); } };
+    const go = () => { for (const [l] of far) delete P[l]; reach3(); if (!mine(h)) return; draw(true); kit3(); if (spin.flat || !ready3({}) || !suit({})) { h.way = ''; h.wait = true; return void tend(); } spin.on = true; spin.v = 0; shed3(); reach3(); if (Math.abs(h.d * k / ratio) > 1.5 * PX) play(calm.matches ? 0 : 120, u => { if (mine(h)) { h.u = Math.max(u, .001); put(h); } }, () => { h.u = 1; if (mine(h)) put(h); paid(); }); else { h.u = 1; put(h); paid(); } };
     play(calm.matches ? 0 : Math.max(SNAP, span(far)), u => { for (const [l, f] of far) P[l] = f(u); }, go); tend();
   }
   function open3_(h) {
     if (!mine(h) || h.kind !== 'turn') return; const paid = () => { if (spin.owed === h) { spin.owed = null; if (!spin.v) shut3(); } }; if (spin.on) { h.u = 1; return put(h); } const far = Object.keys(P).map(l => [l, backward(l)]);
     if (!all3()) { stat.late3 = (stat.late3 || 0) + 1; h.wait = !far.length; still3(); if (!far.length) return; }
-    const go = () => { for (const [l] of far) delete P[l]; if (!mine(h)) return; draw(true); if (!all3()) { h.wait = true; return void still3(); } spin.on = true; spin.v = 0; shed3(); if (Math.abs(h.d * k / ratio) > 1.5 * PX) play(calm.matches ? 0 : 120, u => { if (mine(h)) { h.u = Math.max(u, .001); put(h); } }, () => { h.u = 1; if (mine(h)) put(h); paid(); }); else { h.u = 1; put(h); paid(); } };
+    for (const l in P) if (limb3.test(l) && P[l][1] !== moves[l + '.' + P[l][0]].rest) spin.goal[l] = [P[l][0], degree(l + '.' + P[l][0], at_(P[l]))];
+    const go = () => { for (const [l] of far) delete P[l]; reach3(); if (!mine(h)) return; draw(true); if (!all3()) { h.wait = true; return void still3(); } spin.on = true; spin.v = 0; shed3(); reach3(); if (Math.abs(h.d * k / ratio) > 1.5 * PX) play(calm.matches ? 0 : 120, u => { if (mine(h)) { h.u = Math.max(u, .001); put(h); } }, () => { h.u = 1; if (mine(h)) put(h); paid(); }); else { h.u = 1; put(h); paid(); } };
     if (!far.length) return go(); play(calm.matches ? 0 : Math.max(SNAP, span(far)), u => { for (const [l, f] of far) P[l] = f(u); }, go);
   }
   function shed3() { for (const r of all) if (r.b && r.S !== low && r.S !== spin.S3) { C.free(r.b); r.b = null; stat.bytes -= r.size; } if (big && big.J && big.ok) { for (const n in big.rest) C.free(big.rest[n]); big.rest = {}; big.ok = false; big.asked = null; } }
-  function view3(v) { v = mod(v, ARC); if (v === spin.v) return; spin.v = v; light(true); }
+  function view3(v) { v = mod(v, ARC); if (v === spin.v) return; spin.v = v; say(); if (spin.live && !run3) settle3(); light(true); }
   let run3 = 0;
-  function front(then) { if (!spin.on) return then(); const a = spin.v > ARC / 2 ? spin.v - ARC : spin.v, end = () => { run3 = 0; spin.v = 0; light(true); shut3(); then(); }; if (!a) return end(); run3 = 1; play(calm.matches ? 0 : clamp(Math.abs(a) * 17, 80, 520), u => view3(Math.round(a * (1 - ease(u)))), end); }
-  function shut3() { if (!spin.on || spin.v) return; spin.on = false; spin.keep = true; light(true); sharp(cur); if (z > 1 || near) nearer(); draw(); idle(); }
-  function swing(p, e) { const h = hold = { id: e.pointerId, kind: 'turn', ring: 'body', p, p0: p, x: p[0], d: 0, u: 0, v0: spin.v, lit: e.pointerType === 'mouse', begin() { h.begin = null; cancelAnimationFrame(run); run3 = 0; task = null; settle(); if (kept) { kept = null; lit(''); } h.v0 = spin.v; open3(h); } }; el.classList.add('is-held'); }
+  function front(then, ms) { if (!spin.on) return then(); const a = mod(spin.f + ARC / 2, ARC) - ARC / 2, end = () => { run3 = 0; spin.v = spin.f = 0; light(true); shut3(); then(); }; if (!a) return end(); run3 = 1; play(calm.matches ? 0 : ms || clamp(Math.abs(a) * 17, 80, 520), u => { spin.f = a * (1 - ease(u)); view3(Math.round(spin.f)); }, end); }
+  function shut3() { if (!spin.on || spin.v) return; if (still_) { cancelAnimationFrame(still_); still_ = 0; } spin.live = null; for (const l in P) if (limb3.test(l)) P[l] = [P[l][0], P[l][1]]; spin.on = false; spin.keep = true; light(true); sharp(cur); if (z > 1 || near) nearer(); draw(); idle(); reach3(); }
+  function swing(p, e) { const h = hold = { id: e.pointerId, kind: 'turn', ring: 'body', p, p0: p, x: p[0], d: 0, u: 0, v0: spin.f, begin() { h.begin = null; cancelAnimationFrame(run); run3 = 0; task = null; settle(); if (kept) { kept = null; lit(''); } h.v0 = spin.f; open3(h); } }; el.classList.add('is-held'); }
   const sharp = q => Object.keys(q).map(l => still(l + '.' + q[l][0], q[l][1]) || whole(base, l + '.' + q[l][0], q[l][1])).every(Boolean);
   let held = null;
   function spot(e) { const r = held || el.getBoundingClientRect(), q = ratio; return [(e.clientX - r.left) * q + pad[0], (e.clientY - r.top) * q + pad[1], q]; }
   function at(e) { const [x, y, q] = spot(e); return [(x - ox) / k, (y - oy) / k, q / k]; }
   const fingers = new Map(), pair = () => { const [a, b] = [...fingers.values()]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.hypot(a[0] - b[0], a[1] - b[1]) || 1]; };
   const touch_ = () => { touched = performance.now(); spin.owed = null; halted(null); }; for (const t of ['pointerdown', 'pointerup', 'keydown', 'wheel']) el.addEventListener(t, touch_, { capture: true, passive: true });
+  let live = false, first = null; const copy = e => ({ type: e.type, clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId, pointerType: e.pointerType, button: e.button, shiftKey: e.shiftKey, ctrlKey: e.ctrlKey });
+  function begin_() { live = true; const q = first; first = null; if (!q) return; el.classList.remove('is-held'); press(q.down); drag(q.last); if (q.up) free(q.up); }
+  const taken = e => { if (hold) el.setPointerCapture(e.pointerId); };
   el.addEventListener('pointerdown', e => {
-    if (!J) return; held = el.getBoundingClientRect();
+    if (live) { press(e); return taken(e); } if (first || e.button) return; const r = el.getBoundingClientRect(), g = GS.hit(e.clientX - r.left, e.clientY - r.top, e.pointerType !== 'mouse'); first = { down: copy(e), last: copy(e), g }; el.setPointerCapture(e.pointerId); el.classList.add('is-held'); GS.draw({ held: g });
+  });
+  function press(e) {
+    held = el.getBoundingClientRect();
     if (e.pointerType === 'touch') {
       fingers.set(e.pointerId, spot(e));
-      if (fingers.size === 2 && zm > 1) { release(); halt(); hold = { kind: 'pinch', m: pair() }; el.setPointerCapture(e.pointerId); return light(); }
+      if (fingers.size === 2 && zm > 1) { release(); halt(); hold = { kind: 'pinch', m: pair() }; return light(); }
     }
     if (hold) return;
     if (z > 1 && e.pointerType !== 'touch' && (e.button === 2 || (e.button === 0 && (e.shiftKey || e.ctrlKey || !part(e))))) { halt(); hold = { id: e.pointerId, kind: 'pan', x: e.clientX, y: e.clientY, px, py }; }
     else if (e.pointerType === 'mouse' && e.button !== 0) return; else grab(e);
-    if (hold) el.setPointerCapture(e.pointerId); else if (!fingers.size) held = null; light(); cursor(e);
-  });
-  el.addEventListener('touchstart', e => { if ((hold && hold.ring && !FLAT.includes(hold.ring)) || (e.touches.length > 1 && zm > 1)) e.preventDefault(); }, { passive: false });
-  el.addEventListener('pointermove', e => {
-    if (!J) return; if (fingers.has(e.pointerId)) fingers.set(e.pointerId, spot(e));
+    if (!hold && !fingers.size) held = null; light(); cursor(e);
+  }
+  el.addEventListener('touchstart', e => { if ((first && first.g) || (hold && hold.ring && (hold.other || !FLAT.includes(hold.ring))) || (e.touches.length > 1 && zm > 1)) e.preventDefault(); }, { passive: false });
+  el.addEventListener('pointermove', e => { if (live) drag(e); else if (first && first.down.pointerId === e.pointerId && !first.up) first.last = copy(e); });
+  function drag(e) {
+    if (fingers.has(e.pointerId)) fingers.set(e.pointerId, spot(e));
     if (!hold) { if (e.pointerType === 'mouse') { cursor(e); light(); } return; }
     if (hold.kind === 'pinch') { if (fingers.size < 2) return; const [x, y, d] = pair(), [a, b, c] = hold.m; hold.m = [x, y, d]; moved = true; px += x - a; py += y - b; if (!zoom(z * d / c, x, y)) { place(); light(true); } return; }
     if (e.pointerId !== hold.id) return;
     if (hold.kind === 'pan') { moved = true; const q = ratio; px = hold.px + (e.clientX - hold.x) * q; py = hold.py + (e.clientY - hold.y) * q; place(); light(true); return; }
-    hold.p = at(e); hold.d = hold.p[0] - hold.x; if (hold.begin) { const x = Math.abs(hold.p[0] - hold.p0[0]), y = Math.abs(hold.p[1] - hold.p0[1]); if (Math.max(x, y) * k > 5 * ratio && (x > y || !FLAT.includes(hold.ring))) hold.begin(); } if (hold && hold.kind === 'turn' && !hold.lit && Math.abs(hold.d) * k > 10) { hold.lit = true; light(); } if (hold && hold.u === 1) put(hold);
-  });
+    hold.p = at(e); hold.d = hold.p[0] - hold.x; if (hold.begin) { const x = Math.abs(hold.p[0] - hold.p0[0]), y = Math.abs(hold.p[1] - hold.p0[1]); if (Math.max(x, y) * k > (hold.kind === 'part' ? 2 : 5) * ratio && (x > y || !FLAT.includes(hold.ring))) hold.begin(); else if (hold.other && y > x && y * k > 5 * ratio) { const q = hold; hold = null; take(q.other, at(e), q.id); return; } } if (hold && hold.u === 1) put(hold);
+  }
   function free(e) {
     fingers.delete(e.pointerId); if (!fingers.size) held = null; if (!hold || (hold.kind === 'pinch' ? fingers.size > 1 : e.pointerId !== hold.id)) return;
     if (e.type === 'pointercancel' && hold.was) { settle(); P = hold.was; hold.wait = false; cancelAnimationFrame(run); task = null; hold.limb = ''; }
-    if (e.type === 'pointercancel') hold.gone = true; release(); if (e.pointerType === 'mouse') cursor(e); draw();
+    if (hold.kind === 'pinch' && fingers.size === 1 && e.type === 'pointerup') { const [i, s] = [...fingers][0], r = held || el.getBoundingClientRect(); release(); return press({ clientX: r.left + (s[0] - pad[0]) / ratio, clientY: r.top + (s[1] - pad[1]) / ratio, pointerId: i, pointerType: 'touch', button: 0 }); }
+    if (e.type === 'pointercancel') hold.gone = true; release(); if (e.pointerType === 'mouse') cursor(e); light(); draw();
   }
   function release() {
     const h = hold; hold = null; if (h && h.kind === 'part') { soon3(0); setTimeout(() => { if (!hold) tend(); }, 400); } else soon3(); if (h && h.kind === 'turn' && view === 'body' && h.ring === 'body' && !h.begin && !h.gone && (!spin.on || h.u < 1) && Math.abs(h.d) * k / ratio > PX) { spin.owed = h; return el.classList.remove('is-held'); } if (h && h.kind === 'turn' && view === 'body') { if (h.u > 0 && h.u < 1) { cancelAnimationFrame(run); task = null; } h.wait = false; if (h.ring === 'waist' && Math.abs(spin.a) < 2) spin.a = 0; if (!spin.v) shut3(); if (!spin.on) spin.waist = false; } el.classList.remove('is-held');
+    if (h && h.kind === 'part' && h.side && h.due) spin.goal[h.limb] = h.due; reach3();
     if (h && h.kind === 'part' && h.wait) owed = h;
     else if (h && h.kind === 'part') { if (h.u > 0 && h.u < 1) { cancelAnimationFrame(run); task = null; } const q = P[h.limb]; if (q && q[1] === moves[h.limb + '.' + q[0]].rest) delete P[h.limb]; }
   }
-  el.addEventListener('pointerup', free); el.addEventListener('pointercancel', free);
+  for (const t of ['pointerup', 'pointercancel']) el.addEventListener(t, e => { if (live) return free(e); if (!first || first.down.pointerId !== e.pointerId) return; if (t === 'pointercancel') { first = null; el.classList.remove('is-held'); } else first.up = copy(e); GS.draw({}); });
   let press0 = [0, 0]; el.addEventListener('pointerdown', e => { press0 = [e.clientX, e.clientY]; }, true);
   el.addEventListener('click', e => { if (e.detail && Math.hypot(e.clientX - press0[0], e.clientY - press0[1]) > 4) e.stopPropagation(); });
   el.addEventListener('pointerleave', () => { if (!hold) { last = null; light(); } }); el.addEventListener('contextmenu', e => e.preventDefault());
-  function cursor(e) { if (e.pointerType !== 'mouse') return; last = e; const p = hold ? hold.kind !== 'pan' : part(e); if (p && p !== true && p !== cursor.was && view === 'body' && p !== 'body') prepare(p); cursor.was = p; el.classList.toggle('on-part', !!p); el.classList.toggle('on-view', !p && z > 1); }
+  function cursor(e) { if (e.pointerType !== 'mouse') return; last = e; const p = hold ? hold.kind !== 'pan' : part(e); if (p && p !== true && p !== cursor.was && view === 'body' && p !== 'body') prepare(p); cursor.was = p; }
   let keys = false;
   addEventListener('keydown', e => { keys = true; if (document.activeElement === el && !e.altKey && !e.ctrlKey && !e.metaKey) el.classList.add('is-key'); }, true);
   addEventListener('pointerdown', () => { keys = false; el.classList.remove('is-key'); }, true);
@@ -993,9 +1261,10 @@ void main() {
   const small = () => matchMedia('(max-width:600px)').matches;
   function show(v) {
     if (v === view || !J) return;
-    cancelAnimationFrame(run); task = null; hold = spin.owed = owed = null; move = null; yaw = 0; settle(); lit(''); halt(); z = 1; px = py = 0; last = null; shown = ''; for (const n in lamps) delete lamps[n]; for (const n in dot) delete dot[n];
-    spin.on = spin.keep = false; spin.v = run3 = 0; spin.want = spin.have = null; spin.kit = spin.whole = false; for (const n in spin.films) unfilm(n); soon3(1000); view = v; if (small()) { if (v === 'body') drop(); else shed(); }
-    chips.body.setAttribute('aria-pressed', String(v === 'body')); chips.face.setAttribute('aria-pressed', String(v === 'face')); el.classList.remove('on-part', 'on-view', 'is-held');
+    for (const l in spin.goal) { const [a, d] = spin.goal[l]; P[l] = [a, Math.round(nth3(l, a, d))]; } spin.goal = {};
+    cancelAnimationFrame(run); task = null; hold = spin.owed = owed = null; move = null; yaw = 0; settle(); lit(''); halt(); z = 1; px = py = 0; last = null; shown = '';
+    spin.on = spin.keep = false; spin.v = spin.f = run3 = 0; spin.want = spin.have = null; spin.kit = spin.whole = false; for (const n in spin.films) unfilm(n); soon3(1000); view = v; if (small()) { if (v === 'body') drop(); else shed(); }
+    chips.body.setAttribute('aria-pressed', String(v === 'body')); chips.face.setAttribute('aria-pressed', String(v === 'face')); el.classList.remove('is-held');
     role();
     if (v === 'face') getBust(); fit(); light(); idle();
   }
@@ -1022,7 +1291,7 @@ void main() {
   }
   (async () => {
     [base, low] = await Promise.all([open(matchMedia(SETS.large).matches ? 'pc' : 'phone'), SETS.low ? open('low').catch(() => null) : null]); J = base.J; moves = J.moves; box.querySelectorAll('[data-ring]').forEach(b => { b.hidden = !able(b.dataset.ring); }); await layers(base);
-    await C.ready; if (J.field) { C.own(); C.field(J.field); } new ResizeObserver(fit).observe(el); fit();
+    await C.ready; if (J.field) { C.own(); C.field(J.field); } new ResizeObserver(fit).observe(el); fit(); begin_();
     const more = async () => {
       try { const I = await fetch(SETS.spin + (base.dir.endsWith('phone/') ? 'phone' : 'pc') + '.json').then(r => { if (!r.ok) throw Error(r.status); return r.json(); }); spin.flat = !(await opens3(I)); I3 = I; } catch (e) { stat.spin = String(e); spin.flat = true; I3 = {}; }
       stat.turn = performance.now(); if (now_()) tend();
