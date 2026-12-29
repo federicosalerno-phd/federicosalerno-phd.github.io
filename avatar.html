@@ -370,7 +370,7 @@ void main() {
   let base = null, big = null, low = null, near = false;
   let view = 'body', shown = '', ratio = 1, k = 1, ox = 0, oy = 0, pad = [0, 0];
   let P = {}, cur = {};
-  let yaw = 0, move = null;
+  let yaw = 0, move = null, look_ = 0, turned_ = 0;   // where the face looked: for after an expression, or another view
   let hold = null, run = 0, task = null;
   let z = 1, zm = 1, px = 0, py = 0, moved = false;
   let owed = null;
@@ -432,11 +432,12 @@ void main() {
     const g = p['leg' + s], t = p.trunk, [, share, from] = J.auto['leg.side'], d = t ? degree('trunk.' + t[0], t[1]) * (s === 'R' ? 1 : -1) : 0;
     return Math.max(0, g && g[0] === 'side' ? (degree('leg' + s + '.side', g[1]) - from) * share : 0, t ? d * J.auto['whole.' + t[0]][1] : 0);
   }
+  let kept = null;   // while it waves: { armR: [the pose to go back to] }
   function figure(p) {
     const q = { ...p }; for (const l of ['hips', 'trunk']) if (q[l] && (q[l][2] === undefined ? q[l][1] : q[l][2]) === moves[l + '.' + q[l][0]].rest) delete q[l];
     for (const s of 'LR') {
       const l = 'arm' + s, n = l + '.side', w = pushed(q, s), a = p[l]; if (!moves[n]) continue;
-      if (w && (!a || (a[0] === 'side' && degree(n, a[1]) < w))) q[l] = ['side', frame(n, w)];
+      if (w && !(kept && s === 'R') && (!a || (a[0] === 'side' && degree(n, a[1]) < w))) q[l] = ['side', frame(n, w)];
     }
     return q;
   }
@@ -715,8 +716,9 @@ void main() {
     arun = requestAnimationFrame(go);
   }
   const settle = () => { cancelAnimationFrame(arun); arun = 0; for (const l in away) { delete away[l]; delete P[l]; } };
+  const forget3 = () => { spin.goal = {}; spin.back = {}; spin.fine = {}; spin.auto = {}; spin.ret = 0; };
   function home(then, soon) {
-    spin.goal = {}; cancelAnimationFrame(run); task = spin.owed = owed = kept = null; lit(''); cancelAnimationFrame(arun); arun = 0; for (const l in away) delete away[l];
+    if (view === 'body') forget3(); cancelAnimationFrame(run); task = spin.owed = owed = kept = null; lit(''); cancelAnimationFrame(arun); arun = 0; for (const l in away) delete away[l];
     run3 = 0; if (view === 'body') return front(() => { soon3(); relax(Object.keys(P), then); });
     if (move) {
       const m = move, a = m.i, end = () => { move = null; draw(); then(); };
@@ -726,24 +728,33 @@ void main() {
     if (yawFrame() !== FRONT) { const a = yaw; return play(clamp(300 * Math.abs(a) / 40, 80, 300), u => { yaw = a * (1 - ease(u)); }, () => { yaw = 0; draw(); then(); }); }
     then();
   }
-  let kept = null;
   const at_t = (M, u) => { if (!M.t) return Math.round(u * (M.n - 1)); const x = u * M.t[M.n - 1] + 1; let a = 0, b = M.n - 1; while (a < b) { const m = (a + b + 1) >> 1; if (M.t[m] <= x) a = m; else b = m - 1; } return a; };
   function wave() {
-    const n = 'armR.wave', M = moves && moves[n]; if (!M) return; if (view !== 'body') show('body'); if (hold || kept) return; if (spin.on) return front(wave);
-    cancelAnimationFrame(run); task = spin.owed = owed = null; settle(); delete spin.goal.armR; lit('wave'); hole(base, n); const all = kept = {}, off = ['armR']; if (pushed(P, 'R')) off.push('legR', 'trunk');
-    for (const l of off) if (P[l]) all[l] = [P[l], backward(l)];
+    const n = 'armR.wave', M = moves && moves[n]; if (!M) return; if (view !== 'body') show('body'); if (hold || kept) return; if (spin.on) { spin.ret = spin.ret || spin.v; return front(wave); }
+    cancelAnimationFrame(run); task = spin.owed = owed = null; settle(); hole(base, n); const g = spin.goal.armR, b = spin.back.armR, own = g ? [g[0], Math.round(nth3('armR', ...g))] : b ? b.p : P.armR, shown = figure(P).armR, end_ = figure(own ? { ...P, armR: own } : P).armR; delete spin.goal.armR; delete spin.back.armR;
+    const all = kept = { own, end: end_ }; lit('wave'); if (shown) P = { ...P, armR: [...shown] };
     const W1 = base.sheets[n].map(want); Promise.resolve(W1[0]).catch(() => {}).then(() => {
-      if (kept !== all || hold) return; const T = (M.seconds || 3.2) * 1000, end = () => { delete P.armR; bring(all); };
-      relax(Object.keys(all), () => { if (calm.matches) { P.armR = ['wave', at_t(M, .4)]; play(1600, () => {}, end); } else play(T, u => { P.armR = ['wave', at_t(M, u)]; }, end); });
+      if (kept !== all || hold) return; const T = (M.seconds || 3.2) * 1000, end = () => bring(all);
+      relax(['armR'], () => { if (calm.matches) { P.armR = ['wave', at_t(M, .4)]; play(1600, () => {}, end); } else play(T, u => { P.armR = ['wave', at_t(M, u)]; }, end); });
     });
   }
-  function bring(all) { const L = Object.keys(all), end = () => { for (const l of L) P[l] = all[l][0]; kept = null; lit(''); draw(); }; if (!L.length) return end(); play(calm.matches ? 0 : span(L.map(l => [l, all[l][1]])), u => { for (const l of L) P[l] = all[l][1](1 - u); }, end); }
+  function bring(all) {
+    const end = () => { if (all.own) P.armR = all.own; else delete P.armR; kept = null; lit(''); draw(); reach3(); ret3(); }; delete P.armR; if (!all.end) return end();
+    P.armR = all.end; const f = backward('armR'), T = span([['armR', f]]); P.armR = f(1); play(calm.matches ? 0 : T, u => { P.armR = f(1 - u); }, end);
+  }
+  /* a wave that is broken off: the arm goes down and then where it was */
+  function unwave() { if (!kept) return; const q = kept.own; kept = null; lit(''); if (q) spin.goal.armR = [q[0], degree('armR.' + q[0], q[1])]; }
+  /* the view the figure had before a gesture that is only there from the front: turned back to when there is nothing else to do */
+  function ret3() {
+    const v = spin.ret; if (!v || !I3 || view !== 'body' || spin.on || hold || task || kept || spin.owed || run3) return; cancelAnimationFrame(run); settle();
+    const d = v > ARC / 2 ? v - ARC : v, h = spin.owed = { id: 'ret3', kind: 'turn', ring: 'body', p: [0, 0], p0: [0, 0], x: 0, d: d * PX * ratio / k, u: 0, v0: 0, slow: Math.min(520, Math.max(120, Math.abs(d) * 17)) }; open3(h);
+  }
   function act(name) {
     if (name === 'wave') return wave();
-    if (view !== 'face') show('face'); hold = null;
+    const a = view === 'face' && !move ? yaw || look_ : look_; if (view !== 'face') show('face'); hold = null; look_ = 0; if (Math.abs(a) > 1) turned_ = a;
     home(() => need(name).then(() => {
       if (hold || task || move || view !== 'face') return;
-      lit(name); const m = move = { seq: name, i: 0 }, end = () => { move = null; lit(''); draw(); };
+      lit(name); const m = move = { seq: name, i: 0 }, end = () => { move = null; lit(''); draw(); look_ = turned_; turned_ = 0; look3(); };
       if (calm.matches) { m.i = { yes: 18, no: 26 }[name] || 15; draw(); return play(1600, () => {}, end); }
       if (HEAD[name]) {
         const K = HEAD[name], T = K[K.length - 1][0];
@@ -814,7 +825,7 @@ void main() {
   function grab(e) {
     const touch = e.pointerType !== 'mouse', p = at(e); if (view === 'body') { const r = part(e); if (r === 'body') { owed = null; return swing(p, e); } if (r === 'pelvis' && touch) { const [X, Y] = spot(e); if (!GS.on(r, X / ratio, Y / ratio)) { owed = null; swing(p, e); hold.other = r; return; } } return take(r, p, e.pointerId); } owed = null;
     if (view === 'face') {
-      const h = hold = { id: e.pointerId, kind: 'turn', p, x: p[0], d: 0, u: 0, az: 0 }; need('head');
+      const h = hold = { id: e.pointerId, kind: 'turn', p, x: p[0], d: 0, u: 0, az: 0 }; spin.ret = look_ = turned_ = 0; need('head');
       const go = () => { if (hold !== h) return; h.az = yaw; if (Math.abs(h.d) > 12) play(90, u => { h.u = ease(u); put(h); }, () => { h.u = 1; }); else { h.u = 1; put(h); } };
       if (move) home(go, true); else { cancelAnimationFrame(run); task = null; go(); } return el.classList.add('is-held');
     }
@@ -828,9 +839,9 @@ void main() {
     return h.all;
   }
   function take(r, p, id) {
-    delete spin.goal[limbOf(r)];
+    if (r) { const l = limbOf(r); spin.ret = 0; for (const K of [spin.goal, spin.back, spin.fine, spin.auto]) { delete K[l]; if (l[0] === 'l') delete K.hips; } }
     spin.owed = owed = null; if (!r) return;
-    if (kept) { kept = null; lit(''); if (limbOf(r) !== 'armR') yield_('armR'); }
+    if (kept) { const own = limbOf(r) === 'armR'; unwave(); if (own) delete spin.goal.armR; else yield_('armR'); }
     const l = limbOf(r), h = hold = { id, kind: 'part', ring: r, limb: l, was: { ...P }, p, p0: p, off: [0, 0], u: 0 }, side = l.slice(-1); cancelAnimationFrame(run); task = null; delete away[l]; if (!spin.on) strip(l); prepare(r);
     const go = () => {
       if (hold !== h) return; const c = l === 'head' ? P.head : cur[l] || spin.keep && figure(P)[l] || undefined;
@@ -852,7 +863,7 @@ void main() {
     if (turned() && !spin.flat && !run3 && limb3.test(l)) side_(); else if (spin.on) front(set, 120); else set();
     el.classList.add('is-held');
   }
-  const ARC = 72, PX = 6, SNAP = 120, spin = { on: false, v: 0, f: 0, a: 0, C: null, T: null, key: '', pose: null, have: null, want: null, films: {}, busy: 0, gen: 0, flat: false, tries: 0, S3: null, owed: null, goal: {}, kit: false };
+  const ARC = 72, PX = 6, SNAP = 120, spin = { on: false, v: 0, f: 0, a: 0, C: null, T: null, key: '', pose: null, have: null, want: null, films: {}, busy: 0, gen: 0, flat: false, tries: 0, S3: null, owed: null, goal: {}, back: {}, fine: {}, auto: {}, ret: 0, kit: false };
   const tag3 = N => Object.keys(N).filter(l => N[l]).sort().map(l => l + N[l].join('')).join(' '), total = () => stat.bytes + coming + (spin.C ? spin.C.bytes : 0);
   const turned = () => spin.on && spin.v !== 0, held_ = () => !!hold && hold.kind === 'part', mine = h => hold === h || !hold && spin.owed === h, now_ = () => hold ? hold.kind === 'turn' : !!spin.owed;
   const SOON = 100;
@@ -908,7 +919,7 @@ void main() {
   const spare = (n, need, N) => { const l = n.split('.')[1]; return coarse.matches && !!N[l] && !(held_() && hold.limb === l) && all_(need, q => q.split('.')[1] !== l || on_(q)); };
   function tend() {
     if (spin.flat) return void still3(); if (!I3 || spin.dead || !C.ok || view !== 'body') return; if (!spin.C) return void begin3(); if (task && !spin.owed && !hold) return void soon3(120);
-    const p = ((hold || spin.owed) || 0).way === 'back' && !spin.on ? {} : next3 && held_() ? next3 : figure(P), N = notch(p), some = Object.values(N).some(Boolean); spin.want = tag3(N);
+    const p = ((hold || spin.owed) || 0).way === 'back' && !spin.on ? {} : next3 && held_() ? next3 : fig3(), N = notch(p), some = Object.values(N).some(Boolean); spin.want = tag3(N);
     const again = coarse.matches && spin.sure && !spin.films.rest;
     if (!spin.kit && !spin.films.rest && !some && !again) film('rest', pieces({}, false).need.rest, 0); const { need } = pieces(N, true), rest = pieces({}, true).need, first = spin.kit || some || again || (spin.films.rest && spin.films.rest.ok); if (spin.on) ahead_3(need);
     if (first) { spin.whole = true; for (const n in need) film(n, need[n], n in rest ? 1 : 0); for (const n in rest) if (!spare(n, need, N)) film(n, rest[n], 2); if (!cloth && !cloth3) cloth3 = points3().then(tend, () => { cloth3 = null; }); spin.C.compile(); }
@@ -922,7 +933,7 @@ void main() {
       eye3 = 0; const X = spin.C; if (!X || spin.flat || spin.dead) return; if (!spin.sure && mute()) return void fail3('no picture'); const h = hold || spin.owed, turn = h && h.kind === 'turn';
       if (spin.whole && !X.two && !hold && !task && cloth && X.compiled()) { try { X.finish(); } catch (e) { return void fail3(e); } C.own(); }
       kit3();
-      if (turn && h.wait) open3(h); if (!spin.busy && !X.wait.length && (spin.kit || !spin.whole)) { if (!spin.whole && !thrifty()) tend(); if (!stat.dressed) stat.dressed = performance.now(); if (!hold && !spin.on && (spin.kit || !spin.whole)) { const N = notch(figure(P)); if (ready3(N)) { suit(N); const { need } = pieces(N, true); if (spin.kit) for (const n in pieces({}, true).need) if (spin.films[n] && !(n in need) && spare(n, need, N)) unfilm(n); } } if (!(turn && h.wait)) return; } if (!eye3) eye3 = setTimeout(go, 16);
+      if (turn && h.wait) open3(h); if (!spin.busy && !X.wait.length && (spin.kit || !spin.whole)) { if (!spin.whole && !thrifty()) tend(); if (!stat.dressed) stat.dressed = performance.now(); if (!hold && !spin.on && (spin.kit || !spin.whole)) { const N = notch(fig3()); if (ready3(N)) { suit(N); const { need } = pieces(N, true); if (spin.kit) for (const n in pieces({}, true).need) if (spin.films[n] && !(n in need) && spare(n, need, N)) unfilm(n); } } if (!(turn && h.wait)) return; } if (!eye3) eye3 = setTimeout(go, 16);
     }; eye3 = setTimeout(go, 0);
   }
   function suit(N) {
@@ -1067,15 +1078,19 @@ void main() {
   }
   /* A POSE IS NEVER LOST. spin.goal has the poses the figure is still to take: of a limb let go of before its film was here, and
      of one put down so that a turn could begin at once. It goes there film by film, as they come, from the side or at the front */
-  let run4 = 0, last4 = 0, ask4 = ''; const goals = () => Object.keys(spin.goal);
+  let run4 = 0, last4 = 0, ask4 = ''; const goals = () => Object.keys(spin.goal).concat(spin.on ? [] : Object.keys(spin.back));
   function reach3() {
     if (run4 || !goals().length) return; last4 = 0;
     const go = t => {
       run4 = 0; const G = spin.goal; if (view !== 'body' || !goals().length || spin.flat && spin.on) return; const dt = Math.min(34, t - (last4 || t - 16)); last4 = t; run4 = requestAnimationFrame(go);
-      if (spin.on ? !cloth || !seat3 || still_ || !spin.kit && !ready3({}, true) : hold || spin.owed || task || kept) return; let moved = false, short = ''; const was = P, done = [];
+      if (spin.on ? !cloth || !seat3 || still_ || !spin.kit && !ready3({}, true) : hold && hold.kind === 'turn' || spin.owed || task || kept) return; let moved = false, short = ''; const was = P, done = [];
       for (const l in G) {
-        if (held_() && hold.limb === l) continue; const [a, d] = G[l], p = P[l], b = p ? p[0] : a, c = p ? degree(l + '.' + b, at_(p)) : 0, to = b === a ? d : 0, s = (calm.matches ? 1e3 : .25) * dt, x = Math.abs(to - c) <= s ? to : c + Math.sign(to - c) * s;
-        if (spin.on && !here3(l, film3(l, b, x))) { short += l + b + film3(l, b, x); continue; } P = { ...P }; moved = true; if (x < .05) delete P[l]; else { const n = nth3(l, b, x); P[l] = spin.on ? [b, Math.round(n), n] : [b, Math.round(n)]; } if (b === a && x === d) done.push(l);
+        if (held_() && hold.limb === l || away[l]) continue; const [a, d] = G[l], p = P[l], b = p ? p[0] : a, c = p ? degree(l + '.' + b, at_(p)) : 0, to = b === a ? d : 0, s = (calm.matches ? 1e3 : .25) * dt, x = Math.abs(to - c) <= s ? to : c + Math.sign(to - c) * s;
+        if (spin.on && !here3(l, film3(l, b, x))) { short += l + b + film3(l, b, x); continue; } P = { ...P }; moved = true; if (x < .05) { delete P[l]; if (!spin.on) delete spin.auto[l]; } else { const n = nth3(l, b, x); P[l] = spin.on ? [b, Math.round(n), n] : [b, Math.round(n)]; } if (b === a && x === d) done.push(l);
+      }
+      if (!spin.on) for (const l in spin.back) {
+        const b = spin.back[l], u = calm.matches ? 0 : Math.max(0, b.u - dt / 300); if (held_() && hold.limb === l || away[l]) continue; const q = { ...P, [l]: u ? b.f(u) : b.p }; if (!ready(figure(q))) continue;
+        P = q; moved = true; b.u = u; if (!u) delete spin.back[l];
       }
       if (moved && spin.on && !live3()) { P = was; return; } for (const l of done) delete G[l]; if (moved && !spin.on) draw(); if (short !== ask4) { ask4 = short; if (short) tend(); }
       if (!goals().length) { cancelAnimationFrame(run4); run4 = 0; say(); light(); }
@@ -1141,41 +1156,53 @@ void main() {
   function render_() { const S = spin.S3, f = spin.v && S && S.J.moves[STILL].f[spin.v]; if (!f || !all3()) return; const I = []; for (let a = 0; a < f.length; a += 7) I.push([S.sheets[STILL][f[a]].b, f[a + 1], f[a + 2], f[a + 3], f[a + 4], f[a + 5], f[a + 6], f[a + 3], f[a + 4]]); compose(L.turn, 'v' + spin.v, S.k, I); }
   function paint3() { render(); if (spin.flat) return put2(L.turn, UNIT); C.pic(spin.T, [0, I3.h, I3.w, -I3.h], [I3.x - (I3.cx + I3.ox) / I3.k, I3.y - (I3.cy + I3.oy) / I3.k, I3.w / I3.k, I3.h / I3.k], onto(UNIT), { many: I3.k / k }); }
   function open3(h) {
-    if (spin.flat) return open3_(h); if (!mine(h) || h.kind !== 'turn') return; const paid = () => { if (spin.owed === h) { spin.owed = null; if (!spin.v) shut3(); } }; if (spin.on) { h.u = 1; return put(h); } if (h.way) return; if (!I3) { h.wait = true; return; }
-    kit3(); const N = notch(figure(P)), key = tag3(N), posed = Object.keys(P).length, now = performance.now(); h.asked = h.asked || now;
-    if (!ready3(N)) { if (!posed || (now - h.asked < SOON + 60 && left3(N) <= SOON)) { h.wait = true; return void tend(); } h.wait = false; h.way = 'back'; stat.back = (stat.back || 0) + 1; return back3(h); }
+    if (spin.flat) return open3_(h); if (!mine(h) || h.kind !== 'turn') return; const paid = () => { if (spin.owed === h) { spin.owed = null; if (h.slow) spin.ret = 0; if (!spin.v) shut3(); } }; if (spin.on) { h.u = 1; return put(h); } if (h.way) return; if (!I3) { h.wait = true; return; }
+    kit3(); const N = notch(fig3()), key = tag3(N), posed = Object.keys(P).length, now = performance.now(); h.asked = h.asked || now;
+    if (!ready3(N)) { if (!posed || h.slow && now - h.asked < 4000 || (now - h.asked < SOON + 60 && left3(N) <= SOON)) { h.wait = true; return void tend(); } h.wait = false; h.way = 'back'; stat.back = (stat.back || 0) + 1; return back3(h); }
     h.wait = false; if (!suit(N)) return; h.way = posed ? 'pose' : 'rest'; if (posed) stat.pose = (stat.pose || 0) + 1;
+    for (const l in spin.auto) if (spin.goal[l]) { delete spin.goal[l]; spin.auto[l] = N[l] ? N[l][1] : 0; }
+    for (const l in P) if (!(l in spin.auto)) store3(l, N[l]);
     const near_ = [], gone = [], far = [], goal = {}; for (const l in P) if (N[l]) { const M = moves[l + '.' + N[l][0]]; goal[l] = [at_(P[l]), (N[l][1] - M.deg[0]) / (M.deg[1] - M.deg[0]) * (M.n - 1)]; if (Math.abs(goal[l][1] - goal[l][0]) > .5) near_.push(l); } else if (I3.at[l] && I3.at[l][P[l][0]]) { goal[l] = [at_(P[l]), moves[l + '.' + P[l][0]].rest]; near_.push(l); gone.push(l); } else far.push([l, backward(l)]);
-    for (const l in cur) if (!P[l] && N[l]) { P[l] = [...cur[l]]; const M = moves[l + '.' + N[l][0]]; goal[l] = [cur[l][1], (N[l][1] - M.deg[0]) / (M.deg[1] - M.deg[0]) * (M.n - 1)]; near_.push(l); }
-    const go = () => { for (const l of [...gone, ...far.map(f => f[0])]) delete P[l]; if (!mine(h)) return; draw(true); if (spin.flat || spin.have !== key) { h.way = ''; h.wait = true; return void tend(); } spin.on = true; spin.v = 0; shed3(); reach3(); if (Math.abs(h.d * k / ratio) > 1.5 * PX) play(calm.matches ? 0 : 120, u => { if (mine(h)) { h.u = Math.max(u, .001); put(h); } }, () => { h.u = 1; if (mine(h)) put(h); paid(); }); else { h.u = 1; put(h); paid(); } };
+    for (const l in cur) if (!P[l] && N[l]) { spin.auto[l] = N[l][1]; P[l] = [...cur[l]]; const M = moves[l + '.' + N[l][0]]; goal[l] = [cur[l][1], (N[l][1] - M.deg[0]) / (M.deg[1] - M.deg[0]) * (M.n - 1)]; near_.push(l); }
+    const go = () => { for (const l of [...gone, ...far.map(f => f[0])]) delete P[l]; if (!mine(h)) return; draw(true); if (spin.flat || spin.have !== key) { h.way = ''; h.wait = true; return void tend(); } spin.on = true; spin.v = 0; shed3(); reach3(); if (Math.abs(h.d * k / ratio) > 1.5 * PX) play(calm.matches ? 0 : h.slow || 120, u => { if (mine(h)) { h.u = Math.max(u, .001); put(h); } }, () => { h.u = 1; if (mine(h)) put(h); paid(); }); else { h.u = 1; put(h); paid(); } };
     if (!near_.length && !far.length) return go(); const from = far.map(([l, f]) => [l, f]);
     play(calm.matches ? 0 : far.length ? Math.max(SNAP, span(from)) : SNAP, u => { const e = ease(u); for (const l of near_) P[l] = [N[l] ? N[l][0] : P[l][0], Math.round(goal[l][0] + (goal[l][1] - goal[l][0]) * e)]; for (const [l, f] of far) P[l] = f(u); }, go);
   }
+  /* before a turn: a part the films do not have (N null) is put down and comes back at the front as it was; one that went to the
+     nearest degree there is a film of gets its own degree back, unless it was moved meanwhile */
+  const fig3 = () => { const q = {}; for (const l in P) if (spin.flat || I3.at[l] && I3.at[l][P[l][0]]) q[l] = P[l]; return figure(q); };   // as the turned figure has it
+  function store3(l, N) {
+    const p = P[l]; if (spin.on || p[0] === 'wave' || spin.back[l] && !N) return; const n = l + '.' + p[0];
+    if (!N) { if (at_(p) !== moves[n].rest) { delete spin.goal[l]; spin.back[l] = { p, f: backward(l), u: 1 }; } } else if (!spin.goal[l]) spin.fine[l] = [p[0], degree(n, at_(p)), N[1]];
+  }
+  /* what half a picture of a movement is worth in degrees */
+  const half3 = (l, a) => { const M = moves[l + '.' + a]; return Math.max(.6, .52 * Math.abs(M.deg[1] - M.deg[0]) / (M.n - 1)); };
   function back3(h) {
-    const K0 = notch(figure(P)); for (const l in P) if (limb3.test(l) && K0[l]) spin.goal[l] = K0[l];
-    const paid = () => { if (spin.owed === h) { spin.owed = null; if (!spin.v) shut3(); } }, far = Object.keys(P).map(l => [l, backward(l)]);
-    const go = () => { for (const [l] of far) delete P[l]; reach3(); if (!mine(h)) return; draw(true); kit3(); if (spin.flat || !ready3({}) || !suit({})) { h.way = ''; h.wait = true; return void tend(); } spin.on = true; spin.v = 0; shed3(); reach3(); if (Math.abs(h.d * k / ratio) > 1.5 * PX) play(calm.matches ? 0 : 120, u => { if (mine(h)) { h.u = Math.max(u, .001); put(h); } }, () => { h.u = 1; if (mine(h)) put(h); paid(); }); else { h.u = 1; put(h); paid(); } };
+    const K0 = notch(fig3()); for (const l in P) { store3(l, K0[l]); if (limb3.test(l) && K0[l]) spin.goal[l] = K0[l]; }
+    const paid = () => { if (spin.owed === h) { spin.owed = null; if (h.slow) spin.ret = 0; if (!spin.v) shut3(); } }, far = Object.keys(P).map(l => [l, backward(l)]);
+    const go = () => { for (const [l] of far) delete P[l]; reach3(); if (!mine(h)) return; draw(true); kit3(); if (spin.flat || !ready3({}) || !suit({})) { h.way = ''; h.wait = true; return void tend(); } spin.on = true; spin.v = 0; shed3(); reach3(); if (Math.abs(h.d * k / ratio) > 1.5 * PX) play(calm.matches ? 0 : h.slow || 120, u => { if (mine(h)) { h.u = Math.max(u, .001); put(h); } }, () => { h.u = 1; if (mine(h)) put(h); paid(); }); else { h.u = 1; put(h); paid(); } };
     play(calm.matches ? 0 : Math.max(SNAP, span(far)), u => { for (const [l, f] of far) P[l] = f(u); }, go); tend();
   }
   function open3_(h) {
-    if (!mine(h) || h.kind !== 'turn') return; const paid = () => { if (spin.owed === h) { spin.owed = null; if (!spin.v) shut3(); } }; if (spin.on) { h.u = 1; return put(h); } const far = Object.keys(P).map(l => [l, backward(l)]);
+    if (!mine(h) || h.kind !== 'turn') return; const paid = () => { if (spin.owed === h) { spin.owed = null; if (h.slow) spin.ret = 0; if (!spin.v) shut3(); } }; if (spin.on) { h.u = 1; return put(h); } const far = Object.keys(P).map(l => [l, backward(l)]);
     if (!all3()) { stat.late3 = (stat.late3 || 0) + 1; h.wait = !far.length; still3(); if (!far.length) return; }
     for (const l in P) if (limb3.test(l) && P[l][1] !== moves[l + '.' + P[l][0]].rest) spin.goal[l] = [P[l][0], degree(l + '.' + P[l][0], at_(P[l]))];
-    const go = () => { for (const [l] of far) delete P[l]; reach3(); if (!mine(h)) return; draw(true); if (!all3()) { h.wait = true; return void still3(); } spin.on = true; spin.v = 0; shed3(); reach3(); if (Math.abs(h.d * k / ratio) > 1.5 * PX) play(calm.matches ? 0 : 120, u => { if (mine(h)) { h.u = Math.max(u, .001); put(h); } }, () => { h.u = 1; if (mine(h)) put(h); paid(); }); else { h.u = 1; put(h); paid(); } };
+    for (const l in P) if (!limb3.test(l)) store3(l, null);
+    const go = () => { for (const [l] of far) delete P[l]; reach3(); if (!mine(h)) return; draw(true); if (!all3()) { h.wait = true; return void still3(); } spin.on = true; spin.v = 0; shed3(); reach3(); if (Math.abs(h.d * k / ratio) > 1.5 * PX) play(calm.matches ? 0 : h.slow || 120, u => { if (mine(h)) { h.u = Math.max(u, .001); put(h); } }, () => { h.u = 1; if (mine(h)) put(h); paid(); }); else { h.u = 1; put(h); paid(); } };
     if (!far.length) return go(); play(calm.matches ? 0 : Math.max(SNAP, span(far)), u => { for (const [l, f] of far) P[l] = f(u); }, go);
   }
   function shed3() { for (const r of all) if (r.b && r.S !== low && r.S !== spin.S3) { C.free(r.b); r.b = null; stat.bytes -= r.size; } if (big && big.J && big.ok) { for (const n in big.rest) C.free(big.rest[n]); big.rest = {}; big.ok = false; big.asked = null; } }
   function view3(v) { v = mod(v, ARC); if (v === spin.v) return; spin.v = v; say(); if (spin.live && !run3) settle3(); light(true); }
   let run3 = 0;
   function front(then, ms) { if (!spin.on) return then(); const a = mod(spin.f + ARC / 2, ARC) - ARC / 2, end = () => { run3 = 0; spin.v = spin.f = 0; light(true); shut3(); then(); }; if (!a) return end(); run3 = 1; play(calm.matches ? 0 : ms || clamp(Math.abs(a) * 17, 80, 520), u => { spin.f = a * (1 - ease(u)); view3(Math.round(spin.f)); }, end); }
-  function shut3() { if (!spin.on || spin.v) return; if (still_) { cancelAnimationFrame(still_); still_ = 0; } spin.live = null; for (const l in P) if (limb3.test(l)) P[l] = [P[l][0], P[l][1]]; spin.on = false; spin.keep = true; light(true); sharp(cur); if (z > 1 || near) nearer(); draw(); idle(); reach3(); }
-  function swing(p, e) { const h = hold = { id: e.pointerId, kind: 'turn', ring: 'body', p, p0: p, x: p[0], d: 0, u: 0, v0: spin.f, begin() { h.begin = null; cancelAnimationFrame(run); run3 = 0; task = null; settle(); if (kept) { kept = null; lit(''); } h.v0 = spin.f; open3(h); } }; el.classList.add('is-held'); }
+  function shut3() { if (!spin.on || spin.v) return; if (still_) { cancelAnimationFrame(still_); still_ = 0; } spin.live = null; for (const l in P) if (limb3.test(l)) P[l] = [P[l][0], P[l][1]]; for (const l in spin.fine) { const [a, d, m] = spin.fine[l], p = P[l]; if (p && p[0] === a && !spin.goal[l] && Math.abs(degree(l + '.' + a, at_(p)) - m) < half3(l, a) && Math.abs(d - m) > .6) spin.goal[l] = [a, d]; } spin.fine = {}; for (const l in spin.auto) { const p = P[l], d = spin.auto[l]; if (p && p[0] === 'side' && !spin.goal[l] && Math.abs(degree(l + '.side', at_(p)) - d) < half3(l, 'side')) spin.goal[l] = ['side', 0]; else delete spin.auto[l]; } spin.on = false; spin.keep = true; light(true); sharp(cur); if (z > 1 || near) nearer(); draw(); idle(); reach3(); }
+  function swing(p, e) { const h = hold = { id: e.pointerId, kind: 'turn', ring: 'body', p, p0: p, x: p[0], d: 0, u: 0, v0: spin.f, begin() { h.begin = null; cancelAnimationFrame(run); run3 = 0; task = null; settle(); spin.ret = 0; unwave(); h.v0 = spin.f; open3(h); } }; el.classList.add('is-held'); }
   const sharp = q => Object.keys(q).map(l => still(l + '.' + q[l][0], q[l][1]) || whole(base, l + '.' + q[l][0], q[l][1])).every(Boolean);
   let held = null;
   function spot(e) { const r = held || el.getBoundingClientRect(), q = ratio; return [(e.clientX - r.left) * q + pad[0], (e.clientY - r.top) * q + pad[1], q]; }
   function at(e) { const [x, y, q] = spot(e); return [(x - ox) / k, (y - oy) / k, q / k]; }
   const fingers = new Map(), pair = () => { const [a, b] = [...fingers.values()]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.hypot(a[0] - b[0], a[1] - b[1]) || 1]; };
-  const touch_ = () => { touched = performance.now(); spin.owed = null; halted(null); }; for (const t of ['pointerdown', 'pointerup', 'keydown', 'wheel']) el.addEventListener(t, touch_, { capture: true, passive: true });
+  const touch_ = e => { touched = performance.now(); const own = e.type === 'pointerdown' || e.type === 'keydown' && e.key !== 'Tab'; if (own) spin.ret = 0; if (own || !(spin.owed && spin.owed.slow)) spin.owed = null; halted(null); }; for (const t of ['pointerdown', 'pointerup', 'keydown', 'wheel']) el.addEventListener(t, touch_, { capture: true, passive: true });
   let live = false, first = null; const copy = e => ({ type: e.type, clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId, pointerType: e.pointerType, button: e.button, shiftKey: e.shiftKey, ctrlKey: e.ctrlKey });
   function begin_() { live = true; const q = first; first = null; if (!q) return; el.classList.remove('is-held'); press(q.down); drag(q.last); if (q.up) free(q.up); }
   const taken = e => { if (hold) el.setPointerCapture(e.pointerId); };
@@ -1261,17 +1288,21 @@ void main() {
   const small = () => matchMedia('(max-width:600px)').matches;
   function show(v) {
     if (v === view || !J) return;
-    for (const l in spin.goal) { const [a, d] = spin.goal[l]; P[l] = [a, Math.round(nth3(l, a, d))]; } spin.goal = {};
+    if (view === 'body') { if (kept) { const q = kept.own; kept = null; delete P.armR; if (q) P.armR = q; } if (spin.on && spin.v) spin.ret = spin.ret || spin.v; for (const l in spin.fine) { const [a, d, m] = spin.fine[l], p = P[l]; if (p && p[0] === a && !spin.goal[l] && Math.abs(degree(l + '.' + a, at_(p)) - m) < half3(l, a)) spin.goal[l] = [a, d]; } } else { look_ = Math.abs(yaw) > 1 && !move ? yaw : turned_ || look_; turned_ = 0; }
+    if (spin.on) for (const l in spin.auto) if (P[l] && P[l][0] === 'side' && Math.abs(degree(l + '.side', at_(P[l])) - spin.auto[l]) < half3(l, 'side')) spin.goal[l] = ['side', 0];
+    for (const l in spin.goal) { const [a, d] = spin.goal[l]; if (d < .05) delete P[l]; else P[l] = [a, Math.round(nth3(l, a, d))]; } spin.auto = {}; for (const l in spin.back) P[l] = spin.back[l].p; spin.goal = {}; spin.back = {}; spin.fine = {};
     cancelAnimationFrame(run); task = null; hold = spin.owed = owed = null; move = null; yaw = 0; settle(); lit(''); halt(); z = 1; px = py = 0; last = null; shown = '';
     spin.on = spin.keep = false; spin.v = spin.f = run3 = 0; spin.want = spin.have = null; spin.kit = spin.whole = false; for (const n in spin.films) unfilm(n); soon3(1000); view = v; if (small()) { if (v === 'body') drop(); else shed(); }
     chips.body.setAttribute('aria-pressed', String(v === 'body')); chips.face.setAttribute('aria-pressed', String(v === 'face')); el.classList.remove('is-held');
     role();
-    if (v === 'face') getBust(); fit(); light(); idle();
+    if (v === 'face') { getBust(); look3(); } fit(); light(); idle(); if (v === 'body') setTimeout(ret3, 60);
   }
+  /* the face looks again where it did */
+  function look3() { const a = look_; if (!a) return; need('head').then(() => { if (view !== 'face' || !look_ || hold || task || move) return; look_ = 0; play(calm.matches ? 0 : clamp(300 * Math.abs(a) / 40, 80, 300), u => { yaw = a * ease(u); }, () => { yaw = a; }); }).catch(() => {}); }
   chips.body.addEventListener('click', () => show('body')); chips.face.addEventListener('click', () => show('face'));
   MOVES.filter(n => chips[n]).forEach(n => chips[n].addEventListener('click', () => act(n)));
-  chips.stand.addEventListener('click', () => { show('body'); hold = kept = null; home(() => {}); });
-  back.addEventListener('click', () => { hold = kept = null; home(() => { if (z > 1) glide(1); }); });
+  chips.stand.addEventListener('click', () => { show('body'); hold = kept = null; look_ = turned_ = 0; home(() => {}); });
+  back.addEventListener('click', () => { hold = kept = null; look_ = turned_ = 0; home(() => { if (z > 1) glide(1); }); });
   const LIKELY = n => (n.startsWith('arm') ? n.endsWith('.wave') ? 1 : 0 : n.startsWith('leg') ? 2 : n.startsWith('hips') ? 3 : 4), rest_ = ms => new Promise(f => setTimeout(f, ms));
   const busy_ = () => hold || task || run3 || performance.now() - touched < 1000;
   const FIRST1 = /^(arm[RL]\.side|head\.grid)$/;
