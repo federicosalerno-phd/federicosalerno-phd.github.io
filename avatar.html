@@ -183,7 +183,23 @@ const Grips = ((el, REST2) => {
   /* the three joints of a limb: a movement in the plane of the picture out of its 2D places; one towards the eye or away
      has its depth by turning the joints below the one that moves about the axis across the body */
   const AWAY = { 'arm.fwd': [0, 1], 'arm.back': [0, -1], 'arm.bend': [1, 1], 'leg.fwd': [0, 1], 'leg.bend': [1, -1] };
+  /* a turn of the shoulder or the hip by d degrees, and one of the elbow or the knee: first the elbow, then the shoulder. diag:
+     forward and sideways together, through WAY */
+  const WAY = [[0, 0], [25, 20], [40, 45], [45, 90]], spinX = t => { const c = Math.cos(t * RAD), n = Math.sin(t * RAD); return p => [p[0], p[1] * c + p[2] * n, p[2] * c - p[1] * n]; }, spinZ = t => { const c = Math.cos(t * RAD), n = Math.sin(t * RAD); return p => [p[0] * c + p[1] * n, p[1] * c - p[0] * n, p[2]]; };
+  G.way = d => { const t = clamp(d / 30, 0, 3), i = Math.min(2, Math.floor(t)), u = t - i; return [0, 1].map(j => WAY[i][j] + (WAY[i + 1][j] - WAY[i][j]) * u); };
+  G.swing = (l, a, d) => { const g = l.slice(-1) === 'R' ? 1 : -1; if (a === 'side') return spinZ(g * d); if (a === 'fwd') return spinX(d); if (a === 'back') return spinX(-d); if (a !== 'diag') return p => p; const [f, z] = G.way(d), X = spinX(f), Z = spinZ(g * z); return p => Z(X(p)); };
+  G.fold = (l, e) => spinX(l[0] === 'a' ? e : -e);
+  /* how much nearer to the eye the end of a limb is than its elbow, at rest: out of the way of the hand, or the foot, in the picture as the elbow bends */
+  const ahead = {}; function lean(l) {
+    if (ahead[l] !== undefined) return ahead[l]; const s = '_' + l.slice(-1).toLowerCase(), [, m, e] = JOINT[l.slice(0, 3)].map(b => b + s), P = G.data.points && G.data.points(l + '.bend', e); if (!P) return 0;
+    const n = P.length - 1, t = (l[0] === 'a' ? 1 : -1) * Math.min(100, G.data.degree(l + '.bend', n)), i = clamp(Math.abs(t) / G.data.degree(l + '.bend', n) * n, 0, n), Y = near(P, i)[1], A = un(G.data.nodes[m], G.z[m] || 0), T = spinX(t);
+    const off = z => { const B = un(G.data.nodes[e], A[2] + z), q = T([B[0] - A[0], B[1] - A[1], z]), y = A[1] + q[1], w = A[2] + q[2]; return 483 - (y - 1.03) * F / (7 - w) - Y; }; let a = -.25, b = .25; if (off(a) * off(b) > 0) return ahead[l] = 0; for (let k = 0; k < 30; k++) { const m_ = (a + b) / 2; if (off(a) * off(m_) <= 0) b = m_; else a = m_; } return ahead[l] = (a + b) / 2;
+  }
   function joints(l, a, hips) {
+    if (a && (a[3] || a[0] === 'diag')) {
+      const s = '_' + l.slice(-1).toLowerCase(), B = JOINT[l.slice(0, 3)].map(b => b + s), N = G.data.nodes, R = G.swing(l, a[0], a[1]), z = B.map(b => G.z[b] || 0), sub = (p, q) => p.map((v, i) => v - q[i]), add = (p, q) => p.map((v, i) => v + q[i]), A = B.map((b, i) => un(N[b], z[i])), r0 = sub(un(N[B[2]], z[1] + lean(l)), A[1]);
+      const one = a[0] !== 'diag' ? joints(l, a.slice(0, 3), null) : null, p = !one && G.data.points(l + '.diag', B[0]), J0 = one ? one[0] : un(p ? near(p, a[2]) : N[B[0]], z[0]), J1 = one ? one[1] : add(J0, R(sub(A[1], A[0]))); return [J0, J1, add(J1, R(G.fold(l, a[3] || 0)(r0)))];
+    }
     const s = '_' + l.slice(-1).toLowerCase(), N = G.data.nodes, B = JOINT[l.slice(0, 3)].map(b => b + s), rest = B.map(b => un(N[b], G.z[b] || 0)), P = G.data.points;
     if (!a) { if (hips && l[0] === 'l') return B.map(b => un(near(P('hips.' + hips[0], b), hips[2]), G.z[b] || 0)); return rest; }
     const w = AWAY[l.slice(0, 3) + '.' + a[0]]; if (!w) return B.map(b => un(near(P(l + '.' + a[0], b), a[2]), G.z[b] || 0));
@@ -221,19 +237,28 @@ const Grips = ((el, REST2) => {
     for (const E of [J[n], ...(n ? [] : [J[2]])]) { const x = (E[0] - D[0]) * k, y = (D[1] - E[1]) * k, L = Math.hypot(x, y); if (y > 0) best = Math.max(best, Math.min(y, w * L / Math.max(1e-3, Math.abs(x)))); } return Math.max(w, best);
   }
   /* all of them, also behind the body, the farthest first; the middle ones only where they can be moved, from the front */
-  let order = [], under = new Map();
+  let order = [], under = new Map(), lead = null, gap = {}, rise = {}, tick = 0, last = 0, late = false;      // lead: the dot held, or held last; gap: how far each was from its joint; rise: how far up; tick: how much of it may change now
+  /* a dot that has to make room at once goes there in time, 70 px a second and two and a half times its own way: nothing jumps in a movement nobody holds */
+  function calm_(h, y) { const v = rise[h.r], m = v ? Math.hypot(h.c[0] - v.c[0], h.c[1] - v.c[1]) : 99, w = y - h.c[1], s = m < 60 ? v.s + clamp(w - v.s, -tick - 2.5 * m, tick + 2.5 * m) : w; if (Math.abs(s - w) > .05) late = true; rise = { ...rise, [h.r]: { s, c: h.c } }; return h.c[1] + s; }
+  function round(h, y) {
+    const a = lead.at, r = [h.c[0] - a[0], y - a[1]], q = lead.by[h.r], v = gap[h.r] || [0, 0], p = q ? q.p : [r[0] + v[0], r[1] + v[1]], u = y - h.c[1], s = q ? 2.5 * Math.hypot(r[0] - q.r[0], r[1] - u - q.r[1] + q.u) + Math.abs(u - q.u) : 0, d = Math.hypot(...r); let t = Math.atan2(p[1], p[0]), e = Math.max(ROOM, Math.hypot(...p));
+    const w = d > .01 ? Math.atan2(r[1], r[0]) : t, turn = ((w - t + 3 * Math.PI) % (2 * Math.PI)) - Math.PI, step = s / e * Math.min(1, d / 6); t += clamp(turn, -step, step); e += clamp(Math.max(ROOM, d) - e, -s, s); lead.by[h.r] = { r, u, p: [e * Math.cos(t), e * Math.sin(t)] }; return [a[0] + e * Math.cos(t), a[1] + e * Math.sin(t)];
+  }
   function lay() {
     const L = (S.turned ? LIMBS : LIST).map(where), A = Object.fromEntries(L.map(h => [h.r, h])), O = [...order.filter(r => A[r]), ...LIST.filter(r => A[r] && !order.includes(r))].map(r => A[r]); for (const h of L) h.free = free(h);
     for (let n = O.length; n--;) for (let i = 0; i < n; i++) if (O[i + 1].e < O[i].e - (close(O[i], O[i + 1]) ? .05 : 1e-6)) [O[i], O[i + 1]] = [O[i + 1], O[i]];
-    order = O.map(h => h.r); O.forEach((h, i) => { let y = h.c[1]; for (let n = 0; n < 3; n++) { const M = O.slice(0, i).map(a => lift(a, h, y, under)), s = Math.max(0, ...M) || Math.min(0, ...M); if (Math.abs(s) < .01) break; y -= s; } h.at = [h.c[0], y]; }); return O.reverse();
+    const H = A[S.held]; if (H) { if (!lead || lead.r !== H.r || !lead.on) lead = { r: H.r, on: true, d: gap[H.r] || [0, 0], go: 0, p: H.c, by: {} }; lead = { ...lead, go: lead.go + Math.hypot(H.c[0] - lead.p[0], H.c[1] - lead.p[1]), p: H.c, by: { ...lead.by } }; }
+    else if (lead) lead = A[lead.r] && L.some(h => h.r !== lead.r && Math.hypot(h.c[0] - A[lead.r].c[0], h.c[1] - A[lead.r].c[1]) < 60) ? { ...lead, on: false, by: { ...lead.by } } : null;
+    if (lead) { const i = O.findIndex(h => h.r === lead.r), u = Math.max(0, 1 - lead.go / 60), c = O[i].c; O.unshift(...O.splice(i, 1)); lead.at = [c[0] + lead.d[0] * u, c[1] + lead.d[1] * u]; }
+    order = O.map(h => h.r); O.forEach((h, i) => { let y = h.c[1]; if (lead && !i) { h.at = lead.at; return; } for (let n = 0; n < 3; n++) { const M = O.slice(lead ? 1 : 0, i).map(a => lift(a, h, y, under)), s = Math.max(0, ...M) || Math.min(0, ...M); if (Math.abs(s) < .01) break; y -= s; } y = calm_(h, y); h.at = lead ? round(h, y) : [h.c[0], y]; }); gap = Object.fromEntries(O.map(h => [h.r, [h.at[0] - h.c[0], h.at[1] - h.c[1]]])); return O.reverse();
   }
   const byName = L => Object.fromEntries(L.map(h => [h.r, h])), disc = (p, r) => { g.beginPath(); g.arc(p[0], p[1], r, 0, 2 * Math.PI); };
   G.draw = s => {
-    if (s) S = { ...START, ...s }; if (!box) return; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(q, 0, 0, q, 0, 0); if (S.hide) { now = {}; return; }
-    const L = lay(); now = byName(L); for (const h of L) { disc(h.at, DOT); g.fillStyle = h.r === S.held ? INK.held : h.r === S.on ? INK.on : INK.rest; g.fill(); if (h.r === S.key) { disc(h.at, DOT + 3); g.lineWidth = 2; g.strokeStyle = INK.key; g.stroke(); } }
+    if (s) S = { ...START, ...s }; if (!box) return; const t = performance.now(); tick = Math.min(50, t - last) * .07; last = t; late = false; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(q, 0, 0, q, 0, 0); if (S.hide) { now = {}; rise = {}; return; }
+    const L = lay(); now = byName(L); if (late && !G.wait) G.wait = requestAnimationFrame(() => { G.wait = 0; G.draw(); }); for (const h of L) { disc(h.at, DOT); g.fillStyle = h.r === S.held ? INK.held : h.r === S.on ? INK.on : INK.rest; g.fill(); if (h.r === S.key) { disc(h.at, DOT + 3); g.lineWidth = 2; g.strokeStyle = INK.key; g.stroke(); } }
   };
   /* where the dots will be in another state, nothing drawn: for a finger that comes while the figure is on its way there */
-  G.then = s => { const S0 = S, o0 = order, u0 = under; under = new Map(under); S = { ...START, ...s }; const o = byName(lay()); S = S0; order = o0; under = u0; return o; };
+  G.then = s => { const S0 = S, o0 = order, u0 = under, l0 = lead, g0 = gap, r0 = rise, t0 = tick, z0 = late; tick = 0; under = new Map(under); S = { ...START, ...s }; const o = byName(lay()); S = S0; order = o0; under = u0; lead = l0; gap = g0; rise = r0; tick = t0; late = z0; return o; };
   /* the canvas has the box of the figure's canvas: the picture at ox, oy with k px a unit */
   G.size = b => { box = b; k = b.k; ox = b.ox; oy = b.oy; q = Math.min(window.devicePixelRatio || 1, 2); const W = Math.round(b.W * q), H = Math.round(b.H * q); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } Object.assign(cv.style, { left: b.left + 'px', top: b.top + 'px', width: b.W + 'px', height: b.H + 'px' }); };
   G.at = (a, x, y) => { k = a; ox = x; oy = y; };
@@ -244,6 +269,8 @@ const Grips = ((el, REST2) => {
   /* on the dot itself */
   G.on = (r, x, y) => { const h = now[r]; return !!h && Math.hypot(x - h.at[0], y - h.at[1]) <= DOT + .5; };
   Object.defineProperty(G, 'now', { get: () => now });
+  /* the place of a dot, or of any joint, in a pose [movement, degrees, picture, degrees of the elbow or knee], the trunk at rest */
+  G.place = (r, a, view = 0) => seen(spot(r, {}, a), view, UNIT).c; G.see = p => seen(p, 0, UNIT).c;
   /* the way of a dot through the pictures of a movement, seen from a view with the trunk at rest */
   G.path3 = (n, r, view) => { const a = n.split('.')[1]; return Array.from({ length: G.data.count(n) }, (_, i) => seen(spot(r, {}, [a, G.data.degree(n, i), i]), view, UNIT).c); };
   G.path = (n, r) => /^(arm|leg)/.test(n) && !n.endsWith('.wave') ? G.path3(n, r, 0) : null;
@@ -356,7 +383,12 @@ void main() {
       for (const n of ['trunk.lean']) if (F[n]) { const a = g.createVertexArray(); g.bindVertexArray(a); attr(0, 2, Float32Array.from({ length: 2 * N }, (_, i) => i % 2 ? F.y + F.step * Math.floor((i >> 1) / F.nx) : F.x + F.step * ((i >> 1) % F.nx))); attr(1, 4, Float32Array.from(F[n], v => v / 10)); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ELEMENT_ARRAY_BUFFER, new Uint16Array(I), g.STATIC_DRAW); mesh[n] = [a, I.length]; }
     };
     C.mesh = (n, o, K, x0, y0, w, h, m, turn, many = 1) => { const [a, c] = mesh[n], t = Math.max(0, many - 1) / 2; g.bindVertexArray(a); g.bindTexture(g.TEXTURE_2D, o.t); common(m); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.uniform4f(u.dst, ...BOX); g.uniform4f(u.map, K, K, -x0, -y0); g.uniform4f(u.lim, 0, 0, w, h); g.uniform4f(u.turn, ...turn); g.uniform2f(u.tap, t, t); g.uniform4f(u.edge, 0, 0, 0, 0); g.drawElements(g.TRIANGLES, c, g.UNSIGNED_SHORT, 0); };
-    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); step('lost'); if (C.ok) { C.ok = false; fresh(); } gone(); }); cv.addEventListener('webglcontextrestored', () => { quad = null; mesh = {}; u = {}; C.bytes = 0; begin(); C.ready.then(again); });
+    let net = null; C.warp = (o, K, x0, y0, w, h, m, V, nx, ny, many = 1) => {      // V: for each point of a net of nx x ny its place in the picture and how far it goes, x y dx dy
+      if (!net) { net = { a: g.createVertexArray(), b: g.createBuffer(), i: g.createBuffer(), n: 0, x: 0 }; g.bindVertexArray(net.a); g.bindBuffer(g.ARRAY_BUFFER, net.b); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 16, 0); g.enableVertexAttribArray(1); g.vertexAttribPointer(1, 2, g.FLOAT, false, 16, 8); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, net.i); }
+      g.bindVertexArray(net.a); g.bindBuffer(g.ARRAY_BUFFER, net.b); g.bufferData(g.ARRAY_BUFFER, V, g.DYNAMIC_DRAW); if (net.x !== nx || net.n < ny) { const I = new Uint16Array((nx - 1) * (ny - 1) * 6); let k = 0; for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) { const a = y * nx + x; I.set([a, a + 1, a + nx, a + 1, a + nx + 1, a + nx], k); k += 6; } g.bufferData(g.ELEMENT_ARRAY_BUFFER, I, g.DYNAMIC_DRAW); net.x = nx; net.n = ny; }
+      const t = Math.max(0, many - 1) / 2; g.bindTexture(g.TEXTURE_2D, o.t); common(m); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.uniform4f(u.dst, ...BOX); g.uniform4f(u.map, K, K, -x0, -y0); g.uniform4f(u.lim, 0, 0, w, h); g.uniform4f(u.turn, 1, 0, 0, 0); g.uniform2f(u.tap, t, t); g.uniform4f(u.edge, 0, 0, 0, 0); g.drawElements(g.TRIANGLES, (nx - 1) * (ny - 1) * 6, g.UNSIGNED_SHORT, 0);
+    };
+    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); step('lost'); if (C.ok) { C.ok = false; fresh(); } gone(); }); cv.addEventListener('webglcontextrestored', () => { quad = net = null; mesh = {}; u = {}; C.bytes = 0; begin(); C.ready.then(again); });
     begin(); return C;
   }
   const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true');
@@ -388,6 +420,13 @@ void main() {
     for (const from = q.body.getReader(); ;) { const { done, value } = await from.read(); if (done) break; r.part.push(value); r.got += value.length; }
     r.blob = new Blob(r.part, { type: 'image/avif' }); r.part = null; return r.blob;
   }
+  const behind = [], busy4 = new Set(), full4 = () => (now_() || spin.on) && (spin.busy || !spin.kit || goals().length);
+  function later(r) { if (r.blob || r.p1 || behind.includes(r)) return; behind.push(r); next4(); }
+  function next4() {
+    if (behind.length && full4()) { clearTimeout(next4.t); next4.t = setTimeout(next4, 250); return; }
+    while (behind.length && busy4.size < 4) { const r = behind.shift(); if (r.blob || r.p1) continue; const q = { r, ctl: new AbortController() }; busy4.add(q); Promise.resolve(pack(r, q.ctl)).catch(() => { if (q.off && !r.blob) behind.unshift(r); }).finally(() => { busy4.delete(q); next4(); }); }
+  }
+  const hush4 = () => { if (full4()) for (const q of busy4) if (!q.r.now) { q.off = true; q.ctl.abort(); } };
   const file = u => fetch(u).then(r => { if (!r.ok) throw Error(u); return r.blob(); });
   async function open(name) {
     const dir = SETS.dir + name + '/', S = { dir, J: await fetch(dir + 'index.json').then(r => r.json()), rest: {}, holes: {}, sheets: {} }; S.k = S.J.k;
@@ -395,7 +434,7 @@ void main() {
     return S;
   }
   const layers = S => S.asked || (S.asked = Promise.all(['lower', 'parts'].map(async l => { const i = stills.find(i => i.currentSrc.endsWith(S.dir + l + '.avif')); S.rest[l] = await (i ? i.decode().then(() => unpack(i)) : file(S.dir + l + '.avif').then(unpack)); })).then(() => { S.ok = true; draw(true); }));
-  const hole = (S, n) => S.holes[n] || (S.J.moves[n].hole && (S.holes[n] = { p: file(S.dir + n + '.webp').then(unpack).then(b => { S.holes[n].b = b; again(); }) }));
+  const hole = (S, n0, n = S.J.moves[n0].ho || n0) => S.holes[n] || (S.J.moves[n].hole && (S.holes[n] = { p: file(S.dir + n + '.webp').then(unpack).then(b => { S.holes[n].b = b; again(); }) }));
   const pack = (r, ctl) => { if (!ctl) { r.now = true; if (!r.blob) halted(r); } return r.blob ? r.blob : r.p1 || (r.p1 = piece(r, ctl).catch(e => { r.p1 = null; if (ctl && r.now) return pack(r); throw e; })); };
   function want(r) {
     r.used = performance.now(); if (r.b || r.p2) return r.p2;
@@ -410,12 +449,14 @@ void main() {
   const shed = () => { for (const r of all) if (r.b) { C.free(r.b); r.b = null; stat.bytes -= r.size; } };
   let coming = 0;
   function trim() {
-    if (total() <= cap()) return; const keep = new Set(); for (const q of [cur, spin.keep ? figure(P) : {}]) for (const l in q) for (const S of [base, big, low]) if (S && S.J) cells(S, l + '.' + q[l][0], q[l][1]).forEach(r => keep.add(r)); if (spin.S3 && (spin.on || hold && hold.kind === 'turn')) spin.S3.sheets[STILL].forEach(r => keep.add(r));
+    if (total() <= cap()) return; const keep = new Set(); for (const q of [cur, spin.keep ? figure(P) : {}, asked && performance.now() - asked.t < 2000 ? asked.q : {}]) for (const l in q) for (const S of [base, big, low]) if (S && S.J) cells(S, l + '.' + q[l][0], q[l][1]).forEach(r => keep.add(r)); if (spin.S3 && (spin.on || hold && hold.kind === 'turn')) spin.S3.sheets[STILL].forEach(r => keep.add(r));
     if (kept) base.sheets['armR.wave'].forEach(r => keep.add(r));
     for (const r of all.filter(r => r.b && !keep.has(r) && r.S !== low).sort((a, b) => a.used - b.used)) { if (total() <= cap()) return; C.free(r.b); r.b = null; stat.bytes -= r.size; }
+    const posed_ = r => { const l = r.n.split('.')[0]; const p = spin.on ? P : cur; return p[l] || p[BEND[l]]; }; for (const r of all.filter(r => r.b && !keep.has(r) && r.S === low && posed_(r)).sort((a, b) => a.used - b.used)) { if (total() <= cap()) return; C.free(r.b); r.b = null; stat.bytes -= r.size; relow(); }
   }
-  const slot = (M, i) => M.as ? M.as[i] : i, lists = (M, i) => { const j = slot(M, i); return [M.f && M.f[j], M.o && M.o[j], M.c && M.c[j]]; };
-  const cells = (S, n, i) => { const M = S.J.moves[n], o = []; if (M) for (const f of lists(M, i)) if (f) for (let a = 0; a < f.length; a += 7) if (!o.includes(S.sheets[n][f[a]])) o.push(S.sheets[n][f[a]]); return o; };
+  let relow_ = 0; function relow() { clearTimeout(relow_); relow_ = setTimeout(async () => { for (const r of all) if (r.S === low && !r.b && r.blob && !(coarse.matches && r.n.endsWith('.wave'))) { if (hold || task || spin.on || view !== 'body' || document.hidden || total() + r.size > cap() * .9) return relow(); await want(r); } }, 2000); }
+  const slot = (M, i) => M.as ? M.as[i] : i, lists = (M, i) => { if (M.of) { const k = Math.floor(i / M.n), O = M.lay; return [M.f[i % M.n], O.o && O.o[k], O.c && O.c[k]]; } const j = slot(M, i); return [M.f && M.f[j], M.o && M.o[j], M.c && M.c[j]]; };
+  const cells = (S, n, i) => { const M = S.J.moves[n], o = []; if (M) lists(M, i).forEach((f, w) => { const R = S.sheets[w && M.by || n]; if (f) for (let a = 0; a < f.length; a += 7) if (!o.includes(R[f[a]])) o.push(R[f[a]]); }); return o; };
   const whole = (S, n, i) => { const h = hole(S, n), c = cells(S, n, i), t = performance.now(); let ok = !h || !!h.b; for (const r of c) if (r.b) r.used = t; else { ok = false; want(r); } return ok; };
   const still = (n, i) => !moves[n].sheets || i === moves[n].rest;
   function pick(n, i) {
@@ -423,8 +464,8 @@ void main() {
     if (k < 0) { whole(all[all.length - 1], n, i); return null; }
     for (let j = 0; j <= k; j++) whole(all[j], n, i); return all[k];
   }
-  const has = (S, n, i) => (!S.J.moves[n].hole || !!(S.holes[n] && S.holes[n].b)) && cells(S, n, i).every(r => r.b);
-  const ready = q => base.ok && Object.keys(q).every(l => still(l + '.' + q[l][0], q[l][1]) || pick(l + '.' + q[l][0], q[l][1]));
+  const has = (S, n, i) => (!S.J.moves[n].hole || !!(S.holes[S.J.moves[n].ho || n] || {}).b) && cells(S, n, i).every(r => r.b);
+  let asked = null; const ready = q => { const ok = base.ok && Object.keys(q).every(l => still(l + '.' + q[l][0], q[l][1]) || pick(l + '.' + q[l][0], q[l][1])); if (!ok) asked = { q, t: performance.now() }; return ok; };
   function again() { const h = hold && hold.wait ? hold : !hold && !task && owed; if (h) put(h); else draw(); }
   const ends = n => moves[n].deg, degree = (n, i) => ends(n)[0] + (ends(n)[1] - ends(n)[0]) * i / (moves[n].n - 1), frame = (n, d) => clamp(Math.round((d - ends(n)[0]) / (ends(n)[1] - ends(n)[0]) * (moves[n].n - 1)), 0, moves[n].n - 1);
   const RAD = Math.PI / 180, AUTO = { lean: 'near', twist: 'far' };
@@ -433,12 +474,33 @@ void main() {
     return Math.max(0, g && g[0] === 'side' ? (degree('leg' + s + '.side', g[1]) - from) * share : 0, t ? d * J.auto['whole.' + t[0]][1] : 0);
   }
   let kept = null;   // while it waves: { armR: [the pose to go back to] }
+  /* TWO MOVEMENTS OF ONE LIMB. P has the shoulder, or the hip, by the name of the limb, and the elbow, or the knee, by its own; what is
+     drawn is one picture: q = [movement, picture, -, pose], pose = [movement, degrees, degrees of the elbow or knee] */
+  const BEND = { armR: 'foreR', armL: 'foreL', legR: 'shinR', legL: 'shinL' }, ROOT = { foreR: 'armR', foreL: 'armL', shinR: 'legR', shinL: 'legL' }, root = l => ROOT[l] || l, two2 = (l, a) => moves[l + '.' + a + '+bend'];
+  const nth2 = (n, d) => { const M = moves[n]; return (d - M.deg[0]) / (M.deg[1] - M.deg[0]) * (M.n - 1); }, trio = (l, q) => q && (q[3] || [q[0], degree(l + '.' + q[0], at_(q))]);
+  const nearest = (L, x) => { let b = 0, d = Math.abs(x); L.forEach((v, i) => { if (Math.abs(v - x) < d) { d = Math.abs(v - x); b = i + 1; } }); return b; };
+  function picture(l, [a, d, e]) {      // the picture nearest to a pose
+    const n = l + '.' + a, D = [a, d, e || 0]; if (!e) return [a, frame(n, d), undefined, D]; const M = two2(l, a), i = nearest(M.A, d), j = nearest(M.B, e);
+    return !i ? ['bend', frame(l + '.bend', e), undefined, D] : !j ? [a, frame(n, d), undefined, D] : [a + '+bend', (i - 1) * M.B.length + j - 1 + M.n * frame(n, d), undefined, D];
+  }
+  const MOST = { a: [140, 120], l: [135, 105] }, most2 = (l, d) => { const [a, b] = MOST[l[0]]; return a + (b - a) * clamp(d / 15, 0, 1); };
+  function both(l, a, b) {
+    const d = a && a[0] !== 'wave' ? degree(l + '.' + a[0], at_(a)) : 0, e = b ? degree(l + '.bend', at_(b)) : 0; if (a && a[0] === 'wave') return a; if (d > .05 && e > .05 && two2(l, a[0])) return picture(l, [a[0], d, Math.min(e, most2(l, d))]);
+    if (d > .05 || !(e > .05)) return a && a[0] === 'diag' ? picture(l, ['diag', d, 0]) : a; return b;
+  }
+  /* a pose, the other way: what of it goes in P; nothing for what is at rest. fine: between two pictures too */
+  function apart(l, D, fine) {
+    const o = { [l]: undefined, [BEND[l]]: undefined }, [a, d, e] = D[0] === 'bend' ? ['side', 0, D[1]] : D, f = fine || d > .05 && e > .05 || a === 'diag', one = (n, k, x) => { const i = nth2(n, x); return f ? [k, Math.round(i), i] : [k, Math.round(i)]; };
+    if (d > .05) o[l] = one(l + '.' + a, a, d); if (e > .05) o[BEND[l]] = one(l + '.bend', 'bend', e); return o;
+  }
+  const laid = (p, o) => { const q = { ...p, ...o }; for (const l in o) if (!o[l]) delete q[l]; return q; };
   function figure(p) {
     const q = { ...p }; for (const l of ['hips', 'trunk']) if (q[l] && (q[l][2] === undefined ? q[l][1] : q[l][2]) === moves[l + '.' + q[l][0]].rest) delete q[l];
     for (const s of 'LR') {
       const l = 'arm' + s, n = l + '.side', w = pushed(q, s), a = p[l]; if (!moves[n]) continue;
       if (w && !(kept && s === 'R') && (!a || (a[0] === 'side' && degree(n, a[1]) < w))) q[l] = ['side', frame(n, w)];
     }
+    for (const l in BEND) { const b = q[BEND[l]], a = q[l]; if (!b && !(a && a[0] === 'diag')) continue; delete q[BEND[l]]; const c = both(l, a, b); if (c) q[l] = c; else delete q[l]; }
     return q;
   }
   let k0 = 1;
@@ -463,8 +525,14 @@ void main() {
     return memo[n + b] = o;
   }
   const owner = b => { const m = /^(shoulder|fore|hand|tip|elbow)/.test(b) ? 'arm' : /^(hip|shin|foot|ball|knee)/.test(b) ? 'leg' : ''; return m ? m + b.slice(-1).toUpperCase() : b === 'head' ? 'head' : ''; };
+  /* a joint, or a dot, of a limb in a pose of two movements */
+  const posed = (l, D) => D[0] === 'bend' ? [D[0], D[1], nth2(l + '.bend', D[1])] : [D[0], D[1], nth2(l + '.' + D[0], D[1]), D[2] || 0];
+  function place2(l, D, b) {
+    const a = posed(l, D), m = /^(hand|elbow|foot|knee)[LR]$/.test(b); if (m) return GS.place(b, a); const n = b.slice(0, -2), J_ = GS.bones(l, a), i = { shoulder: 0, hip: 0, fore: 1, shin: 1 }[n]; if (i !== undefined) return GS.see(J_[i]);
+    const s = GS.see(J_[2]); if (n === 'tip') return GS.see(J_[2].map((v, i) => v + (v - J_[1][i]) * .36)); if (n === 'toe') { const N = J.nodes, t = '_' + l[3].toLowerCase(); return [s[0] + N['toe' + t][0] - N['foot' + t][0], s[1] + N['toe' + t][1] - N['foot' + t][1]]; } return s;
+  }
   function node(b) {
-    const own = (l, c) => { const q = cur[l], o = q && points(l + '.' + q[0], c || b); return o && between(o, q[1]); }, l = owner(b), at = J.nodes[b]; if (!now) return at;
+    const l0 = owner(b), D0 = cur[l0] && cur[l0][3]; if (D0 && now) return move2(l0[0] === 'a' ? now.chest : now.hips, place2(l0, D0, b)); const own = (l, c) => { const q = cur[l], o = q && points(l + '.' + q[0], c || b); return o && between(o, q[1]); }, l = owner(b), at = J.nodes[b]; if (!now) return at;
     if (l === 'head' || l.startsWith('arm')) return move2(now.chest, own(l) || at);
     if (l) return cur[l] ? move2(now.hips, own(l) || at) : own('hips') || at;
     if (b === 'pelvis') return own('hips') || at;
@@ -485,12 +553,12 @@ void main() {
   function strata(q) {
     const T = near && big && big.ok ? big : base, K = T.k, from = {}; let key = {};
     for (const l in q) { const n = l + '.' + q[l][0]; if (still(n, q[l][1])) continue; const S = pick(n, q[l][1]), M1 = S.J.moves[n]; if (M1.as && slot(M1, q[l][1]) === slot(M1, M1.rest)) continue; if (T === big && S !== big) stat.soft++; if (S === low) stat.low = (stat.low || 0) + 1; from[l] = { n, S, M: S.J.moves[n], i: q[l][1], f: lists(S.J.moves[n], q[l][1]) }; key[l] = n + slot(from[l].M, from[l].i) + S.J.k; }
-    const part = p => { const f = T.J.parts[p]; return [T.rest.parts, f[1], f[2], f[3], f[4], f[5], f[6], f[3], f[4]]; }, lay = (e, w) => { const f = e.f[w], o = [], z = K / e.S.k; if (f) for (let a = 0; a < f.length; a += 7) o.push([e.S.sheets[e.n][f[a]].b, f[a + 1], f[a + 2], f[a + 3], f[a + 4], f[a + 5] * z, f[a + 6] * z, f[a + 3] * z, f[a + 4] * z]); return o; };
+    const part = p => { const f = T.J.parts[p]; return [T.rest.parts, f[1], f[2], f[3], f[4], f[5], f[6], f[3], f[4]]; }, lay = (e, w) => { const f = e.f[w], o = [], z = K / e.S.k; if (f) for (let a = 0; a < f.length; a += 7) o.push([e.S.sheets[w && e.M.by || e.n][f[a]].b, f[a + 1], f[a + 2], f[a + 3], f[a + 4], f[a + 5] * z, f[a + 6] * z, f[a + 3] * z, f[a + 4] * z]); return o; };
     const cut = e => { const h = e.M.hole, z = K / e.S.k, b = h && hole(e.S, e.n).b; return h ? [[b, 0, 0, b.width, b.height, h[0] * z, h[1] * z, b.width * z, b.height * z, true]] : []; };
     const side = (i, l, x) => { const [b, sx, sy, sw, sh, dx, dy, dw, dh, c] = i, r = l.endsWith('R'), a = r ? dx : Math.max(dx, x), z = r ? Math.min(dx + dw, x) : dx + dw, q = sw / dw; return z <= a ? [] : [[b, sx + (a - dx) * q, sy, (z - a) * q, sh, a, dy, z - a, dh, c]]; };
-    const pull = l => { const m = q[l]; return m && m[0] in PULL ? Math.abs(degree(l + '.' + m[0], m[1])) * PULL[m[0]] : 0; };
+    const pull = l => { const m = q[l]; const t = m && trio(l, m); return t && t[0] in PULL ? Math.abs(t[1]) * PULL[t[0]] : 0; };
     const seat = () => {
-      const [a, b] = ['R', 'L'].map(c => { const m = q['leg' + c]; return m && from['leg' + c] ? [m[0], Math.abs(degree('leg' + c + '.' + m[0], m[1]))] : null; }); if (!a || !b || (a[0] === 'side') === (b[0] === 'side')) return [];
+      const [a, b] = ['R', 'L'].map(c => { const m = q['leg' + c]; return m && from['leg' + c] ? trio('leg' + c, m).slice(0, 2).map((v, i) => i ? Math.abs(v) : v) : null; }); if (!a || !b || (a[0] === 'side') === (b[0] === 'side')) return [];
       const [o, u] = a[0] === 'side' ? [a, b] : [b, a], s = a[0] === 'side' ? 1 : -1, y0 = 571 - (u[0] === 'fwd' ? u[1] / 80 * 9 : 0), h = 571 + o[1] / 30 * 15 - y0 - 1, w = 1.35 * h, y = y0 - 10; if (h < 1) return [];
       const x = s > 0 ? MIDDLE : MIDDLE - w, B = [x, y, w, h + 10].map(v => v * K); return [[T.rest.lower, ...B, ...B, false, [(MIDDLE + s * w) * K, y0 * K, -s * w / h, s]]];
     };
@@ -540,6 +608,34 @@ void main() {
     if (!l.w) return; const K = l.k, a = from === undefined ? 0 : clamp(from * K - l.x0, 0, l.w), b = to === undefined ? l.w : clamp(to * K - l.x0, 0, l.w); if (b <= a) return;
     C.pic(l.o, [a, 0, b - a, l.h], [(l.x0 + a) / K, l.y0 / K, (b - a) / K, l.h / K], onto(m), { many: K / k, edge });
   }
+  /* THE PICTURE OF A LIMB AT THE FRONT, MOVED from the angles it was taken at to those of the pose, at most 2.5 and 5 degrees away. Each
+     bone is a stiff piece: the map of the plane that faces the eye along it. Between the two by how near a point is to each; the hand always goes
+     with the forearm. The jacket at the shoulder, or the seat, does not move, nor the other leg. comb/plane_tune2.py has the same in python, against true pictures */
+  function angles2(l, q) { const M = moves[l + '.' + q[0]]; if (!M.of) return [q[0], degree(l + '.' + q[0], q[1])]; const i = q[1] % M.n; return [q[0].split('+')[0], M.A[Math.floor(i / M.B.length)], M.B[i % M.B.length]]; }
+  const flat2 = p => GS.see(p);
+  function bones2(l, A, B) {
+    const S = GS.bones(l, posed(l, A)), T = GS.bones(l, posed(l, B)), sub = V3.sub, tip = J => V3.add(J[2], sub(J[2], J[1]), .36), H = [0, 1].map(i => {
+      const R = turn3(l, A, B, !!i), w = V3.unit(sub(S[i + 1], S[i])); let m = sub([0, 0, 1], w.map(v => v * w[2])); m = Math.hypot(...m) < .4 ? [0, 0, 1] : V3.unit(m); const n = V3.unit(V3.cross(m, Math.abs(V3.dot(m, w)) > .9 ? [0, 1, 0] : w)), u = V3.cross(n, m);
+      const O = V3.add(i ? V3.add(S[2], sub(tip(S), S[2]), .6) : S[0].map((v, j) => (v + S[1][j]) / 2), m, .03), Q = [O, V3.add(O, n, .1), V3.add(O, u, .1)], a = Q.map(flat2), b = Q.map(p => flat2(V3.add(T[i], R(sub(p, S[i])))));
+      const p = b[1][0] - b[0][0], q = b[2][0] - b[0][0], r = b[1][1] - b[0][1], s = b[2][1] - b[0][1], D = p * s - q * r || 1e-6, X = c => { const g = a[1][c] - a[0][c], h = a[2][c] - a[0][c], x = (g * s - h * r) / D, y = (h * p - g * q) / D; return [x, y, a[0][c] - x * b[0][0] - y * b[0][1]]; }; return [...X(0), ...X(1)];
+    }), s0 = flat2(T[0]), s1 = flat2(T[1]), e = flat2(i_(T)); function i_(J) { return V3.add(J[2], sub(tip(J), J[2]), 1.6); }
+    return { H, U: [s0, s1], V: [s1, e], leg: l[0] === 'l' };
+  }
+  const soft2 = t => { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); };
+  /* where the point x, y of the moved limb was in the picture it is taken from: what has to be added to it */
+  function was2(G, x, y, o) {
+    const seg = ([a, b]) => { const u = b[0] - a[0], v = b[1] - a[1], t = ((x - a[0]) * u + (y - a[1]) * v) / (u * u + v * v || 1), c = t < 0 ? 0 : t > 1 ? 1 : t; return [Math.hypot(x - a[0] - c * u, y - a[1] - c * v), t]; }, [d0, t0] = seg(G.U), [d1, t1] = seg(G.V), c = v => v < 0 ? 0 : v > 1 ? 1 : v;
+    const w = soft2((d0 - d1) / 45 + .5 + (G.leg ? 0 : c(t1 - .3) * c((37.5 - d1) / 12.5))), hold = soft2(G.leg ? (t0 + .25) / .45 : (t0 + .05) / .25), k = (1 - w) * Math.max(hold, w), f = G.leg ? soft2((59 - Math.min(d0, d1)) / 18) : 1, [A, B] = G.H;
+    o[0] = f * (k * (A[0] * x + A[1] * y + A[2] - x) + w * (B[0] * x + B[1] * y + B[2] - x)); o[1] = f * (k * (A[3] * x + A[4] * y + A[5] - y) + w * (B[3] * x + B[4] * y + B[5] - y));
+  }
+  const NET = 12, nets = {};      // points of the net every 12 units of the picture
+  /* draws the layer L0 with its limbs where the pose has them; false when each is already there. half: only this side of the middle */
+  function warped(L0, limbs, m, half_) {
+    if (!L0.w) return false; const g = []; for (const l of limbs) { const q = cur[l], D = q && q[3]; if (!D) continue; const A = angles2(l, q); if (same3(A, D[2] ? D : D.slice(0, 2))) continue; g.push(bones2(l, A, D[0] !== 'bend' && !(D[1] > .05) ? ['bend', D[2]] : D)); } if (!g.length) return false;
+    const K = L0.k, x0 = L0.x0 / K - 24, y0 = L0.y0 / K - 24; let x1 = (L0.x0 + L0.w) / K + 24; const y1 = (L0.y0 + L0.h) / K + 24, a = half_ > 0 ? Math.max(x0, MIDDLE) : x0; if (half_ < 0) x1 = Math.min(x1, MIDDLE); const nx = Math.ceil((x1 - a) / NET) + 1, ny = Math.ceil((y1 - y0) / NET) + 1, n = 4 * nx * ny, V = nets[L0.n] && nets[L0.n].length === n ? nets[L0.n] : nets[L0.n] = new Float32Array(n), o = [0, 0]; if (nx < 2) return true;
+    const sx = (x1 - a) / (nx - 1), sy = (y1 - y0) / (ny - 1); let i = 0; for (let r = 0; r < ny; r++) for (let c = 0; c < nx; c++, i += 4) { const x = a + c * sx, y = y0 + r * sy; let dx = 0, dy = 0; for (const G of g) { was2(G, x, y, o); dx += o[0]; dy += o[1]; } V[i] = x + dx; V[i + 1] = y + dy; V[i + 2] = -dx; V[i + 3] = -dy; }
+    C.warp(L0.o, K, L0.x0, L0.y0, L0.w, L0.h, onto(m), V, nx, ny, K / k); return true;
+  }
   const MIDDLE = 450, UNIT = [1, 0, 0, 1, 0, 0];
   function half(x, s) { const N = J.nodes, y0 = N.pelvis[1], y1 = (N.foot_l[1] + N.foot_r[1]) / 2, u = (N.foot_l[0] + N.foot_r[0]) / 2; return [MIDDLE + x + 2 * s, y0, (u - MIDDLE - x) / (y1 - y0), s]; }
   let due = false; const touch = () => { if (!due) { due = true; queueMicrotask(() => { due = false; paint(); }); } };
@@ -549,11 +645,11 @@ void main() {
     else if (spin.on && !(spin.flat && !spin.v)) paint3();
     else {
       const { hips, chest, x } = now, up = ['R', 'L'].filter(s => cur['leg' + s]);
-      if (!cur.hips || up.length === 2) put2(L.lower, hips);
+      if (!cur.hips || up.length === 2) { if (!warped(L.lower, ['legR', 'legL'], hips)) put2(L.lower, hips); }
       else if (!up.length) put2(L.hips, UNIT);
-      else { const s = up[0] === 'L' ? 1 : -1; put2(L.hips, UNIT, undefined, undefined, half(x, s)); if (s > 0) put2(L.lower, hips, MIDDLE); else put2(L.lower, hips, undefined, MIDDLE); }
+      else { const s = up[0] === 'L' ? 1 : -1; put2(L.hips, UNIT, undefined, undefined, half(x, s)); if (warped(L.lower, ['legR', 'legL'], hips, s)) ; else if (s > 0) put2(L.lower, hips, MIDDLE); else put2(L.lower, hips, undefined, MIDDLE); }
       const l = L.body; if (cur.trunk) C.mesh('trunk.' + cur.trunk[0], l.o, l.k, l.x0, l.y0, l.w, l.h, onto(UNIT), [Math.sin(now.a), 1 - Math.cos(now.a), now.x, now.y], l.k / k); else put2(l, chest);
-      put2(L.front, hips); put2(L.armR, chest); put2(L.armL, chest);
+      put2(L.front, hips); for (const l of ['armR', 'armL']) if (!warped(L[l], [l], chest)) put2(L[l], chest);
     }
     prese(); if (!cv.parentNode) { el.insertBefore(cv, box); stills.forEach(i => { i.style.visibility = 'hidden'; }); }
   }
@@ -659,12 +755,12 @@ void main() {
   function prese() {
     if (!J || !now) return; if (!told) { told = true; GS.data = { nodes: J.nodes, points, degree, count: n => moves[n].n }; }
     const pose = {}, turn = spin.on || spin.keep && !!from3, from = !turn || spin.flat ? cur : !spin.on ? from3 : spin.live ? spin.live.D : spin.pose || {}; from3 = turn && !spin.flat ? from : null;
-    for (const l in from) if (from[l] && /^(arm|leg|hips)/.test(l)) { const n = l + '.' + from[l][0], M = moves[n]; pose[l] = turn ? [...from[l], (from[l][1] - M.deg[0]) / (M.deg[1] - M.deg[0]) * (M.n - 1)] : [from[l][0], degree(n, at_(from[l])), at_(from[l])]; }
+    for (const l in from) if (from[l] && /^(arm|leg|hips)/.test(l)) { const n = l + '.' + from[l][0], M = moves[n]; pose[l] = turn ? posed(l, from[l]) : from[l][3] ? posed(l, from[l][3]) : [from[l][0], degree(n, at_(from[l])), at_(from[l])]; }
     GS.at(k / ratio, ox / ratio, oy / ratio); GS.draw({ hide: view !== 'body', turned: turned(), view: turn ? spin.v : 0, pose, chest: turn ? UNIT : now.chest, hips: turn ? UNIT : now.hips, on: over, held: hold && hold.kind === 'part' ? hold.ring : '', key: kring });
     if (view === 'body') el.classList.toggle('is-key', !!kring && !GS.now[kring]);   // the keys are on the whole figure, or on a part with no dot from here
   }
   // the grips of the pose as they will be from the front
-  const ahead_ = () => { const pose = {}; for (const l in cur) if (cur[l] && /^(arm|leg|hips)/.test(l)) pose[l] = [cur[l][0], degree(l + '.' + cur[l][0], at_(cur[l])), at_(cur[l])]; return GS.then({ pose }); };
+  const ahead_ = () => { const pose = {}; for (const l in cur) if (cur[l] && /^(arm|leg|hips)/.test(l)) pose[l] = cur[l][3] ? posed(l, cur[l][3]) : [cur[l][0], degree(l + '.' + cur[l][0], at_(cur[l])), at_(cur[l])]; return GS.then({ pose }); };
   const able = r => r !== 'waist' && Object.keys(moves).some(n => n.startsWith(limbOf(r) + '.'));
   const kind = r => /[LR]$/.test(r) ? r.slice(0, -1) : r, LIMB = { hand: 'arm', elbow: 'arm', foot: 'leg', knee: 'leg', head: 'head' }, limbOf = r => LIMB[kind(r)] ? LIMB[kind(r)] + r.slice(kind(r).length) : r === 'pelvis' ? 'hips' : 'trunk';
   function part(e) {
@@ -696,10 +792,10 @@ void main() {
     const a = P[l][0], i = at_(P[l]), M = moves[l + '.' + a], C = M.cols, c = C ? [i % C, Math.floor(i / C), M.rest % C, Math.floor(M.rest / C)] : [i, 0, a === 'wave' && i > M.n / 2 ? M.n - 1 : M.rest, 0];
     return u => { const e = ease(u); if (l === 'trunk' || l === 'hips') return place_(l, a, c[0] + (c[2] - c[0]) * e); if (l[0] === 'l') return [a, Math.round(c[0] + (c[2] - c[0]) * e), c[0] + (c[2] - c[0]) * e]; return [a, Math.round(c[0] + (c[2] - c[0]) * e) + (C ? Math.round(c[1] + (c[3] - c[1]) * e) * C : 0)]; };
   }
-  const PACE = 11, END = { arm: 'tip', leg: 'foot', hea: 'head' };
+  const PACE = 11, END = { arm: 'tip', for: 'tip', leg: 'foot', shi: 'foot', hea: 'head' };
   function span(from) {
     let top = 0; const s = k / ratio, N = 60;
-    for (const [l, f] of from) { const e = END[l.slice(0, 3)], b = e && (e === 'head' ? e : e + '_' + l[3].toLowerCase()); if (!b) continue; let p = null; for (let i = 0; i <= N; i++) { const [a, j] = f(i / N), v = points(l + '.' + a, b); if (!v) break; if (p) top = Math.max(top, Math.hypot(v[j][0] - p[0], v[j][1] - p[1])); p = v[j]; } }
+    for (const [l, f] of from) { const e = END[l.slice(0, 3)], b = e && (e === 'head' ? e : e + '_' + l.slice(-1).toLowerCase()); if (!b) continue; let p = null; for (let i = 0; i <= N; i++) { const [a, j] = f(i / N), v = points(l + '.' + a, b); if (!v) break; if (p) top = Math.max(top, Math.hypot(v[j][0] - p[0], v[j][1] - p[1])); p = v[j]; } }
     return clamp(top * s * N / PACE * 1000 / 60, J.back, 1100);
   }
   function relax(limbs, then, ms) {
@@ -729,21 +825,22 @@ void main() {
     then();
   }
   const at_t = (M, u) => { if (!M.t) return Math.round(u * (M.n - 1)); const x = u * M.t[M.n - 1] + 1; let a = 0, b = M.n - 1; while (a < b) { const m = (a + b + 1) >> 1; if (M.t[m] <= x) a = m; else b = m - 1; } return a; };
+  const ARM = ['armR', 'foreR'], split2 = (l, q) => q[3] ? apart(l, q[3]) : q[0] === 'bend' ? { [l]: undefined, [BEND[l]]: [...q] } : { [l]: [...q], [BEND[l]]: undefined };
   function wave() {
     const n = 'armR.wave', M = moves && moves[n]; if (!M) return; if (view !== 'body') show('body'); if (hold || kept) return; if (spin.on) { spin.ret = spin.ret || spin.v; return front(wave); }
-    cancelAnimationFrame(run); task = spin.owed = owed = null; settle(); hole(base, n); const g = spin.goal.armR, b = spin.back.armR, own = g ? [g[0], Math.round(nth3('armR', ...g))] : b ? b.p : P.armR, shown = figure(P).armR, end_ = figure(own ? { ...P, armR: own } : P).armR; delete spin.goal.armR; delete spin.back.armR;
-    const all = kept = { own, end: end_ }; lit('wave'); if (shown) P = { ...P, armR: [...shown] };
+    cancelAnimationFrame(run); task = spin.owed = owed = null; settle(); hole(base, n); const own = {}, shown = figure(P).armR; for (const l of ARM) { const g = spin.goal[l], b = spin.back[l]; own[l] = g ? [g[0], Math.round(nth3(l, ...g))] : b ? b.g ? back2(l, ...b.g) : b.p : P[l]; delete spin.goal[l]; delete spin.back[l]; } const end_ = figure(laid(P, own)).armR;
+    const all = kept = { own, end: end_ }; lit('wave'); if (shown) P = laid(P, split2('armR', shown));
     const W1 = base.sheets[n].map(want); Promise.resolve(W1[0]).catch(() => {}).then(() => {
       if (kept !== all || hold) return; const T = (M.seconds || 3.2) * 1000, end = () => bring(all);
-      relax(['armR'], () => { if (calm.matches) { P.armR = ['wave', at_t(M, .4)]; play(1600, () => {}, end); } else play(T, u => { P.armR = ['wave', at_t(M, u)]; }, end); });
+      relax(ARM, () => { if (calm.matches) { P.armR = ['wave', at_t(M, .4)]; play(1600, () => {}, end); } else play(T, u => { P.armR = ['wave', at_t(M, u)]; }, end); });
     });
   }
   function bring(all) {
-    const end = () => { if (all.own) P.armR = all.own; else delete P.armR; kept = null; lit(''); draw(); reach3(); ret3(); }; delete P.armR; if (!all.end) return end();
-    P.armR = all.end; const f = backward('armR'), T = span([['armR', f]]); P.armR = f(1); play(calm.matches ? 0 : T, u => { P.armR = f(1 - u); }, end);
+    const end = () => { P = laid(P, all.own); kept = null; lit(''); draw(); trim(); reach3(); ret3(); }; P = laid(P, { armR: undefined, foreR: undefined }); if (!all.end) return end();
+    P = laid(P, split2('armR', all.end)); const F = ARM.filter(l => P[l]).map(l => [l, backward(l)]), T = span(F), at = u => { for (const [l, f] of F) P[l] = f(u); }; at(1); play(calm.matches ? 0 : T, u => at(1 - u), end);
   }
   /* a wave that is broken off: the arm goes down and then where it was */
-  function unwave() { if (!kept) return; const q = kept.own; kept = null; lit(''); if (q) spin.goal.armR = [q[0], degree('armR.' + q[0], q[1])]; }
+  function unwave() { if (!kept) return; const o = kept.own; kept = null; lit(''); for (const l of ARM) if (o[l]) spin.goal[l] = [o[l][0], degree(l + '.' + o[l][0], at_(o[l]))]; }
   /* the view the figure had before a gesture that is only there from the front: turned back to when there is nothing else to do */
   function ret3() {
     const v = spin.ret; if (!v || !I3 || view !== 'body' || spin.on || hold || task || kept || spin.owed || run3) return; cancelAnimationFrame(run); settle();
@@ -767,8 +864,10 @@ void main() {
       play(a + b + c, u => { const t = u * (a + b + c); m.i = Math.round(15 * (t < a ? ease(t / a) : t < a + b ? 1 : 1 - ease((t - a - b) / c))); }, end);
     }));
   }
-  const GRIP = { hand: [['side', 'bend'], ['fwd', 'back']], elbow: [['side', 'fwd', 'back'], ['bend']], foot: [['side', 'bend'], ['fwd']], knee: [['fwd', 'side'], ['bend']], chest: [['lean'], []], waist: [['twist'], []], pelvis: [['squat', 'shift'], []] };
+  const GRIP = { hand: [['side', 'bend'], ['fwd', 'back']], elbow: [['side', 'fwd', 'back', 'diag'], []], foot: [['side', 'bend'], ['fwd']], knee: [['fwd', 'side'], []], chest: [['lean'], []], waist: [['twist'], []], pelvis: [['squat', 'shift'], []] };
   const grips = (r, a) => { const [s, g] = GRIP[kind(r)]; return a && g.includes(a) ? [...s, a] : s; };
+  /* with the elbow or the knee bent only the movements there are pictures of with it */
+  const goes = (l, a) => !P[BEND[l]] || !!two2(l, a) || !!P[l] && P[l][0] === a;
   const TWIST = 130 / 30, FLAT = ['body'];
   const LEAST = 2, WINDOW = 26, SWITCH = 14, BETTER = 6, paths = {};
   function path(n, r) {
@@ -795,6 +894,7 @@ void main() {
     if (h.limb === 'trunk' || h.limb === 'hips') {
       const on = j => { const a = Q[j], b = Q[j + 1], u = b[0] - a[0], v = b[1] - a[1]; return clamp(((x - a[0]) * u + (y - a[1]) * v) / (u * u + v * v || 1), 0, 1); }, m = i, p = m < last ? on(m) : 0, q = m > 0 ? on(m - 1) : 1; i = p > 0 ? m + p : m - 1 + q;
     }
+    if (h.t.axis === 'diag') i = fine3(h.t, i, x, y);
     return [h.t.axis, [clamp(i, h.t.floor || 0, h.t.cap === undefined ? h.t.last : h.t.cap)]];
   }
   const COL = () => moves['head.grid'].cols, split = (l, i) => l === 'head' ? [i % COL(), Math.floor(i / COL())] : [i], join = (l, v) => l === 'head' ? Math.round(v[0]) + Math.round(v[1]) * COL() : Math.round(v[0]);
@@ -802,33 +902,103 @@ void main() {
   function put(h) {
     if (h.kind === 'turn' && view === 'body') { if (h.begin || h.wait || !spin.on) return; if (h.ring === 'body') { spin.f = h.v0 + h.d * k / ratio / PX * h.u; view3(Math.round(spin.f)); } return; }
     if (h.kind === 'turn') { yaw = clamp(h.az + h.d * FACE.head.deg * h.u, -40, 40); return draw(); }
-    if (h.u === 0) return; if (h.side) return put3(h);
+    if (h.u === 0) return; if (h.side) return put3(h); if (h.two) return put4(h);
     const [a, v] = aim(h), l = h.limb; if (l === 'hips' && a === 'squat' && !squat(h, v)) return draw();
-    const c = cur[l] && cur[l][0] === a ? at_(cur[l]) : moves[l + '.' + a].rest, to = h.u < 1 ? split(l, h.from).map((f, i) => f + (v[i] - f) * ease(h.u)) : v, p = { ...P, [l]: l === 'trunk' || l === 'hips' ? place_(l, a, to[0]) : [a, join(l, to)] };
-    if (!ready(figure(p))) { if (!h.wait) stat.late++; h.wait = true; return; }
+    const t0 = BEND[l] && trio(l, cur[l]), c = t0 ? t0[0] === a ? nth2(l + '.' + a, t0[1]) : moves[l + '.' + a].rest : cur[l] && cur[l][0] === a ? at_(cur[l]) : moves[l + '.' + a].rest, to = h.u < 1 ? split(l, h.from).map((f, i) => f + (v[i] - f) * ease(h.u)) : v, p = { ...P, [l]: l === 'trunk' || l === 'hips' ? place_(l, a, to[0]) : a === 'diag' ? [a, Math.round(to[0]), to[0]] : [a, join(l, to)] };
+    if (!ready(figure(p))) { if (!h.wait) stat.late++; h.wait = true; h.want = BEND[l] ? whole2(l, figure(p)[l]) : null; return; } h.want = null;
     if (h.wait) { h.wait = false; if (h.u === 1 && Math.abs(c - p[l][1]) > 3) return ramp(h, 140, c); }
     P = p; if (h === owed && h.u === 1) owed = null; draw(); if (near && moves[l + '.' + a].sheets) soon(l + '.' + a, p[l][1], Math.ceil(moves[l + '.' + a].n / 10));
   }
-  const lift = l => { const s = '_' + l[3].toLowerCase(), n = l + '.' + P[l][0], i = P[l][1], b = points(n, 'toe' + s)[i][1], f = points(n, 'foot' + s)[i][1]; return Math.min(J.nodes['toe' + s][1] - b, J.nodes['foot' + s][1] - f); };
+  const lift = l => { const s = '_' + l[3].toLowerCase(), q = figure(P)[l]; if (!q) return 0; if (q[3]) return J.nodes['foot' + s][1] - place2(l, q[3], 'foot' + s)[1]; const n = l + '.' + q[0], i = q[1], b = points(n, 'toe' + s)[i][1], f = points(n, 'foot' + s)[i][1]; return Math.min(J.nodes['toe' + s][1] - b, J.nodes['foot' + s][1] - f); };
   function squat(h, v) {
-    const legs = ['legR', 'legL'].filter(l => P[l]); if (!legs.length) { if (h.stall) { h.stall = false; if (v[0] > 3) { ramp(h, 140, 0); return false; } } return true; }
-    if (!v[0]) return true; const way = points('hips.squat', 'breast'), full = way[way.length - 1][1] - way[0][1], low = legs.filter(l => away[l] || lift(l) < full / 2);
-    if (low.length) { low.forEach(yield_); h.stall = true; return false; }
+    const legs = ['legR', 'legL'].filter(l => P[l] || P[BEND[l]]); if (!legs.length) { if (h.stall) { h.stall = false; if (v[0] > 3) { ramp(h, 140, 0); return false; } } return true; }
+    if (!v[0]) return true; const way = points('hips.squat', 'breast'), full = way[way.length - 1][1] - way[0][1], low = legs.filter(l => away[l] || away[BEND[l]] || lift(l) < full / 2);
+    if (low.length) { low.forEach(l => { yield_(l); yield_(BEND[l]); }); h.stall = true; return false; }
     const most = Math.min(...legs.map(lift)); while (v[0] > 0 && between(way, v[0])[1] - way[0][1] > most) v[0] = Math.max(0, v[0] - .1); return true;
   }
   function ramp(h, ms, from) { h.from = from; h.u = .001; const on = () => hold === h || owed === h; play(calm.matches ? 0 : ms, u => { if (on()) { h.u = Math.max(u, .001); put(h); } }, () => { h.u = 1; if (on()) put(h); if (owed === h && !h.wait) owed = null; }); }
   function prepare(r) {
-    const l = limbOf(r), a0 = cur[l] && cur[l][0], ax = l === 'head' ? ['grid'] : grips(r, a0);
-    for (const a of ax) { const n = l + '.' + a, M = moves[n]; if (!M || !M.sheets) continue; const i = a0 === a ? cur[l][1] : M.rest, s = (cells(base, n, clamp(i, 1, M.n - 2))[0] || { s: 0 }).s; const all = () => { hole(base, n); base.sheets[n].slice().sort((p, q) => Math.abs(p.s - s) - Math.abs(q.s - s)).forEach(coarse.matches ? r => { r.b || Promise.resolve(pack(r)).catch(() => {}); } : want); }, few = low && low.J.moves[n] ? low.sheets[n].filter(r => !r.b) : []; if (few.length) { hole(low, n); Promise.all(few.map(want)).then(all, all); } else all(); if (big && big.ok && z > 1 && big.J.moves[n]) { hole(big, n); soon(n, i, 3); } }
+    const l = limbOf(r), D0 = BEND[l] && trio(l, cur[l]), a0 = D0 ? D0[0] : cur[l] && cur[l][0], ax = l === 'head' ? ['grid'] : grips(r, a0);
+    for (const a of ax) { const n = l + '.' + a, M = moves[n]; if (!M || !M.sheets) continue; const i = a0 !== a ? M.rest : D0 ? frame(n, D0[1]) : cur[l][1], s = (cells(base, n, clamp(i, 1, M.n - 2))[0] || { s: 0 }).s; const all = () => { hole(base, n); base.sheets[n].slice().sort((p, q) => Math.abs(p.s - s) - Math.abs(q.s - s)).forEach(coarse.matches ? later : want); }, few = low && low.J.moves[n] ? low.sheets[n].filter(r => !r.b) : []; if (few.length) { hole(low, n); Promise.all(few.map(want)).then(all, all); } else all(); if (big && big.ok && z > 1 && big.J.moves[n]) { hole(big, n); soon(n, i, 3); } }
+    if (BEND[l]) near2_(l, D0);
   }
   const soon = (n, i, d) => { if (big && big.ok && big.J.moves[n]) for (const j of [i, i + d, i - d]) cells(big, n, clamp(j, 0, moves[n].n - 1)).forEach(want); };
   function grab(e) {
-    const touch = e.pointerType !== 'mouse', p = at(e); if (view === 'body') { const r = part(e); if (r === 'body') { owed = null; return swing(p, e); } if (r === 'pelvis' && touch) { const [X, Y] = spot(e); if (!GS.on(r, X / ratio, Y / ratio)) { owed = null; swing(p, e); hold.other = r; return; } } return take(r, p, e.pointerId); } owed = null;
+    const touch = e.pointerType !== 'mouse', p = at(e); if (view === 'body') { const r = part(e); if (r === 'body') { owe_(); return swing(p, e); } if (r === 'pelvis' && touch) { const [X, Y] = spot(e); if (!GS.on(r, X / ratio, Y / ratio)) { owe_(); swing(p, e); hold.other = r; return; } } return take(r, p, e.pointerId); } owed = null;
     if (view === 'face') {
       const h = hold = { id: e.pointerId, kind: 'turn', p, x: p[0], d: 0, u: 0, az: 0 }; spin.ret = look_ = turned_ = 0; need('head');
       const go = () => { if (hold !== h) return; h.az = yaw; if (Math.abs(h.d) > 12) play(90, u => { h.u = ease(u); put(h); }, () => { h.u = 1; }); else { h.u = 1; put(h); } };
       if (move) home(go, true); else { cancelAnimationFrame(run); task = null; go(); } return el.classList.add('is-held');
     }
+  }
+  /* THE HAND AND THE FOOT TAKE THE WHOLE LIMB WITH THEM. For every place of the finger: the degrees of the shoulder and of the elbow, or of
+     the hip and of the knee, that bring the dot nearest to it, from the pose it has and with the smallest change. h.D = [movement, degrees, degrees of the elbow or
+     knee]. The movement of the shoulder changes only near its rest and when another one comes clearly nearer. A finger that stands still changes nothing */
+  const HAND = /^(hand|foot)[LR]$/, WAYS = { arm: ['side', 'fwd', 'back', 'diag'], leg: ['fwd', 'side'] }, STAY = .2, CLEAR = 8, FREE = 8;
+  const whole2 = (l, q) => { const t = q && trio(l, q); return !t ? [l[0] === 'a' ? 'side' : 'fwd', 0, 0] : t[0] === 'bend' ? [l[0] === 'a' ? 'side' : 'fwd', 0, t[1]] : [t[0], t[1], t[2] || 0]; };
+  function near2(h, x, y) {
+    const l = h.limb, v = h.side ? spin.v : 0, [a0, d0, e0] = h.D, X = (a, d, e) => GS.place(h.ring, posed(l, d > .05 || !(e > .05) ? [a, d, e] : ['bend', e]), v);
+    const pair = a => !!two2(l, a) && (!h.side || !!two3(l, a)), tracks = WAYS[l.slice(0, 3)].filter(a => moves[l + '.' + a] && (!h.side || I3.at[l][a])).map(a => ({ axis: a, n: l + '.' + a, last: moves[l + '.' + a].n - 1 })), side = P[l];
+    rules3(h, tracks, side && d0 > .05 ? side : undefined); const all = h.all, one = a => {
+      const t = all.find(t => t.axis === a), both_ = pair(a); if (!t && a !== a0) return null; const T = t || { n: l + '.' + a }, lo = T.floor ? degree(T.n, T.floor) : 0, hi = T.cap === undefined ? degree(T.n, moves[T.n].n - 1) : degree(T.n, T.cap), same = a === a0, dr = same ? d0 : 0; if (a === 'diag' && !same || !same && !both_ && e0 > 3) return null;
+      const lim = (d, e) => { d = clamp(d, lo, hi); return [d, clamp(e, 0, most2(l, d))]; }, cost = (d, e) => { const p = X(a, d, e), u = p[0] - x, w = p[1] - y; return u * u + w * w + STAY * STAY * ((d - dr) ** 2 + (e - e0) ** 2); }; let best = null;
+      const go = (d, e, fd, fe) => {      // Gauss and Newton, held back as it needs
+        [d, e] = lim(d, e); if (!fe) e = 0; if (!fd) d = same ? 0 : lo; let c = cost(d, e), k = .01; for (let n = 0; n < 12; n++) {
+          const p = X(a, d, e), sd = d + 1 > hi ? -1 : 1, se = e + 1 > most2(l, d) ? -1 : 1, A = fd ? X(a, d + sd, e).map((q, i) => (q - p[i]) / sd) : [0, 0], B = fe ? X(a, d, e + se).map((q, i) => (q - p[i]) / se) : [0, 0], u = p[0] - x, w = p[1] - y, W = STAY * STAY;
+          const aa = A[0] * A[0] + A[1] * A[1] + W, bb = B[0] * B[0] + B[1] * B[1] + W, ab = A[0] * B[0] + A[1] * B[1], ga = A[0] * u + A[1] * w + W * (d - dr), gb = B[0] * u + B[1] * w + W * (e - e0); let ok = false;
+          for (let m = 0; m < 5; m++, k *= 6) { const pa = aa * (1 + k), pb = bb * (1 + k), D = pa * pb - ab * ab || 1e-9; let [d1, e1] = lim(d - (fd ? (ga * pb - gb * ab) / D : 0), e - (fe ? (gb * pa - ga * ab) / D : 0)); const c1 = cost(d1, e1); if (c1 < c - 1e-4) { const s = Math.abs(d1 - d) + Math.abs(e1 - e); d = d1; e = e1; c = c1; k *= .1; ok = s > .02; break; } } if (!ok) break;
+        }
+        if (!best || c < best.c - 1e-3) best = { a, d, e, c };
+      };
+      const S = same ? [[d0, e0], [d0, e0 + 25], [d0, e0 - 25], [d0 + 20, e0]] : [[lo + 4, e0], [lo + 20, e0], [lo + 4, e0 + 25]]; if (both_) for (const [d, e] of S) go(d, e, true, true); else { if (!(e0 > 3) || !same) { go(dr, 0, true, false); go(dr + 20, 0, true, false); } if (same && !(d0 > 3) && moves[l + '.bend']) { go(0, e0, false, true); go(0, e0 + 25, false, true); } }
+      return best;
+    };
+    let b = one(a0) || { a: a0, d: d0, e: e0, c: 1e9 }; if (d0 <= FREE) for (const t of all) if (t.axis !== a0) { const o = one(t.axis); if (o && Math.sqrt(o.c) + (d0 > 1 ? CLEAR : 1) < Math.sqrt(b.c)) b = o; }
+    return [b.a, b.d < .4 ? 0 : b.d, b.e < .4 ? 0 : b.e];
+  }
+  /* the pose for the finger as it is now; the same one for as long as it is there */
+  function aim4(h) {
+    const p = h.side ? h.p : local(h.limb, h.p), x = p[0] + h.off[0], y = p[1] + h.off[1], at = x.toFixed(2) + ' ' + y.toFixed(2) + ' ' + (h.side ? spin.v : ''); if (at !== h.at4) { h.at4 = at; h.xy = [x, y]; h.D = near2(h, x, y); } return h.D;
+  }
+  function take4(h) {
+    const l = h.limb, q = h.side ? figure(P)[l] : cur[l] || spin.keep && figure(P)[l], p = h.side ? h.p0 : local(l, h.p0); h.D = whole2(l, q); const [a, d, e] = h.D, o = GS.place(h.ring, posed(l, d > .05 || !(e > .05) ? [a, d, e] : ['bend', e]), h.side ? spin.v : 0);
+    h.off = [o[0] - p[0], o[1] - p[1]]; h.at4 = p[0].toFixed(2) + ' ' + p[1].toFixed(2); h.at4 = (p[0] + h.off[0]).toFixed(2) + ' ' + (p[1] + h.off[1]).toFixed(2) + ' ' + (h.side ? spin.v : ''); if (h.side) { h.u = 1; P = { ...P }; tend(); return put(h); }
+    if (Math.hypot(h.p[0] - h.p0[0], h.p[1] - h.p0[1]) > 12) ramp(h, 120, [...h.D]); else h.u = 1;
+  }
+  /* the limb in the hand, at the front */
+  function put4(h) {
+    const l = h.limb, v = aim4(h), f = h.u < 1 && Array.isArray(h.from) && (h.from[0] === v[0] || !(h.from[1] > .05) || !(v[1] > .05)) ? h.from : v, s = ease(h.u), D = [v[1] > .05 ? v[0] : f[0], f[1] + (v[1] - f[1]) * s, f[2] + (v[2] - f[2]) * s], p = laid(P, apart(l, D));
+    if (!ready(figure(p))) { h.want = v; if (!h.wait) stat.late++; h.wait = true; near2_(l, D); const o = alone4(h, v), q = o && laid(P, apart(l, o)); if (q && ready(figure(q))) { P = q; draw(); } return; }
+    h.want = null; if (h.wait) { h.wait = false; const c = whole2(l, cur[l]); if (h.u === 1 && Math.abs(c[1] - v[1]) + Math.abs(c[2] - v[2]) > 5) return ramp(h, 140, c); }
+    P = p; if (h === owed && h.u === 1) owed = null; draw();
+  }
+  /* while the pictures of the two together are on their way a limb with only one of them goes on with that one, as near to the finger as it can; it never waits */
+  function alone4(h, v) {
+    const l = h.limb, c = whole2(l, cur[l]); if (!h.xy || c[1] > .05 && c[2] > .05) return null; const low = c[2] > .05, a = c[1] > .05 ? c[0] : v[0], n = l + '.' + (low ? 'bend' : a), t = !low && (h.all || []).find(t => t.axis === a), M = moves[n]; if (!M) return null;
+    const lo = t && t.floor ? degree(n, t.floor) : 0, hi = degree(n, t && t.cap !== undefined ? t.cap : M.n - 1), far = d => { const p = GS.place(h.ring, posed(l, low ? ['bend', d] : [a, d, 0])); return Math.hypot(p[0] - h.xy[0], p[1] - h.xy[1]); }; let b = lo, f = 1e9; for (const w of [4, .5]) { const m = b; for (let d = w === 4 ? lo : Math.max(lo, m - 4); d <= (w === 4 ? hi : Math.min(hi, m + 4)); d += w) { const e = far(d); if (e < f) { f = e; b = d; } } }
+    return low ? [a, 0, b] : [a, b, 0];
+  }
+  /* a limb let go of before its pictures were here, when something else begins: its pose is still to take, not lost */
+  function owe_() { const o = owed; owed = null; if (o && o.want && limb3.test(o.limb)) goal2(o.limb, o.want, true); }
+  /* the sheets round a pose: the nearest are opened, the others fetched */
+  function near2_(l, D) {
+    const [a, d, e] = !D ? ['', 0, 0] : D[0] === 'bend' ? ['', 0, D[1]] : [D[0], D[1], D[2] || 0]; for (const b of a ? [a] : WAYS[l.slice(0, 3)]) { const n = l + '.' + b + '+bend', M = moves[n]; if (!M) continue; hole(base, n); const i = Math.max(0, nearest(M.A, d) - 1) * M.B.length + Math.max(0, nearest(M.B, e) - 1), f = M.f[i], s = f && f.length ? f[0] : 0;
+      if (M.by !== M.of) base.sheets[M.by].forEach(r => { if (!r.blob) later(r); });
+      base.sheets[n].forEach(r => { if (!r.b && Math.abs(r.s - s) < 2 && (a || r.s === s && !coarse.matches)) want(r); else if (!r.blob) later(r); }); }
+  }
+  const back2 = (l, a, d) => d > .05 ? [a, Math.round(nth3(l, a, d)), nth3(l, a, d)] : undefined;
+  /* the pose a limb let go of is still to take */
+  function goal2(l, D, hand) { const [a, d, e] = D[0] === 'bend' ? ['side', 0, D[1]] : D; if (d > .05 || P[l]) spin.goal[l] = [d > .05 ? a : P[l][0], d]; if (hand && (e > .05 || P[BEND[l]])) spin.goal[BEND[l]] = ['bend', e || 0]; }
+  /* the other half of a limb that has both: the elbow of a raised arm, the shoulder of a bent one */
+  const partner = l => { const o = BEND[l] || ROOT[l]; return !!o && !!P[l] && !!P[o]; };
+  /* the pictures of two movements, asked for when the page has all it needs for one */
+  async function pairs() {
+    try {
+      const get = async (u, f) => { const r = await fetch(u); if (!r.ok) throw Error(r.status); return r.json(); }, S = base, K = await get(S.dir + 'pair.json'), list = (n, M) => { const z4 = M.px * 4 / Math.max(1, M.sheets); S.sheets[n] = Array.from({ length: M.sheets }, (_, s) => { const r = { S, n, s, size: z4, url: S.dir + n + '-' + s + '.avif', used: 0 }; all.push(r); return r; }); };
+      for (const n in K.cut || {}) list(n + '~', K.cut[n]);      // the jacket, and the front of a thigh, in small sheets of their own
+      for (const n in K.moves) { const M = K.moves[n], [l, a] = n.split('.'); if (a.includes('+')) { const o = l + '.' + a.split('+')[0]; if (!S.J.moves[o] || !S.J.moves[l + '.bend']) continue; Object.assign(M, { of: o, by: K.cut && K.cut[o] ? o + '~' : o, own: S.J.moves[o], lay: K.cut && K.cut[o] || S.J.moves[o], n: M.A.length * M.B.length, rest: -1 }); if (l[0] === 'a') { M.ho = o; M.hole = M.own.hole; } } list(n, M); S.J.moves[n] = M; moves[n] = M; }
+      if (spin.flat || !I3.at) return; const T = await get(SETS.spin + 'pair-' + (S.dir.endsWith('phone/') ? 'phone' : 'pc') + '.json'); Object.assign(I3.films, T.films); Object.assign(I3.meta, T.meta); if (T.shifts) I3.shifts = T.shifts; if (T.jeans) I3.jeans = T.jeans; for (const l in T.at) Object.assign(I3.at[l], T.at[l]); I3.two = T.two; if (cloth) { points3().then(() => { shapes.clear(); }).catch(() => {}); }
+    } catch (e) { stat.pair = String(e); } finally { stat.two = true; }
   }
   function rules3(h, L, c) {
     const l = h.limb, side = l.slice(-1);
@@ -839,16 +1009,16 @@ void main() {
     return h.all;
   }
   function take(r, p, id) {
-    if (r) { const l = limbOf(r); spin.ret = 0; for (const K of [spin.goal, spin.back, spin.fine, spin.auto]) { delete K[l]; if (l[0] === 'l') delete K.hips; } }
-    spin.owed = owed = null; if (!r) return;
-    if (kept) { const own = limbOf(r) === 'armR'; unwave(); if (own) delete spin.goal.armR; else yield_('armR'); }
-    const l = limbOf(r), h = hold = { id, kind: 'part', ring: r, limb: l, was: { ...P }, p, p0: p, off: [0, 0], u: 0 }, side = l.slice(-1); cancelAnimationFrame(run); task = null; delete away[l]; if (!spin.on) strip(l); prepare(r);
+    const had = [spin.goal, spin.back, spin.fine, spin.auto].map(K => ({ ...K })); if (r) { const l = limbOf(r); spin.ret = 0; for (const K of [spin.goal, spin.back, spin.fine, spin.auto]) { if (HAND.test(r) && K[BEND[l]]) delete K[BEND[l]]; delete K[l]; if (l[0] === 'l') delete K.hips; } }
+    if (owed && r && owed.limb !== limbOf(r)) owe_(); spin.owed = owed = null; if (!r) return;
+    if (kept) { const own = limbOf(r) === 'armR'; unwave(); if (own) { delete spin.goal.armR; delete spin.goal.foreR; } else yield_('armR'); }
+    const l = limbOf(r), h = hold = { id, kind: 'part', ring: r, limb: l, was: { ...P }, p, p0: p, off: [0, 0], u: 0, two: HAND.test(r), had }, side = l.slice(-1); cancelAnimationFrame(run); task = null; delete away[l]; if (h.two) delete away[BEND[l]]; if (!spin.on) strip(l); prepare(r);
     const go = () => {
-      if (hold !== h) return; const c = l === 'head' ? P.head : cur[l] || spin.keep && figure(P)[l] || undefined;
+      if (hold !== h) return; if (h.two) return take4(h); const c0 = l === 'head' ? P.head : cur[l] || spin.keep && figure(P)[l] || undefined, D = BEND[l] && trio(l, c0), c = !D ? c0 : D[0] === 'bend' || !(D[1] > .05) ? undefined : [D[0], Math.round(nth2(l + '.' + D[0], D[1])), nth2(l + '.' + D[0], D[1])];
       if (r === 'head') h.v = split(l, c ? c[1] : moves['head.grid'].rest);
       else {
         const G = J.rules.hip, g = P['leg' + side], out = l[0] === 'a' && g && g[0] === 'side' ? degree(l.replace('arm', 'leg') + '.side', g[1]) : 0, only = l[0] === 'a' && pushed(P, side) > 0 && (!c || c[0] === 'side');
-        h.all = grips(r, c && c[0]).filter(a => moves[l + '.' + a] && (only ? a === 'side' : a !== 'back' || out <= G.armBack || (c && c[0] === 'back'))).map(a => path(l + '.' + a, r));
+        h.all = grips(r, c && c[0]).filter(a => moves[l + '.' + a] && (!BEND[l] || goes(l, a)) && (only ? a === 'side' : a !== 'back' || out <= G.armBack || (c && c[0] === 'back'))).map(a => path(l + '.' + a, r));
         if (!h.all.length) h.all = grips(r, c && c[0]).filter(a => moves[l + '.' + a]).map(a => path(l + '.' + a, r));
         const arm = P['arm' + side], d = arm ? degree('arm' + side + '.' + arm[0], arm[1]) : 0;
         for (const t of h.all) { t.cap = t.floor = undefined; if (t.axis === 'back' && out > G.armBack) t.floor = frame(t.n, G.armBackFree) + 1; if (l[0] === 'l' && t.axis === 'side' && arm) { if (arm[0] === 'back' ? d < G.armBackFree : arm[0] !== 'side' && d < 10) t.cap = Math.floor(frame(t.n, arm[0] === 'back' ? G.armBack : J.auto['leg.side'][2]) - .3); } }
@@ -864,20 +1034,73 @@ void main() {
     el.classList.add('is-held');
   }
   const ARC = 72, PX = 6, SNAP = 120, spin = { on: false, v: 0, f: 0, a: 0, C: null, T: null, key: '', pose: null, have: null, want: null, films: {}, busy: 0, gen: 0, flat: false, tries: 0, S3: null, owed: null, goal: {}, back: {}, fine: {}, auto: {}, ret: 0, kit: false };
+  /* THE FILMS OF TWO MOVEMENTS. I3.two[limb][movement] = [degrees of the shoulder or hip, degrees of the elbow or knee]; a pair that is not there
+     is as if it could not be: the limb goes by the ones there are. Between two films the lower shoulder lasts longer: it hides less of the sleeve */
+  const two3 = (l, a) => I3 && I3.two && I3.two[l] && I3.two[l][a], LOWER = .65;
+  const film3 = (l, D) => {
+    if (!D) return null; const at = I3.at[l], near = (L, x, u = .5) => { const M = [0, ...L]; let i = 0; while (i < M.length - 1 && x > M[i] + (M[i + 1] - M[i]) * u) i++; return M[i]; }, one = (a, d) => { if (!at || !at[a]) return null; const n = [0, ...at[a]].reduce((p, q) => Math.abs(q - d) < Math.abs(p - d) ? q : p); return n ? [a, n] : null; }, [a, d, e] = D;
+    if (!e) return one(a, d); const T = two3(l, a); if (!T) return null; const i = near(T[0], d, LOWER), j = near(T[1], e); return i && j ? [a, i, j] : i ? one(a, d) : j ? one('bend', e) : null;
+  };
+  const same3 = (A, B) => !A && !B || !!A && !!B && A[0] === B[0] && Math.abs(A[1] - B[1]) < .05 && Math.abs((A[2] || 0) - (B[2] || 0)) < .05;
+  /* the turn of the upper piece of a limb, or of the lower one, from one pose to another */
+  function turn3(l, A, B, low) {
+    const f = D => { if (!D) return [p => p, p => p]; const [a, d, e] = D[0] === 'bend' ? ['side', 0, D[1]] : D, R = GS.swing(l, a, d), E = low ? GS.fold(l, e || 0) : p => p; return [p => R(E(p)), 0]; }, M = g => [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(g), a = M(f(A)[0]), b = M(f(B)[0]);
+    return p => { const q = a.map(c => V3.dot(c, p)); return [0, 1, 2].map(i => b[0][i] * q[0] + b[1][i] * q[1] + b[2][i] * q[2]); };
+  }
+  /* the shapes of the clothes round a pose, and how much of each */
+  function corners3(l, D, of) {
+    const span = (L, x) => { const M = [0, ...L]; let i = 0; while (i < M.length - 2 && M[i + 1] <= x) i++; const u = clamp((x - M[i]) / (M[i + 1] - M[i]), 0, 1); return [[M[i], 1 - u], [M[i + 1], u]].filter(q => q[1] > .002); }, [a, d, e] = D, T = e && two3(l, a), at = I3.at[l];
+    if (T && of.name[l + '.' + a + '.' + T[0][0] + '.' + T[1][0]]) return span(T[0], d).flatMap(([p, u]) => span(T[1], e).map(([q, v]) => [p && q ? [a, p, q] : p ? [a, p] : q ? ['bend', q] : null, u * v]));
+    return span(at[a], d).map(([p, u]) => [p ? [a, p] : null, u]);
+  }
+  /* what of the films N belongs to each half of a limb */
+  function share3(N) { const o = {}; for (const l in N) { const n = N[l]; if (!BEND[l]) { o[l] = n; continue; } if (partner(l) && two3(l, P[l][0])) { for (const h of [l, BEND[l]]) o[h] = [P[h][0], degree(h + '.' + P[h][0], at_(P[h]))]; continue; } o[l] = n && n[0] !== 'bend' ? [n[0], n[1]] : null; const e = n ? n[0] === 'bend' ? n[1] : n[2] : 0; o[BEND[l]] = e ? ['bend', e] : null; } return o; }
+  /* two halves in the hand of a finger: as far towards D as the films that are here let it */
+  function short3(l, D) {
+    if (here3(l, film3(l, D))) return D; const c = whole2(l, figure(P)[l]); if (c[0] !== D[0]) { if (c[1] > .05 && D[1] > .05) return null; if (!(D[1] > .05)) D = [c[0], 0, D[2]]; else c[0] = D[0]; }
+    const at = u => [D[0], c[1] + (D[1] - c[1]) * u, c[2] + ((D[2] || 0) - c[2]) * u], film = q => film3(l, q[1] > .05 ? q : ['bend', q[2]]); let lo = -1, hi = 1; for (let i = 0; i <= 8; i++) { const u = i / 8; if (here3(l, film(at(u)))) lo = u; else { hi = u; break; } } if (lo < 0) return null; for (let i = 0; i < 5; i++) { const m = (lo + hi) / 2; if (here3(l, film(at(m)))) lo = m; else hi = m; } return at(lo);
+  }
+  /* the first two films a limb meets on its way to a pose, where its two halves go one after the other by the same degrees (reach3) */
+  function route3(l, q, to, turns) {
+    let D = whole2(l, q), G = to ? to[0] === 'bend' ? [D[0], 0, to[1]] : to : [D[0], 0, 0], now = film3(l, D[1] > .05 ? D : ['bend', D[2]]), o = []; D = [...D];
+    for (let i = 0; i < 260 && o.length < 2; i++) for (const j of turns) { const g = j === 1 ? D[0] === G[0] ? G[1] : 0 : G[2] || 0; D[j] += clamp(g - D[j], -1, 1); if (D[1] < .05) D[0] = G[0]; const f = film3(l, D[1] > .05 ? D : ['bend', D[2]]); if (!same3(f, now)) { now = f; if (f && o.length < 2) o.push(f); } } return o;
+  }
+  /* the films round a pose of two movements, the next ones first */
+  function round3(l, D) {
+    const [a, d, e] = D[0] === 'bend' ? ['', 0, D[1]] : D, o = [], add = n => { if (!o.some(m => same3(m, n))) o.push(n); }; add(film3(l, D)); for (const b of a ? [a] : hold && hold.D ? [hold.D[0]] : []) { const T = two3(l, b); if (!T) continue; const near = (L, x) => { const M = [0, ...L], i = M.reduce((p, v, j) => Math.abs(v - x) < Math.abs(M[p] - x) ? j : p, 0), k = x > M[i] ? i + 1 : i - 1; return [M[i], M[k] === undefined ? M[i] : M[k]]; }, [i, i2] = near(T[0], d), [j, j2] = near(T[1], e || 0); for (const [p, q] of [[i2, j], [i, j2]]) if (p || q) add(film3(l, p ? [b, p, q] : ['bend', q])); } return o;
+  }
+  /* an arm of two movements between its films is moved by a program of its own: nothing turns before it is here */
+  const arms2 = () => { const q = figure(P); return ['armR', 'armL'].some(l => q[l] && q[l][3] && q[l][3][2]); }, limbs3 = N => !arms2() || !['armR', 'armL'].some(l => { const q = figure(P)[l]; return q && q[3] && q[3][2]; }) || !!spin.C && (spin.C.limber(), spin.C.limbs());
+  const paired3 = () => { if (['armR', 'armL', 'legR', 'legL'].some(partner)) { if (spin.C.limbs()) spin.C.able = true; live3(); } };
+  /* the hand or the foot, from the side */
+  function put5(h) {
+    if (h.limb[0] === 'a') spin.C.limber(); const l = h.limb, was = P, v = aim4(h); let D = [...v]; h.step = null; if (!D[2] && D[1] > .05) { const q = snap3(l, D[0], D[1]); if (q !== null) D = [D[0], q, 0]; }
+    const e = short3(l, D); h.due = e && same3(e, D) ? null : D; if (e) { P = laid(P, apart(l, e, true)); if (!live3()) { P = was; h.due = D; } } if (h.due) { tend(); if (!h.wait3) h.wait3 = requestAnimationFrame(() => { h.wait3 = 0; if (hold === h) put3(h); }); }
+  }
+  /* AN ARM OF TWO MOVEMENTS: the forearm with its hand and the upper arm are two stiff pieces, each with its own map back to the picture of the film. Which of the two a point
+     belongs to is read there, by how near it is in space to each bone: the program looks for the nearest to the eye. s: the shoulder, the elbow and the end of the hand in the film */
+  function arm4(l, from, to, v, K) {
+    const A = bones3(l, from), B = bones3(l, to), E = eye3_(v), H = [0, 1].map(i => {
+      const T = turn3(l, from, to, !!i), w = V3.unit(V3.sub(A[i + 1], A[i])), t = V3.dot(E, w); let m = V3.sub(E, w.map(x => x * t)); m = Math.hypot(...m) < .4 ? E : V3.unit(m); const n = V3.unit(V3.cross(m, Math.abs(V3.dot(m, w)) > .9 ? [0, 1, 0] : w)), u = V3.cross(n, m), O = V3.add(i ? V3.add(A[2], V3.sub(A[2], A[1]), .2) : A[0].map((x, j) => (x + A[1][j]) / 2), m, .035), go = p => V3.add(B[i], T(V3.sub(p, A[i])));
+      const S = [O, V3.add(O, n, .1), V3.add(O, u, .1)], a = S.map(p => spot3(p, v, K)), b = S.map(p => spot3(go(p), v, K)), p = b[1][0] - b[0][0], q = b[2][0] - b[0][0], r = b[1][1] - b[0][1], s = b[2][1] - b[0][1], D0 = p * s - q * r, D = Math.abs(D0) < 1e-3 ? 1e-3 * (D0 < 0 ? -1 : 1) : D0, X = f => { const g = f(1) - f(0), h = f(2) - f(0), x = (g * s - h * r) / D, y = (h * p - g * q) / D; return [x, y, f(0) - x * b[0][0] - y * b[0][1]]; };
+      return { x: X(i => a[i][0]), y: X(i => a[i][1]), z: X(i => b[i][2] - a[i][2]) };
+    }), [U, F] = H, end = V3.add(A[2], V3.sub(A[2], A[1]), .6), S = [A[0], A[1], end].map(p => spot3(p, v, K));
+    return { m: [F.x[0], F.x[1], F.y[0], F.y[1], U.x[0], U.x[1], U.y[0], U.y[1], F.x[2], F.y[2], U.x[2], U.y[2], 1, 0, 0, 1], z: F.z, y: U.z, s: S.flat(), far: [0, 0], w: null };
+  }
   const tag3 = N => Object.keys(N).filter(l => N[l]).sort().map(l => l + N[l].join('')).join(' '), total = () => stat.bytes + coming + (spin.C ? spin.C.bytes : 0);
   const turned = () => spin.on && spin.v !== 0, held_ = () => !!hold && hold.kind === 'part', mine = h => hold === h || !hold && spin.owed === h, now_ = () => hold ? hold.kind === 'turn' : !!spin.owed;
   const SOON = 100;
   let I3 = null, cloth = null;
   function notch(p) {
-    const o = {}; for (const l in p) { const M = !spin.flat && I3.at[l] && I3.at[l][p[l][0]]; if (!M) { o[l] = null; continue; } const d = degree(l + '.' + p[l][0], at_(p[l])), a = [0, ...M].reduce((a, b) => Math.abs(b - d) < Math.abs(a - d) ? b : a); o[l] = a ? [p[l][0], a] : null; } return o;
+    const o = {}; for (const l in p) o[l] = !spin.flat && BEND[l] && I3.at[l] ? film3(l, trio(l, p[l])) : null; return o;
   }
   function pieces(N, kit = spin.kit) {
-    const L4 = Object.keys(N).filter(l => N[l]), F = I3.films, one = (kind, l) => { const q = N[l], n = q ? kind + '.' + l + '.' + q[0] + '.' + q[1] : kind + '.' + l + '.rest'; return F[n] ? [kind + '.' + l + '.' + F[n][0], ...F[n]] : null; }, need = {}, use = f => { need[f[0]] = f[1]; return { film: f[0], col: 0, from: f[2] }; };
+    const extra = {}, L4 = Object.keys(N).filter(l => N[l]), F = I3.films, one = (kind, l) => { const q = N[l], m = q ? kind + '.' + l + '.' + q[0] + '.' + q[1] : kind + '.' + l + '.rest', n = q && q[2] && F[m + '+bend.' + q[2]] ? m + '+bend.' + q[2] : m; return F[n] ? [kind + '.' + l + '.' + F[n][0], ...F[n]] : null; }, need = {}, use = f => { need[f[0]] = f[1]; return { film: f[0], col: 0, from: f[2] }; };
     if (!L4.length && !kit) return { need: { rest: F.rest[0] }, spec: { trunk: { film: 'rest', col: 0 } } };
     const up = ['legL', 'legR'].some(l => N[l] && one('H', l)), strip3 = l => N[l] && one('H', l) || ['H.' + l + '.' + F['H.' + l + '.rest'][0], ...F['H.' + l + '.rest']];
-    const spec = { trunk: use(['trunk', ...F.trunk]), arms: [use(one('A', 'armL')), use(one('A', 'armR'))], warp: ['armL', 'armR'].map((l, i) => ({ ...use(one('T', l)), group: 0, side: i + 1, l, half: 1 - 2 * i, hem: up ? I3.hem : undefined })) };
+    const spec = { trunk: use(['trunk', ...F.trunk]), arms: ['armL', 'armR'].map(l => { const q = use(one('A', l)), a = q.from; if (a && (a[2] || a[0] === 'bend')) { const b = F['A.' + l + '.' + (a[2] ? a[0] + '.' + a[1] : 'rest')]; if (b) { const n = 'A.' + l + '.' + b[0]; extra[n] = b[0]; q.under = { film: n, col: 0, from: b[1] }; } } return q; }), warp: ['armL', 'armR'].map((l, i) => ({ ...use(one('T', l)), group: 0, side: i + 1, l, half: 1 - 2 * i, hem: up ? I3.hem : undefined })) };
     if (up) for (const l of ['legL', 'legR']) spec.warp.push({ ...use(strip3(l)), group: 0, l, half: l === 'legL' ? 1 : -1 }); for (const l of ['legL', 'legR']) spec.warp.push({ ...use(one('P', l)), group: 1 });
-    return { need, spec };
+    return { need, spec, extra };
   }
   let seat3 = null; const points3 = async () => { [cloth, seat3] = await Promise.all([read3(I3.shifts), I3.jeans ? read3(I3.jeans).catch(() => null) : null]); };
   async function read3(file) {
@@ -888,7 +1111,7 @@ void main() {
     const name = {}, nth = {}; Jc.names.forEach(([n, d], i) => { const l = n.split('.')[0]; name[n + '.' + d] = [i, nth[l] = nth[l] === undefined ? 0 : nth[l] + 1]; }); return { N, rest, norm, one, pat, coef, name, J: Jc };
   }
   function shape(N, of = cloth) {
-    const { N: n, rest, one, pat, coef, name, J: Jc } = of, o = Float32Array.from(rest), k = {}; for (const l in N) if (N[l]) { const q = name[l + '.' + N[l].join('.')]; if (q) { k[l] = q[1]; for (let j = 0; j < 3 * n; j++) o[j] += one[q[0] * 3 * n + j]; } }
+    const { N: n, rest, one, pat, coef, name, J: Jc } = of, o = Float32Array.from(rest), k = {}; for (const l in N) if (N[l]) { const q = name[l + '.' + N[l].join('.')] || name[l + '.' + N[l].slice(0, 2).join('.')]; if (q) { k[l] = q[1]; for (let j = 0; j < 3 * n; j++) o[j] += one[q[0] * 3 * n + j]; } }
     Jc.couples.forEach(([a, b, , nb], c) => { if (k[a] === undefined || k[b] === undefined) return; for (let p = 0; p < Jc.patterns; p++) { const w = coef[c][(k[a] * nb + k[b]) * Jc.patterns + p], s = (c * Jc.patterns + p) * 3 * n; for (let j = 0; j < 3 * n; j++) o[j] += w * pat[s + j]; } }); return o;
   }
   function moved_(q, K, v) {
@@ -919,21 +1142,29 @@ void main() {
   const spare = (n, need, N) => { const l = n.split('.')[1]; return coarse.matches && !!N[l] && !(held_() && hold.limb === l) && all_(need, q => q.split('.')[1] !== l || on_(q)); };
   function tend() {
     if (spin.flat) return void still3(); if (!I3 || spin.dead || !C.ok || view !== 'body') return; if (!spin.C) return void begin3(); if (task && !spin.owed && !hold) return void soon3(120);
+    limb4();
     const p = ((hold || spin.owed) || 0).way === 'back' && !spin.on ? {} : next3 && held_() ? next3 : fig3(), N = notch(p), some = Object.values(N).some(Boolean); spin.want = tag3(N);
     const again = coarse.matches && spin.sure && !spin.films.rest;
-    if (!spin.kit && !spin.films.rest && !some && !again) film('rest', pieces({}, false).need.rest, 0); const { need } = pieces(N, true), rest = pieces({}, true).need, first = spin.kit || some || again || (spin.films.rest && spin.films.rest.ok); if (spin.on) ahead_3(need);
-    if (first) { spin.whole = true; for (const n in need) film(n, need[n], n in rest ? 1 : 0); for (const n in rest) if (!spare(n, need, N)) film(n, rest[n], 2); if (!cloth && !cloth3) cloth3 = points3().then(tend, () => { cloth3 = null; }); spin.C.compile(); }
-    for (const n in spin.films) if (n !== 'rest' && !(n in need) && (!(n in rest) || spare(n, need, N))) unfilm(n);
+    const due4 = now_() && Object.keys(spin.goal).some(l => limb3.test(root(l))); if (!spin.kit && !spin.films.rest && !some && !again && !due4) film('rest', pieces({}, false).need.rest, 0); const { need, extra } = pieces(N, true), rest = pieces({}, true).need, first = spin.kit || some || again || due4 || (spin.films.rest && spin.films.rest.ok); if (spin.on) ahead_3(need);
+    if (first) { spin.whole = true; for (const n in need) film(n, need[n], n in rest ? 1 : 0); for (const n in rest) if (!(extra && n in extra) && !spare(n, need, N)) film(n, rest[n], 2); for (const n in extra) if (!(n in need)) film(n, extra[n], 2); if (!cloth && !cloth3) cloth3 = points3().then(tend, () => { cloth3 = null; }); if (still4()) spin.C.compile(); }
+    for (const n in spin.films) if (n !== 'rest' && !(n in need) && !(extra && n in extra) && (!(n in rest) || spare(n, need, N))) unfilm(n);
     lanes(); raise(); watch3();
   }
-  let cloth3 = null, making = null; const begin3 = () => making || (making = import(I3.comp).then(({ Comp }) => { making = null; if (!C.ok || spin.dead || spin.C || view !== 'body') return; const t = performance.now(); spin.C = new Comp(cv, { width: I3.w, height: I3.h, ground: null, size: false, ...I3.canvas }); C.own(); stat.comp = [t, performance.now() - t].map(Math.round); tend(); }).catch(e => { making = null; stat.spin = String(e); if (!OFF3.test(e)) fail3(e); }));
+  /* nothing of this under a finger that moves: a program costs a frame or two */
+  let stir4 = -1e9; const still4 = () => !hold || now_() || performance.now() - stir4 > 150;
+  function made4(X) { const ask = () => { if (spin.C !== X || spin.dead) return; if (!X.two && (!still4() || X.part()) || !X.compiled() || !still4() || !stat.two && !stat.pair) return void setTimeout(ask, 60); if (I3.two) X.limber(); }; ask(); }
+  function early4() { const go = () => { if (!I3 || spin.C || spin.flat || thrifty()) return; still4() ? begin3() : setTimeout(go, 60); }; (window.requestIdleCallback || (f => setTimeout(f, 300)))(go, { timeout: 1500 }); el.addEventListener('pointerenter', go, { once: true }); }
+  let cloth3 = null, making = null; const begin3 = () => making || (making = import(I3.comp).then(({ Comp }) => { making = null; if (!C.ok || spin.dead || spin.C || view !== 'body') return; const t = performance.now(); spin.C = new Comp(cv, { width: I3.w, height: I3.h, ground: null, size: false, ...I3.canvas }); C.own(); stat.comp = [t, performance.now() - t].map(Math.round); made4(spin.C); if (low && !stat.quick && !hold) return; tend(); }).catch(e => { making = null; stat.spin = String(e); if (!OFF3.test(e)) fail3(e); }));
   const kit3 = () => { if (!spin.kit && spin.whole && !spin.on && ready3({}, true)) { spin.kit = true; spin.have = null; unfilm('rest'); } };
+  /* the program of an arm of two movements is asked for as soon as an arm is in a hand or in a pose, not when the turn begins */
+  const limb4 = () => { if (spin.C && spin.C.two && I3 && I3.two && (hold && hold.limb && hold.limb[0] === 'a' || ['armR', 'armL'].some(l => P[l] || P[BEND[l]] || spin.goal[l] || spin.goal[BEND[l]]))) spin.C.limber(); };
+  function tidy3() { if (!spin.on || hold || spin.flat || !spin.kit || !I3) return; const N = notch(fig3()), { need, extra } = pieces(N, true), rest = pieces({}, true).need, k = Object.keys(extra || {}).filter(on_).join(); if (k !== spin.fill3) { spin.fill3 = k; spin.key = ''; touch(); } ahead_3(need); if (all_(need, on_)) for (const n in spin.films) if (n !== 'rest' && !(n in need) && !(extra && n in extra) && (!(n in rest) || spare(n, need, N))) unfilm(n); }
   let eye3 = 0; function watch3() {
     if (eye3) return; const go = () => {
       eye3 = 0; const X = spin.C; if (!X || spin.flat || spin.dead) return; if (!spin.sure && mute()) return void fail3('no picture'); const h = hold || spin.owed, turn = h && h.kind === 'turn';
-      if (spin.whole && !X.two && !hold && !task && cloth && X.compiled()) { try { X.finish(); } catch (e) { return void fail3(e); } C.own(); }
+      if (spin.whole && !X.two && !hold && !task && cloth && X.compiled()) { try { X.finish(); } catch (e) { return void fail3(e); } C.own(); limb4(); }
       kit3();
-      if (turn && h.wait) open3(h); if (!spin.busy && !X.wait.length && (spin.kit || !spin.whole)) { if (!spin.whole && !thrifty()) tend(); if (!stat.dressed) stat.dressed = performance.now(); if (!hold && !spin.on && (spin.kit || !spin.whole)) { const N = notch(fig3()); if (ready3(N)) { suit(N); const { need } = pieces(N, true); if (spin.kit) for (const n in pieces({}, true).need) if (spin.films[n] && !(n in need) && spare(n, need, N)) unfilm(n); } } if (!(turn && h.wait)) return; } if (!eye3) eye3 = setTimeout(go, 16);
+      if (turn && h.wait) open3(h); if (!spin.busy && !X.wait.length && (spin.kit || !spin.whole)) { if (!spin.whole && !thrifty()) tend(); if (!stat.dressed) stat.dressed = performance.now(); tidy3(); if (!hold && !spin.on && (spin.kit || !spin.whole)) { const N = notch(fig3()); if (ready3(N)) { suit(N); const { need } = pieces(N, true); if (spin.kit) for (const n in pieces({}, true).need) if (spin.films[n] && !(n in need) && spare(n, need, N)) unfilm(n); } } if (!(turn && h.wait)) return; } if (!eye3) eye3 = setTimeout(go, 16);
     }; eye3 = setTimeout(go, 0);
   }
   function suit(N) {
@@ -947,7 +1178,7 @@ void main() {
      between the shapes of the two, the forearm with its hand and the shin with its shoe as solid pieces about their joints.
      One picture at a time, never two mixed. Nothing is asked for that the turn does not have */
   const limb3 = /^(arm|leg)[LR]$/, shapes = new Map(), nth3 = (l, a, d) => { const n = l + '.' + a, M = moves[n]; return (d - M.deg[0]) / (M.deg[1] - M.deg[0]) * (M.n - 1); };
-  const goal3 = p => { const o = {}; for (const l in p) if (p[l] && limb3.test(l) && I3.at[l] && I3.at[l][p[l][0]]) { const d = degree(l + '.' + p[l][0], at_(p[l])); if (d > .05) o[l] = [p[l][0], d]; } return o; };
+  const goal3 = p => { const o = {}; for (const l in p) if (p[l] && limb3.test(l) && I3.at[l]) { const t = trio(l, p[l]), D = t[2] && !two3(l, t[0]) ? t.slice(0, 2) : t[2] ? t : t.slice(0, 2); if (I3.at[l][D[0]] && (D[1] > .05 || D[2] > .05)) o[l] = D; } return o; };
   /* WHERE A MOVED PICTURE DOES NOT HOLD the limb goes by the positions there are pictures of, clean: more than 15% of it with the
      wrong tone against a true picture (tune.py; 45, 90 and 180 degrees), or a tear or a hand over the face seen in the other
      views (sweep.py); and an arm everywhere until the program that moves it is ready. By movement: from, to in degrees of the movement; from, to in degrees of the turn, as the right limb has
@@ -965,38 +1196,46 @@ void main() {
   const here3 = (l, n) => all_(pieces({ ...(spin.pose || {}), [l]: n }, true).need, on_);
   function shape_(N, of) { const k = tag3(N) + (of === cloth ? '' : '|'); let s = shapes.get(k); if (s) shapes.delete(k); else s = shape(N, of); shapes.set(k, s); if (shapes.size > 40) shapes.delete(shapes.keys().next().value); return s; }
   function between3(D, of) {
-    let L = [[{}, 1]]; for (const l in D) { const [a, d] = D[l], M = [0, ...I3.at[l][a]]; let i = 0; while (i < M.length - 2 && M[i + 1] <= d) i++; const u = clamp((d - M[i]) / (M[i + 1] - M[i]), 0, 1), two = [[M[i] ? [a, M[i]] : null, 1 - u], [[a, M[i + 1]], u]].filter(q => q[1] > .002); L = L.flatMap(([N, w]) => two.map(([n, v]) => [{ ...N, [l]: n }, w * v])); }
+    let L = [[{}, 1]]; for (const l in D) { const two = corners3(l, D[l], of); L = L.flatMap(([N, w]) => two.map(([n, v]) => [{ ...N, [l]: n }, w * v])); }
     if (L.length === 1) return shape_(L[0][0], of); const o = new Float32Array(3 * of.N); for (const [N, w] of L) { const s = shape_(N, of); for (let j = 0; j < o.length; j++) o[j] += w * s[j]; } return o;
+  }
+  let near4 = {}, soon4 = 0; const again4 = () => { if (!soon4) soon4 = setTimeout(() => { soon4 = 0; if (!spin.on || spin.flat || spin.dead) { near4 = {}; return; } if (!able3() || !live3()) again4(); }, able3() ? 16 : 60); };
+  function exact3(l, D) {
+    if (!able3()) { const n = film3(l, D[l]); near4[l] = [n, 0]; if (n) D[l] = n; else delete D[l]; return again4(); }
+    const q = near4[l]; if (!q) return; const [n] = q, t = D[l]; q[1] = q[1] || performance.now(); const u = Math.min(1, (performance.now() - q[1]) / (calm.matches ? 1 : 160)), e = u * u * (3 - 2 * u);
+    if (u === 1 || held_() || !n || n[0] !== t[0]) return void delete near4[l]; D[l] = [t[0], n[1] + (t[1] - n[1]) * e, (n[2] || 0) + (t[2] - (n[2] || 0)) * e]; again4();
   }
   /* the pose of P on the figure as it is turned */
   function live3() {
     if (!spin.C.two && !spin.C.compiled()) return false;
-    const D = goal3(figure(P)), N = {}, B = {}, was3 = spin.pose || {}; for (const l in D) if (!(held_() && hold.limb === l)) { const q = snap3(l, ...D[l]); if (q) D[l][1] = q; else if (q === 0) delete D[l]; } for (const l of ['armL', 'armR', 'legL', 'legR']) { const n = D[l] ? notch({ [l]: [D[l][0], nth3(l, ...D[l])] })[l] : null; N[l] = n; B[l] = here3(l, n) ? n : was3[l] && here3(l, was3[l]) ? was3[l] : here3(l, null) ? null : was3[l]; }
-    const key = tag3(B); if (spin.have !== key && !ready3(B, true)) return false; if (!spin.kit) { spin.kit = true; spin.have = null; } if (!suit(B)) return false;
-    const off = ['armL', 'armR', 'legL', 'legR'].some(l => D[l] ? !B[l] || B[l][0] !== D[l][0] || Math.abs(B[l][1] - D[l][1]) > .05 : B[l]); spin.live = off ? { D, B } : null; spin.at = D;
+    const D = goal3(figure(P)), N = {}, B = {}, was3 = spin.pose || {}; for (const l in D) { if (D[l][2]) { if (l[0] === 'a') { delete stood3[l]; exact3(l, D); } } else if (!(held_() && hold.limb === l)) { const q = snap3(l, ...D[l]); if (q) D[l][1] = q; else if (q === 0) delete D[l]; } } for (const l of ['armL', 'armR', 'legL', 'legR']) { const n = D[l] ? film3(l, D[l]) : null; N[l] = n; B[l] = here3(l, n) ? n : was3[l] && here3(l, was3[l]) ? was3[l] : here3(l, null) ? null : was3[l]; }
+    const key = tag3(B); if ((spin.have !== key || !cloth) && !ready3(B, true)) return false; if (!spin.kit) { spin.kit = true; spin.have = null; } if (!suit(B)) return false;
+    const off = ['armL', 'armR', 'legL', 'legR'].some(l => !same3(D[l], B[l])); spin.live = off ? { D, B } : null; spin.at = D;
     if (off && spin.spec.warp) { spin.shape = between3(D, cloth); if (seat3) { spin.seat = between3(D, seat3); if (spin.spec.web) spin.spec.web.at = spin.seat; } } else if (spin.spec.warp) { spin.shape = shape_(B, cloth); if (spin.spec.web && seat3) spin.spec.web.at = shape_(B, seat3); }
     spin.key = ''; const want = tag3(N); if (want !== spin.want3) { spin.want3 = want; next3 = null; tend(); } touch(); return true;
   }
   /* what may be needed next: the film that is on, and the ones on both sides of the limb in the hand */
   function ahead_3(need) {
-    if (!spin.on || !spin.kit) return; const add = M => Object.assign(need, pieces(M, true).need); if (spin.pose) add(spin.pose); if (held_() && hold.due && hold.side) add({ ...(spin.pose || {}), [hold.limb]: film3(hold.limb, ...hold.due) });
-    for (const l in spin.goal) { const [a, d] = spin.goal[l], p = P[l], b = p ? p[0] : a, M = [0, ...I3.at[l][b]], n = p && film3(l, b, degree(l + '.' + b, at_(p))), e = film3(l, b, b === a ? d : 0), i = n ? M.indexOf(n[1]) : 0, j = e ? M.indexOf(e[1]) : 0; for (const m of [1, 2]) if (m <= Math.abs(j - i)) { const v = M[i + Math.sign(j - i) * m]; add({ ...(spin.pose || {}), [l]: v ? [b, v] : null }); } }
-    if (!held_() || !hold.t || !spin.at) return;
+    if (!spin.on || !spin.kit) return; const add = M => Object.assign(need, pieces(M, true).need); if (spin.pose) add(spin.pose); for (const [m, n] of spin.miss || []) add({ ...(spin.pose || {}), [m]: n }); if (held_() && hold.due && hold.side) add({ ...(spin.pose || {}), [hold.limb]: film3(hold.limb, hold.due) });
+    for (const l in spin.goal) { if (ROOT[l] || BEND[l] && (P[BEND[l]] || spin.goal[BEND[l]])) { const m = root(l), n = trio(m, figure(laid(P, Object.fromEntries([m, BEND[m]].filter(k => spin.goal[k]).map(k => [k, back2(k, ...spin.goal[k])]))))[m]); if (n) add({ ...(spin.pose || {}), [m]: film3(m, n) }); route3(m, figure(P)[m], n, Object.keys(spin.goal).filter(k => root(k) === m).map(k => k === m ? 1 : 2)).forEach(f => add({ ...(spin.pose || {}), [m]: f })); continue; } const [a, d] = spin.goal[l], p = P[l], b = p ? p[0] : a, M = [0, ...I3.at[l][b]], n = p && film3(l, [b, degree(l + '.' + b, at_(p))]), e = film3(l, [b, b === a ? d : 0]), i = n ? M.indexOf(n[1]) : 0, j = e ? M.indexOf(e[1]) : 0; for (const m of [1, 2]) if (m <= Math.abs(j - i)) { const v = M[i + Math.sign(j - i) * m]; add({ ...(spin.pose || {}), [l]: v ? [b, v] : null }); } }
+    if (held_() && spin.at && spin.at[hold.limb] && (hold.two || spin.at[hold.limb][2])) return round3(hold.limb, spin.at[hold.limb]).forEach(n => add({ ...(spin.pose || {}), [hold.limb]: n })); if (!held_() || !hold.t || !spin.at) return;
     const l = hold.limb, a = hold.t.axis, M = I3.at[l] && I3.at[l][a]; if (!M) return; const d = hold.step != null ? hold.step : spin.at[l] && spin.at[l][0] === a ? spin.at[l][1] : 0, L = [0, ...M], i = L.reduce((b, v, j) => Math.abs(v - d) < Math.abs(L[b] - d) ? j : b, 0); for (const j of [i, i + 1, i - 1]) if (L[j] !== undefined) add({ ...(spin.pose || {}), [l]: L[j] ? [a, L[j]] : null });
   }
   const V3 = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add: (a, b, t = 1) => [a[0] + b[0] * t, a[1] + b[1] * t, a[2] + b[2] * t], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit: a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; } };
   /* the least turn that brings the direction a on b */
   function bring3(a, b) { const v = V3.cross(a, b), c = V3.dot(a, b), k = 1 / (1 + c || 1e-6); return p => { const d = V3.dot(v, p), w = V3.cross(v, p); return [p[0] * c + w[0] + v[0] * d * k, p[1] * c + w[1] + v[1] * d * k, p[2] * c + w[2] + v[2] * d * k]; }; }
-  const bones3 = (l, q) => GS.bones(l, q ? [q[0], q[1], nth3(l, ...q)] : null);
+  const bones3 = (l, q) => GS.bones(l, q ? posed(l, q) : null);
   const eye3_ = v => { const a = v * 5 * RAD; return [-Math.sin(a), 0, Math.cos(a)]; }, spot3 = (p, v, K) => { const a = v * 5 * RAD, c = Math.cos(a), s = Math.sin(a), e = 7 + s * p[0] - c * p[2], F = 3181.8 * K / e; return [I3.cx + (c * p[0] + s * p[2]) * F, I3.cy - (p[1] - 1.03) * F, (e - 5.9) / 2.2]; };
   /* a solid piece about its joint: from the bones of the film to those of the pose; a movement about the axis across the body
      (AXIS3: its joint, which way) by its own degrees, so the hand and the shoe lean as they should */
   const AXIS3 = { 'arm.fwd': [0, 1], 'arm.back': [0, -1], 'arm.bend': [1, 1], 'leg.fwd': [0, 1], 'leg.bend': [1, -1] };
   function about3(l, from, to) { const q = AXIS3[l.slice(0, 3) + '.' + (from || to || [''])[0]]; if (!q || from && to && from[0] !== to[0]) return null; const t = ((to ? to[1] : 0) - (from ? from[1] : 0)) * RAD * q[1], c = Math.cos(t), s = Math.sin(t), O = bones3(l, null)[q[0]]; const T = p => [p[0], p[1] * c + p[2] * s, p[2] * c - p[1] * s]; return { O, T, go: p => V3.add(O, T(V3.sub(p, O))) }; }
-  function solid3(l, from, to) { const A = bones3(l, from), B = bones3(l, to), X = about3(l, from, to); if (X) return { A, B, T: X.T, go: X.go }; const T = bring3(V3.unit(V3.sub(A[2], A[1])), V3.unit(V3.sub(B[2], B[1]))); return { A, B, T, go: p => V3.add(B[1], T(V3.sub(p, A[1]))) }; }
+  const pair3 = (from, to) => !!(from && (from[2] || from[0] === 'diag') || to && (to[2] || to[0] === 'diag') || from && to && from[0] !== to[0]);
+  function solid3(l, from, to) { if (pair3(from, to)) { const A = bones3(l, from), B = bones3(l, to), T = turn3(l, from, to, true); return { A, B, T, go: p => V3.add(B[1], T(V3.sub(p, A[1]))) }; } const A = bones3(l, from), B = bones3(l, to), X = about3(l, from, to); if (X) return { A, B, T: X.T, go: X.go }; const T = bring3(V3.unit(V3.sub(A[2], A[1])), V3.unit(V3.sub(B[2], B[1]))); return { A, B, T, go: p => V3.add(B[1], T(V3.sub(p, A[1]))) }; }
   /* the picture of an arm: three points of its near side at the hand, before and after, make the map back and the change of
      depth; an arm that points at the eye, or away, has a second map at its joint, and each point goes by how deep it is */
   function arm3(l, from, to, v, K) {
+    if (pair3(from, to)) return arm4(l, from, to, v, K);
     const { A, B, go } = solid3(l, from, to), E = eye3_(v), w = V3.unit(V3.sub(A[2], A[1])), t = V3.dot(E, w), bend = (from || to)[0] === 'bend' || !!to && to[0] === 'bend'; let m = V3.sub(E, w.map(x => x * t)); m = Math.hypot(...m) < .4 ? E : V3.unit(m); const n = V3.unit(V3.cross(m, Math.abs(V3.dot(m, w)) > .9 ? [0, 1, 0] : w)), u = V3.cross(n, m);
     const map = O => {
       const S = [O, V3.add(O, n, .1), V3.add(O, u, .1)], a = S.map(p => spot3(p, v, K)), b = S.map(p => spot3(go(p), v, K)), p = b[1][0] - b[0][0], q = b[2][0] - b[0][0], r = b[1][1] - b[0][1], s = b[2][1] - b[0][1], D = p * s - q * r; if (Math.abs(D) < 1e-3) return null;
@@ -1010,8 +1249,8 @@ void main() {
   function leg3(q, l, from, to, v, K) {
     const E = eye3_(v), d = q.points.data, A = shape_({ [l]: from }, seat3), B = spin.seat, { N: n, rest, norm } = seat3, sg = l === 'legL' ? 1 : -1; let m = 0; const dist = [], put_ = (a, b) => { dist[m] = a[2]; const j = 4 * m++, k = j + 2048; d[j] = a[0]; d[j + 1] = a[1]; d[j + 2] = b[0] - a[0]; d[j + 3] = b[1] - a[1]; d[k] = (b[2] - a[2]) * 255; d[k + 1] = 0; };
     for (let i = 0; i < n && m < 400; i++) { if (E[0] * norm[i] + E[2] * norm[2 * n + i] <= -6 || rest[i] * sg < -10) continue; put_(spot3([A[i] / 2000, A[n + i] / 2000, A[2 * n + i] / 2000], v, K), spot3([B[i] / 2000, B[n + i] / 2000, B[2 * n + i] / 2000], v, K)); }
-    const { A: P0, go } = solid3(l, from, to), R0 = bones3(l, null), T0 = (about3(l, null, from) || { T: bring3(V3.unit(V3.sub(R0[2], R0[1])), V3.unit(V3.sub(P0[2], P0[1]))) }).T, w = V3.sub(P0[2], P0[1]), u = V3.unit(w), n_ = V3.unit(V3.cross(E, Math.abs(V3.dot(E, u)) > .95 ? [0, 1, 0] : u)), pt3 = p => put_(spot3(V3.add(p, E, .05), v, K), spot3(go(V3.add(p, E, .05)), v, K));
-    const bent3 = (from || to)[0] === 'bend' && (!to || to[0] === 'bend'), B0 = bones3(l, to), T1 = bring3(V3.unit(V3.sub(P0[1], P0[0])), V3.unit(V3.sub(B0[1], B0[0]))), t0 = V3.sub(P0[1], P0[0]); for (const i of [.5, .6, .7, .8, .9]) for (const s of [-.07, 0, .07]) { const p = V3.add(V3.add(V3.add(P0[0], t0, i), n_, s), E, .06); put_(spot3(p, v, K), spot3(bent3 ? p : V3.add(B0[0], T1(V3.sub(p, P0[0]))), v, K)); }
+    const { A: P0, go } = solid3(l, from, to), R0 = bones3(l, null), T0 = (from && pair3(from, null) ? { T: turn3(l, null, from, true) } : about3(l, null, from) || { T: bring3(V3.unit(V3.sub(R0[2], R0[1])), V3.unit(V3.sub(P0[2], P0[1]))) }).T, w = V3.sub(P0[2], P0[1]), u = V3.unit(w), n_ = V3.unit(V3.cross(E, Math.abs(V3.dot(E, u)) > .95 ? [0, 1, 0] : u)), pt3 = p => put_(spot3(V3.add(p, E, .05), v, K), spot3(go(V3.add(p, E, .05)), v, K));
+    const bent3 = !pair3(from, to) && (from || to)[0] === 'bend' && (!to || to[0] === 'bend'), B0 = bones3(l, to), T1 = pair3(from, to) ? turn3(l, from, to, false) : bring3(V3.unit(V3.sub(P0[1], P0[0])), V3.unit(V3.sub(B0[1], B0[0]))), t0 = V3.sub(P0[1], P0[0]); for (const i of [.5, .6, .7, .8, .9]) for (const s of [-.07, 0, .07]) { const p = V3.add(V3.add(V3.add(P0[0], t0, i), n_, s), E, .06); put_(spot3(p, v, K), spot3(bent3 ? p : V3.add(B0[0], T1(V3.sub(p, P0[0]))), v, K)); }
     for (let i = 1; i <= 10; i++) for (const s of [-.06, 0, .06]) pt3(V3.add(V3.add(P0[1], w, i / 10), n_, s)); for (const z of [-.08, -.02, .05, .12, .19]) for (const x of [-.04, .04]) { const p = V3.add(P0[2], T0([x, -.07, z])); put_(spot3(p, v, K), spot3(go(p), v, K)); }
     // where the shin points at the eye, or away, what is behind another point does not move the picture
     const N0 = m, near2 = (30 * K) ** 2, off = new Uint8Array(N0); if (Math.abs(V3.dot(E, u)) > .5) for (let i = 0; i < N0; i++) for (let j = 0; j < N0 && !off[i]; j++) if (dist[j] < dist[i] - .05 && (d[4 * i] - d[4 * j]) ** 2 + (d[4 * i + 1] - d[4 * j + 1]) ** 2 < near2) off[i] = 1;
@@ -1019,8 +1258,8 @@ void main() {
     d.copyWithin(4 * m, 2048, 2048 + 4 * m); q.points.n = m;
   }
   function pose3(v, S) {      // the pieces of the view v, moved; nothing when every limb is where its film has it
-    const { D, B } = spin.live, K = I3.k, W = S.warp.map(q => { if (q.group !== 1) return { ...q, room: 60 }; const l = q.film.split('.')[1]; if (!q.l3) { q.l3 = l; q.room = 110; } const still = !D[l] && !B[l] || D[l] && B[l] && D[l][0] === B[l][0] && Math.abs(D[l][1] - B[l][1]) < .05; if (still || !seat3) return { ...q, points: undefined }; q.own3 = q.own3 || { n: 0, sigma: 14 * I3.k, data: new Float32Array(4096) }; const o = { ...q, points: q.own3 }; leg3(o, l, B[l], D[l], v, K); return o; });
-    return { warp: W, arms: S.arms.map((q, i) => { const l = i ? 'armR' : 'armL', to = D[l], from = q.from; return !to && !from || to && from && to[0] === from[0] && Math.abs(to[1] - from[1]) < .05 ? q : { ...q, move: arm3(l, from, to, v, K) }; }) };
+    const { D, B } = spin.live, K = I3.k, W = S.warp.map(q => { if (q.group !== 1) return { ...q, room: 60 }; const l = q.film.split('.')[1]; if (!q.l3) { q.l3 = l; q.room = 110; } const still = same3(D[l], B[l]); if (still || !seat3) return { ...q, points: undefined }; q.own3 = q.own3 || { n: 0, sigma: 14 * I3.k, data: new Float32Array(4096) }; const o = { ...q, points: q.own3 }; leg3(o, l, B[l], D[l], v, K); return o; });
+    return { warp: W, arms: S.arms.map((q, i) => { const l = i ? 'armR' : 'armL', to = D[l], from = q.from; return same3(to, from) ? q : { ...q, move: arm3(l, from, to, v, K) }; }) };
   }
   /* THE HAND. A limb is taken as it is seen: the way of its grip in this view, only along the movements that go somewhere on
      the picture from here, or the longest there is */
@@ -1030,7 +1269,7 @@ void main() {
     for (const d of [1, -1]) for (let i = M.rest + d; i >= 0 && i < M.n; i += d) { const l = Math.hypot(o[i][0] - o[i - d][0], o[i][1] - o[i - d][1]); len += l; Q[i] = o[i]; S[i] = S[i - d] + Math.max(l, .05) * d; }
     return paths[id] = { n, axis: n.split('.')[1], rest: M.rest, Q, S, last: M.n - 1, len, w: 2.2 - 1.2 * Math.abs(eye3_(spin.v)[n.endsWith('.side') ? 2 : 0]) };
   }
-  function ways3(r, c) { const l = limbOf(r), A = [...new Set(GRIP[kind(r)].flat())].filter(a => moves[l + '.' + a]), L = A.map(a => path3(l + '.' + a, r)), up3 = kind(r) === 'hand', K = L.filter(t => c && t.axis === c || t.len > 15 && !(up3 && t.axis === 'fwd')); return (K.some(t => t.len > LONG3) ? K : L.sort((a, b) => b.len - a.len).slice(0, 1).concat(K)).sort((a, b) => a.w - b.w); }
+  function ways3(r, c) { const l = limbOf(r), A = [...new Set(GRIP[kind(r)].flat())].filter(a => moves[l + '.' + a] && I3.at[l][a] && goes(l, a) && (!P[BEND[l]] || two3(l, a) || a === c)), L = A.map(a => path3(l + '.' + a, r)), up3 = kind(r) === 'hand', K = L.filter(t => c && t.axis === c || t.len > 15 && !(up3 && t.axis === 'fwd')); return (K.some(t => t.len > LONG3) ? K : L.sort((a, b) => b.len - a.len).slice(0, 1).concat(K)).sort((a, b) => a.w - b.w); }
   const sees3 = r => can3(r);
   /* where on the way t the finger at x, y has the limb: the nearest point; and for a finger that goes up, not along the way, as
      high as the finger is (softly at first), so that every drag with some way up lifts the limb */
@@ -1058,22 +1297,21 @@ void main() {
     const f = follow3(h.t, h.i, x, y); h.i = f.j; return f.i;
   }
   function take3(h) {
-    const l = h.limb, side = l.slice(-1), q = figure(P), c = q[l]; for (const m in away) { delete away[m]; delete P[m]; } h.side = true; h.all = rules3(h, ways3(h.ring, c && c[0]), c); if (!h.all.length) { hold = null; return; }
+    const l = h.limb, side = l.slice(-1), q = figure(P), c0 = q[l]; for (const m in away) { delete away[m]; delete P[m]; } h.side = true; if (h.two) return take4(h); const D = trio(l, c0), c = D && D[0] !== 'bend' && D[1] > .05 ? [D[0], Math.round(nth2(l + '.' + D[0], D[1])), nth2(l + '.' + D[0], D[1])] : undefined; h.all = rules3(h, ways3(h.ring, c && c[0]), c); if (!h.all.length) { hold = null; return; }
     h.t = h.all.find(t => c && c[0] === t.axis) || h.all[0]; const j = c ? at_(c) : h.t.rest, o = between(h.t.Q, clamp(j, 0, h.t.last)); h.i = Math.round(j); h.off = [o[0] - h.p0[0], o[1] - h.p0[1]]; h.u = 1; P = { ...P }; tend(); put(h);
   }
   /* a point of the way between two pictures: from the side a limb is not held to whole ones */
   function fine3(t, i, x, y) { const { Q, last } = t, on = j => { const a = Q[j], b = Q[j + 1], u = b[0] - a[0], v = b[1] - a[1]; return clamp(((x - a[0]) * u + (y - a[1]) * v) / (u * u + v * v || 1), 0, 1); }, p = i < last ? on(i) : 0, q = i > 0 ? on(i - 1) : 1; return p > 0 ? i + p : i - 1 + q; }
   function put3(h) {
     if (h.limb[0] === 'a') spin.C.limber();   // nobody pays for the program of the arms before an arm is taken from the side
-    const i = aim3(h, h.p[0] + h.off[0], h.p[1] + h.off[1]), l = h.limb, t = h.t, a = t.axis, was = P, d0 = degree(l + '.' + a, i), q = d0 > 0 ? snap3(l, a, d0, m => { const j = nth3(l, a, m); return j >= (t.floor || 0) - .01 && (t.cap === undefined || j <= t.cap + .01); }) : null, d = q === null ? d0 : q; h.step = q;
-    const e = whole3(l, a, d, q !== null); h.due = e === d ? null : [a, d]; if (e !== null) { const n = e === d && q === null ? i : nth3(l, a, e); P = { ...P, [l]: [a, Math.round(n), n] }; if (!live3()) { P = was; h.due = [a, d]; } }
+    if (h.two) return put5(h); const i = aim3(h, h.p[0] + h.off[0], h.p[1] + h.off[1]), l = h.limb, t = h.t, a = t.axis, was = P, d0 = degree(l + '.' + a, i), q = d0 > 0 && !P[BEND[l]] ? snap3(l, a, d0, m => { const j = nth3(l, a, m); return j >= (t.floor || 0) - .01 && (t.cap === undefined || j <= t.cap + .01); }) : null, d = q === null ? d0 : q; h.step = q;
+    const e3 = P[BEND[l]] ? short3(l, [a, d, degree(l + '.bend', at_(P[BEND[l]]))]) : null, e = P[BEND[l]] ? e3 && e3[1] : whole3(l, a, d, q !== null); h.due = e === d ? null : [a, d]; if (e !== null) { const n = e === d && q === null ? i : nth3(l, a, e); P = { ...P, [l]: [a, Math.round(n), n] }; if (!live3()) { P = was; h.due = [a, d]; } }
     if (h.due) { tend(); if (!h.wait3) h.wait3 = requestAnimationFrame(() => { h.wait3 = 0; if (hold === h) put3(h); }); }
   }
   /* how far towards d the limb can go with the films that are here: all the way, or to the edge of what the one that is on
      covers, so that it is never drawn in part; null when that one belongs to another movement */
-  const film3 = (l, a, d) => notch({ [l]: [a, nth3(l, a, d)] })[l];
   function whole3(l, a, d, step) {
-    if (here3(l, film3(l, a, d))) return d; const b = (spin.pose || {})[l]; if (b && b[0] !== a) return null; const M = [0, ...I3.at[l][a]], n = b ? M.indexOf(b[1]) : 0; if (step) return M[n];
+    if (here3(l, film3(l, [a, d]))) return d; const b = (spin.pose || {})[l]; if (b && b[0] !== a) return null; const M = [0, ...I3.at[l][a]], n = b ? M.indexOf(b[1]) : 0; if (step) return M[n];
     return clamp(d, n ? (M[n - 1] + M[n]) / 2 + .01 : 0, n < M.length - 1 ? (M[n] + M[n + 1]) / 2 : M[n]);
   }
   /* A POSE IS NEVER LOST. spin.goal has the poses the figure is still to take: of a limb let go of before its film was here, and
@@ -1083,30 +1321,30 @@ void main() {
     if (run4 || !goals().length) return; last4 = 0;
     const go = t => {
       run4 = 0; const G = spin.goal; if (view !== 'body' || !goals().length || spin.flat && spin.on) return; const dt = Math.min(34, t - (last4 || t - 16)); last4 = t; run4 = requestAnimationFrame(go);
-      if (spin.on ? !cloth || !seat3 || still_ || !spin.kit && !ready3({}, true) : hold && hold.kind === 'turn' || spin.owed || task || kept) return; let moved = false, short = ''; const was = P, done = [];
+      if (spin.on ? !cloth || !seat3 || still_ || !spin.kit && !ready3({}, true) : hold && hold.kind === 'turn' || spin.owed || task || kept) return; if (!spin.on && Object.keys(G).length && !(held_() && G[hold.limb]) && !ready(figure(laid(P, Object.fromEntries(Object.keys(G).map(k => [k, back2(k, ...G[k])])))))) return; let moved = false, short = ''; const was = P, done = [], miss = spin.miss = [];      // miss: the films the next step stands on, asked for by ahead_3
       for (const l in G) {
-        if (held_() && hold.limb === l || away[l]) continue; const [a, d] = G[l], p = P[l], b = p ? p[0] : a, c = p ? degree(l + '.' + b, at_(p)) : 0, to = b === a ? d : 0, s = (calm.matches ? 1e3 : .25) * dt, x = Math.abs(to - c) <= s ? to : c + Math.sign(to - c) * s;
-        if (spin.on && !here3(l, film3(l, b, x))) { short += l + b + film3(l, b, x); continue; } P = { ...P }; moved = true; if (x < .05) { delete P[l]; if (!spin.on) delete spin.auto[l]; } else { const n = nth3(l, b, x); P[l] = spin.on ? [b, Math.round(n), n] : [b, Math.round(n)]; } if (b === a && x === d) done.push(l);
+        if (held_() && hold.limb === root(l) || away[l]) continue; const [a, d] = G[l], p = P[l], b = p ? p[0] : a, c = p ? degree(l + '.' + b, at_(p)) : 0, to = b === a ? d : 0, s = (calm.matches ? 1e3 : .25) * dt, x = Math.abs(to - c) <= s ? to : c + Math.sign(to - c) * s;
+        if (spin.on) { const m = root(l), t = trio(m, figure(laid(P, { [l]: x < .05 ? undefined : [b, Math.round(nth3(l, b, x)), nth3(l, b, x)] }))[m]), n = t && film3(m, t); if (!here3(m, n)) { short += l + b + n; miss.push([m, n]); continue; } } P = { ...P }; moved = true; if (x < .05) { delete P[l]; if (!spin.on) delete spin.auto[l]; } else { const n = nth3(l, b, x); P[l] = spin.on || partner(l) ? [b, Math.round(n), n] : [b, Math.round(n)]; } if (b === a && x === d) done.push(l);
       }
       if (!spin.on) for (const l in spin.back) {
-        const b = spin.back[l], u = calm.matches ? 0 : Math.max(0, b.u - dt / 300); if (held_() && hold.limb === l || away[l]) continue; const q = { ...P, [l]: u ? b.f(u) : b.p }; if (!ready(figure(q))) continue;
-        P = q; moved = true; b.u = u; if (!u) delete spin.back[l];
+        const b = spin.back[l], u = calm.matches ? 0 : Math.max(0, b.u - dt / 300); if (held_() && hold.limb === root(l) || away[l]) continue; const q = { ...P, [l]: u ? b.f(u) : b.p }; if (!ready(figure(q))) continue;
+        P = q; moved = true; b.u = u; if (!u) { delete spin.back[l]; if (b.g && !G[l]) G[l] = b.g; }
       }
       if (moved && spin.on && !live3()) { P = was; return; } for (const l of done) delete G[l]; if (moved && !spin.on) draw(); if (short !== ask4) { ask4 = short; if (short) tend(); }
-      if (!goals().length) { cancelAnimationFrame(run4); run4 = 0; say(); light(); }
+      if (!goals().length) { cancelAnimationFrame(run4); run4 = 0; spin.miss = []; say(); light(); tidy3(); }
     }; run4 = requestAnimationFrame(go);
   }
   /* turned further, the pose goes to the nearest one there are pictures of, as it does when a turn begins */
   let still_ = 0; function settle3() {
-    const S = spin.live; if (!S || still_ || held_() || goals().length) return; const N = notch(figure(P)), from = {}, to = {}; for (const l in S.D) { from[l] = S.D[l]; to[l] = N[l] ? N[l][1] : 0; } const t0 = performance.now(), T = calm.matches ? 0 : SNAP;
-    const go = t => { still_ = 0; if (!spin.on || held_()) return; const u = T ? clamp((t - t0) / T, 0, 1) : 1, e = ease(u); for (const l in from) { const [a, d] = from[l], i = nth3(l, a, d + (to[l] - d) * e); if (u === 1 && !N[l]) delete P[l]; else P[l] = [a, Math.round(i), i]; } const ok = live3(); if (u < 1 || !ok) still_ = requestAnimationFrame(go); }; still_ = requestAnimationFrame(go);
+    const S = spin.live; if (!S || still_ || held_() || goals().length) return; const N = notch(figure(P)), from = {}, to = {}; for (const l in S.D) if (!S.D[l][2] && S.D[l][0] !== 'diag') { from[l] = S.D[l]; to[l] = N[l] ? N[l][1] : 0; } if (!Object.keys(from).length) return; const t0 = performance.now(), T = calm.matches ? 0 : SNAP;
+    const go = t => { still_ = 0; if (!spin.on || held_()) return; const u = T ? clamp((t - t0) / T, 0, 1) : 1, e = ease(u); for (const l in from) { const [a, d] = from[l], i = nth3(l, a, d + (to[l] - d) * e); const m = a === 'bend' ? BEND[l] : l; if (u === 1 && !N[l]) delete P[m]; else P[m] = [a, Math.round(i), i]; } const ok = live3(); if (u < 1 || !ok) still_ = requestAnimationFrame(go); }; still_ = requestAnimationFrame(go);
   }
   let way3 = null;
   function along3() {
-    if (way3 || spin.flat || !I3 || !spin.C || thrifty()) return; const h = hold; let was = null, t0 = performance.now(), at = '', since = 0;
+    if (way3 || spin.flat || thrifty()) return; const h = hold; let was = null, t0 = performance.now(), at = '', since = 0;
     way3 = setInterval(() => {
-      if (hold !== h || !held_()) { clearInterval(way3); way3 = null; return; } if (!spin.C || !cur[h.limb] || !I3.at[h.limb]) return; const p = figure(P), q = p[h.limb], t = performance.now(), N = notch(p), key = tag3(N); if (key !== at) { at = key; since = t; }
-      const d = q ? degree(h.limb + '.' + q[0], at_(q)) : 0, a = q ? q[0] : '', pace = was && was[0] === a ? (d - was[1]) / Math.max(1, t - t0) : 0; was = [a, d]; t0 = t;
+      if (hold !== h || !held_()) { clearInterval(way3); way3 = null; return; } if (!I3) return; if (!spin.C) return still4() ? void begin3() : undefined; if (!cur[h.limb] || !I3.at[h.limb]) return; const p = figure(P), q = p[h.limb], t = performance.now(), N = notch(p), key = tag3(N); if (key !== at) { at = key; since = t; }
+      const D = q && trio(h.limb, q), d = D ? D[1] : 0, a = !D ? '' : D[2] ? D[0] + '+bend' : D[0], pace = was && was[0] === a ? (d - was[1]) / Math.max(1, t - t0) : 0; was = [a, d]; t0 = t;
       if (t - since > 30) { const list = I3.at[h.limb][a], next = list && list[[0, ...list].indexOf(N[h.limb] ? N[h.limb][1] : 0) - 1 + Math.sign(pace)]; for (const M of [N, next && pace ? { ...N, [h.limb]: [a, next] } : null]) if (M) { const { need } = pieces(M, true); for (const n in need) ahead3(I3.dir + need[n] + '.av1'); } }
       if (Math.abs(pace) < .05 && t - since > 60 && tag3(notch(next3 || {})) !== key) { next3 = { ...p }; tend(); }
     }, 40);
@@ -1149,7 +1387,7 @@ void main() {
   const soon3 = (ms = 350) => { clearTimeout(spin.t); if (I3 && !thrifty()) spin.t = setTimeout(() => { if (low && !stat.quick && !spin.flat && !spin.whole && !now_()) return soon3(); tend(); }, ms); };
   function render() {
     if (spin.flat) return render_();
-    const X = spin.C, v = spin.v, key = spin.have + v; if (!X || spin.have === null || key === spin.key) return; spin.key = key; const T = spin.T || (spin.T = C.layer(I3.w, I3.h)), at = q => ({ ...q, view: v }), S = spin.spec;
+    const X = spin.C, v = spin.v, key = spin.have + v; if (!X || spin.have === null || key === spin.key) return; spin.key = key; const T = spin.T || (spin.T = C.layer(I3.w, I3.h)), at = q => ({ ...q, view: v, under: q.under && { ...q.under, view: v } }), S = spin.spec;
     if (S.warp) for (const q of S.warp) if (q.group === 0) moved_(q, I3.k, v);
     const M = spin.live ? pose3(v, S) : S; X.draw({ trunk: at(S.trunk), arms: (M.arms || []).map(at), warp: (M.warp || []).map(at), web: S.web || null, to: T.fb, ground: null }); C.own();
   }
@@ -1158,45 +1396,45 @@ void main() {
   function open3(h) {
     if (spin.flat) return open3_(h); if (!mine(h) || h.kind !== 'turn') return; const paid = () => { if (spin.owed === h) { spin.owed = null; if (h.slow) spin.ret = 0; if (!spin.v) shut3(); } }; if (spin.on) { h.u = 1; return put(h); } if (h.way) return; if (!I3) { h.wait = true; return; }
     kit3(); const N = notch(fig3()), key = tag3(N), posed = Object.keys(P).length, now = performance.now(); h.asked = h.asked || now;
-    if (!ready3(N)) { if (!posed || h.slow && now - h.asked < 4000 || (now - h.asked < SOON + 60 && left3(N) <= SOON)) { h.wait = true; return void tend(); } h.wait = false; h.way = 'back'; stat.back = (stat.back || 0) + 1; return back3(h); }
+    if (!ready3(N) || !limbs3(N)) { if (!posed || h.slow && now - h.asked < 4000 || (now - h.asked < SOON + 60 && left3(N) <= SOON)) { h.wait = true; return void tend(); } h.wait = false; h.way = 'back'; stat.back = (stat.back || 0) + 1; return back3(h); }
     h.wait = false; if (!suit(N)) return; h.way = posed ? 'pose' : 'rest'; if (posed) stat.pose = (stat.pose || 0) + 1;
     for (const l in spin.auto) if (spin.goal[l]) { delete spin.goal[l]; spin.auto[l] = N[l] ? N[l][1] : 0; }
-    for (const l in P) if (!(l in spin.auto)) store3(l, N[l]);
-    const near_ = [], gone = [], far = [], goal = {}; for (const l in P) if (N[l]) { const M = moves[l + '.' + N[l][0]]; goal[l] = [at_(P[l]), (N[l][1] - M.deg[0]) / (M.deg[1] - M.deg[0]) * (M.n - 1)]; if (Math.abs(goal[l][1] - goal[l][0]) > .5) near_.push(l); } else if (I3.at[l] && I3.at[l][P[l][0]]) { goal[l] = [at_(P[l]), moves[l + '.' + P[l][0]].rest]; near_.push(l); gone.push(l); } else far.push([l, backward(l)]);
-    for (const l in cur) if (!P[l] && N[l]) { spin.auto[l] = N[l][1]; P[l] = [...cur[l]]; const M = moves[l + '.' + N[l][0]]; goal[l] = [cur[l][1], (N[l][1] - M.deg[0]) / (M.deg[1] - M.deg[0]) * (M.n - 1)]; near_.push(l); }
-    const go = () => { for (const l of [...gone, ...far.map(f => f[0])]) delete P[l]; if (!mine(h)) return; draw(true); if (spin.flat || spin.have !== key) { h.way = ''; h.wait = true; return void tend(); } spin.on = true; spin.v = 0; shed3(); reach3(); if (Math.abs(h.d * k / ratio) > 1.5 * PX) play(calm.matches ? 0 : h.slow || 120, u => { if (mine(h)) { h.u = Math.max(u, .001); put(h); } }, () => { h.u = 1; if (mine(h)) put(h); paid(); }); else { h.u = 1; put(h); paid(); } };
+    const Q = share3(N); for (const l in P) if (!(l in spin.auto)) store3(l, Q[l]);
+    const near_ = [], gone = [], far = [], goal = {}; for (const l in P) if (Q[l]) { if (partner(l)) continue; const M = moves[l + '.' + Q[l][0]]; goal[l] = [at_(P[l]), (Q[l][1] - M.deg[0]) / (M.deg[1] - M.deg[0]) * (M.n - 1)]; if (Math.abs(goal[l][1] - goal[l][0]) > .5) near_.push(l); } else if (I3.at[l] && I3.at[l][P[l][0]]) { goal[l] = [at_(P[l]), moves[l + '.' + P[l][0]].rest]; near_.push(l); gone.push(l); } else far.push([l, backward(l)]);
+    for (const l in cur) if (!P[l] && Q[l] && BEND[l]) { const t = trio(l, cur[l]); spin.auto[l] = Q[l][1]; const i = nth3(l, t[0], t[1]); P[l] = [t[0], Math.round(i), i]; if (partner(l)) { spin.auto[l] = t[1]; continue; } const M = moves[l + '.' + Q[l][0]]; goal[l] = [i, (Q[l][1] - M.deg[0]) / (M.deg[1] - M.deg[0]) * (M.n - 1)]; near_.push(l); }
+    const go = () => { for (const l of [...gone, ...far.map(f => f[0])]) delete P[l]; if (!mine(h)) return; draw(true); if (spin.flat || spin.have !== key) { h.way = ''; h.wait = true; return void tend(); } spin.on = true; spin.v = 0; shed3(); paired3(); reach3(); tend(); if (Math.abs(h.d * k / ratio) > 1.5 * PX) play(calm.matches ? 0 : h.slow || 120, u => { if (mine(h)) { h.u = Math.max(u, .001); put(h); } }, () => { h.u = 1; if (mine(h)) put(h); paid(); }); else { h.u = 1; put(h); paid(); } };
     if (!near_.length && !far.length) return go(); const from = far.map(([l, f]) => [l, f]);
-    play(calm.matches ? 0 : far.length ? Math.max(SNAP, span(from)) : SNAP, u => { const e = ease(u); for (const l of near_) P[l] = [N[l] ? N[l][0] : P[l][0], Math.round(goal[l][0] + (goal[l][1] - goal[l][0]) * e)]; for (const [l, f] of far) P[l] = f(u); }, go);
+    play(calm.matches ? 0 : far.length ? Math.max(SNAP, span(from)) : SNAP, u => { const e = ease(u); for (const l of near_) P[l] = [Q[l] ? Q[l][0] : P[l][0], Math.round(goal[l][0] + (goal[l][1] - goal[l][0]) * e)]; for (const [l, f] of far) P[l] = f(u); }, go);
   }
   /* before a turn: a part the films do not have (N null) is put down and comes back at the front as it was; one that went to the
      nearest degree there is a film of gets its own degree back, unless it was moved meanwhile */
   const fig3 = () => { const q = {}; for (const l in P) if (spin.flat || I3.at[l] && I3.at[l][P[l][0]]) q[l] = P[l]; return figure(q); };   // as the turned figure has it
   function store3(l, N) {
-    const p = P[l]; if (spin.on || p[0] === 'wave' || spin.back[l] && !N) return; const n = l + '.' + p[0];
-    if (!N) { if (at_(p) !== moves[n].rest) { delete spin.goal[l]; spin.back[l] = { p, f: backward(l), u: 1 }; } } else if (!spin.goal[l]) spin.fine[l] = [p[0], degree(n, at_(p)), N[1]];
+    const p = P[l]; if (spin.on || p[0] === 'wave' || N && partner(l) || spin.back[l] && !N) return; const n = l + '.' + p[0];
+    if (!N) { if (at_(p) !== moves[n].rest) { const g = !spin.auto[l] && spin.goal[l]; delete spin.goal[l]; spin.back[l] = { p, f: backward(l), u: 1, g }; } } else if (!spin.goal[l]) spin.fine[l] = [p[0], degree(n, at_(p)), N[1]];
   }
   /* what half a picture of a movement is worth in degrees */
   const half3 = (l, a) => { const M = moves[l + '.' + a]; return Math.max(.6, .52 * Math.abs(M.deg[1] - M.deg[0]) / (M.n - 1)); };
   function back3(h) {
-    const K0 = notch(fig3()); for (const l in P) { store3(l, K0[l]); if (limb3.test(l) && K0[l]) spin.goal[l] = K0[l]; }
+    const K0 = share3(notch(fig3())); for (const l in P) { store3(l, K0[l]); if (limb3.test(root(l)) && K0[l] && !(spin.goal[l] && !spin.auto[l] && (ROOT[l] || spin.goal[BEND[l]] || P[BEND[l]]))) spin.goal[l] = partner(l) ? [P[l][0], degree(l + '.' + P[l][0], at_(P[l]))] : K0[l]; }
     const paid = () => { if (spin.owed === h) { spin.owed = null; if (h.slow) spin.ret = 0; if (!spin.v) shut3(); } }, far = Object.keys(P).map(l => [l, backward(l)]);
-    const go = () => { for (const [l] of far) delete P[l]; reach3(); if (!mine(h)) return; draw(true); kit3(); if (spin.flat || !ready3({}) || !suit({})) { h.way = ''; h.wait = true; return void tend(); } spin.on = true; spin.v = 0; shed3(); reach3(); if (Math.abs(h.d * k / ratio) > 1.5 * PX) play(calm.matches ? 0 : h.slow || 120, u => { if (mine(h)) { h.u = Math.max(u, .001); put(h); } }, () => { h.u = 1; if (mine(h)) put(h); paid(); }); else { h.u = 1; put(h); paid(); } };
+    const go = () => { for (const [l] of far) delete P[l]; reach3(); if (!mine(h)) return; draw(true); kit3(); if (spin.flat || !ready3({}) || !suit({})) { h.way = ''; h.wait = true; return void tend(); } spin.on = true; spin.v = 0; shed3(); paired3(); reach3(); tend(); if (Math.abs(h.d * k / ratio) > 1.5 * PX) play(calm.matches ? 0 : h.slow || 120, u => { if (mine(h)) { h.u = Math.max(u, .001); put(h); } }, () => { h.u = 1; if (mine(h)) put(h); paid(); }); else { h.u = 1; put(h); paid(); } };
     play(calm.matches ? 0 : Math.max(SNAP, span(far)), u => { for (const [l, f] of far) P[l] = f(u); }, go); tend();
   }
   function open3_(h) {
     if (!mine(h) || h.kind !== 'turn') return; const paid = () => { if (spin.owed === h) { spin.owed = null; if (h.slow) spin.ret = 0; if (!spin.v) shut3(); } }; if (spin.on) { h.u = 1; return put(h); } const far = Object.keys(P).map(l => [l, backward(l)]);
     if (!all3()) { stat.late3 = (stat.late3 || 0) + 1; h.wait = !far.length; still3(); if (!far.length) return; }
-    for (const l in P) if (limb3.test(l) && P[l][1] !== moves[l + '.' + P[l][0]].rest) spin.goal[l] = [P[l][0], degree(l + '.' + P[l][0], at_(P[l]))];
-    for (const l in P) if (!limb3.test(l)) store3(l, null);
-    const go = () => { for (const [l] of far) delete P[l]; reach3(); if (!mine(h)) return; draw(true); if (!all3()) { h.wait = true; return void still3(); } spin.on = true; spin.v = 0; shed3(); reach3(); if (Math.abs(h.d * k / ratio) > 1.5 * PX) play(calm.matches ? 0 : h.slow || 120, u => { if (mine(h)) { h.u = Math.max(u, .001); put(h); } }, () => { h.u = 1; if (mine(h)) put(h); paid(); }); else { h.u = 1; put(h); paid(); } };
+    for (const l in P) if (limb3.test(root(l)) && P[l][1] !== moves[l + '.' + P[l][0]].rest) spin.goal[l] = [P[l][0], degree(l + '.' + P[l][0], at_(P[l]))];
+    for (const l in P) if (!limb3.test(root(l))) store3(l, null);
+    const go = () => { for (const [l] of far) delete P[l]; reach3(); if (!mine(h)) return; draw(true); if (!all3()) { h.wait = true; return void still3(); } spin.on = true; spin.v = 0; shed3(); paired3(); reach3(); tend(); if (Math.abs(h.d * k / ratio) > 1.5 * PX) play(calm.matches ? 0 : h.slow || 120, u => { if (mine(h)) { h.u = Math.max(u, .001); put(h); } }, () => { h.u = 1; if (mine(h)) put(h); paid(); }); else { h.u = 1; put(h); paid(); } };
     if (!far.length) return go(); play(calm.matches ? 0 : Math.max(SNAP, span(far)), u => { for (const [l, f] of far) P[l] = f(u); }, go);
   }
   function shed3() { for (const r of all) if (r.b && r.S !== low && r.S !== spin.S3) { C.free(r.b); r.b = null; stat.bytes -= r.size; } if (big && big.J && big.ok) { for (const n in big.rest) C.free(big.rest[n]); big.rest = {}; big.ok = false; big.asked = null; } }
   function view3(v) { v = mod(v, ARC); if (v === spin.v) return; spin.v = v; say(); if (spin.live && !run3) settle3(); light(true); }
   let run3 = 0;
   function front(then, ms) { if (!spin.on) return then(); const a = mod(spin.f + ARC / 2, ARC) - ARC / 2, end = () => { run3 = 0; spin.v = spin.f = 0; light(true); shut3(); then(); }; if (!a) return end(); run3 = 1; play(calm.matches ? 0 : ms || clamp(Math.abs(a) * 17, 80, 520), u => { spin.f = a * (1 - ease(u)); view3(Math.round(spin.f)); }, end); }
-  function shut3() { if (!spin.on || spin.v) return; if (still_) { cancelAnimationFrame(still_); still_ = 0; } spin.live = null; for (const l in P) if (limb3.test(l)) P[l] = [P[l][0], P[l][1]]; for (const l in spin.fine) { const [a, d, m] = spin.fine[l], p = P[l]; if (p && p[0] === a && !spin.goal[l] && Math.abs(degree(l + '.' + a, at_(p)) - m) < half3(l, a) && Math.abs(d - m) > .6) spin.goal[l] = [a, d]; } spin.fine = {}; for (const l in spin.auto) { const p = P[l], d = spin.auto[l]; if (p && p[0] === 'side' && !spin.goal[l] && Math.abs(degree(l + '.side', at_(p)) - d) < half3(l, 'side')) spin.goal[l] = ['side', 0]; else delete spin.auto[l]; } spin.on = false; spin.keep = true; light(true); sharp(cur); if (z > 1 || near) nearer(); draw(); idle(); reach3(); }
-  function swing(p, e) { const h = hold = { id: e.pointerId, kind: 'turn', ring: 'body', p, p0: p, x: p[0], d: 0, u: 0, v0: spin.f, begin() { h.begin = null; cancelAnimationFrame(run); run3 = 0; task = null; settle(); spin.ret = 0; unwave(); h.v0 = spin.f; open3(h); } }; el.classList.add('is-held'); }
+  function shut3() { if (!spin.on || spin.v) return; if (still_) { cancelAnimationFrame(still_); still_ = 0; } spin.live = null; for (const l in P) if (limb3.test(root(l)) && !partner(l) && P[l][0] !== 'diag') P[l] = [P[l][0], P[l][1]]; for (const l in spin.fine) { const [a, d, m] = spin.fine[l], p = P[l]; if (p && p[0] === a && !spin.goal[l] && Math.abs(degree(l + '.' + a, at_(p)) - m) < half3(l, a) && Math.abs(d - m) > .6) spin.goal[l] = [a, d]; } spin.fine = {}; for (const l in spin.auto) { const p = P[l], d = spin.auto[l]; if (p && p[0] === 'side' && !spin.goal[l] && Math.abs(degree(l + '.side', at_(p)) - d) < half3(l, 'side')) spin.goal[l] = ['side', 0]; else delete spin.auto[l]; } spin.on = false; spin.keep = true; light(true); sharp(cur); if (z > 1 || near) nearer(); draw(); idle(); reach3(); }
+  function swing(p, e) { const h = hold = { id: e.pointerId, kind: 'turn', ring: 'body', p, p0: p, x: p[0], d: 0, u: 0, v0: spin.f, begin() { h.begin = null; cancelAnimationFrame(run); run3 = 0; task = null; settle(); spin.ret = 0; unwave(); h.v0 = spin.f; hush4(); open3(h); } }; el.classList.add('is-held'); }
   const sharp = q => Object.keys(q).map(l => still(l + '.' + q[l][0], q[l][1]) || whole(base, l + '.' + q[l][0], q[l][1])).every(Boolean);
   let held = null;
   function spot(e) { const r = held || el.getBoundingClientRect(), q = ratio; return [(e.clientX - r.left) * q + pad[0], (e.clientY - r.top) * q + pad[1], q]; }
@@ -1210,6 +1448,7 @@ void main() {
     if (live) { press(e); return taken(e); } if (first || e.button) return; const r = el.getBoundingClientRect(), g = GS.hit(e.clientX - r.left, e.clientY - r.top, e.pointerType !== 'mouse'); first = { down: copy(e), last: copy(e), g }; el.setPointerCapture(e.pointerId); el.classList.add('is-held'); GS.draw({ held: g });
   });
   function press(e) {
+    stir4 = performance.now();
     held = el.getBoundingClientRect();
     if (e.pointerType === 'touch') {
       fingers.set(e.pointerId, spot(e));
@@ -1223,6 +1462,7 @@ void main() {
   el.addEventListener('touchstart', e => { if ((first && first.g) || (hold && hold.ring && (hold.other || !FLAT.includes(hold.ring))) || (e.touches.length > 1 && zm > 1)) e.preventDefault(); }, { passive: false });
   el.addEventListener('pointermove', e => { if (live) drag(e); else if (first && first.down.pointerId === e.pointerId && !first.up) first.last = copy(e); });
   function drag(e) {
+    if (hold && hold.kind === 'part') stir4 = performance.now();
     if (fingers.has(e.pointerId)) fingers.set(e.pointerId, spot(e));
     if (!hold) { if (e.pointerType === 'mouse') { cursor(e); light(); } return; }
     if (hold.kind === 'pinch') { if (fingers.size < 2) return; const [x, y, d] = pair(), [a, b, c] = hold.m; hold.m = [x, y, d]; moved = true; px += x - a; py += y - b; if (!zoom(z * d / c, x, y)) { place(); light(true); } return; }
@@ -1238,9 +1478,10 @@ void main() {
   }
   function release() {
     const h = hold; hold = null; if (h && h.kind === 'part') { soon3(0); setTimeout(() => { if (!hold) tend(); }, 400); } else soon3(); if (h && h.kind === 'turn' && view === 'body' && h.ring === 'body' && !h.begin && !h.gone && (!spin.on || h.u < 1) && Math.abs(h.d) * k / ratio > PX) { spin.owed = h; return el.classList.remove('is-held'); } if (h && h.kind === 'turn' && view === 'body') { if (h.u > 0 && h.u < 1) { cancelAnimationFrame(run); task = null; } h.wait = false; if (h.ring === 'waist' && Math.abs(spin.a) < 2) spin.a = 0; if (!spin.v) shut3(); if (!spin.on) spin.waist = false; } el.classList.remove('is-held');
-    if (h && h.kind === 'part' && h.side && h.due) spin.goal[h.limb] = h.due; reach3();
-    if (h && h.kind === 'part' && h.wait) owed = h;
-    else if (h && h.kind === 'part') { if (h.u > 0 && h.u < 1) { cancelAnimationFrame(run); task = null; } const q = P[h.limb]; if (q && q[1] === moves[h.limb + '.' + q[0]].rest) delete P[h.limb]; }
+    const tap = h && h.kind === 'part' && h.had && Math.hypot(h.p[0] - h.p0[0], h.p[1] - h.p0[1]) * k <= 3 * ratio; if (tap) [spin.goal, spin.back, spin.fine, spin.auto].forEach((K, i) => { for (const l of [h.limb, BEND[h.limb], 'hips']) if (l && h.had[i][l] && !K[l]) K[l] = h.had[i][l]; });
+    if (!tap && h && h.kind === 'part' && h.side && h.due) goal2(h.limb, h.due, h.two); reach3();
+    if (h && h.kind === 'part' && h.wait && !tap) owed = h;
+    else if (h && h.kind === 'part') { if (h.u > 0 && h.u < 1) { cancelAnimationFrame(run); task = null; } for (const l of [h.limb, BEND[h.limb]]) { const q = P[l]; if (q && q[1] === moves[l + '.' + q[0]].rest && !(at_(q) > .05)) delete P[l]; } }
   }
   for (const t of ['pointerup', 'pointercancel']) el.addEventListener(t, e => { if (live) return free(e); if (!first || first.down.pointerId !== e.pointerId) return; if (t === 'pointercancel') { first = null; el.classList.remove('is-held'); } else first.up = copy(e); GS.draw({}); });
   let press0 = [0, 0]; el.addEventListener('pointerdown', e => { press0 = [e.clientX, e.clientY]; }, true);
@@ -1288,9 +1529,9 @@ void main() {
   const small = () => matchMedia('(max-width:600px)').matches;
   function show(v) {
     if (v === view || !J) return;
-    if (view === 'body') { if (kept) { const q = kept.own; kept = null; delete P.armR; if (q) P.armR = q; } if (spin.on && spin.v) spin.ret = spin.ret || spin.v; for (const l in spin.fine) { const [a, d, m] = spin.fine[l], p = P[l]; if (p && p[0] === a && !spin.goal[l] && Math.abs(degree(l + '.' + a, at_(p)) - m) < half3(l, a)) spin.goal[l] = [a, d]; } } else { look_ = Math.abs(yaw) > 1 && !move ? yaw : turned_ || look_; turned_ = 0; }
+    if (view === 'body') { if (kept) { const o = kept.own; kept = null; P = laid(P, o); } if (spin.on && spin.v) spin.ret = spin.ret || spin.v; for (const l in spin.fine) { const [a, d, m] = spin.fine[l], p = P[l]; if (p && p[0] === a && !spin.goal[l] && Math.abs(degree(l + '.' + a, at_(p)) - m) < half3(l, a)) spin.goal[l] = [a, d]; } } else { look_ = Math.abs(yaw) > 1 && !move ? yaw : turned_ || look_; turned_ = 0; }
     if (spin.on) for (const l in spin.auto) if (P[l] && P[l][0] === 'side' && Math.abs(degree(l + '.side', at_(P[l])) - spin.auto[l]) < half3(l, 'side')) spin.goal[l] = ['side', 0];
-    for (const l in spin.goal) { const [a, d] = spin.goal[l]; if (d < .05) delete P[l]; else P[l] = [a, Math.round(nth3(l, a, d))]; } spin.auto = {}; for (const l in spin.back) P[l] = spin.back[l].p; spin.goal = {}; spin.back = {}; spin.fine = {};
+    owe_(); for (const l in spin.goal) { const [a, d] = spin.goal[l]; if (d < .05) delete P[l]; else P[l] = [a, Math.round(nth3(l, a, d))]; } spin.auto = {}; for (const l in spin.back) { const b = spin.back[l]; P[l] = b.g && back2(l, ...b.g) || b.p; } spin.goal = {}; spin.back = {}; spin.fine = {};
     cancelAnimationFrame(run); task = null; hold = spin.owed = owed = null; move = null; yaw = 0; settle(); lit(''); halt(); z = 1; px = py = 0; last = null; shown = '';
     spin.on = spin.keep = false; spin.v = spin.f = run3 = 0; spin.want = spin.have = null; spin.kit = spin.whole = false; for (const n in spin.films) unfilm(n); soon3(1000); view = v; if (small()) { if (v === 'body') drop(); else shed(); }
     chips.body.setAttribute('aria-pressed', String(v === 'body')); chips.face.setAttribute('aria-pressed', String(v === 'face')); el.classList.remove('is-held');
@@ -1303,7 +1544,7 @@ void main() {
   MOVES.filter(n => chips[n]).forEach(n => chips[n].addEventListener('click', () => act(n)));
   chips.stand.addEventListener('click', () => { show('body'); hold = kept = null; look_ = turned_ = 0; home(() => {}); });
   back.addEventListener('click', () => { hold = kept = null; look_ = turned_ = 0; home(() => { if (z > 1) glide(1); }); });
-  const LIKELY = n => (n.startsWith('arm') ? n.endsWith('.wave') ? 1 : 0 : n.startsWith('leg') ? 2 : n.startsWith('hips') ? 3 : 4), rest_ = ms => new Promise(f => setTimeout(f, ms));
+  const LIKELY = n => (/\+|diag/.test(n) ? 5 : n.startsWith('arm') ? n.endsWith('.wave') ? 1 : 0 : n.startsWith('leg') ? 2 : n.startsWith('hips') ? 3 : 4), rest_ = ms => new Promise(f => setTimeout(f, ms));
   const busy_ = () => hold || task || run3 || performance.now() - touched < 1000;
   const FIRST1 = /^(arm[RL]\.side|head\.grid)$/;
   async function early(r) { r.now = false; while (!r.blob) { while (busy_()) await rest_(120); if (r.blob || r.p1) { try { await r.p1; } catch (e) { return; } continue; } const a = ahead = { r, ctl: new AbortController() }; try { await pack(r, a.ctl); } catch (e) { if (e.name !== 'AbortError') return; } finally { if (ahead === a) ahead = null; } } }
@@ -1315,17 +1556,17 @@ void main() {
     quiet = setTimeout(async () => {
       const v = view; if (v === 'face') { if (navigator.connection && navigator.connection.saveData) return; for (const n of SEQ) { if (view !== v) return; await need(n); } return; }
       if (going) return; going = true;
-      while ((low && !stat.quick) || !stat.turn || spin.busy) await rest_(200);
-      for (const n of names(base)) for (const r of base.sheets[n]) { while (view !== v || thrifty()) await rest_(1000); hole(base, n); await early(r); while (busy_() || view !== v) await rest_(200); if (r.blob && !r.b && total() + r.size < cap() * .85 && (!coarse.matches || !r.ms && FIRST1.test(n) && cells(base, n, moves[n].rest + 1).includes(r))) await want(r); }
+      while ((low && !stat.quick) || !stat.turn || !stat.two || spin.busy) await rest_(200);
+      const two = n => /[+~]/.test(n); for (const n of [...names(base).filter(n => !two(n)), ...Object.keys(base.sheets).filter(two)]) for (const r of base.sheets[n]) { while (view !== v || thrifty()) await rest_(1000); if (base.J.moves[n]) hole(base, n); await early(r); while (busy_() || view !== v) await rest_(200); if (r.blob && !r.b && total() + r.size < cap() * .85 && (!coarse.matches || !r.ms && FIRST1.test(n) && cells(base, n, moves[n].rest + 1).includes(r))) await want(r); }
       stat.idle = true;
     }, 1000);
   }
   (async () => {
-    [base, low] = await Promise.all([open(matchMedia(SETS.large).matches ? 'pc' : 'phone'), SETS.low ? open('low').catch(() => null) : null]); J = base.J; moves = J.moves; box.querySelectorAll('[data-ring]').forEach(b => { b.hidden = !able(b.dataset.ring); }); await layers(base);
+    [base, low] = await Promise.all([open(matchMedia(SETS.large).matches ? 'pc' : 'phone'), SETS.low ? open('low').catch(() => null) : null]); J = base.J; moves = { ...J.moves }; for (const l in BEND) if (moves[l + '.bend']) moves[BEND[l] + '.bend'] = moves[l + '.bend']; GS.data = { nodes: J.nodes, points, degree, count: n => moves[n].n }; box.querySelectorAll('[data-ring]').forEach(b => { b.hidden = !able(b.dataset.ring); }); await layers(base);
     await C.ready; if (J.field) { C.own(); C.field(J.field); } new ResizeObserver(fit).observe(el); fit(); begin_();
     const more = async () => {
-      try { const I = await fetch(SETS.spin + (base.dir.endsWith('phone/') ? 'phone' : 'pc') + '.json').then(r => { if (!r.ok) throw Error(r.status); return r.json(); }); spin.flat = !(await opens3(I)); I3 = I; } catch (e) { stat.spin = String(e); spin.flat = true; I3 = {}; }
-      stat.turn = performance.now(); if (now_()) tend();
+      try { const I = await fetch(SETS.spin + (base.dir.endsWith('phone/') ? 'phone' : 'pc') + '.json').then(r => { if (!r.ok) throw Error(r.status); return r.json(); }); spin.flat = !(await opens3(I)); for (const l in BEND) if (I.at[l]) I.at[BEND[l]] = { bend: I.at[l].bend }; I3 = I; } catch (e) { stat.spin = String(e); spin.flat = true; I3 = {}; }
+      stat.turn = performance.now(); if (now_()) tend(); else if (!spin.flat) early4(); pairs();
     }, info = more(), then = () => info.then(() => soon3(0)); if (low) quick().then(then, then); else then();
     if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
   })();
