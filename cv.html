@@ -220,7 +220,7 @@
   .wrap > .ph{grid-template-columns:minmax(0,1fr)}
   .wrap > .ph > *{grid-column:1}
   .sec{margin-left:0}
-  .entries{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s5);align-items:start}
+  .entries{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s5) calc(48 * var(--u));align-items:start}
   .entries li{grid-template-columns:minmax(0,1fr);row-gap:var(--s2)}
   .entries .when{text-align:left}
   .entries.pubs li{grid-template-columns:minmax(0,1fr) calc(104 * var(--u))}

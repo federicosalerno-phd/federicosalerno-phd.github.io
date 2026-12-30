@@ -126,7 +126,7 @@
   .groups > .group{display:block;margin:0;min-width:0}
   .g-head{display:block;height:auto;margin-bottom:var(--s3);text-align:left}
   /* ten works in two rows: two blocks of two by two and one of one by two, 48 between the blocks, 16 inside: five tiles of 182.4 */
-  .groups{--w:calc(182.4 * var(--u));display:grid;grid-template-columns:repeat(2,calc(2 * var(--w) + var(--gap))) var(--w);column-gap:var(--s5);margin-top:var(--s6)}
+  .groups{--w:calc(182.4 * var(--u));display:grid;grid-template-columns:repeat(2,calc(2 * var(--w) + var(--gap))) var(--w);column-gap:calc(48 * var(--u));margin-top:var(--s6)}
   .research .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .research .group:last-child .grid{grid-template-columns:minmax(0,1fr)}
 }

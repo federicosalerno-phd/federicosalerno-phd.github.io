@@ -2632,12 +2632,16 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
 
 /* ================================================================ the site level (2026-12-26)
    Bar, titles, tiles, texts and foot of every page. Over this line the 3D windows, their chips, the controls and the Method grid.
-   One unit, one gutter, one ladder of gaps, four styles of type; the shell of the pages is written by
+   One unit across, one gutter; one size of text, and every gap down the page is a multiple of it; four styles of type; the shell of the pages is written by
    drafts/research/tools/site_shell.py, the numbers and the rules are in drafts/restyle/SYSTEM_C.md (local, not published). */
 
 :root{
   /* the unit: 1 px at 1280, and it grows with the column of the 3D windows (1040 of them at every width) */
   --u:1px;
+  /* the size of the text, the unit of every word and of every step down the page (Federico, 2026-12-29: «scritte sito più piccole»). It
+     grows with the screen like the words in the 3D windows, 14 at 1280 and 16 at 1920, not like the column */
+  --type:calc(14 * var(--v));
+  --line:calc(34 * var(--type));          /* the longest line of reading: some 80 letters */
   --pad:var(--gutter);                    /* least margin of the page on a middle screen */
 
   /* across: labels 200, gutter 16, content 824 = 4 x 194 + 3 x 16 = 7 x 104 + 6 x 16. The gutter between labels and content is
@@ -2645,26 +2649,26 @@ model-viewer.is-moved .hs{display:none}   /* .is-moved: block 19, the model away
   --side:calc(200 * var(--u));
   --gap:calc(16 * var(--u));
 
-  /* down: ink to ink, and each step has its use */
-  --s1:calc(8 * var(--u));                /* between the lines of a caption */
-  --s2:calc(16 * var(--u));               /* picture to caption, caption to the text under it */
-  --s3:calc(24 * var(--u));               /* a title to its text, a paragraph to the next, a text to its actions; the edge of the page to bar and foot */
-  --s4:calc(32 * var(--u));               /* a row to the next one */
-  --s5:calc(48 * var(--u));               /* the way back, between bar and title */
-  --s6:calc(64 * var(--u));               /* a section to the next one */
-  --s7:calc(96 * var(--u));               /* bar to title */
+  /* down: ink to ink, and each step has its use. 1/2, 1, 3/2, 2, 3, 4 and 6 texts: 7 14 21 28 42 56 84 at 1280 */
+  --s1:calc(.5 * var(--type));                /* between the lines of a caption */
+  --s2:var(--type);               /* picture to caption, caption to the text under it */
+  --s3:calc(1.5 * var(--type));               /* a title to its text, a paragraph to the next, a text to its actions; the edge of the page to bar and foot */
+  --s4:calc(2 * var(--type));               /* a row to the next one */
+  --s5:calc(3 * var(--type));               /* the way back, between bar and title */
+  --s6:calc(4 * var(--type));               /* a section to the next one */
+  --s7:calc(6 * var(--type));               /* bar to title */
 
   /* type: one typeface, four styles and no other (Federico: «tutti i font uguali»). Title: the name on the home and the title of
      every page. Text: menu, sentences, links and actions. Label: the name of a thing. Small: second line of a card, dates,
      captions, foot. The windows and the figures use the same four (faces.py, on slant.css) */
-  --f-title:400 calc(49 * var(--u))/calc(52 * var(--u)) var(--font);
-  --f-text:400 calc(16 * var(--u))/calc(24 * var(--u)) var(--font);
-  --f-label:600 calc(16 * var(--u))/calc(24 * var(--u)) var(--font);
-  --f-small:400 calc(13 * var(--u))/calc(16 * var(--u)) var(--font);
+  --f-title:400 calc(43 / 14 * var(--type))/calc(46 / 14 * var(--type)) var(--font);
+  --f-text:400 var(--type)/calc(1.5 * var(--type)) var(--font);
+  --f-label:600 var(--type)/calc(1.5 * var(--type)) var(--font);
+  --f-small:400 calc(12 / 14 * var(--type))/calc(15 / 14 * var(--type)) var(--font);
 }
 @media (min-width:1280px){:root{--u:calc(var(--page) / 1040)}}
-@media (max-width:767px){:root{--pad:var(--gap);--s7:var(--s6);--f-title:400 calc(39 * var(--u))/calc(44 * var(--u)) var(--font)}}      /* on a phone the menu is a row of its own under the disc */
-@media (max-width:374px){:root{--u:calc(100vw / 375)}}
+@media (max-width:767px){:root{--pad:var(--gap);--s7:var(--s6);--f-title:400 calc(34 / 14 * var(--type))/calc(38 / 14 * var(--type)) var(--font)}}      /* on a phone the menu is a row of its own under the disc */
+@media (max-width:374px){:root{--u:calc(100vw / 375);--type:min(14px,calc(100vw / 24.3))}}
 
 body{min-height:100svh;font:var(--f-text)}
 /* what belongs to the 3D windows keeps the size it was measured with */
@@ -2687,13 +2691,13 @@ h1,.g-head h2,.sec,.id p,.lede,.where,.copy,.rights,.brand span,.nav span,.act s
 /* ---- bar and foot: who on the left, the words as one group on the right edge, one step between them */
 .bar{flex:none;padding-top:var(--s3)}
 .bar-in,.foot-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3) var(--s4)}
-.brand{display:flex;align-items:center;gap:var(--s2);font:var(--f-label);color:var(--text-1);white-space:nowrap;border-radius:var(--s1)}
-.brand img{flex:none;width:calc(32 * var(--u));height:calc(32 * var(--u))}
+.brand{display:flex;align-items:center;gap:var(--s2);font:var(--f-label);color:var(--text-1);white-space:nowrap;border-radius:calc(8 * var(--u))}
+.brand img{flex:none;width:calc(2 * var(--type));height:calc(2 * var(--type))}
 /* mark button: start. The header mark is a button seen from the front, with hardly any relief: no edge, no shadow, no offset. The
    light is on its ring alone, full at the top and dimmer at the bottom. Under the pointer the ring clears; pressed, the light turns
    over and the disc goes back a little about its own centre */
 .brand{position:relative;isolation:isolate}
-.brand::before{content:"";position:absolute;z-index:1;left:0;top:calc(50% - 16 * var(--u));width:calc(32 * var(--u));height:calc(32 * var(--u));border-radius:50%;background:linear-gradient(transparent 12%,var(--mark-shade) 92%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 2 * var(--u)),#000 calc(100% - 1.6 * var(--u)));mask:radial-gradient(closest-side,transparent calc(100% - 2 * var(--u)),#000 calc(100% - 1.6 * var(--u)));pointer-events:none;transition:opacity var(--t),transform var(--t-press)}
+.brand::before{content:"";position:absolute;z-index:1;left:0;top:calc(50% - var(--type));width:calc(2 * var(--type));height:calc(2 * var(--type));border-radius:50%;background:linear-gradient(transparent 12%,var(--mark-shade) 92%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - .125 * var(--type)),#000 calc(100% - .1 * var(--type)));mask:radial-gradient(closest-side,transparent calc(100% - .125 * var(--type)),#000 calc(100% - .1 * var(--type)));pointer-events:none;transition:opacity var(--t),transform var(--t-press)}
 .brand img{transition:transform var(--t-press)}
 @media (hover:hover){.brand:hover::before{opacity:.4}}
 .brand:active::before{opacity:1;background:linear-gradient(var(--mark-shade) 8%,transparent 88%)}
@@ -2726,24 +2730,25 @@ h1,.g-head h2,.sec,.id p,.lede,.where,.copy,.rights,.brand span,.nav span,.act s
 .ph > *{grid-column:2}
 .back-to,.rights,.rp .rp-links,.rp .feature-text,.sec{margin-left:calc(var(--side) + var(--gap))}
 
-/* ---- a page: 96, its title, 24, one line, 64, its sections 64 apart, 64, the foot */
+/* ---- a page: 84, its title, 21, one line, 56, its sections 56 apart, 56, the foot */
 .wrap{flex:1 0 auto;padding-block:var(--s7) var(--s6)}
 h1{font:var(--f-title);color:var(--text-1);text-wrap:balance}
-.lede{max-width:calc(614 * var(--u));font:var(--f-text);color:var(--text-2);text-wrap:pretty}
+.lede{max-width:min(calc(614 * var(--u)),var(--line));font:var(--f-text);color:var(--text-2);text-wrap:pretty}
 .ph{row-gap:var(--s3)}
-/* a work: the way back halves the 96 */
+/* a work: the way back halves the 84 */
 .rp.wrap:has(> .back-to){padding-top:var(--s5)}
 .back-to{display:flex;align-items:center;gap:var(--s1);width:max-content}
-.chev{flex:none;width:calc(16 * var(--u));height:calc(16 * var(--u));margin:0 calc(-5 * var(--u));fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.chev{flex:none;width:var(--type);height:var(--type);margin:0 calc(-.3125 * var(--type));fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .ph-work{margin-top:var(--s5)}
-.where{font:var(--f-small);color:var(--text-3)}
+.where{max-width:calc(40 * var(--type));font:var(--f-small);color:var(--text-3)}
 .wrap > .ph + .works{margin-top:var(--s6)}
 .rp .rp-sec,.rp .rp-links{margin-top:var(--s6)}
-/* the labels of a sheet, Method and Links, are the labels of a section: same type, 64 over, 24 under, ink to ink */
+/* the labels of a sheet, Method and Links, are the labels of a section: same type, 56 over, 21 under, ink to ink */
 .rp .rp-lbl{display:block;margin:0;font:var(--f-label);text-box:trim-both cap alphabetic}
 .rp .rp-sec > .rp-lbl + *,.rp .rp-links > .rp-lbl + .links{margin-top:var(--s3)}
+.rp .feature-text > .dek-q{max-width:var(--line);font:var(--f-text)}
 .rp .feature-text > .dek-q:last-child,.rp > .part > .pair > dd:last-child,.rp > .part > :last-child > .cap:last-child{text-box:trim-end cap alphabetic}
-.rights{margin-top:var(--s6);font:var(--f-small);color:var(--text-3);text-wrap:pretty}
+.rights{max-width:calc(40 * var(--type));margin-top:var(--s6);font:var(--f-small);color:var(--text-3);text-wrap:pretty}
 .rp > .rights + .rights{margin-top:var(--s2)}
 
 /* ---- action: a word in the accent, the same everywhere */
@@ -2765,12 +2770,12 @@ h1{font:var(--f-title);color:var(--text-1);text-wrap:balance}
 .assets .grid{grid-template-columns:repeat(7,minmax(0,1fr))}
 
 /* ---- card: a plate a shade over the ground, its words centred under it */
-.card{position:relative;display:flex;flex-direction:column;width:100%;height:auto;border-radius:var(--s1);color:var(--text-2);text-align:center;transition:transform var(--t-grow) var(--ease-grow)}
-.card img{width:100%;height:auto;aspect-ratio:1;border-radius:var(--s1);object-fit:contain}
+.card{position:relative;display:flex;flex-direction:column;width:100%;height:auto;border-radius:calc(8 * var(--u));color:var(--text-2);text-align:center;transition:transform var(--t-grow) var(--ease-grow)}
+.card img{width:100%;height:auto;aspect-ratio:1;border-radius:calc(8 * var(--u));object-fit:contain}
 .home .card img,.research .card img{aspect-ratio:4/3}
 /* the renders stand on the colour of the page: adding the same three levels to picture and ground makes the plate
    without touching the picture */
-.card::before{content:"";position:absolute;z-index:1;inset:0 0 auto;aspect-ratio:1;border-radius:var(--s1);background:var(--plate);mix-blend-mode:plus-lighter;pointer-events:none;transition:background-color var(--t)}
+.card::before{content:"";position:absolute;z-index:1;inset:0 0 auto;aspect-ratio:1;border-radius:calc(8 * var(--u));background:var(--plate);mix-blend-mode:plus-lighter;pointer-events:none;transition:background-color var(--t)}
 .home .card::before,.research .card::before{aspect-ratio:4/3}
 :root{--plate:#070709;--plate-hover:#0E0E12}
 .card:hover::before,.card:focus-visible::before{background:var(--plate-hover)}
@@ -2779,7 +2784,7 @@ h1{font:var(--f-title);color:var(--text-1);text-wrap:balance}
 .card .card-name{margin-top:var(--s2);font:var(--f-label);color:var(--text-2);transition:color var(--t)}
 /* the longest name, «Benchmarking platform», is 10.6 times its size: on a narrow tile every name of the grid or of the strip comes down with it, so none passes its picture */
 .grid > li,.strip > li{container-type:inline-size}
-.card .card-name{font-size:min(calc(16 * var(--u)),9.25cqi)}
+.card .card-name{font-size:min(var(--type),9.25cqi)}
 .card .card-kind{margin-top:var(--s1);font:var(--f-small);color:var(--text-3)}
 .card .card-cap{margin-top:var(--s2);font:var(--f-small);color:var(--text-2);transition:color var(--t)}
 .assets .card .card-name{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
@@ -2789,7 +2794,7 @@ h1{font:var(--f-title);color:var(--text-1);text-wrap:balance}
 .brand:focus-visible,.nav a:focus-visible,.contacts a:focus-visible,.act:focus-visible,.paper:focus-visible{box-shadow:0 0 0 6px var(--surface-0),0 0 0 calc(6px + var(--ring)) var(--accent-text)}
 
 /* a photo is the tile, whole, with nothing to press */
-.pets img{display:block;width:100%;height:auto;aspect-ratio:3/4;border-radius:var(--s1)}
+.pets img{display:block;width:100%;height:auto;aspect-ratio:3/4;border-radius:calc(8 * var(--u))}
 
 /* ---- home: one screen. What the height leaves over bar, identity, works and foot is cut in three equal parts */
 .home{flex:1 0 auto;display:grid;grid-template-rows:minmax(var(--s4),1fr) auto minmax(var(--s4),1fr) auto minmax(var(--s4),1fr)}
@@ -2812,15 +2817,15 @@ h1{font:var(--f-title);color:var(--text-1);text-wrap:balance}
 .avatar-btn::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none}
 .avatar-btn:focus-visible::after{box-shadow:inset 0 0 0 var(--ring) var(--accent-text)}
 /* the ink of the last chevron, not its box, is on the axis */
-.arrows{display:flex;gap:var(--s2);margin-right:calc(-5 * var(--u))}
-.arrows .ct{position:relative;width:calc(16 * var(--u));height:calc(16 * var(--u));border-radius:2px;color:var(--text-2);background:none}
+.arrows{display:flex;gap:var(--s2);margin-right:calc(-.3125 * var(--type))}
+.arrows .ct{position:relative;width:var(--type);height:var(--type);border-radius:2px;color:var(--text-2);background:none}
 /* two chevrons, 44 px each for a finger: the space between them goes to the second, which has the edge beside it */
 @media (pointer:coarse){
   .arrows .ct{z-index:1}
-  .arrows .ct::after{inset:-14px 0 -14px -28px;clip-path:none}
-  .arrows .ct + .ct::after{inset:-14px -12px -14px -16px}
+  .arrows .ct::after{inset:calc((var(--type) - 44px) / 2) 0 calc((var(--type) - 44px) / 2) calc(var(--type) - 44px);clip-path:none}
+  .arrows .ct + .ct::after{inset:calc((var(--type) - 44px) / 2) calc(2 * var(--type) - 44px) calc((var(--type) - 44px) / 2) calc(-1 * var(--type))}
 }
-.arrows .ct svg{width:calc(16 * var(--u));height:calc(16 * var(--u));overflow:visible}
+.arrows .ct svg{width:var(--type);height:var(--type);overflow:visible}
 .arrows .ct:hover,.arrows .ct:focus-visible{background:none;color:var(--accent-text)}
 .arrows .ct:focus-visible{box-shadow:0 0 0 4px var(--surface-0),0 0 0 calc(4px + var(--ring)) var(--accent-text)}
 .arrows .ct[aria-disabled="true"]{color:var(--control-hover)}
@@ -2835,15 +2840,15 @@ h1{font:var(--f-title);color:var(--text-1);text-wrap:balance}
 .entries .when,.entries .what{align-self:baseline}
 .pubs li{grid-template-columns:var(--side) minmax(0,1fr) calc(104 * var(--u))}      /* the first page on the last of seven */
 .when{font:var(--f-small);text-align:right;color:var(--text-3);font-variant-numeric:tabular-nums}
-.what{min-width:0;max-width:calc(614 * var(--u))}
+.what{min-width:0;max-width:min(calc(614 * var(--u)),var(--line))}
 .what .role,.pub-title{display:block;margin:0;font:var(--f-label);color:var(--text-1);text-box:trim-both cap alphabetic;text-wrap:pretty}
-.place,.pub-authors,.pub-where{margin-top:var(--s1);font:var(--f-small);color:var(--text-3)}
+.place,.pub-authors,.pub-where{text-wrap:pretty;margin-top:var(--s1);font:var(--f-small);color:var(--text-3)}
 .pub-authors strong{font-weight:400;color:var(--text-1)}
 .desc{margin-top:var(--s2);font:var(--f-text);color:var(--text-2);text-wrap:pretty}
 .refs{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);margin-top:var(--s2)}
 .ref{display:flex;align-items:last baseline;gap:var(--s2);white-space:nowrap}
 .doi-num{font:var(--f-small);color:var(--text-3);font-variant-numeric:tabular-nums;-webkit-user-select:all;user-select:all}
-.paper{display:block;color:var(--text-3);font:var(--f-small);text-align:center;border-radius:var(--s1);transition:color var(--t),transform var(--t-grow) var(--ease-grow)}
+.paper{display:block;color:var(--text-3);font:var(--f-small);text-align:center;border-radius:calc(8 * var(--u));transition:color var(--t),transform var(--t-grow) var(--ease-grow)}
 .paper img{width:100%;height:auto;border-radius:4px;opacity:.86;transition:opacity var(--t)}
 .paper-dl{margin-top:var(--s2)}
 .paper:hover,.paper:focus-visible{color:var(--text-1)}
@@ -2860,14 +2865,17 @@ h1{font:var(--f-title);color:var(--text-1);text-wrap:balance}
 /* the first five on the first column, the other five on the second */
 .interests{display:grid;grid-template:repeat(5,auto) / calc(194 * var(--u)) minmax(0,1fr);grid-auto-flow:column;gap:var(--s2) var(--gap);margin:var(--s3) 0 0;font:var(--f-text);color:var(--text-2)}
 
-/* ---- Avatar: title and line on the margin, 96 under the bar, as on every page of the menu; the window is 64 under them,
-   32 on a low screen, where figure and line under it are whole in the first screen, 8 from its edge. The stage takes what the
+/* ---- Avatar: title and line on the margin, 84 under the bar, as on every page of the menu; the window is 56 under them,
+   28 on a low screen, where figure and line under it are whole in the first screen. The stage takes what the
    screen leaves; on a low screen it is measured with 48 (--av-top) and 64, so the figure keeps its size. Bar, title and window are on whole pixels: the pictures are drawn 1 to 1 */
-:root:has(.av){--av-top:var(--s7);--av-gap:var(--s6);--av-bar:calc(56 * var(--u));--av-ph:round(calc(69.5 * var(--u)),1px);
-  --stage-h:clamp(240px,calc(100svh - var(--av-bar) - var(--av-top) - var(--av-ph) - var(--av-gap) - var(--win-h) - var(--rail) - var(--s3)),960px)}
-@media (min-width:768px) and (max-height:760px),(min-width:1500px) and (max-height:1040px){:root:has(.av){--av-top:var(--s5)}}
+:root:has(.av){--av-gap:var(--s6);--av-bar:calc(3.5 * var(--type));--av-ph:round(calc(4.35 * var(--type)),1px);
+  /* the stage does not follow the text: its pictures were made for this height, 56 + 96 (48 on a low screen) + 69.5 + 64 + 24 under the screen */
+  --av-top:calc(96 * var(--u));
+  --stage-h:clamp(240px,calc(100svh - calc(56 * var(--u)) - var(--av-top) - round(calc(69.5 * var(--u)),1px) - calc(64 * var(--u)) - var(--win-h) - var(--rail) - calc(24 * var(--u))),960px)}
+@media (min-width:768px) and (max-height:760px),(min-width:1500px) and (max-height:1040px){:root:has(.av){--av-top:calc(48 * var(--u))}}
 .wrap:has(.av){padding-top:calc(round(calc(var(--av-bar) + var(--s7)),1px) - var(--av-bar))}
 .wrap:has(.av) > .ph{grid-template-columns:minmax(0,1fr);height:var(--av-ph);align-content:start}
+.wrap:has(.av) .feature-grid{margin-top:0}
 .wrap:has(.av) > .ph > *{grid-column:1}
 .wrap:has(.av) > .rights{margin-left:0}
 .wrap:has(.av) > .ph + .works{margin-top:round(var(--av-gap),1px)}
@@ -2882,8 +2890,8 @@ body > .rail{margin-top:var(--s3);padding-inline:max(var(--pad),calc((100% - var
 .rp > .part > *{grid-column:2;min-width:0}
 .rp > .part > .part-n{grid-area:1/1;align-self:baseline;font:var(--f-small);text-align:right;color:var(--text-3);font-variant-numeric:tabular-nums}
 .rp > .part > h2{grid-area:1/2;align-self:baseline;margin:0;font:var(--f-label);color:var(--text-1)}
-.part > .part-lead{margin-top:var(--s3);max-width:calc(614 * var(--u));font:var(--f-text);color:var(--text-2);text-wrap:pretty}
-.part > .note{margin-top:var(--s2);max-width:calc(614 * var(--u));font:var(--f-small);color:var(--text-3);text-wrap:pretty}
+.part > .part-lead{margin-top:var(--s3);max-width:min(calc(614 * var(--u)),var(--line));font:var(--f-text);color:var(--text-2);text-wrap:pretty}
+.part > .note{margin-top:var(--s2);max-width:min(calc(614 * var(--u)),calc(12 / 14 * var(--line)));font:var(--f-small);color:var(--text-3);text-wrap:pretty}
 .rp > .part > :is(.gap,.anat,.pair){margin-top:var(--s4)}
 .part > .install{margin-top:var(--s3)}
 .part > .install + .cap{margin-top:var(--s2)}
@@ -2907,19 +2915,20 @@ body > .rail{margin-top:var(--s3);padding-inline:max(var(--pad),calc((100% - var
 /* a phone: margin 16, gutter 16, two equal columns; the axis is the gutter between them */
 @media (max-width:767px){
   .bar-in,.foot-inner{flex-direction:column;align-items:stretch}
+  .bar-in{row-gap:calc(44px - 1.35 * var(--type))}      /* middle of the disc to middle of the menu 44: one finger each */
   .brand{align-self:flex-start}
   .nav ul{justify-content:space-between;gap:0}
-  .contacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4) var(--gap)}
+  .contacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:33px var(--gap)}
   .copy{order:0}
   .ph,.entries li{grid-template-columns:minmax(0,1fr)}
   .ph > *{grid-area:auto}
   .back-to,.rights,.rp .rp-links,.rp .feature-text,.sec{margin-left:0}
   .research .grid,.pets .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pets .grid{row-gap:var(--gap)}
-  /* Avatar: bar and menu 91, title and line 62.5; the first row of the buttons (60) is in the first screen too, and the stage is
+  /* Avatar: bar and menu 84, title and line 54.6; the first row of the buttons (60) is in the first screen too, and the stage is
      no taller than the picture of the figure on that width */
-  :root:has(.av){--av-bar:calc(91 * var(--u));--av-ph:round(calc(62.5 * var(--u)),1px);
-    --stage-h:clamp(240px,min(calc(100svh - var(--av-bar) - var(--av-top) - var(--av-ph) - var(--av-gap) - var(--win-h) - 60px),calc((100vw - 2 * var(--gap)) * 1041 / 900)),960px)}
+  :root:has(.av){--av-bar:calc(44px + 2.85 * var(--type));--av-ph:round(calc(3.9 * var(--type)),1px);--av-top:calc(64 * var(--u));
+    --stage-h:clamp(240px,min(calc(100svh - calc(91 * var(--u)) - var(--av-top) - round(calc(62.5 * var(--u)),1px) - calc(64 * var(--u)) - var(--win-h) - 60px),calc((100vw - 2 * var(--gap)) * 1041 / 900)),960px)}
   .strip{--per:2}
   .home{grid-template-rows:var(--s6) auto var(--s6) auto minmax(var(--s6),1fr)}
   /* medallion and name on the two sides of the axis, the rest under them */
@@ -2950,12 +2959,12 @@ body > .rail{margin-top:var(--s3);padding-inline:max(var(--pad),calc((100% - var
   .interests{grid-template:none / minmax(0,1fr);grid-auto-flow:row}
 }
 /* a phone and a finger: 41 px from a line of the foot to the next, so the first line takes its 44 a little higher and the last a little
-   lower; the chevrons are 24 apart */
+   lower; the chevrons are 21 apart */
 @media (max-width:767px) and (pointer:coarse){
   .contacts li:nth-child(-n+2) a{--tap-y:-3px}
   .contacts li:nth-last-child(-n+2) a{--tap-y:3px}
-  .arrows .ct::after{inset:-14px -7px -14px -21px}
-  .arrows .ct + .ct::after{inset:-14px -11px -14px -17px}
+  .arrows .ct::after{inset:calc((var(--type) - 44px) / 2) calc(29px - 2.1875 * var(--type)) calc((var(--type) - 44px) / 2) calc(3.1875 * var(--type) - 73px)}
+  .arrows .ct + .ct::after{inset:calc((var(--type) - 44px) / 2) calc(.3125 * var(--type) - 15px) calc((var(--type) - 44px) / 2) calc(.6875 * var(--type) - 29px)}
 }
 @media (prefers-reduced-motion:reduce){.act,.card .card-name,.card .card-cap,.nav a,.paper{transition:none}}
 
@@ -3028,8 +3037,6 @@ svg math msubsup > msubsup:nth-child(2){transform:translate(.08em,-.12em)}
   /* the play of a drawing: the drawing under it, a layer of its own since content-visibility, covers the last 4 px of
      the area, so the area takes them above. Its lower edge stays where it was: moving it, or a z-index here, redraws the figure */
   .fig > .fig-hd > .fig-play::after{top:calc(var(--chip-h) - 36.5px)}
-  .arrows .ct:first-child::after{left:-22px;right:-6px}
-  .arrows .ct + .ct::after{left:-18px}
 }
 /* the toolbar of a clip on a phone, two rows of 32: the upper one takes the 12 px over it, the lower one the 12 px
    under it, and they part on the line between them */

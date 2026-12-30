@@ -45,7 +45,7 @@
   .groups > .group{display:block;margin:0;min-width:0}
   .g-head{display:block;height:auto;margin-bottom:var(--s3);text-align:left}
   /* nineteen models in three rows: blocks of three, three and two columns, 48 between the blocks, 16 inside: eight tiles of 108 */
-  .groups{--w:calc(108 * var(--u));display:grid;grid-template-columns:repeat(2,calc(3 * var(--w) + 2 * var(--gap))) calc(2 * var(--w) + var(--gap));column-gap:var(--s5);margin-top:var(--s6)}
+  .groups{--w:calc(108 * var(--u));display:grid;grid-template-columns:repeat(2,calc(3 * var(--w) + 2 * var(--gap))) calc(2 * var(--w) + var(--gap));column-gap:calc(48 * var(--u));margin-top:var(--s6)}
   .assets .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .assets .group:last-child .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -55,7 +55,7 @@
   .assets .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3) var(--gap)}
   .assets .card{flex-direction:column;align-items:stretch;gap:0;text-align:center;--grow:1.025}
   .assets .card img,.assets .card::before{width:100%}
-  .assets .card .card-cap{margin:var(--s2) calc(-8 * var(--u)) 0;font:var(--f-small);font-size:min(calc(13 * var(--u)),12.2cqi)}   /* «Mole Antonelliana» is 8.1 times its size */
+  .assets .card .card-cap{margin:var(--s2) calc(-8 * var(--u)) 0;font:var(--f-small);font-size:min(calc(12 / 14 * var(--type)),12.2cqi)}   /* «Mole Antonelliana» is 8.1 times its size */
 }
 </style>
 <!-- list-layout:end -->
