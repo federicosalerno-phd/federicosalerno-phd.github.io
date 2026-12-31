@@ -1,0 +1,188 @@
+{
+"M_Body": {
+"color": [
+1,
+1,
+1,
+1
+],
+"metal": 1,
+"rough": 1,
+"two": false,
+"blend": false,
+"spec": 0.699999988079071,
+"scale": 1,
+"c": "M_Body_c",
+"n": "M_Body_n",
+"r": "M_Body_r",
+"lum": 0.26211
+},
+"M_Fleece": {
+"color": [
+1,
+1,
+1,
+1
+],
+"metal": 1,
+"rough": 1,
+"two": true,
+"blend": false,
+"spec": 0.1599999964237213,
+"scale": 1,
+"c": "M_Fleece_c",
+"n": "M_Fleece_n",
+"r": "M_Fleece_r",
+"lum": 0.03779
+},
+"M_Trim": {
+"color": [
+1,
+1,
+1,
+1
+],
+"metal": 1,
+"rough": 1,
+"two": true,
+"blend": false,
+"spec": 0.1599999964237213,
+"scale": 1,
+"c": "M_Trim_c",
+"n": "M_Trim_n",
+"r": "M_Trim_r",
+"lum": 0.02822
+},
+"M_Jeans": {
+"color": [
+1,
+1,
+1,
+1
+],
+"metal": 1,
+"rough": 1,
+"two": true,
+"blend": false,
+"spec": 1,
+"scale": 1,
+"c": "M_Jeans_c",
+"n": "M_Jeans_n",
+"r": "M_Jeans_r",
+"lum": 0.01219
+},
+"M_Jeansparts": {
+"color": [
+1,
+1,
+1,
+1
+],
+"metal": 1,
+"rough": 1,
+"two": true,
+"blend": false,
+"spec": 1,
+"scale": 1,
+"c": "M_Jeansparts_c",
+"n": "M_Jeansparts_n",
+"r": "M_Jeansparts_r",
+"lum": 0.01249
+},
+"Camper_L": {
+"color": [
+1,
+1,
+1,
+1
+],
+"metal": 0,
+"rough": 1,
+"two": true,
+"blend": false,
+"spec": 0.8399999737739563,
+"scale": 1,
+"c": "Camper_L_c",
+"n": "Camper_L_n",
+"r": "Camper_L_r",
+"lum": 0.00368
+},
+"Camper_R": {
+"color": [
+1,
+1,
+1,
+1
+],
+"metal": 0,
+"rough": 1,
+"two": true,
+"blend": false,
+"spec": 0.8399999737739563,
+"scale": 1,
+"c": "Camper_R_c",
+"n": "Camper_R_n",
+"r": "Camper_R_r",
+"lum": 0.00368
+},
+"M_Socks": {
+"color": [
+0.012983032502233982,
+0.012983032502233982,
+0.014443843625485897,
+1
+],
+"metal": 0,
+"rough": 0.949999988079071,
+"two": true,
+"blend": false,
+"spec": 1,
+"scale": 1
+},
+"M_Tshirt": {
+"color": [
+0.027000000700354576,
+0.03400000184774399,
+0.04349999874830246,
+1
+],
+"metal": 0,
+"rough": 1,
+"two": true,
+"blend": false,
+"spec": 1,
+"scale": 1
+},
+"Casio_game": {
+"color": [
+1,
+1,
+1,
+1
+],
+"metal": 1,
+"rough": 1,
+"two": true,
+"blend": false,
+"spec": 1,
+"scale": 1,
+"c": "Casio_game_c",
+"n": "Casio_game_n",
+"r": "Casio_game_r",
+"lum": 0.45987
+},
+"Casio_crystal": {
+"color": [
+1,
+1,
+1,
+0.05000000074505806
+],
+"metal": 0,
+"rough": 0.029999999329447746,
+"two": true,
+"blend": true,
+"spec": 1,
+"scale": 1
+}
+}
